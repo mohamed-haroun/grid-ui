@@ -16,16 +16,25 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import type { CatalogCategory, CatalogItem, Locale } from "./types";
+import {
+  itemVariants,
+  variantLabel,
+  variantSearchText,
+  type CatalogCategory,
+  type CatalogItem,
+  type Locale,
+} from "./types";
 import { ROUTES, routeKey, type Route } from "./router";
 import { cn, formatNumber } from "../lib/utils";
 
 /**
  * GridUI demo side navigation — one component, two homes:
  * a fixed 288px rail at inline-start on desktop and the same nav
- * inside a mobile drawer. Groups collapse, the group holding the
- * current page opens by itself, and the in-sidebar search filters
- * every link (start pages, components, full pages) in place.
+ * inside a mobile drawer. Detailed three levels: category groups >
+ * one link per element > its variants as sub-links that open the
+ * element page on that variant (#/components/<id>?variant=<name>).
+ * The current element's variants open by themselves, groups collapse,
+ * and the in-sidebar search filters elements and variants alike.
  */
 
 const copy = {
@@ -41,7 +50,8 @@ const copy = {
     allComponents: "الكتالوج كله",
     pages: "الصفحات الكاملة",
     allPages: "كل الصفحات",
-    search: "صفِّ التنقل…",
+    search: "صفِّ العناصر والنسخ…",
+    variantsOf: "نسخ",
     clearSearch: "امسح بحث التنقل",
     noResults: "لا عناصر مطابقة في التنقل.",
     loading: "جاري تحميل المكوّنات…",
@@ -59,7 +69,8 @@ const copy = {
     allComponents: "Full catalog",
     pages: "Full pages",
     allPages: "All pages",
-    search: "Filter navigation…",
+    search: "Filter elements & variants…",
+    variantsOf: "Variants of",
     clearSearch: "Clear navigation search",
     noResults: "No navigation items match.",
     loading: "Loading components…",
@@ -145,6 +156,11 @@ export function SidebarNav({
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
     () => new Set(["start", "components", "cat:primitives", currentGroup]),
   );
+  // Per-element variant-list overrides; by default the current
+  // element (and every match while searching) shows its variants.
+  const [itemOverrides, setItemOverrides] = useState<Record<string, boolean>>(
+    {},
+  );
 
   // Navigating opens the group that holds the new page; groups the
   // user opened or closed by hand are left alone otherwise.
@@ -172,8 +188,18 @@ export function SidebarNav({
   const needle = query.trim().toLowerCase();
   const matchesText = (...values: Array<string | undefined>) =>
     !needle || values.join(" ").toLowerCase().includes(needle);
-  const matchesItem = (item: CatalogItem) =>
+  const matchesItemText = (item: CatalogItem) =>
     matchesText(item.id, item.title.ar, item.title.en, ...(item.tags ?? []));
+  const matchesItem = (item: CatalogItem) =>
+    matchesItemText(item) || matchesText(variantSearchText(item));
+  const matchingVariants = (item: CatalogItem) =>
+    itemVariants(item).filter((v) =>
+      matchesText(
+        v.name,
+        v.label?.ar ?? variantLabel("ar", v.name),
+        v.label?.en ?? variantLabel("en", v.name),
+      ),
+    );
 
   const startLinks = [
     { href: ROUTES.home, label: t.home, icon: Home, active: route.name === "home" },
@@ -265,25 +291,99 @@ export function SidebarNav({
     );
   };
 
+  /**
+   * One element row: the element link plus a toggle that expands its
+   * variants as sub-links. Each variant link opens the element page
+   * with that variant preselected (?variant=…). The current element
+   * starts expanded; while searching, matching variants show.
+   */
   const itemLink = (item: CatalogItem) => {
     const active = route.name === "component" && route.id === item.id;
+    const variants = itemVariants(item);
+    const activeVariant = active
+      ? (variants.find((v) => v.name === route.variant)?.name ??
+        variants[0]?.name)
+      : undefined;
+    const shownVariants =
+      searching && !matchesItemText(item) ? matchingVariants(item) : variants;
+    const expanded =
+      itemOverrides[item.id] ?? (searching || active);
+    const variantsId = `${idPrefix}-variants-${item.id}`;
     return (
       <li key={item.id}>
-        <a
-          href={ROUTES.component(item.id)}
-          aria-current={active ? "page" : undefined}
-          onClick={onNavigate}
-          title={item.title[locale]}
-          className={linkClass(active, true)}
-        >
-          {active && (
-            <span aria-hidden className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-primary" />
+        <div className="flex items-center gap-0.5">
+          <a
+            href={ROUTES.component(item.id)}
+            aria-current={active ? "page" : undefined}
+            onClick={onNavigate}
+            title={item.title[locale]}
+            className={cn(linkClass(active, true), "min-w-0 flex-1")}
+          >
+            {active && (
+              <span aria-hidden className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-primary" />
+            )}
+            <span className="min-w-0 flex-1 truncate">{item.title[locale]}</span>
+            {item.featured && (
+              <Sparkles size={12} className="shrink-0 text-gold" aria-hidden />
+            )}
+          </a>
+          {variants.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={variantsId}
+              aria-label={`${t.variantsOf}: ${item.title[locale]}`}
+              onClick={() =>
+                setItemOverrides((prev) => ({ ...prev, [item.id]: !expanded }))
+              }
+              className="r-md flex h-8 shrink-0 items-center gap-0.5 px-1.5 text-[11px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            >
+              {formatNumber(variants.length)}
+              <ChevronDown
+                size={13}
+                aria-hidden
+                className={cn(
+                  "shrink-0 transition-transform",
+                  !expanded && "-rotate-90 rtl:rotate-90",
+                )}
+              />
+            </button>
           )}
-          <span className="min-w-0 flex-1 truncate">{item.title[locale]}</span>
-          {item.featured && (
-            <Sparkles size={12} className="shrink-0 text-gold" aria-hidden />
-          )}
-        </a>
+        </div>
+        {expanded && shownVariants.length > 0 && (
+          <ul id={variantsId} className="mb-1 ms-6 grid gap-0.5 border-s border-line ps-2">
+            {shownVariants.map((variant) => {
+              const variantActive = active && activeVariant === variant.name;
+              return (
+                <li key={variant.name}>
+                  <a
+                    href={ROUTES.component(item.id, variant.name)}
+                    aria-current={variantActive ? "true" : undefined}
+                    onClick={onNavigate}
+                    title={variant.name}
+                    className={cn(
+                      "r-md flex min-h-8 items-center gap-2 px-2.5 py-1 text-[12.5px] leading-snug transition-colors",
+                      variantActive
+                        ? "bg-primary-soft font-bold text-primary"
+                        : "font-medium text-muted hover:bg-surface-2 hover:text-ink",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "h-1.5 w-1.5 shrink-0 rounded-full",
+                        variantActive ? "bg-primary" : "bg-line",
+                      )}
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {variant.label?.[locale] ?? variantLabel(locale, variant.name)}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </li>
     );
   };

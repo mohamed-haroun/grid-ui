@@ -29,7 +29,7 @@ import {
   X,
 } from "lucide-react";
 import {
-  KIT_BRANDS, KIT_SHAPES, THEMES, variantLabel,
+  KIT_BRANDS, KIT_SHAPES, THEMES, itemVariants, variantLabel, variantSearchText,
   type Catalog, type CatalogItem, type KitBrand, type KitShape, type Locale, type ThemeName,
 } from "./types";
 import { ROUTES, canonicalHash, parseRoute, routeKey, type Route } from "./router";
@@ -67,7 +67,7 @@ const t = {
       ["٢ · بلوكات متصلة", "جداول بحث وترتيب وتحديد، نماذج بتحقق، موافقات، صلاحيات، استيراد CSV وتصدير — شغل حقيقي مش واجهة فاضية."],
       ["٣ · صفحات كاملة", "لوحة تحكم وطلبات وفاتورة وموافقات وإعدادات ودخول — مركبة من نفس العناصر والبلوكات، جاهزة للتوصيل ببياناتك."],
     ] as Array<[string, string]>,
-    storyCounts: ["بطاقات عناصر", "بلوك أساسي", "صفحات كاملة"],
+    storyCounts: ["عنصر أساسي، كل واحد في صفحة لوحده", "بلوك أساسي", "صفحات كاملة"],
     whyTitle: "ليه مش محتاج shadcn مع GridUI؟",
     whySub: "لأن الطبقات الثلاث بتغطي اللي كنت هتجيبه منه، وزيادة عليها شغل الأنظمة الداخلية بالعربي. والمقارنة دي صادقة في الاتجاهين:",
     compareHeaders: ["وجه المقارنة", "GridUI", "shadcn/ui"],
@@ -92,7 +92,7 @@ const t = {
     migrationSub: "لو جاي من مكتبة عناصر تانية، دي أقرب مقابلات GridUI. الأسماء مألوفة لكن الـAPI بتاعتنا وموثقة في صفحة كل مكوّن — دي مش توافقية نسخ ولصق، فراجع الـprops وانت بتنقل كل مكوّن.",
     migrationHeaders: ["الاسم الشائع", "في GridUI", "ملحوظة"],
     migrationRows: [
-      ["Button / Input / Select / Checkbox / Switch / Avatar / Card", "نفس الأسماء في primitives", "variants وأحجام موثقة في كارت العناصر"],
+      ["Button / Input / Select / Checkbox / Switch / Avatar / Card", "نفس الأسماء في primitives", "كل عنصر في صفحة لوحده بنسخه"],
       ["Badge / Alert / Label / Separator", "نفس الأسماء في ui-primitives", "درجات لون ونقاط حالة"],
       ["Dialog", "Dialog فوق Modal", "DialogTrigger وDialogContent بعنوان ووصف"],
       ["Sheet / Drawer", "Sheet أو Drawer", "side منطقي: end شمال في RTL"],
@@ -191,6 +191,7 @@ const t = {
     clearAll: "مسح كل الفلاتر",
     livePreview: "معاينة حية",
     featured: "مميّز",
+    variants: "أشكال العرض",
     docs: "التوثيق",
     openDocs: "افتح التوثيق والمعاينة الكاملة",
     docsLoading: "جاري تحميل التوثيق…",
@@ -266,7 +267,7 @@ const t = {
       ["2 · Connected blocks", "Searchable, sortable, selectable tables; validated forms; approvals; permissions; CSV import and export — real work, not an empty shell."],
       ["3 · Full pages", "Dashboard, orders, invoice, approvals, settings and login — composed from the same primitives and blocks, ready to wire to your data."],
     ] as Array<[string, string]>,
-    storyCounts: ["primitive cards", "core blocks", "full pages"],
+    storyCounts: ["primitives, one page each", "core blocks", "full pages"],
     whyTitle: "Why you don't need shadcn alongside GridUI",
     whySub: "Because the three layers cover what you would have brought it in for, plus Arabic back-office work on top. The comparison is honest in both directions:",
     compareHeaders: ["Compared on", "GridUI", "shadcn/ui"],
@@ -291,7 +292,7 @@ const t = {
     migrationSub: "Coming from another component library? These are the closest GridUI equivalents. Names are familiar but the API is ours and documented on each component page — this is not copy-paste compatibility, so check the props as you move each component.",
     migrationHeaders: ["Common name", "In GridUI", "Note"],
     migrationRows: [
-      ["Button / Input / Select / Checkbox / Switch / Avatar / Card", "Same names in primitives", "Variants and sizes documented on the primitives cards"],
+      ["Button / Input / Select / Checkbox / Switch / Avatar / Card", "Same names in primitives", "Each one on its own page, with its variants"],
       ["Badge / Alert / Label / Separator", "Same names in ui-primitives", "Tones and status dots"],
       ["Dialog", "Dialog over Modal", "DialogTrigger and DialogContent with title/description"],
       ["Sheet / Drawer", "Sheet or Drawer", "Logical side: end is left in RTL"],
@@ -391,6 +392,7 @@ const t = {
     clearAll: "Clear all filters",
     livePreview: "Live preview",
     featured: "Featured",
+    variants: "Variants",
     docs: "Docs",
     openDocs: "Open docs and full preview",
     docsLoading: "Loading docs…",
@@ -724,14 +726,17 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   }, []);
 
   const openComponent = useCallback(
-    (id: string) => navigate(ROUTES.component(id)),
+    (id: string, variant?: string) => navigate(ROUTES.component(id, variant)),
     [navigate],
   );
 
   const matches = useCallback((item: Catalog["items"][number], q: string) => {
     const needle = q.trim().toLowerCase();
     if (!needle) return true;
-    return [item.id, item.title.ar, item.title.en, item.description.ar, item.description.en, ...(item.tags ?? [])]
+    return [
+      item.id, item.title.ar, item.title.en, item.description.ar,
+      item.description.en, ...(item.tags ?? []), variantSearchText(item),
+    ]
       .join(" ")
       .toLowerCase()
       .includes(needle);
@@ -754,9 +759,9 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
 
   /** Search (⌘K) goes straight to the component's own page. */
   const jumpTo = useCallback(
-    (id: string) => {
+    (id: string, variant?: string) => {
       setPaletteOpen(false);
-      openComponent(id);
+      openComponent(id, variant);
     },
     [openComponent],
   );
@@ -814,7 +819,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
    *  on the pages grid every card is one column so complete pages sit
    *  side by side on wide screens instead of stretching full-width. */
   const renderCard = (item: CatalogItem, layout: "wide" | "page" = "wide") => {
-    const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== "page");
+    const variants = itemVariants(item);
     return (
       <article
         key={item.id}
@@ -853,20 +858,27 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted">
             {item.description[locale]}
           </p>
-          {tags.length > 0 && (
-            <ul className="mt-2 flex flex-wrap items-center gap-1">
-              {tags.slice(0, 3).map((tag) => (
-                <li
-                  key={tag}
-                  className="r-sm bg-surface-2 px-1.5 py-0.5 text-[11.5px] font-medium leading-4 text-muted"
-                  title={tag}
-                >
-                  {variantLabel(locale, tag)}
+          {variants.length > 0 && (
+            <ul className="mt-2 flex flex-wrap items-center gap-1" aria-label={copy.variants}>
+              {variants.slice(0, 4).map((variant) => (
+                <li key={variant.name}>
+                  <a
+                    href={ROUTES.component(item.id, variant.name)}
+                    className="r-sm block bg-surface-2 px-1.5 py-0.5 text-[11.5px] font-medium leading-4 text-muted transition-colors hover:bg-primary-soft hover:text-primary"
+                    title={variant.name}
+                  >
+                    {variant.label?.[locale] ?? variantLabel(locale, variant.name)}
+                  </a>
                 </li>
               ))}
-              {tags.length > 3 && (
-                <li className="px-1 text-[11.5px] font-medium text-muted">
-                  +{formatNumber(tags.length - 3)}
+              {variants.length > 4 && (
+                <li>
+                  <a
+                    href={ROUTES.component(item.id)}
+                    className="px-1 text-[11.5px] font-medium text-muted transition-colors hover:text-primary"
+                  >
+                    +{formatNumber(variants.length - 4)}
+                  </a>
                 </li>
               )}
             </ul>
@@ -1162,6 +1174,10 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 }
                 backLabel={componentItem.categoryId === "pages" ? copy.navPages : undefined}
                 onOpen={openComponent}
+                variant={route.name === "component" ? route.variant : undefined}
+                onVariantChange={(variant) =>
+                  navigate(ROUTES.component(componentItem.id, variant))
+                }
               />
             </Suspense>
           ) : catalog === null ? (
@@ -1942,16 +1958,31 @@ function CommandPalette({
   copy: Copy;
   matches: (item: Catalog["items"][number], q: string) => boolean;
   onClose: () => void;
-  onPick: (id: string) => void;
+  onPick: (id: string, variant?: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo(
-    () => catalog.items.filter((item) => matches(item, query)).slice(0, 9),
-    [catalog.items, query, matches],
-  );
+  // Rows are elements, plus one row per variant the query matches —
+  // picking a variant row opens the element page on that variant.
+  const results = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const rows: Array<{ item: CatalogItem; variant?: string }> = [];
+    for (const item of catalog.items) {
+      if (!matches(item, query)) continue;
+      rows.push({ item });
+      if (needle) {
+        for (const variant of itemVariants(item)) {
+          const text =
+            `${variant.name} ${variant.label?.ar ?? variantLabel("ar", variant.name)} ${variant.label?.en ?? variantLabel("en", variant.name)}`.toLowerCase();
+          if (text.includes(needle)) rows.push({ item, variant: variant.name });
+        }
+      }
+      if (rows.length >= 9) break;
+    }
+    return rows.slice(0, 9);
+  }, [catalog.items, query, matches]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -1992,7 +2023,8 @@ function CommandPalette({
                 e.preventDefault();
                 setActive((a) => Math.max(a - 1, 0));
               }
-              if (e.key === "Enter" && results[active]) onPick(results[active].id);
+              if (e.key === "Enter" && results[active])
+                onPick(results[active].item.id, results[active].variant);
             }}
           />
           <kbd
@@ -2007,12 +2039,12 @@ function CommandPalette({
           <p className="px-5 py-8 text-center text-sm text-muted">{copy.paletteEmpty}</p>
         ) : (
           <ul className="max-h-[48vh] overflow-y-auto p-1.5">
-            {results.map((item, index) => (
-              <li key={item.id}>
+            {results.map(({ item, variant }, index) => (
+              <li key={`${item.id}-${variant ?? ""}`}>
                 <button
                   type="button"
                   onMouseEnter={() => setActive(index)}
-                  onClick={() => onPick(item.id)}
+                  onClick={() => onPick(item.id, variant)}
                   className={cn(
                     "r-md flex w-full items-center gap-2.5 px-2.5 py-2 text-start transition-colors",
                     index === active && "bg-primary-soft",
@@ -2020,7 +2052,15 @@ function CommandPalette({
                 >
                   <Blocks size={17} className="shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">{item.title[locale]}</span>
+                    <span className="block truncate text-sm font-semibold">
+                      {item.title[locale]}
+                      {variant && (
+                        <span className="font-medium text-primary">
+                          {" · "}
+                          {variantLabel(locale, variant)}
+                        </span>
+                      )}
+                    </span>
                     <span className="block truncate text-[13px] text-muted">
                       {item.description[locale]}
                     </span>

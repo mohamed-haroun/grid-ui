@@ -9,9 +9,10 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ChevronLeft, ChevronRight, LayoutGrid, Menu, Search, X } from "lucide-vue-next";
-import { ToastViewport, useToast, type Lang } from "../index";
+import { ToastViewport, useToast, type Lang, type ToastKind } from "../index";
 import {
   CATEGORIES, KIT_BRANDS, KIT_SHAPES, THEMES, byId, searchComponents,
+  searchVariants, variantOf, type CatalogItem, type VariantDef,
 } from "./catalog";
 import { href, navigate, parseRoute, type Route } from "./router";
 import SidebarNav from "./SidebarNav.vue";
@@ -42,7 +43,7 @@ const route = ref<Route>(parseRoute(window.location.hash));
 const showSidebar = computed(() => route.value.name !== "home");
 const drawerOpen = ref(false);
 const { toasts, push, dismiss } = useToast();
-const notify = (title: string) => push({ kind: "success", title });
+const notify = (title: string, kind: ToastKind = "success") => push({ kind, title });
 
 const pageTitle = computed(() => {
   const base = "GridUI Vue";
@@ -51,7 +52,9 @@ const pageTitle = computed(() => {
     case "catalog": return `${tr("Catalog", "الكتالوج")} · ${base}`;
     case "component": {
       const item = byId(route.value.id);
-      return item ? `${tr(item.en, item.ar)} · ${base}` : `${tr("Not found", "مش موجود")} · ${base}`;
+      if (!item) return `${tr("Not found", "مش موجود")} · ${base}`;
+      const selected = variantOf(item, route.value.variant);
+      return `${tr(item.en, item.ar)} — ${tr(selected.en, selected.ar)} · ${base}`;
     }
     case "themes": return `${tr("Themes", "الثيمات")} · ${base}`;
     case "docs": return `${tr("Documentation", "التوثيق")} · ${base}`;
@@ -77,9 +80,11 @@ const crumbs = computed<Array<{ label: string; to?: string }>>(() => {
       if (!item) return [home, { label: tr("Catalog", "الكتالوج"), to: href.catalog() },
         { label: tr("Not found", "مش موجود") }];
       const cat = CATEGORIES.find((entry) => entry.id === item.category);
+      const selected = variantOf(item, route.value.variant);
       return [home,
         { label: tr(cat?.en ?? "Catalog", cat?.ar ?? "الكتالوج"), to: href.catalog(item.category) },
-        { label: tr(item.en, item.ar) }];
+        { label: tr(item.en, item.ar), to: href.component(item.id) },
+        { label: tr(selected.en, selected.ar) }];
     }
     case "themes": return [home, { label: tr("Themes", "الثيمات") }];
     case "docs": return [home, { label: tr("Documentation", "التوثيق") }];
@@ -144,8 +149,28 @@ const mobileSearchOpen = ref(false);
 const searchIndex = ref(0);
 const searchInput = ref<HTMLInputElement | null>(null);
 const mobileSearchInput = ref<HTMLInputElement | null>(null);
-const searchResults = computed(() =>
-  searchQuery.value.trim() ? searchComponents(searchQuery.value).slice(0, 8) : []);
+interface SearchEntry {
+  key: string;
+  item: CatalogItem;
+  variant?: VariantDef;
+  to: string;
+}
+/** Topbar search covers variants too: variant matches first, then components. */
+const searchResults = computed<SearchEntry[]>(() => {
+  const q = searchQuery.value.trim();
+  if (!q) return [];
+  const variantEntries = searchVariants(q).slice(0, 5).map(({ item, variant }) => ({
+    key: `${item.id}/${variant.id}`, item, variant,
+    to: href.component(item.id, variant.id),
+  }));
+  const componentEntries = searchComponents(q).map((item) => ({
+    key: item.id, item, to: href.component(item.id),
+  }));
+  const seen = new Set<string>();
+  return [...variantEntries, ...componentEntries]
+    .filter((entry) => !seen.has(entry.key) && seen.add(entry.key))
+    .slice(0, 8);
+});
 function onSearchBlur() {
   setTimeout(closeSearch, 150);
 }
@@ -156,16 +181,16 @@ function closeSearch() {
   searchOpen.value = false;
   searchIndex.value = 0;
 }
-function openResult(id: string) {
+function openResult(entry: SearchEntry) {
   searchQuery.value = "";
   closeSearch();
   mobileSearchOpen.value = false;
-  navigate(href.component(id));
+  navigate(entry.to);
 }
 function submitSearch() {
   const picked = searchResults.value[searchIndex.value];
   if (searchOpen.value && picked) {
-    openResult(picked.id);
+    openResult(picked);
   } else if (searchQuery.value.trim()) {
     const q = searchQuery.value.trim();
     searchQuery.value = "";
@@ -316,8 +341,8 @@ const NAV = computed(() => [
               <Search :size="15" aria-hidden="true" style="color: var(--muted); flex: none" />
               <input ref="searchInput" v-model="searchQuery" type="search"
                 class="w-full min-w-0 bg-transparent text-[14px] outline-none"
-                :placeholder="tr('Search… (Ctrl+K)', 'ابحث… (Ctrl+K)')"
-                :aria-label="tr('Search components', 'ابحث في المكوّنات')"
+                :placeholder="tr('Search components or variants… (Ctrl+K)', 'ابحث في المكوّنات أو النسخ… (Ctrl+K)')"
+                :aria-label="tr('Search components or variants', 'ابحث في المكوّنات أو النسخ')"
                 role="combobox" :aria-expanded="searchOpen && searchResults.length > 0"
                 aria-controls="global-search-results"
                 @focus="searchOpen = true" @input="searchOpen = true; searchIndex = 0"
@@ -329,21 +354,22 @@ const NAV = computed(() => [
               <li v-if="searchResults.length === 0" class="px-3 py-2.5 text-sm gui-muted">
                 {{ tr("No component matches.", "لا مكوّن مطابق.") }}
               </li>
-              <li v-for="(item, i) in searchResults" :key="item.id" role="option"
+              <li v-for="(entry, i) in searchResults" :key="entry.key" role="option"
                 :aria-selected="i === searchIndex">
                 <button type="button" class="grid w-full gap-0.5 px-3 py-2 text-start"
                   :style="i === searchIndex ? { background: 'var(--surface-2)', borderRadius: 'var(--radius-md)' } : {}"
-                  @mousedown.prevent="openResult(item.id)" @mouseenter="searchIndex = i">
-                  <span class="text-sm font-bold">{{ tr(item.en, item.ar) }}
-                    <code dir="ltr" class="ms-1.5 text-[11.5px] font-normal gui-muted">{{ item.name }}</code>
+                  @mousedown.prevent="openResult(entry)" @mouseenter="searchIndex = i">
+                  <span class="text-sm font-bold">
+                    {{ tr(entry.item.en, entry.item.ar) }}<template v-if="entry.variant"> — {{ tr(entry.variant.en, entry.variant.ar) }}</template>
+                    <code dir="ltr" class="ms-1.5 text-[11.5px] font-normal gui-muted">{{ entry.variant ? entry.variant.id : entry.item.name }}</code>
                   </span>
-                  <span class="line-clamp-1 text-[12.5px] gui-muted">{{ tr(item.descEn, item.descAr) }}</span>
+                  <span class="line-clamp-1 text-[12.5px] gui-muted">{{ tr(entry.item.descEn, entry.item.descAr) }}</span>
                 </button>
               </li>
             </ul>
           </div>
           <button type="button" class="gui-icon-btn flex-none md:hidden"
-            :aria-label="tr('Search components', 'ابحث في المكوّنات')"
+            :aria-label="tr('Search components or variants', 'ابحث في المكوّنات أو النسخ')"
             :aria-expanded="mobileSearchOpen" @click="toggleMobileSearch">
             <X v-if="mobileSearchOpen" :size="18" aria-hidden="true" />
             <Search v-else :size="18" aria-hidden="true" />
@@ -392,8 +418,8 @@ const NAV = computed(() => [
           <Search :size="16" aria-hidden="true" style="color: var(--muted); flex: none" />
           <input ref="mobileSearchInput" v-model="searchQuery" type="search"
             class="w-full min-w-0 bg-transparent text-[15px] outline-none"
-            :placeholder="tr('Search components…', 'ابحث في المكوّنات…')"
-            :aria-label="tr('Search components', 'ابحث في المكوّنات')"
+            :placeholder="tr('Search components or variants…', 'ابحث في المكوّنات أو النسخ…')"
+            :aria-label="tr('Search components or variants', 'ابحث في المكوّنات أو النسخ')"
             @input="searchOpen = true; searchIndex = 0"
             @keydown="onSearchKey" />
         </label>
@@ -402,12 +428,13 @@ const NAV = computed(() => [
           <li v-if="searchResults.length === 0" class="px-2 py-2 text-sm gui-muted">
             {{ tr("No component matches.", "لا مكوّن مطابق.") }}
           </li>
-          <li v-for="item in searchResults" :key="item.id" role="option" aria-selected="false">
+          <li v-for="entry in searchResults" :key="entry.key" role="option" aria-selected="false">
             <button type="button" class="grid w-full gap-0.5 border px-3 py-2.5 text-start"
               style="border-color: var(--line); border-radius: var(--radius-md); background: var(--surface)"
-              @click="openResult(item.id)">
-              <span class="text-sm font-bold">{{ tr(item.en, item.ar) }}
-                <code dir="ltr" class="ms-1.5 text-[11.5px] font-normal gui-muted">{{ item.name }}</code>
+              @click="openResult(entry)">
+              <span class="text-sm font-bold">
+                {{ tr(entry.item.en, entry.item.ar) }}<template v-if="entry.variant"> — {{ tr(entry.variant.en, entry.variant.ar) }}</template>
+                <code dir="ltr" class="ms-1.5 text-[11.5px] font-normal gui-muted">{{ entry.variant ? entry.variant.id : entry.item.name }}</code>
               </span>
             </button>
           </li>
@@ -418,8 +445,9 @@ const NAV = computed(() => [
     <main id="main" class="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
       <HomePage v-if="route.name === 'home'" :lang="lang" />
       <CatalogPage v-else-if="route.name === 'catalog'" :lang="lang" :cat="route.cat" :q="route.q" />
-      <ComponentPage v-else-if="route.name === 'component'" :key="route.id"
-        :lang="lang" :id="route.id" @notify="notify" />
+      <ComponentPage v-else-if="route.name === 'component'"
+        :key="`${route.id}/${route.variant ?? ''}`"
+        :lang="lang" :id="route.id" :variant="route.variant" @notify="notify" />
       <ThemesPage v-else-if="route.name === 'themes'" :lang="lang" :theme="theme"
         :kit-brand="kitBrand" :kit-shape="kitShape"
         @update:theme="theme = $event" @update:kit-brand="kitBrand = $event"

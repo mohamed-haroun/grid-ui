@@ -37,11 +37,16 @@ export interface LocalizedText {
   en: string;
 }
 
-/** Passed to each item's `render` so previews can react to shell state. */
+/** Passed to each item's `render` so previews can react to shell state.
+ *  `variant` is the selected variant name (see `CatalogItem.variants`);
+ *  it is undefined in catalog cards, where the item renders its first
+ *  variant, and set on the item's own page / from a sidenav variant
+ *  link, where the preview must actually change with it. */
 export interface CatalogRenderContext {
   locale: Locale;
   dir: "rtl" | "ltr";
   theme: ThemeName;
+  variant?: string;
 }
 
 export interface CatalogCategory {
@@ -133,9 +138,25 @@ export interface CatalogItem {
 export interface Catalog {
   categories: CatalogCategory[];
   items: CatalogItem[];
-  /** Honest block counts for the hero stat. Catalog *cards* combine some
-   *  extras, so cards != blocks: core blocks + extra components + pages. */
+  /** Honest block counts for the hero stat: registry block files +
+   *  extra components + complete pages. Catalog items are ungrouped
+   *  (one page per element), so items != registry files. */
   counts?: { core: number; extras: number; pages: number };
+}
+
+/** Normalised variant list for an item — the single source the docs
+ *  tabs, the sidenav variant links and search all read. Every catalog
+ *  item declares at least two real variants. */
+export function itemVariants(item: CatalogItem): CatalogVariantDoc[] {
+  const explicit = item.variants ?? item.docs?.variants ?? [];
+  return explicit.map((v) => (typeof v === "string" ? { name: v } : v));
+}
+
+/** Searchable text for an item's variants (ids + both labels). */
+export function variantSearchText(item: CatalogItem): string {
+  return itemVariants(item)
+    .map((v) => [v.name, v.label?.ar ?? variantLabel("ar", v.name), v.label?.en ?? variantLabel("en", v.name)].join(" "))
+    .join(" ");
 }
 
 /**
@@ -169,6 +190,123 @@ export const VARIANT_LABELS: Record<string, LocalizedText> = {
   card: { ar: "بطاقة", en: "Card" },
   table: { ar: "جدول", en: "Table" },
   stat: { ar: "مؤشر", en: "Stat" },
+  primary: { ar: "أساسي", en: "Primary" },
+  soft: { ar: "ناعم", en: "Soft" },
+  ghost: { ar: "شفاف", en: "Ghost" },
+  danger: { ar: "خطر", en: "Danger" },
+  loading: { ar: "تحميل", en: "Loading" },
+  ready: { ar: "جاهز", en: "Ready" },
+  empty: { ar: "فراغ", en: "Empty" },
+  notifications: { ar: "إشعارات", en: "Notifications" },
+  settings: { ar: "إعدادات", en: "Settings" },
+  delete: { ar: "حذف", en: "Delete" },
+  default: { ar: "افتراضي", en: "Default" },
+  warning: { ar: "تحذير", en: "Warning" },
+  info: { ar: "معلومة", en: "Info" },
+  outline: { ar: "إطار فقط", en: "Outline" },
+  small: { ar: "صغير", en: "Small" },
+  medium: { ar: "متوسط", en: "Medium" },
+  large: { ar: "كبير", en: "Large" },
+  pressed: { ar: "مضغوط", en: "Pressed" },
+  multiple: { ar: "اختيارات متعددة", en: "Multiple" },
+  required: { ar: "مطلوب", en: "Required" },
+  optional: { ar: "اختياري", en: "Optional" },
+  email: { ar: "بريد إلكتروني", en: "Email" },
+  password: { ar: "كلمة سر", en: "Password" },
+  branches: { ar: "فروع", en: "Branches" },
+  statuses: { ar: "حالات طلب", en: "Order statuses" },
+  short: { ar: "قصير", en: "Short" },
+  long: { ar: "طويل", en: "Long" },
+  checked: { ar: "مُعلَّم", en: "Checked" },
+  unchecked: { ar: "غير مُعلَّم", en: "Unchecked" },
+  indeterminate: { ar: "جزئي", en: "Indeterminate" },
+  on: { ar: "مفعّل", en: "On" },
+  off: { ar: "مقفول", en: "Off" },
+  disabled: { ar: "معطّل", en: "Disabled" },
+  vertical: { ar: "عمودي", en: "Vertical" },
+  range: { ar: "نطاق", en: "Range" },
+  "6-digits": { ar: "٦ خانات", en: "6 digits" },
+  "4-digits": { ar: "٤ خانات", en: "4 digits" },
+  confirm: { ar: "تأكيد حذف", en: "Delete confirm" },
+  form: { ar: "نموذج", en: "Form" },
+  end: { ar: "من النهاية", en: "From the end" },
+  start: { ar: "من البداية", en: "From the start" },
+  actions: { ar: "إجراءات", en: "Actions" },
+  checkbox: { ar: "خيارات بمربعات", en: "Checkbox items" },
+  filter: { ar: "فلتر", en: "Filter" },
+  top: { ar: "فوق", en: "Top" },
+  bottom: { ar: "تحت", en: "Bottom" },
+  partial: { ar: "جارٍ", en: "In progress" },
+  complete: { ar: "اكتمل", en: "Complete" },
+  starting: { ar: "في البداية", en: "Just started" },
+  simple: { ar: "بسيط", en: "Simple" },
+  deep: { ar: "مستويات كثيرة", en: "Deep trail" },
+  "few-pages": { ar: "صفحات قليلة", en: "Few pages" },
+  "many-pages": { ar: "صفحات كثيرة", en: "Many pages" },
+  open: { ar: "مفتوح", en: "Open" },
+  closed: { ar: "مقفول", en: "Closed" },
+  "with-footer": { ar: "بإجمالي سفلي", en: "With footer total" },
+  wide: { ar: "عريض 16/9", en: "Wide 16/9" },
+  square: { ar: "مربع 1/1", en: "Square 1/1" },
+  classic: { ar: "كلاسيك 4/3", en: "Classic 4/3" },
+  offers: { ar: "عروض", en: "Offers" },
+  products: { ar: "منتجات", en: "Products" },
+  "with-label": { ar: "بعنوان", en: "With a label" },
+  composed: { ar: "مركّبة", en: "Composed" },
+  floating: { ar: "عائم", en: "Floating" },
+  saved: { ar: "محفوظة", en: "Saved" },
+  "unsaved-changes": { ar: "تعديلات غير محفوظة", en: "Unsaved changes" },
+  "paid-order": { ar: "طلب مدفوع", en: "Paid order" },
+  "pending-order": { ar: "طلب بانتظار الدفع", en: "Pending order" },
+  "overdue-order": { ar: "طلب متأخر", en: "Overdue order" },
+  "create-new": { ar: "إنشاء جديد", en: "Create new" },
+  presets: { ar: "فترات جاهزة", en: "Presets" },
+  "selected-range": { ar: "نطاق مختار", en: "Selected range" },
+  "multi-currency": { ar: "عملات متعددة", en: "Multi-currency" },
+  "fixed-currency": { ar: "عملة ثابتة", en: "Fixed currency" },
+  "quick-amounts": { ar: "مبالغ سريعة", en: "Quick amounts" },
+  "valid-whatsapp": { ar: "رقم صحيح وواتساب", en: "Valid + WhatsApp" },
+  invalid: { ar: "رقم غير صحيح", en: "Invalid number" },
+  pending: { ar: "بانتظار القرار", en: "Pending decision" },
+  decided: { ar: "تم القرار", en: "Decided" },
+  lock: { ar: "مقفل", en: "Locked" },
+  hide: { ar: "مخفي", en: "Hidden" },
+  message: { ar: "رسالة", en: "Message" },
+  matrix: { ar: "مصفوفة الصلاحيات", en: "Permission matrix" },
+  "csv-upload": { ar: "رفع ملف CSV", en: "CSV upload" },
+  "column-mapping": { ar: "ربط الأعمدة", en: "Column mapping" },
+  starter: { ar: "خطة البداية", en: "Starter plan" },
+  growth: { ar: "خطة النمو", en: "Growth plan" },
+  scale: { ar: "خطة التوسّع", en: "Scale plan" },
+  composer: { ar: "مع كتابة ملحوظة", en: "With note composer" },
+  dot: { ar: "نقطة", en: "Dot" },
+  solid: { ar: "مصمت", en: "Solid" },
+  select: { ar: "قابل للتغيير", en: "Changeable" },
+  "with-events": { ar: "بأحداث", en: "With events" },
+  "no-events": { ar: "من غير أحداث", en: "No events" },
+  pills: { ar: "حبوب", en: "Pills" },
+  underline: { ar: "خط سفلي", en: "Underline" },
+  boxed: { ar: "مؤطرة", en: "Boxed" },
+  "single-open": { ar: "واحد مفتوح", en: "Single open" },
+  "multi-open": { ar: "أكتر من واحد مفتوح", en: "Multi open" },
+  busy: { ar: "لوحة مليانة", en: "Busy board" },
+  "empty-board": { ar: "لوحة فارغة", en: "Empty board" },
+  "quick-replies": { ar: "ردود سريعة", en: "Quick replies" },
+  typing: { ar: "بيكتب الآن", en: "Typing now" },
+  basic: { ar: "أساسية", en: "Basic" },
+  grouped: { ar: "مجموعات", en: "Grouped" },
+  "three-plans": { ar: "ثلاث خطط", en: "Three plans" },
+  "two-plans": { ar: "خطتان", en: "Two plans" },
+  overflow: { ar: "مع عدد الزيادة", en: "With overflow count" },
+  "all-shown": { ar: "الكل ظاهر", en: "All shown" },
+  "with-data": { ar: "ببيانات", en: "With data" },
+  "empty-data": { ar: "من غير بيانات", en: "Empty data" },
+  "with-discount": { ar: "بخصم وضريبة", en: "Discount + VAT" },
+  "no-discount": { ar: "من غير خصم", en: "No discount" },
+  "default-profile": { ar: "ملف افتراضي", en: "Default profile" },
+  "custom-profile": { ar: "ملف مخصص", en: "Custom profile" },
+  "default-brand": { ar: "علامة افتراضية", en: "Default brand" },
+  "custom-brand": { ar: "علامة مخصصة", en: "Custom brand" },
 };
 
 export function variantLabel(locale: Locale, id: string): string {

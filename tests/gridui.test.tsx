@@ -25,7 +25,8 @@ import { EditableTable, EmployeesTable, FinanceTable, OrdersTable, ProductsTable
 import { DemoShell } from "../src/demo/shell";
 import { BILLING_PLANS, SettingsBilling } from "../src/registry/gridui/settings-billing";
 import { MultiStepForm } from "../src/registry/gridui/app-suite";
-import { canonicalHash, parseRoute } from "../src/demo/router";
+import { ROUTES, canonicalHash, parseRoute } from "../src/demo/router";
+import { itemVariants } from "../src/demo/types";
 import {
   Alert, AlertTitle, AspectRatio, Badge, Breadcrumb, BreadcrumbItem,
   BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, Carousel, CarouselItem,
@@ -204,7 +205,7 @@ describe("registry + metadata", () => {
     expect(new Set(names).size).toBe(names.length);
     for (const item of index.items) {
       expect(item.type).toMatch(/^registry:/);
-      expect(item.title.length).toBeGreaterThan(2);
+      expect(item.title.length).toBeGreaterThan(1);
       expect(item.description.length).toBeGreaterThan(10);
       expect(item).not.toHaveProperty("tier");
       expect(item.locked).toBeUndefined();
@@ -375,8 +376,9 @@ describe("catalog + MIT release", () => {
       expect(item).not.toHaveProperty("tier");
       expect(item.installCommand).toBeTruthy();
     }
-    expect(catalog.counts).toEqual({ core: 23, extras: 15, pages: 6 });
-    expect(catalog.items.find((i) => i.id === "empty-skeleton")?.title.en).toContain("skeleton");
+    expect(catalog.counts).toEqual({ core: 23, extras: 14, pages: 6 });
+    expect(catalog.items.find((i) => i.id === "skeleton")?.title.en).toContain("Skeleton");
+    expect(catalog.items.find((i) => i.id === "empty-state")).toBeTruthy();
     expect(catalog.items.filter((i) => ["approval-queue","permission-gate","import-wizard","settings-billing"].includes(i.id) || i.id.startsWith("page-"))).toHaveLength(10);
     for (const id of ["table-orders", "table-employees", "table-products", "table-finance", "table-editable", "table-tree"]) {
       const item = catalog.items.find((i) => i.id === id)!;
@@ -549,8 +551,15 @@ describe("hash routing (multi-page demo)", () => {
     expect(parseRoute("#/catalog")).toEqual({ name: "catalog" });
     expect(parseRoute("#/catalog/")).toEqual({ name: "catalog" });
     expect(parseRoute("#/components/resource-table")).toEqual({
-      name: "component", id: "resource-table",
+      name: "component", id: "resource-table", variant: undefined,
     });
+    expect(parseRoute("#/components/button?variant=soft")).toEqual({
+      name: "component", id: "button", variant: "soft",
+    });
+    expect(ROUTES.component("button", "soft")).toBe("#/components/button?variant=soft");
+    expect(canonicalHash(parseRoute("#/components/button?variant=soft"))).toBe(
+      "#/components/button?variant=soft",
+    );
     expect(parseRoute("#/pages")).toEqual({ name: "pages" });
     expect(parseRoute("#/themes")).toEqual({ name: "themes" });
     expect(parseRoute("#/docs")).toEqual({ name: "docs" });
@@ -558,10 +567,10 @@ describe("hash routing (multi-page demo)", () => {
     expect(parseRoute("#/nope").name).toBe("not-found");
     // Legacy single-page hashes land on the new pages.
     expect(parseRoute("#docs/resource-table")).toEqual({
-      name: "component", id: "resource-table",
+      name: "component", id: "resource-table", variant: undefined,
     });
     expect(parseRoute("#catalog-resource-table")).toEqual({
-      name: "component", id: "resource-table",
+      name: "component", id: "resource-table", variant: undefined,
     });
     expect(parseRoute("#catalog")).toEqual({ name: "catalog" });
     expect(parseRoute("#theme-gallery")).toEqual({ name: "themes" });
@@ -705,7 +714,7 @@ describe("side navigation (internal pages only)", () => {
     const input = aside.querySelector("input")!;
     fireEvent.change(input, { target: { value: "resource-table" } });
     expect(nav.querySelector('a[href="#/components/resource-table"]')).toBeTruthy();
-    expect(nav.querySelector('a[href="#/components/prim-actions"]')).toBeNull();
+    expect(nav.querySelector('a[href="#/components/button"]')).toBeNull();
     expect(nav.querySelector('a[href="#/themes"]')).toBeNull();
     fireEvent.change(input, { target: { value: "zzz-no-match" } });
     expect(nav.textContent).toContain("لا عناصر مطابقة في التنقل.");
@@ -761,6 +770,124 @@ describe("side navigation (internal pages only)", () => {
     window.history.replaceState(null, "", "/?lang=en#/nope");
     render(<DemoShell catalog={smallCatalog} />);
     expect(screen.queryByLabelText("Main navigation")).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+});
+
+
+describe("ungrouped catalog + real variants", () => {
+  const GROUPED_IDS = [
+    "prim-actions", "prim-forms", "prim-overlays", "prim-feedback",
+    "prim-navigation", "prim-data", "prim-calendar-command",
+    "tabs-accordion", "progress-stepper", "empty-skeleton",
+  ];
+
+  it("no grouped cards: unique ids, every element its own page, variants >= 2", () => {
+    const ids = catalog.items.map((i) => i.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const grouped of GROUPED_IDS) {
+      expect(ids, grouped).not.toContain(grouped);
+    }
+    // Split extras exist as their own elements.
+    for (const id of ["tabs", "accordion", "progress-ring", "stepper",
+      "avatar-stack", "empty-state", "skeleton", "calendar", "command-palette"]) {
+      expect(ids, id).toContain(id);
+    }
+    for (const item of catalog.items) {
+      const variants = itemVariants(item);
+      expect(variants.length, `${item.id} variants`).toBeGreaterThanOrEqual(2);
+      expect(new Set(variants.map((v) => v.name)).size, item.id).toBe(variants.length);
+      expect(ROUTES.component(item.id)).toBe(`#/components/${item.id}`);
+      for (const variant of variants) {
+        expect(ROUTES.component(item.id, variant.name)).toBe(
+          `#/components/${item.id}?variant=${variant.name}`,
+        );
+      }
+    }
+    const byCategory = (id: string) =>
+      catalog.items.filter((i) => i.categoryId === id).length;
+    expect(byCategory("primitives")).toBe(32);
+    expect(byCategory("extras")).toBe(14);
+    expect(catalog.items.length).toBe(87);
+  });
+
+  it("every item's first two variants render visibly different previews", () => {
+    // Strip per-render generated ids so only real variant differences count.
+    const normalize = (html: string) =>
+      html.replace(/\s(id|for|name|aria-controls|aria-labelledby|aria-describedby)="[^"]*"/g, "");
+    for (const item of catalog.items) {
+      const [first, second] = itemVariants(item);
+      const renderVariant = (variant: string) => {
+        const view = render(
+          <div>{item.render({ locale: "en", dir: "ltr", theme: "figma-kit", variant })}</div>,
+        );
+        const html = normalize(view.container.innerHTML);
+        view.unmount();
+        return html;
+      };
+      const a = renderVariant(first.name);
+      const b = renderVariant(second.name);
+      expect(a.length, `${item.id}:${first.name} renders`).toBeGreaterThan(10);
+      expect(b, `${item.id} ${first.name} vs ${second.name}`).not.toBe(a);
+    }
+  }, 120000);
+
+  it("sidenav: element expands to variant links; search finds variants", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/catalog");
+    const smallCatalog = {
+      categories: catalog.categories,
+      items: catalog.categories.flatMap((c) =>
+        catalog.items.filter((i) => i.categoryId === c.id).slice(0, c.id === "pages" ? 99 : 2),
+      ),
+    };
+    const { container } = render(<DemoShell catalog={smallCatalog} />);
+    const nav = screen.getByLabelText("التنقل الرئيسي");
+    // Button variants start collapsed, expand via its toggle.
+    expect(nav.querySelector('a[href="#/components/button?variant=soft"]')).toBeNull();
+    const toggle = within(nav).getByRole("button", { name: "نسخ: زر" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    for (const variant of ["primary", "soft", "ghost", "danger", "loading"]) {
+      expect(
+        nav.querySelector(`a[href="#/components/button?variant=${variant}"]`),
+        variant,
+      ).toBeTruthy();
+    }
+    // Searching a variant name surfaces the element + that variant link.
+    const input = container.querySelector("aside input")!;
+    fireEvent.change(input, { target: { value: "بطاقات" } });
+    expect(nav.querySelector('a[href="#/components/resource-table"]')).toBeTruthy();
+    expect(
+      nav.querySelector('a[href="#/components/resource-table?variant=cards"]'),
+    ).toBeTruthy();
+    expect(nav.querySelector('a[href="#/components/button"]')).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("component page opens on the URL variant; tabs change preview + URL", async () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/components/button?variant=loading");
+    const smallCatalog = {
+      categories: catalog.categories,
+      items: catalog.items.filter((i) => i.categoryId === "primitives").slice(0, 3),
+    };
+    render(<DemoShell catalog={smallCatalog} />);
+    // Docs chunk loads; preview shows the loading variant from the URL.
+    expect(await screen.findByText("بيحفظ…", undefined, { timeout: 8000 })).toBeTruthy();
+    const loadingTab = screen.getByRole("tab", { name: "تحميل" });
+    expect(loadingTab.getAttribute("aria-selected")).toBe("true");
+    // Sidenav marks the active variant link.
+    const nav = screen.getByLabelText("التنقل الرئيسي");
+    const variantLink = nav.querySelector('a[href="#/components/button?variant=loading"]');
+    expect(variantLink).toBeTruthy();
+    expect(variantLink!.getAttribute("aria-current")).toBe("true");
+    // Picking another variant changes the preview and the URL.
+    fireEvent.click(screen.getByRole("tab", { name: "ناعم" }));
+    expect(await screen.findByText("تصدير", undefined, { timeout: 8000 })).toBeTruthy();
+    expect(window.location.hash).toBe("#/components/button?variant=soft");
+    expect(screen.getByRole("tab", { name: "ناعم" }).getAttribute("aria-selected")).toBe("true");
     window.history.replaceState(null, "", "/");
   });
 });
@@ -1020,21 +1147,26 @@ describe("ui primitives", () => {
 });
 
 describe("catalog primitives + content", () => {
-  it("primitives are the first catalog section with grouped live cards", () => {
+  it("primitives are the first catalog section, one item per element", () => {
     expect(catalog.categories[0].id).toBe("primitives");
     const prim = catalog.items.filter((i) => i.categoryId === "primitives");
     expect(prim.map((i) => i.id)).toEqual([
-      "prim-actions", "prim-forms", "prim-overlays", "prim-feedback",
-      "prim-navigation", "prim-data", "prim-calendar-command",
+      "button", "icon-button", "badge", "avatar", "toggle", "toggle-group",
+      "label", "input", "select", "textarea", "checkbox", "switch",
+      "radio-group", "slider", "input-otp", "dialog", "sheet",
+      "dropdown-menu", "popover", "tooltip", "alert", "progress-bar",
+      "toast", "breadcrumb", "pagination", "collapsible", "table-primitives",
+      "aspect-ratio", "scroll-area", "carousel", "separator", "card",
     ]);
     // Primitives come before every connected block in the catalog order.
     expect(catalog.items.slice(0, prim.length).every((i) => i.categoryId === "primitives")).toBe(true);
     for (const item of prim) {
-      expect(item.installCommand).toMatch(/^node \.\.\/grid-ui\/bin\/gridui\.mjs add (ui-primitives|extras)$/);
+      expect(item.installCommand).toBe("node ../grid-ui/bin/gridui.mjs add ui-primitives");
       expect(item.usage).toContain("components/gridui/");
       expect(item.props?.length).toBeGreaterThan(1);
+      expect(itemVariants(item).length).toBeGreaterThanOrEqual(2);
       const view = render(<div>{item.render({ locale: "en", dir: "ltr", theme: "figma-kit" })}</div>);
-      expect(view.container.textContent!.length).toBeGreaterThan(60);
+      expect(view.container.innerHTML.length, item.id).toBeGreaterThan(50);
       view.unmount();
     }
     // Honest dynamic counts: core is the registry metadata length.

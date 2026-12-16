@@ -45,16 +45,32 @@ const SAMPLE_CSV = [
 export interface ImportResult { imported: number; skipped: number }
 export interface ImportWizardProps extends GuiCommonProps {
   onImport?: (rows: Array<Record<string, string>>) => void | Promise<void>;
+  /** Start on the column-mapping step with the built-in sample CSV
+   *  already loaded (8 rows, 2 broken) — for demos and onboarding. */
+  initialSample?: boolean;
 }
 
 type Step = 0 | 1 | 2 | 3;
 
-export function ImportWizard({ onImport, locale, lang = locale ?? "ar", dir, className }: ImportWizardProps) {
-  const [step, setStep] = useState<Step>(0);
-  const [fileName, setFileName] = useState<string | null>(null);
-  const [headers, setHeaders] = useState<string[]>([]);
-  const [rows, setRows] = useState<string[][]>([]);
-  const [mapping, setMapping] = useState<Record<string, ImportFieldKey | "">>({});
+const autoMapHeaders = (hdrs: string[]) => {
+  const map: Record<string, ImportFieldKey | ""> = {};
+  hdrs.forEach((h) => {
+    const norm = h.trim().toLowerCase();
+    const field = IMPORT_FIELDS.find((f) => f.aliases.some((a) => norm.includes(a.toLowerCase())));
+    map[h] = field?.key ?? "";
+  });
+  return map;
+};
+
+export function ImportWizard({ onImport, initialSample = false, locale, lang = locale ?? "ar", dir, className }: ImportWizardProps) {
+  const sample = initialSample ? parseCsv(SAMPLE_CSV) : null;
+  const [step, setStep] = useState<Step>(sample ? 1 : 0);
+  const [fileName, setFileName] = useState<string | null>(sample ? "طلبات-تجريبية.csv" : null);
+  const [headers, setHeaders] = useState<string[]>(sample ? sample[0] : []);
+  const [rows, setRows] = useState<string[][]>(sample ? sample.slice(1) : []);
+  const [mapping, setMapping] = useState<Record<string, ImportFieldKey | "">>(
+    sample ? autoMapHeaders(sample[0]) : {},
+  );
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<ImportResult | null>(null);
@@ -62,15 +78,7 @@ export function ImportWizard({ onImport, locale, lang = locale ?? "ar", dir, cla
   const fileRef = useRef<HTMLInputElement>(null);
   const { toasts, push, dismiss } = useToasts();
 
-  const autoMap = (hdrs: string[]) => {
-    const map: Record<string, ImportFieldKey | ""> = {};
-    hdrs.forEach((h) => {
-      const norm = h.trim().toLowerCase();
-      const field = IMPORT_FIELDS.find((f) => f.aliases.some((a) => norm.includes(a.toLowerCase())));
-      map[h] = field?.key ?? "";
-    });
-    return map;
-  };
+  const autoMap = autoMapHeaders;
 
   const ingest = (text: string, name: string) => {
     const parsed = parseCsv(text);

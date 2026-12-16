@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { ArrowLeft, ArrowRight, Banknote, Palette, PackageCheck, ShoppingBag, Users } from "lucide-vue-next";
 import { GuiButton, StatCard, type Lang } from "../../index";
-import { COMPONENTS, byCategory, byId } from "../catalog";
+import { COMPONENTS, TOTAL_VARIANTS, byCategory, byId } from "../catalog";
 import { href } from "../router";
 import ComponentCard from "../ComponentCard.vue";
 
@@ -13,6 +13,7 @@ const featured = computed(() =>
     .map((id) => byId(id)!).filter(Boolean));
 const counts = computed(() => ({
   total: COMPONENTS.length,
+  variants: TOTAL_VARIANTS,
   primitives: byCategory("primitives").length,
   core: byCategory("core").length,
   extras: byCategory("extras").length,
@@ -29,8 +30,8 @@ const counts = computed(() => ({
               "كل اللي هتدور عليه في shadcn — وفوقه بلوكات مترابطة جاهزة، والعربي RTL من الأساس.") }}
       </h2>
       <p class="max-w-3xl text-[16px] leading-relaxed gui-muted">
-        {{ tr(`${counts.total} component pages: ${counts.primitives} primitives (badge to carousel to OTP), ${counts.core} connected block pages and ${counts.extras} extras. Start with a primitive, compose a block, ship a page — Arabic and English, logical CSS, ar-EG formatting and loading / empty / error states throughout. MIT licensed, source included.`,
-              `${counts.total} صفحة مكوّن: ${counts.primitives} أساسيات (من الشارة للكاروسيل لكود التحقق) و${counts.core} صفحة بلوكات مترابطة و${counts.extras} إضافة. ابدأ بأساس، ركّب بلوك، واطلع بصفحة — بالعربي والإنجليزي، وCSS منطقي، وتنسيق ar-EG، وحالات تحميل وفراغ وخطأ في كل حتة. مرخّصة MIT والمصدر معاها.`) }}
+        {{ tr(`${counts.total} component pages, ${counts.variants} variants in all — every component in more than one version, each with its own link: ${counts.primitives} primitives (badge to carousel to OTP), ${counts.core} connected block pages and ${counts.extras} extras. Start with a primitive, compose a block, ship a page — Arabic and English, logical CSS, ar-EG formatting and loading / empty / error states throughout. MIT licensed, source included.`,
+              `${counts.total} صفحة مكوّن و${counts.variants} نسخة — كل مكوّن منه أكثر من نسخة، وكل نسخة لها رابطها: ${counts.primitives} أساسيات (من الشارة للكاروسيل لكود التحقق) و${counts.core} صفحة بلوكات مترابطة و${counts.extras} إضافة. ابدأ بأساس، ركّب بلوك، واطلع بصفحة — بالعربي والإنجليزي، وCSS منطقي، وتنسيق ar-EG، وحالات تحميل وفراغ وخطأ في كل حتة. مرخّصة MIT والمصدر معاها.`) }}
       </p>
       <div class="flex flex-wrap gap-2.5 max-sm:[&>*]:flex-1">
         <a :href="href.catalog()" class="gui-btn gui-btn-primary gui-btn-lg">

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { Search } from "lucide-vue-next";
 import type { Lang } from "../../index";
-import { CATEGORIES, COMPONENTS, byCategory, searchComponents, type CategoryId } from "../catalog";
+import { CATEGORIES, COMPONENTS, TOTAL_VARIANTS, byCategory, searchComponents, type CategoryId } from "../catalog";
 import { href } from "../router";
 import ComponentCard from "../ComponentCard.vue";
 
@@ -38,8 +38,8 @@ const grouped = computed(() =>
         {{ tr("Component catalog", "كتالوج المكوّنات") }}
       </h2>
       <p class="max-w-3xl text-[15px] leading-relaxed gui-muted">
-        {{ tr(`${COMPONENTS.length} components, each with its own page and live preview. Search in Arabic or English.`,
-              `${COMPONENTS.length} مكوّن، كل واحد له صفحة ومعاينة حية. ابحث بالعربي أو الإنجليزي.`) }}
+        {{ tr(`${COMPONENTS.length} components and ${TOTAL_VARIANTS} variants — every component in more than one version, each variant with its own link and live preview. Search components or variants, in Arabic or English.`,
+              `${COMPONENTS.length} مكوّن و${TOTAL_VARIANTS} نسخة — كل مكوّن منه أكثر من نسخة، وكل نسخة لها رابطها ومعاينتها الحية. ابحث بالمكوّن أو النسخة، بالعربي أو الإنجليزي.`) }}
       </p>
     </header>
 
@@ -47,8 +47,8 @@ const grouped = computed(() =>
       style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
       <Search :size="17" aria-hidden="true" style="color: var(--muted); flex: none" />
       <input v-model="query" type="search" class="w-full min-w-0 bg-transparent text-base outline-none"
-        :placeholder="tr('Search: table, جدول, موبايل, kanban…', 'ابحث: جدول، موبايل، table، kanban…')"
-        :aria-label="tr('Search components', 'ابحث في المكوّنات')" />
+        :placeholder="tr('Search: table, cards, جدول، بطاقات، kanban…', 'ابحث: جدول، بطاقات، موبايل، table، kanban…')"
+        :aria-label="tr('Search components or variants', 'ابحث في المكوّنات أو النسخ')" />
       <button v-if="query" type="button" class="flex-none text-sm font-semibold"
         style="color: var(--primary)" @click="query = ''">
         {{ tr("Clear", "مسح") }}

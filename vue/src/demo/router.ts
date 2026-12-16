@@ -3,7 +3,8 @@
  * is linkable and shareable:
  *   #/                  home
  *   #/catalog           catalog (?cat=primitives|core|extras&q=…)
- *   #/components/<id>   one page per component
+ *   #/components/<id>            one page per component (first variant)
+ *   #/components/<id>/<variant>  same page opened on that variant
  *   #/themes  #/docs  #/license
  * Legacy section hashes (#primitives, #data, …) land on the catalog.
  */
@@ -12,7 +13,7 @@ import type { CategoryId } from "./catalog";
 export type Route =
   | { name: "home" }
   | { name: "catalog"; cat: CategoryId | "all"; q: string }
-  | { name: "component"; id: string }
+  | { name: "component"; id: string; variant?: string }
   | { name: "themes" }
   | { name: "docs" }
   | { name: "license" }
@@ -58,6 +59,9 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 2 && parts[0] === "components") {
     return { name: "component", id: parts[1] };
   }
+  if (parts.length === 3 && parts[0] === "components") {
+    return { name: "component", id: parts[1], variant: parts[2] };
+  }
   return { name: "not-found", path: `#${raw}` };
 }
 
@@ -70,7 +74,8 @@ export const href = {
     const qs = params.toString();
     return qs ? `#/catalog?${qs}` : "#/catalog";
   },
-  component: (id: string) => `#/components/${id}`,
+  component: (id: string, variant?: string) =>
+    variant ? `#/components/${id}/${variant}` : `#/components/${id}`,
   themes: "#/themes",
   docs: "#/docs",
   license: "#/license",

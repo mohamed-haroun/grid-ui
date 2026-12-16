@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import App from "../src/demo/App.vue";
-import { COMPONENTS, byCategory, searchComponents } from "../src/demo/catalog";
+import { COMPONENTS, TOTAL_VARIANTS, byCategory, searchComponents } from "../src/demo/catalog";
 import { href, parseRoute } from "../src/demo/router";
 
 window.scrollTo = vi.fn() as typeof window.scrollTo;
@@ -28,6 +28,10 @@ describe("hash router", () => {
       .toEqual({ name: "catalog", cat: "core", q: "جدول" });
     expect(parseRoute("#/components/resource-table"))
       .toEqual({ name: "component", id: "resource-table" });
+    expect(parseRoute("#/components/resource-table/cards"))
+      .toEqual({ name: "component", id: "resource-table", variant: "cards" });
+    expect(href.component("resource-table", "cards"))
+      .toBe("#/components/resource-table/cards");
     expect(parseRoute("#/themes")).toEqual({ name: "themes" });
     expect(parseRoute("#/docs")).toEqual({ name: "docs" });
     expect(parseRoute("#/license")).toEqual({ name: "license" });
@@ -85,11 +89,15 @@ describe("demo pages render + navigate", () => {
 
   it("catalog lists every component and filters by search", async () => {
     const wrapper = await mountAt("#/catalog");
-    expect(wrapper.findAll('main a[href^="#/components/"]')).toHaveLength(COMPONENTS.length);
+    expect(wrapper.findAll("main [data-component-card]")).toHaveLength(COMPONENTS.length);
+    expect(wrapper.findAll("main [data-variant-link]")).toHaveLength(TOTAL_VARIANTS);
     const input = wrapper.find('main input[type="search"]');
     await input.setValue("كانبان");
-    expect(wrapper.findAll('main a[href^="#/components/"]')).toHaveLength(1);
-    expect(wrapper.find('a[href="#/components/kanban"]').exists()).toBe(true);
+    expect(wrapper.findAll("main [data-component-card]")).toHaveLength(1);
+    expect(wrapper.find('main a[href="#/components/kanban"]').exists()).toBe(true);
+    expect(wrapper.find('main a[href="#/components/kanban/tasks"]').exists()).toBe(true);
+    await input.setValue("بطاقات");
+    expect(wrapper.find('main a[href="#/components/resource-table/cards"]').exists()).toBe(true);
     await input.setValue("zzz-no-match");
     expect(wrapper.text()).toContain("لا مكوّن مطابق");
     wrapper.unmount();

@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import App from "../src/demo/App.vue";
-import { COMPONENTS, byCategory } from "../src/demo/catalog";
+import { COMPONENTS, TOTAL_VARIANTS, byCategory } from "../src/demo/catalog";
 
 window.scrollTo = vi.fn() as typeof window.scrollTo;
 
@@ -42,9 +42,12 @@ describe("side navigation placement", () => {
       for (const to of ["#/", "#/docs", "#/themes", "#/license"]) {
         expect(sidebar.find(`a[href="${to}"]`).exists(), `${hash} ${to}`).toBe(true);
       }
-      // every component is linked, grouped with live counts
+      // every component is linked, grouped with live counts, and every
+      // variant has its own sub-link under its component
       expect(sidebar.findAll('a[href^="#/components/"]'), hash)
-        .toHaveLength(COMPONENTS.length);
+        .toHaveLength(COMPONENTS.length + TOTAL_VARIANTS);
+      expect(sidebar.findAll("[data-variant-link]"), hash)
+        .toHaveLength(TOTAL_VARIANTS);
       const text = sidebar.text();
       expect(text).toContain(String(byCategory("primitives").length));
       expect(text).toContain(String(byCategory("core").length));
@@ -73,8 +76,15 @@ describe("sidebar groups, active state and filter", () => {
     const wrapper = await mountAt("#/components/money-field");
     const sidebar = wrapper.find("aside.gui-sidebar");
     const active = sidebar.find('a[href="#/components/money-field"]');
-    expect(active.attributes("aria-current")).toBe("page");
+    expect(active.attributes("aria-current")).toBe("true");
     expect(active.attributes("data-active")).toBe("true");
+    // the current variant sub-link carries aria-current="page", and the
+    // item's variant list opened itself
+    const activeVariant = sidebar.find('a[href="#/components/money-field/full"]');
+    expect(activeVariant.attributes("aria-current")).toBe("page");
+    expect(activeVariant.attributes("data-active")).toBe("true");
+    const itemToggle = sidebar.find('button[aria-controls="side-variants-money-field"]');
+    expect(itemToggle.attributes("aria-expanded")).toBe("true");
     const coreToggle = sidebar.find('button[aria-controls="side-group-core"]');
     expect(coreToggle.attributes("aria-expanded")).toBe("true");
     // a group that does not hold the current page stays closed
@@ -101,16 +111,24 @@ describe("sidebar groups, active state and filter", () => {
     const sidebar = wrapper.find("aside.gui-sidebar");
     const input = sidebar.find("#sidebar-search");
     await input.setValue("كانبان");
+    // component match: the component plus all of its variant sub-links
     const links = sidebar.findAll('a[href^="#/components/"]');
-    expect(links).toHaveLength(1);
-    expect(links[0].attributes("href")).toBe("#/components/kanban");
+    expect(links.map((link) => link.attributes("href"))).toEqual([
+      "#/components/kanban", "#/components/kanban/orders", "#/components/kanban/tasks",
+    ]);
     expect(sidebar.text()).toContain("مطابق");
+    // variant-only match: just the matching variant under its component
+    await input.setValue("بطاقات");
+    const variantLinks = sidebar.findAll("[data-variant-link]");
+    expect(variantLinks.map((link) => link.attributes("href")))
+      .toContain("#/components/resource-table/cards");
+    expect(sidebar.find('a[href="#/components/resource-table"]').exists()).toBe(true);
     await input.setValue("zzz-no-match");
     expect(sidebar.findAll('a[href^="#/components/"]')).toHaveLength(0);
     expect(sidebar.text()).toContain("مفيش حاجة مطابقة");
     await input.setValue("");
     expect(sidebar.findAll('a[href^="#/components/"]'))
-      .toHaveLength(COMPONENTS.length);
+      .toHaveLength(COMPONENTS.length + TOTAL_VARIANTS);
     wrapper.unmount();
   });
 
@@ -120,7 +138,8 @@ describe("sidebar groups, active state and filter", () => {
     expect(crumbs.exists()).toBe(true);
     expect(crumbs.text()).toContain("الرئيسية");
     expect(crumbs.text()).toContain("البلوكات الأساسية");
-    expect(crumbs.find('[aria-current="page"]').text()).toContain("حقل الفلوس");
+    expect(crumbs.text()).toContain("حقل الفلوس");
+    expect(crumbs.find('[aria-current="page"]').text()).toContain("كامل بالمبلغ مكتوب");
     wrapper.unmount();
   });
 });

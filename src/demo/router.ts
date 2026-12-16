@@ -2,13 +2,14 @@
  * Hash routing for the GridUI demo — no router dependency, deep links
  * work from any static host:
  *
- *   #/                  home
- *   #/catalog           component catalog
- *   #/components/<id>   one page per component (preview + docs)
- *   #/pages             complete pages
- *   #/themes            theme gallery
- *   #/docs              documentation index + setup
- *   #/license           MIT license
+ *   #/                                  home
+ *   #/catalog                           component catalog
+ *   #/components/<id>                   one page per element
+ *   #/components/<id>?variant=<name>    same page, variant preselected
+ *   #/pages                             complete pages
+ *   #/themes                            theme gallery
+ *   #/docs                              documentation index + setup
+ *   #/license                           MIT license
  *
  * Legacy hashes from the old single-page demo keep working and are
  * canonicalised by the shell: #docs/<id>, #catalog-<id>, #catalog,
@@ -18,7 +19,7 @@
 export type Route =
   | { name: "home" }
   | { name: "catalog" }
-  | { name: "component"; id: string }
+  | { name: "component"; id: string; variant?: string }
   | { name: "pages" }
   | { name: "themes" }
   | { name: "docs" }
@@ -32,7 +33,9 @@ export const ROUTES = {
   themes: "#/themes",
   docs: "#/docs",
   license: "#/license",
-  component: (id: string) => `#/components/${encodeURIComponent(id)}`,
+  component: (id: string, variant?: string) =>
+    `#/components/${encodeURIComponent(id)}` +
+    (variant ? `?variant=${encodeURIComponent(variant)}` : ""),
 } as const;
 
 const SIMPLE: Record<string, Route> = {
@@ -56,18 +59,28 @@ const LEGACY: Record<string, Route> = {
 
 export function parseRoute(hash: string): Route {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+  // Split off the variant query ("#/components/button?variant=soft").
+  const [pathPart, queryPart] = raw.split("?", 2);
+  const variant = queryPart
+    ? (new URLSearchParams(queryPart).get("variant") ?? undefined)
+    : undefined;
   // Normalise a single trailing slash ("#/catalog/" → "#/catalog").
-  const path = raw.length > 1 && raw.endsWith("/") ? raw.slice(0, -1) : raw;
+  const path =
+    pathPart.length > 1 && pathPart.endsWith("/")
+      ? pathPart.slice(0, -1)
+      : pathPart;
 
   const simple = SIMPLE[path];
   if (simple) return simple;
 
   const component = path.match(/^\/components\/(.+)$/);
-  if (component) return { name: "component", id: safeDecode(component[1]) };
+  if (component)
+    return { name: "component", id: safeDecode(component[1]), variant };
 
   // Legacy per-item docs / catalog anchors.
   const legacyItem = path.match(/^(?:docs\/|catalog-)(.+)$/);
-  if (legacyItem) return { name: "component", id: safeDecode(legacyItem[1]) };
+  if (legacyItem)
+    return { name: "component", id: safeDecode(legacyItem[1]), variant };
 
   const legacy = LEGACY[path];
   if (legacy) return legacy;
@@ -99,13 +112,17 @@ export function canonicalHash(route: Route): string | null {
     case "license":
       return ROUTES.license;
     case "component":
-      return ROUTES.component(route.id);
+      return ROUTES.component(route.id, route.variant);
     case "not-found":
       return null;
   }
 }
 
-/** Stable key so effects can react to page changes. */
+/**
+ * Stable key so effects can react to page changes. The variant is
+ * deliberately excluded: switching a variant on the same element page
+ * must not scroll the page back to the top or remount the docs view.
+ */
 export function routeKey(route: Route): string {
   return route.name === "component"
     ? `component:${route.id}`

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   Terminal,
 } from "lucide-react";
 import {
+  itemVariants,
   variantLabel,
   type CatalogCategory,
   CatalogItem,
@@ -56,6 +57,29 @@ const pascal = (id: string) =>
 /** Best-guess exported component name for a catalog id. */
 export function componentNameFor(item: CatalogItem): string {
   const tableNames: Record<string, string> = {
+    "icon-button": "IconButton",
+    "toggle-group": "ToggleGroup",
+    "radio-group": "RadioGroup",
+    "input-otp": "InputOTP",
+    "progress-bar": "ProgressBar",
+    "table-primitives": "Table",
+    "aspect-ratio": "AspectRatio",
+    "scroll-area": "ScrollArea",
+    "dropdown-menu": "DropdownMenu",
+    "stat-card": "StatCard",
+    "command-palette": "CommandPalette",
+    "progress-ring": "ProgressRing",
+    "avatar-stack": "AvatarStack",
+    "empty-state": "EmptyState",
+    "form-register": "RegisterForm",
+    "form-login": "LoginForm",
+    "form-multi-step": "MultiStepForm",
+    "form-upload": "UploadForm",
+    "form-payment": "PaymentForm",
+    "form-settings": "SettingsForm",
+    "dashboard-overview": "DashboardOverview",
+    "reports-overview": "ReportsOverview",
+    "settings-overview": "SettingsOverview",
     "table-orders": "OrdersTable",
     "table-employees": "EmployeesTable",
     "table-products": "ProductsTable",
@@ -70,8 +94,13 @@ export function componentNameFor(item: CatalogItem): string {
 
 /** Where the copied-in source lands (see README: src/components/gridui). */
 function importPathFor(item: CatalogItem): string {
-  if (item.categoryId === "pages") return "@/components/gridui/pages";
+  if (item.categoryId === "pages" && item.id.startsWith("page-"))
+    return "@/components/gridui/pages";
+  if (item.categoryId === "pages" || item.id.startsWith("form-"))
+    return "@/components/gridui/app-suite";
   if (item.categoryId === "extras") return "@/components/gridui/extras";
+  if (item.categoryId === "primitives") return "@/components/gridui/ui-primitives";
+  if (item.id.startsWith("table-")) return "@/components/gridui/table-suite";
   return `@/components/gridui/${item.id}`;
 }
 
@@ -81,22 +110,9 @@ const localePropFor = (item: CatalogItem) =>
     ? "locale"
     : "lang";
 
-const NON_VARIANT_TAGS = new Set(["page"]);
-
-function fallbackVariants(item: CatalogItem): CatalogVariantDoc[] {
-  // Core catalog tags are [name, ...variants]; extras/pages carry
-  // only [id, ...], so whatever remains is a real variant name.
-  return (item.tags ?? [])
-    .filter((tag) => tag !== item.id && !NON_VARIANT_TAGS.has(tag))
-    .map((name) => ({ name }));
-}
 
 function normalizeVariants(item: CatalogItem): CatalogVariantDoc[] {
-  const explicit = item.variants ?? item.docs?.variants;
-  if (explicit && explicit.length > 0) {
-    return explicit.map((v) => (typeof v === "string" ? { name: v } : v));
-  }
-  return fallbackVariants(item);
+  return itemVariants(item);
 }
 
 function fallbackUsage(
@@ -139,8 +155,8 @@ function fallbackProps(
       type: variants.map((v) => `"${v.name}"`).join(" | "),
       default: `"${variants[0].name}"`,
       description: {
-        ar: "شكل العرض — بدّله من قسم أشكال العرض بالأسفل وشاهد مثال الاستخدام يتحدّث.",
-        en: "Presentation variant — switch it below and watch the usage example update.",
+        ar: "شكل العرض — بدّله من التبويبات فوق المعاينة وشاهدها تتغير فورًا.",
+        en: "Presentation variant — switch it from the tabs above the preview and watch it change.",
       },
     });
   }
@@ -160,9 +176,12 @@ export function resolveItemDocs(
     installCommand:
       item.installCommand ??
       `node ../grid-ui/bin/gridui.mjs add ${item.id}`,
-    usage:
-      explicitUsage ??
-      fallbackUsage(item, locale, selectedVariant ?? variants[0]?.name),
+    usage: explicitUsage
+      ? explicitUsage.replaceAll(
+          "{{variant}}",
+          selectedVariant ?? variants[0]?.name ?? "",
+        )
+      : fallbackUsage(item, locale, selectedVariant ?? variants[0]?.name),
     props: explicitProps ?? fallbackProps(item, variants),
     variants,
     generated: !explicitUsage || !explicitProps,
@@ -184,7 +203,7 @@ const t = {
       "أمر واحد ينسخ مصدر المكوّن في مشروعك (src/components/gridui) — الكود بعدها ملكك وتعدّله بحرية.",
     usage: "مثال الاستخدام",
     variants: "أشكال العرض",
-    variantsHint: "اختر شكلًا ليتحدّث مثال الاستخدام فورًا.",
+    variantsHint: "اختر نسخة وستتغير المعاينة الحية ومثال الاستخدام فورًا — والرابط نفسه بيحمل النسخة المختارة.",
     noVariants: "لا أشكال بديلة لهذا العنصر — شكل واحد جاهز كما في المعاينة.",
     props: "الخصائص الأساسية",
     prop: "الخاصية",
@@ -217,7 +236,7 @@ const t = {
       "One command copies the component source into your project (src/components/gridui) — the code is yours to edit.",
     usage: "Usage",
     variants: "Variants",
-    variantsHint: "Pick a variant and the usage example updates instantly.",
+    variantsHint: "Pick a variant and the live preview and usage example update instantly — the URL carries the chosen variant too.",
     noVariants: "No variants for this item — one ready-made form, as previewed.",
     props: "Key props",
     prop: "Prop",
@@ -328,7 +347,11 @@ export interface ItemDocsProps {
   onBack: () => void;
   /** Overrides the default "back to catalog" label (e.g. full pages). */
   backLabel?: string;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, variant?: string) => void;
+  /** Variant preselected by the URL (?variant=…), e.g. a sidenav link. */
+  variant?: string;
+  /** Called when the reader picks a variant tab, to sync the URL. */
+  onVariantChange?: (variant: string) => void;
 }
 
 export default function ItemDocs({
@@ -341,16 +364,32 @@ export default function ItemDocs({
   onBack,
   backLabel,
   onOpen,
+  variant: routeVariant,
+  onVariantChange,
 }: ItemDocsProps) {
   const copy = t[locale];
   const [query, setQuery] = useState("");
-  const [selectedVariant, setSelectedVariant] = useState<string | undefined>(undefined);
+  const [selectedVariant, setSelectedVariant] = useState<string | undefined>(
+    routeVariant,
+  );
+  // A sidenav variant link (or back/forward) changes the URL variant
+  // while this page stays mounted — follow it.
+  useEffect(() => {
+    setSelectedVariant(routeVariant);
+  }, [routeVariant, item.id]);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const pickVariant = (name: string) => {
+    setSelectedVariant(name);
+    onVariantChange?.(name);
+  };
 
   const docs = useMemo(
     () => resolveItemDocs(item, locale, selectedVariant),
     [item, locale, selectedVariant],
   );
-  const activeVariant = selectedVariant ?? docs.variants[0]?.name;
+  const activeVariant =
+    docs.variants.find((v) => v.name === selectedVariant)?.name ??
+    docs.variants[0]?.name;
 
   const index = items.findIndex((i) => i.id === item.id);
   const prev = index > 0 ? items[index - 1] : undefined;
@@ -362,25 +401,36 @@ export default function ItemDocs({
   const searchResults = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
-    return items
-      .filter((i) =>
-        [i.id, i.title.ar, i.title.en, ...(i.tags ?? [])]
-          .join(" ")
-          .toLowerCase()
-          .includes(needle),
-      )
-      .slice(0, 6);
+    const rows: Array<{ item: CatalogItem; variant?: string }> = [];
+    for (const i of items) {
+      const itemText = [i.id, i.title.ar, i.title.en, ...(i.tags ?? [])]
+        .join(" ")
+        .toLowerCase();
+      if (itemText.includes(needle)) rows.push({ item: i });
+      for (const v of itemVariants(i)) {
+        const variantText =
+          `${v.name} ${v.label?.ar ?? variantLabel("ar", v.name)} ${v.label?.en ?? variantLabel("en", v.name)}`.toLowerCase();
+        if (variantText.includes(needle) && !itemText.includes(needle)) {
+          rows.push({ item: i, variant: v.name });
+        }
+      }
+      if (rows.length >= 8) break;
+    }
+    return rows.slice(0, 8);
   }, [items, query]);
 
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   const NextIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
   const overview = item.docs?.overview?.[locale] ?? item.description[locale];
-  const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== "page");
+  const variantNames = new Set(docs.variants.map((v) => v.name));
+  const tags = (item.tags ?? []).filter(
+    (tag) => tag !== item.id && tag !== "page" && !variantNames.has(tag),
+  );
 
   const toc: Array<[string, string]> = [
+    ["docs-variants", copy.variants],
     ["docs-preview", copy.preview],
     ["docs-install", copy.install],
-    ["docs-variants", copy.variants],
     ["docs-usage", copy.usage],
     ["docs-props", copy.props],
     ...(related.length > 0 ? [["docs-related", copy.related] as [string, string]] : []),
@@ -415,18 +465,24 @@ export default function ItemDocs({
                 <li className="px-3 py-2.5 text-sm text-muted">{copy.noResults}</li>
               ) : (
                 searchResults.map((result) => (
-                  <li key={result.id}>
+                  <li key={`${result.item.id}-${result.variant ?? ""}`}>
                     <button
                       type="button"
                       onClick={() => {
                         setQuery("");
-                        onOpen(result.id);
+                        onOpen(result.item.id, result.variant);
                       }}
                       className="r-md flex w-full items-center gap-2.5 px-3 py-2.5 text-start transition-colors hover:bg-primary-soft"
                     >
                       <BookOpen size={15} className="shrink-0 text-primary" />
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                        {result.title[locale]}
+                        {result.item.title[locale]}
+                        {result.variant && (
+                          <span className="font-medium text-muted">
+                            {" · "}
+                            {variantLabel(locale, result.variant)}
+                          </span>
+                        )}
                       </span>
                     </button>
                   </li>
@@ -503,30 +559,8 @@ export default function ItemDocs({
             ))}
           </nav>
 
-          {/* Live preview */}
-          <Section id="docs-preview" title={copy.preview}>
-            <div className="r-xl border border-line bg-surface">
-              <div className="flex items-center justify-between gap-3 rounded-t-[inherit] border-b border-line bg-surface-2 px-4 py-2">
-                <span dir="ltr" className="truncate font-mono text-[12px] font-medium text-muted">
-                  {componentNameFor(item)}
-                </span>
-              </div>
-              <div className="min-w-0 rounded-b-[inherit] bg-paper p-4 sm:p-5 lg:p-6">
-                <div className="min-w-0">{item.render({ locale, dir, theme })}</div>
-              </div>
-            </div>
-          </Section>
-
-          {/* Install */}
-          <Section
-            id="docs-install"
-            title={copy.install}
-            hint={copy.installHint}
-          >
-            <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />
-          </Section>
-
-          {/* Variants (before usage so the snippet visibly reacts) */}
+          {/* Variants first: picking one re-renders the preview below
+              with that variant (and syncs ?variant= in the URL). */}
           <Section
             id="docs-variants"
             title={copy.variants}
@@ -535,14 +569,41 @@ export default function ItemDocs({
             {docs.variants.length === 0 ? (
               <p className="text-muted">{copy.noVariants}</p>
             ) : (
-              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={copy.variants}>
-                {docs.variants.map((variant) => (
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="tablist"
+                aria-label={copy.variants}
+                onKeyDown={(e) => {
+                  const count = docs.variants.length;
+                  const current = docs.variants.findIndex(
+                    (v) => v.name === activeVariant,
+                  );
+                  const rtl = dir === "rtl";
+                  let next: number | null = null;
+                  if (e.key === "ArrowRight") next = (current + (rtl ? -1 : 1) + count) % count;
+                  else if (e.key === "ArrowLeft") next = (current + (rtl ? 1 : -1) + count) % count;
+                  else if (e.key === "Home") next = 0;
+                  else if (e.key === "End") next = count - 1;
+                  if (next !== null) {
+                    e.preventDefault();
+                    pickVariant(docs.variants[next].name);
+                    tabRefs.current[next]?.focus();
+                  }
+                }}
+              >
+                {docs.variants.map((variant, index) => (
                   <button
                     key={variant.name}
+                    ref={(el) => {
+                      tabRefs.current[index] = el;
+                    }}
+                    id={`docs-variant-tab-${variant.name}`}
                     type="button"
                     role="tab"
                     aria-selected={activeVariant === variant.name}
-                    onClick={() => setSelectedVariant(variant.name)}
+                    aria-controls="docs-preview-panel"
+                    tabIndex={activeVariant === variant.name ? 0 : -1}
+                    onClick={() => pickVariant(variant.name)}
                     className={cn(
                       "r-md min-h-9 border px-3 py-1.5 text-[13px] font-semibold transition-colors",
                       activeVariant === variant.name
@@ -562,6 +623,43 @@ export default function ItemDocs({
               </p>
             )}
           </Section>
+
+          {/* Live preview — keyed by variant so each variant starts
+              from its own fresh interactive state. */}
+          <Section id="docs-preview" title={copy.preview}>
+            <div className="r-xl border border-line bg-surface">
+              <div className="flex items-center justify-between gap-3 rounded-t-[inherit] border-b border-line bg-surface-2 px-4 py-2">
+                <span dir="ltr" className="truncate font-mono text-[12px] font-medium text-muted">
+                  {componentNameFor(item)}
+                  {activeVariant && (
+                    <span className="text-primary"> · {activeVariant}</span>
+                  )}
+                </span>
+              </div>
+              <div
+                id="docs-preview-panel"
+                role="tabpanel"
+                aria-labelledby={
+                  activeVariant ? `docs-variant-tab-${activeVariant}` : undefined
+                }
+                className="min-w-0 rounded-b-[inherit] bg-paper p-4 sm:p-5 lg:p-6"
+              >
+                <div className="min-w-0" key={activeVariant ?? "default"}>
+                  {item.render({ locale, dir, theme, variant: activeVariant })}
+                </div>
+              </div>
+            </div>
+          </Section>
+
+          {/* Install */}
+          <Section
+            id="docs-install"
+            title={copy.install}
+            hint={copy.installHint}
+          >
+            <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />
+          </Section>
+
 
           {/* Usage */}
           <Section id="docs-usage" title={copy.usage}>

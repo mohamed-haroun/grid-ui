@@ -1,18 +1,24 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ArrowLeft, ArrowRight } from "lucide-vue-next";
-import type { Lang } from "../../index";
-import { CATEGORIES, COMPONENTS, byCategory, byId } from "../catalog";
+import type { Lang, ToastKind } from "../../index";
+import { CATEGORIES, COMPONENTS, byCategory, byId, variantOf } from "../catalog";
 import { href } from "../router";
 import ComponentCard from "../ComponentCard.vue";
 import ComponentPreview from "../ComponentPreview.vue";
 import CodeBlock from "../CodeBlock.vue";
 
-const props = defineProps<{ lang: Lang; id: string }>();
-const emit = defineEmits<{ notify: [title: string] }>();
+const props = defineProps<{ lang: Lang; id: string; variant?: string }>();
+const emit = defineEmits<{ notify: [title: string, kind?: ToastKind] }>();
 const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
 
 const item = computed(() => byId(props.id));
+/** Selected variant; an unknown variant id falls back to the first. */
+const selected = computed(() =>
+  item.value ? variantOf(item.value, props.variant) : undefined);
+const variantUnknown = computed(() =>
+  !!props.variant && !!item.value
+  && !item.value.variants.some((entry) => entry.id === props.variant));
 const category = computed(() => CATEGORIES.find((entry) => entry.id === item.value?.category));
 const index = computed(() => COMPONENTS.findIndex((entry) => entry.id === props.id));
 const prev = computed(() => (index.value > 0 ? COMPONENTS[index.value - 1] : undefined));
@@ -40,19 +46,48 @@ const usageCode = computed(() => {
     <header class="grid gap-2.5">
       <div class="flex flex-wrap items-center gap-2">
         <span class="gui-tag">{{ tr(category?.en ?? "", category?.ar ?? "") }}</span>
-        <code dir="ltr" class="text-[12.5px] gui-muted">#/components/{{ item.id }}</code>
+        <code dir="ltr" class="text-[12.5px] gui-muted">#/components/{{ item.id }}/{{ selected?.id }}</code>
       </div>
       <h2 class="text-[28px] font-extrabold leading-tight sm:text-[34px]">{{ tr(item.en, item.ar) }}</h2>
       <code dir="ltr" class="justify-self-start text-start text-[15px] font-semibold" style="color: var(--primary)">{{ item.name }}</code>
       <p class="max-w-3xl text-[15.5px] leading-relaxed gui-muted">{{ tr(item.descEn, item.descAr) }}</p>
-      <p v-if="item.variants" class="text-[15px] gui-muted">
-        {{ tr("Variants:", "الأشكال:") }} <span dir="ltr" class="font-semibold">{{ item.variants }}</span>
+      <p v-if="variantUnknown" class="text-[14px] font-semibold" role="status" style="color: var(--danger, #b91c1c)">
+        {{ tr(`Variant “${props.variant}” does not exist — showing the first variant instead.`,
+              `النسخة «${props.variant}» مش موجودة — بنعرض أول نسخة بدلها.`) }}
       </p>
     </header>
 
+    <!-- every variant of this component, each one a shareable link -->
+    <section class="grid min-w-0 gap-3" :aria-label="tr('Variants', 'النسخ')">
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h3 class="gui-eyebrow">
+          {{ tr("Variants", "النسخ") }} · {{ item.variants.length }}
+        </h3>
+        <p class="text-[13.5px] gui-muted" role="status">
+          {{ tr("Now showing:", "المعروضة دلوقتي:") }}
+          <strong style="color: var(--ink)">{{ selected ? tr(selected.en, selected.ar) : "" }}</strong>
+          <code dir="ltr" class="ms-1 text-[12px]">{{ selected?.id }}</code>
+        </p>
+      </div>
+      <nav class="flex flex-wrap gap-2"
+        :aria-label="tr(`${item.en} variants`, `نسخ ${item.ar}`)">
+        <a v-for="entry in item.variants" :key="entry.id"
+          :href="href.component(item.id, entry.id)"
+          class="gui-chip" :data-active="entry.id === selected?.id"
+          :data-variant-link="entry.id"
+          :aria-current="entry.id === selected?.id ? 'page' : undefined">
+          {{ tr(entry.en, entry.ar) }}
+        </a>
+      </nav>
+    </section>
+
     <section class="grid min-w-0 gap-3.5" :aria-label="tr('Live preview', 'معاينة حية')">
-      <h3 class="gui-eyebrow">{{ tr("Live preview — try it", "معاينة حية — جرّبها") }}</h3>
-      <ComponentPreview :id="item.id" :lang="lang" @notify="emit('notify', $event)" />
+      <h3 class="gui-eyebrow">
+        {{ tr("Live preview — try it", "معاينة حية — جرّبها") }}
+        <span v-if="selected">· {{ tr(selected.en, selected.ar) }}</span>
+      </h3>
+      <ComponentPreview :id="item.id" :lang="lang" :variant="selected?.id"
+        @notify="(title, kind) => emit('notify', title, kind)" />
     </section>
 
     <section class="grid min-w-0 gap-3.5">
