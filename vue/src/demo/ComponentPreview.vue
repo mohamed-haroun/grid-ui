@@ -118,7 +118,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     <GuiIconButton :label="tr('Add', 'إضافة')" @click="notify(tr('Add', 'إضافة'))"><Plus :size="18" aria-hidden="true" /></GuiIconButton>
   </GuiCard>
 
-  <div v-else-if="id === 'gui-card'" class="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+  <div v-else-if="id === 'gui-card'" class="grid gap-4 sm:grid-cols-2 xl:gap-6 [&>*]:min-w-0">
     <GuiCard class="grid content-start gap-2 p-4 sm:p-5">
       <p class="gui-eyebrow">{{ tr("Card", "بطاقة") }}</p>
       <p class="text-sm gui-muted">{{ tr("A plain surface. Padding and content are yours.", "سطح بسيط. الحشو والمحتوى عليك.") }}</p>
@@ -130,7 +130,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </GuiCard>
   </div>
 
-  <GuiCard v-else-if="id === 'gui-field'" class="grid max-w-xl gap-4 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'gui-field'" class="grid gap-5 p-5 sm:p-6 xl:grid-cols-2 xl:p-7 [&>*]:min-w-0">
     <GuiField :label="tr('Store name', 'اسم المتجر')" required html-for="pv-field-name"
       :hint="tr('Shown on invoices and WhatsApp messages.', 'بيظهر في الفواتير ورسائل واتساب.')">
       <GuiInput id="pv-field-name" v-model="primName" :placeholder="tr('e.g. Noor Store', 'مثال: متجر النور')" />
@@ -146,7 +146,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </GuiField>
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'gui-input'" class="grid max-w-xl gap-4 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'gui-input'" class="grid gap-5 p-5 sm:p-6 xl:grid-cols-2 xl:p-7 [&>*]:min-w-0">
     <GuiField :label="tr('Store name', 'اسم المتجر')" html-for="pv-input">
       <GuiInput id="pv-input" v-model="primName" :placeholder="tr('e.g. Noor Store', 'مثال: متجر النور')" />
     </GuiField>
@@ -155,14 +155,14 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </GuiField>
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'gui-textarea'" class="grid max-w-xl gap-4 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'gui-textarea'" class="grid max-w-4xl gap-4 p-5 sm:p-6 xl:p-7">
     <GuiField :label="tr('Notes', 'ملحوظات')" html-for="pv-notes"
       :hint="tr('Anything the team should know.', 'أي حاجة الفريق لازم يعرفها.')">
       <GuiTextarea id="pv-notes" rows="4" :placeholder="tr('Delivery notes, customer wishes…', 'ملحوظات توصيل، طلبات العميل…')" />
     </GuiField>
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'gui-select'" class="grid max-w-xl gap-4 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'gui-select'" class="grid max-w-3xl gap-4 p-5 sm:p-6 xl:p-7">
     <GuiField :label="tr('City', 'المدينة')" html-for="pv-city">
       <GuiSelect id="pv-city" model-value="cairo">
         <option value="cairo">{{ tr("Cairo", "القاهرة") }}</option>
@@ -173,13 +173,13 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </GuiField>
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'gui-checkbox'" class="grid max-w-xl gap-3 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'gui-checkbox'" class="grid gap-4 p-5 sm:p-6 xl:grid-cols-2 xl:p-7 [&>*]:min-w-0">
     <GuiCheckbox v-model="primCheck" :label="tr('Email me the daily report', 'ابعتلي التقرير اليومي بالإيميل')" />
     <GuiCheckbox :model-value="false" :label="tr('Include cancelled orders', 'شمل الطلبات الملغية')"
       :hint="tr('Off by default in reports.', 'مقفول افتراضيًا في التقارير.')" />
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'gui-switch'" class="grid max-w-xl gap-3 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'gui-switch'" class="grid gap-4 p-5 sm:p-6 xl:grid-cols-2 xl:p-7 [&>*]:min-w-0">
     <GuiSwitch v-model="primSwitch" :label="tr('WhatsApp notifications', 'إشعارات واتساب')"
       :hint="tr('Order updates go to the customer', 'تحديثات الطلب بتروح للعميل')" />
     <GuiSwitch :model-value="false" :label="tr('Cash on delivery', 'الدفع عند الاستلام')"
@@ -204,7 +204,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </div>
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'gui-progress-bar'" class="grid max-w-xl gap-4 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'gui-progress-bar'" class="grid gap-5 p-5 sm:p-6 xl:grid-cols-3 xl:p-7 [&>*]:min-w-0">
     <GuiProgressBar :value="64" :label="tr('Upload progress', 'تقدم الرفع')" />
     <GuiProgressBar :value="100" :label="tr('Import finished', 'الاستيراد خلص')" />
     <GuiProgressBar :value="18" :label="tr('Monthly goal', 'هدف الشهر')" />
@@ -347,8 +347,8 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
       <p class="gui-eyebrow">{{ tr("Filters — horizontal", "الفلاتر — أفقي") }}</p>
       <FilterBar v-model="filters" :lang="lang" :result-count="23" />
     </GuiCard>
-    <div class="grid min-w-0 items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-      <GuiCard class="grid content-start gap-3 p-4">
+    <div class="grid min-w-0 items-start gap-4 lg:grid-cols-2 xl:gap-6 [&>*]:min-w-0">
+      <GuiCard class="grid content-start gap-3 p-5">
         <p class="gui-eyebrow">{{ tr("Filters — sidebar", "الفلاتر — جانبي") }}</p>
         <FilterBar v-model="filters" :lang="lang" variant="sidebar" />
       </GuiCard>
@@ -391,22 +391,22 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </div>
   </div>
 
-  <GuiCard v-else-if="id === 'async-select'" class="grid max-w-xl gap-3 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'async-select'" class="grid max-w-4xl gap-3 p-5 sm:p-6 xl:p-7">
     <AsyncSelect v-model="customer" :lang="lang" multiple allow-create
       :label="tr('Customers (async, multi)', 'العملاء (بحثي، متعدد)')"
       :hint="tr('Type خطأ to see the error state.', 'اكتب «خطأ» عشان تشوف حالة الخطأ.')" />
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'date-range'" class="grid max-w-xl gap-4 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'date-range'" class="grid items-start gap-5 p-5 sm:p-6 xl:grid-cols-2 xl:p-7 [&>*]:min-w-0">
     <DateRange :lang="lang" :label="tr('Order date', 'تاريخ الطلب')" />
     <DateRangeSummary :lang="lang" />
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'money-field'" class="grid max-w-xl gap-3 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'money-field'" class="grid max-w-4xl gap-3 p-5 sm:p-6 xl:p-7">
     <MoneyField v-model="money" :lang="lang" :label="tr('Amount', 'المبلغ')" />
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'phone-field'" class="grid max-w-xl gap-3 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'phone-field'" class="grid max-w-4xl gap-3 p-5 sm:p-6 xl:p-7">
     <PhoneField v-model="phone" :lang="lang" :label="tr('Mobile', 'رقم الموبايل')" />
   </GuiCard>
 
@@ -414,7 +414,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     <ErrorSummaryDemo :lang="lang" />
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'confirm-action'" class="grid gap-4 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'confirm-action'" class="grid items-start gap-5 p-5 sm:p-6 xl:grid-cols-2 xl:p-7 [&>*]:min-w-0">
     <ConfirmAction :lang="lang" type-to-confirm="ORD-1042" require-reason />
     <ConfirmAction :lang="lang" variant="inline" tone="warning"
       :title="tr('Archive this customer?', 'تأرشف العميل دا؟')"
@@ -448,7 +448,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
   </div>
 
   <!-- ================= extras ================= -->
-  <div v-else-if="id === 'stat-card'" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <div v-else-if="id === 'stat-card'" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:gap-5 [&>*]:min-w-0">
     <StatCard :lang="lang" variant="gradient" :icon="Banknote"
       :label="tr('Sales today', 'مبيعات النهارده')" :value="tr('EGP 48.5k', '٤٨٫٥ ألف ج.م')" :delta="12"
       :spark="[12, 18, 15, 22, 26, 24, 31]" :hint="tr('vs yesterday', 'مقارنة بامبارح')" />
@@ -460,7 +460,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
       :hint="tr('vs yesterday', 'مقارنة بامبارح')" />
   </div>
 
-  <div v-else-if="id === 'chart'" class="grid min-w-0 items-start gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+  <div v-else-if="id === 'chart'" class="grid min-w-0 items-start gap-4 lg:grid-cols-3 xl:gap-6 [&>*]:min-w-0">
     <GuiCard class="grid content-start gap-3 p-4">
       <h3 class="text-[15px] font-semibold">{{ tr("Orders by day — bar", "الطلبات حسب اليوم — أعمدة") }}</h3>
       <Chart :lang="lang" type="bar" :data="[
@@ -486,7 +486,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </GuiCard>
   </div>
 
-  <div v-else-if="id === 'calendar'" class="max-w-md">
+  <div v-else-if="id === 'calendar'" class="max-w-xl">
     <Calendar v-model="calDay" :lang="lang" :events="{ [calDay]: 3 }" />
   </div>
 
@@ -509,7 +509,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </Tabs>
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'accordion'" class="max-w-2xl p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'accordion'" class="max-w-5xl p-5 sm:p-6 xl:p-7">
     <Accordion :lang="lang" :items="[
       { title: tr('How does shipping work?', 'الشحن بيشتغل إزاي؟'), body: tr('Orders ship within 24 hours.', 'الطلبات بتتشحن خلال ٢٤ ساعة.') },
       { title: tr('Can I pay on delivery?', 'ينفع أدفع عند الاستلام؟'), body: tr('Yes, cash or card.', 'أيوه، كاش أو كارت.') },
@@ -529,7 +529,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </div>
   </GuiCard>
 
-  <GuiCard v-else-if="id === 'progress'" class="grid max-w-xl gap-5 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'progress'" class="grid max-w-4xl gap-6 p-5 sm:p-6 xl:p-7">
     <div class="flex flex-wrap items-center gap-6">
       <ProgressRing :lang="lang" :value="72" :label="tr('Goal', 'الهدف')" />
       <ProgressRing :lang="lang" :value="34" :label="tr('Stock', 'المخزون')" />
@@ -556,20 +556,20 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
 
   <Kanban v-else-if="id === 'kanban'" v-model="kanban" :lang="lang" />
 
-  <div v-else-if="id === 'chat'" class="max-w-xl">
+  <div v-else-if="id === 'chat'" class="max-w-3xl">
     <Chat v-model="chat" :lang="lang" title="أحمد الشاذلي"
       :subtitle="tr('Customer · ORD-1042', 'عميل · ORD-1042')"
       :quick-replies="[tr('On its way', 'في الطريق'), tr('Thanks!', 'شكرًا ليك!'), tr('Call me', 'كلّمني')]" />
   </div>
 
-  <GuiCard v-else-if="id === 'command-palette'" class="grid max-w-xl gap-3 p-4 sm:p-5">
+  <GuiCard v-else-if="id === 'command-palette'" class="grid max-w-4xl gap-3 p-5 sm:p-6 xl:p-7">
     <p class="text-sm gui-muted">{{ tr("Press Ctrl/⌘+K anywhere on this site, or use the search box.", "دوس Ctrl/⌘+K في أي مكان في الموقع، أو استخدم خانة البحث.") }}</p>
     <CommandPalette v-model:open="paletteOpen" :lang="lang" :commands="commands" />
   </GuiCard>
 
   <Pricing v-else-if="id === 'pricing'" :lang="lang" @choose="(p) => notify(p.name)" :plans="[
     { name: tr('Starter', 'البداية'), blurb: tr('For small stores', 'للمتاجر الصغيرة'), monthly: 299, yearly: 2990,
-      cta: tr('Start free', 'ابدأ مجانًا'),
+      cta: tr('Start now', 'ابدأ دلوقتي'),
       features: [
         { label: tr('100 orders/mo', '١٠٠ طلب/شهر'), included: true },
         { label: tr('WhatsApp confirmations', 'تأكيدات واتساب'), included: true },
@@ -591,7 +591,7 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
       ] },
   ]" />
 
-  <div v-else-if="id === 'extras-empty-state'" class="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+  <div v-else-if="id === 'extras-empty-state'" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5 [&>*]:min-w-0">
     <GuiCard class="p-2"><ExtrasEmptyState :lang="lang" variant="search" compact>
       <template #action><GuiButton size="sm" variant="soft">{{ tr("Clear filters", "امسح الفلاتر") }}</GuiButton></template>
     </ExtrasEmptyState></GuiCard>

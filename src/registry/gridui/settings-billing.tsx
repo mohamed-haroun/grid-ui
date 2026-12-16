@@ -4,7 +4,6 @@
  * title: Settings & billing
  * titleAr: إعدادات وفوترة
  * description: Plans with monthly/yearly pricing, seat maths, usage meters, card form and invoices. خطط بأسعار شهرية وسنوية وحساب مقاعد وعدّادات استخدام وبطاقة وفواتير.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: confirm-action, primitives
@@ -47,7 +46,7 @@ export const BILLING_PLANS: BillingPlan[] = [
       { en: "Import / export + saved views", ar: "استيراد وتصدير وعروض محفوظة" },
       { en: "Profit reports", ar: "تقارير أرباح" },
     ] },
-  { key: "pro", name: { en: "Pro", ar: "الاحترافية" }, monthly: 1799,
+  { key: "scale", name: { en: "Scale", ar: "التوسّع" }, monthly: 1799,
     tagline: { en: "Multi-branch, no ceilings", ar: "فروع متعددة، من غير سقف" },
     features: [
       { en: "Unlimited orders", ar: "طلبات غير محدودة" },
@@ -168,7 +167,7 @@ export function SettingsBilling({
                     {t(lang, "Yearly", "سنوي")}
                     <span className="rounded-full px-1.5 py-0.5 text-[10px] font-black"
                       style={{ background: "var(--gui-accent-soft)", color: "var(--gui-warning)" }}>
-                      {t(lang, "2 months free", "شهرين هدية")}
+                      {t(lang, "2 months included", "شهرين هدية")}
                     </span>
                   </span>) },
               ]} />

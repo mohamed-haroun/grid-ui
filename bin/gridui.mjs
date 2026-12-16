@@ -8,7 +8,7 @@
  *   gridui add <name...> | all [--dir <path>] [--force]
  *   gridui --help | --version
  *
- * Every block and complete page is free under MIT, including the
+ * Every block and complete page is under MIT, including the
  * approval queue, permission gate, import wizard, settings & billing
  * and pages. `index.ts` is the demo barrel, not a block.
  * Source resolution: src/registry/gridui/*.tsx next to this package,
@@ -26,7 +26,7 @@ const EXCLUDED = new Set(["index"]);
 const exists = async (p) => { try { await access(p); return true; } catch { return false; } };
 
 const INIT_CSS = `/* GridUI theme variables — written by \`gridui init\`.
-   Three designs applied from free Figma templates (CC BY 4.0):
+   Three designs applied from Figma templates (CC BY 4.0):
    figma-kit (Husnul Fajri Suhadi), figma-karoon (interfacelogic Studio),
    figma-counter (DjectStudio). figma-kit is the default (:root);
    set data-theme on <html> to switch, dir="rtl" for Arabic.
@@ -294,7 +294,6 @@ async function loadCatalog() {
       blocks.set(name, {
         name, file,
         title: meta.get(name)?.title ?? name,
-        tier: "free", locked: false,
         description: meta.get(name)?.description ?? "",
         dependencies: meta.get(name)?.dependencies ?? ["lucide-react"],
         registryDependencies: (meta.get(name)?.registryDependencies
@@ -312,7 +311,6 @@ async function loadCatalog() {
       name,
       file: path.basename(fileEntry.path ?? `${name}.tsx`),
       title: item.title ?? name,
-      tier: "free", locked: false,
       description: item.description ?? "",
       dependencies: item.dependencies ?? [],
       registryDependencies: (item.registryDependencies ?? []).filter((dep) => !EXCLUDED.has(dep)),
@@ -354,15 +352,15 @@ function printHelp() {
 
 Usage:
   gridui init                          Write theme CSS + config, create the blocks folder
-  gridui list [--json]                 List every free block
+  gridui list [--json]                 List every block
   gridui info <name>                   Show one block's details
   gridui add <name...>                 Copy block(s) into ./${DEFAULT_DIR}
-  gridui add all                       Copy every block (all free MIT)
+  gridui add all                       Copy every block (MIT)
   gridui add <name> --dir <path>       Copy into a different folder
   gridui add <name> --force            Overwrite existing files
   gridui --version
 
-Every block and complete page is free under MIT.
+Every block and complete page is under MIT.
 After adding: npm i lucide-react, import the GridUI CSS variables
 (written by gridui init), set dir="rtl" + lang="ar" for Arabic.`);
 }
@@ -435,10 +433,9 @@ async function main(argv) {
     }
     console.log("GridUI blocks:\n");
     for (const block of items) {
-      const badge = "Free       ";
-      console.log(`  [${badge}] ${block.name.padEnd(22)} ${block.title}`);
+      console.log(`  ${block.name.padEnd(22)} ${block.title}`);
     }
-    console.log(`\n${items.length} blocks — all free (MIT).`);
+    console.log(`\n${items.length} blocks (MIT).`);
     console.log("Install one:  gridui add resource-table\nInstall all:  gridui add all\nPage details:  gridui info pages");
     return;
   }
@@ -446,7 +443,7 @@ async function main(argv) {
   if (command === "info") {
     const block = blocks.get(rest[0]);
     if (!block) throw new Error(`Unknown block "${rest[0] ?? ""}". Run: gridui list`);
-    console.log(`${block.name} (Free, MIT)`);
+    console.log(`${block.name} (MIT)`);
     console.log(block.title);
     if (block.description) console.log(`\n${block.description}`);
     if (block.dependencies.length) console.log(`\nnpm dependencies: ${block.dependencies.join(", ")}`);

@@ -4,7 +4,6 @@
  * title: Date range picker
  * titleAr: نطاق تاريخ
  * description: Presets plus a two-month range calendar with hover preview and day count. فترات جاهزة وتقويم شهرين لاختيار النطاق مع معاينة وعدّاد أيام.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

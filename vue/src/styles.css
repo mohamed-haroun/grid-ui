@@ -8,7 +8,7 @@
    GridUI design system
    Identity: warm paper, deep ink, deep emerald, one orange
    action, a touch of gold, and a quiet dot grid.
-   Spacing / type / component discipline follows the free,
+   Spacing / type / component discipline follows the
    licensed "Design System Free UI Kit" by Husnul Fajri Suhadi
    (CC BY 4.0) — applied as discipline only; no assets copied.
    ============================================================ */
@@ -774,3 +774,17 @@ html[lang="ar"] .gui-demo{line-height:1.72}
 .gui-demo h1,.gui-demo h2,.gui-demo h3{line-height:1.38;text-wrap:balance}
 .gui-demo .gui-section{scroll-margin-top:7.5rem}
 @media (max-width:640px){.gui-demo{font-size:14.5px}}
+
+/* Full-width demo (2026-12-16): no centred cap — the shell takes the whole
+   viewport with proportional padding (App.vue), grids gain columns on
+   xl/2xl, and type steps up so elements stay large and clear. */
+.gui-demo{width:100%;min-width:0}
+.gui-demo .gui-eyebrow{font-size:.8rem}
+.gui-demo main{min-width:0}
+.gui-demo main>*{min-width:0;max-width:100%}
+@media (min-width:1280px){.gui-demo{font-size:15.5px}}
+@media (min-width:1536px){.gui-demo{font-size:16px}}
+@media (max-width:640px){
+  /* stat values wrap instead of truncating in 2-col mobile grids */
+  .gui-demo .gui-root p.gui-stat-value{white-space:normal;overflow:visible;text-overflow:clip}
+}

@@ -4,7 +4,6 @@
  * title: Saved views
  * titleAr: عروض محفوظة
  * description: Named filter presets with icons, counts, pinning, defaults and dirty-state saving. فلاتر محفوظة بأسماء وأيقونات وعدّادات وتثبيت وافتراضي وتنبيه تغييرات غير محفوظة.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: filter-bar, primitives

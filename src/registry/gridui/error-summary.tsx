@@ -4,7 +4,6 @@
  * title: Error summary
  * titleAr: ملخص أخطاء
  * description: Grouped, clickable errors that scroll to and flash the offending field. أخطاء مجمعة قابلة للضغط تنقلك للحقل وتومض حوله.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

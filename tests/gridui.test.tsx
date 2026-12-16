@@ -1,7 +1,8 @@
 /**
- * GridUI tests — extras, registry metadata, the CLI, and the all-free
+ * GridUI tests — extras, registry metadata, the CLI, and the MIT
  * release: every block/page (including advanced blocks and pages) is
- * MIT, open in the catalog, embedded in the registry and copyable.
+ * MIT-licensed, open in the catalog, embedded in the registry and
+ * copyable.
  */
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -22,6 +23,8 @@ import {
 import { catalog } from "../src/demo/catalog";
 import { EditableTable, EmployeesTable, FinanceTable, OrdersTable, ProductsTable, TreeTable } from "../src/registry/gridui/table-suite";
 import { DemoShell } from "../src/demo/shell";
+import { BILLING_PLANS, SettingsBilling } from "../src/registry/gridui/settings-billing";
+import { MultiStepForm } from "../src/registry/gridui/app-suite";
 import { canonicalHash, parseRoute } from "../src/demo/router";
 
 const exec = promisify(execFile);
@@ -127,13 +130,16 @@ describe("extras", () => {
   it("pricing toggles monthly/yearly and reports the chosen plan", () => {
     const chosen: string[] = [];
     render(<Pricing onChoose={(plan, yearly) => chosen.push(`${plan.name}:${yearly}`)} plans={[
-      { name: "Starter", monthly: 199, yearly: 1990, cta: "Start free", features: [{ label: "100 orders", included: true }, { label: "API", included: false }] },
-      { name: "Growth", monthly: 499, yearly: 4990, featured: true, cta: "Choose Growth", features: [{ label: "Unlimited orders", included: true }] },
+      { name: "Starter", monthly: 199, yearly: 1990, cta: "Start", features: [{ label: "100 orders", included: true }, { label: "API", included: false }] },
+      { name: "Growth", monthly: 499, yearly: 4990, featured: true, cta: "Choose Growth", features: [{ label: "2,000 orders", included: true }] },
+      { name: "Scale", monthly: 1199, yearly: 11990, cta: "Contact us", features: [{ label: "Unlimited orders", included: true }] },
     ]} />);
+    expect(screen.getByText("Starter")).toBeTruthy();
+    expect(screen.getByText("Scale")).toBeTruthy();
     expect(screen.getByText(/499/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Yearly" }));
     expect(screen.getByText(/4,990/)).toBeTruthy();
-    expect(screen.getByText("2 months free")).toBeTruthy();
+    expect(screen.getByText("2 months included")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Choose Growth" }));
     expect(chosen).toEqual(["Growth:true"]);
   });
@@ -175,7 +181,7 @@ describe("extras", () => {
 const ADVANCED_NAMES = ["approval-queue", "permission-gate", "import-wizard", "settings-billing", "pages"];
 
 describe("registry + metadata", () => {
-  it("registry.json embeds every source byte-for-byte; all entries free MIT", async () => {
+  it("registry.json embeds every source byte-for-byte; all entries MIT", async () => {
     const index = JSON.parse(await readFile(path.join(root, "public/registry.json"), "utf8"));
     expect(index.$schema).toContain("registry.json");
     expect(index.name).toBe("gridui");
@@ -187,7 +193,7 @@ describe("registry + metadata", () => {
       expect(item.type).toMatch(/^registry:/);
       expect(item.title.length).toBeGreaterThan(2);
       expect(item.description.length).toBeGreaterThan(10);
-      expect(item.tier).toBe("free");
+      expect(item).not.toHaveProperty("tier");
       expect(item.locked).toBeUndefined();
         expect(item.files[0].content.length).toBeGreaterThan(200);
         expect(item.files[0].target).toContain("src/components/gridui/");
@@ -196,22 +202,22 @@ describe("registry + metadata", () => {
     }
   });
 
-  it("all tiers free: extras, advanced blocks and pages included, no index item", async () => {
+  it("extras, advanced blocks and pages included, no index item, no tier field", async () => {
     const index = JSON.parse(await readFile(path.join(root, "public/registry.json"), "utf8"));
     const names = index.items.map((i: { name: string }) => i.name);
     const extras = index.items.find((i: { name: string }) => i.name === "extras");
     const pages = index.items.find((i: { name: string }) => i.name === "pages");
-    expect(extras.tier).toBe("free");
-    expect(pages.tier).toBe("free");
+    expect(extras).not.toHaveProperty("tier");
+    expect(pages).not.toHaveProperty("tier");
     expect(pages.locked).toBeUndefined();
     expect(pages.files[0].content).toContain("DashboardPage");
     expect(index.items.map((i: { name: string }) => i.name)).not.toContain("index");
-    expect(index.items.every((i: { tier: string }) => i.tier === "free")).toBe(true);
+    expect(index.items.every((i: object) => !("tier" in i))).toBe(true);
     expect(names).toEqual(expect.arrayContaining(ADVANCED_NAMES));
     const core = index.items.filter((i: { name: string }) =>
       !["extras", "pages", "primitives"].includes(i.name));
     expect(core).toHaveLength(22);
-    expect(core.filter((i: { tier: string }) => i.tier === "free")).toHaveLength(22);
+    expect(core.every((i: object) => !("tier" in i))).toBe(true);
     expect(extras.titleAr).toContain("إضافات");
     expect(extras.dependencies).toContain("lucide-react");
     expect(extras.exports).toEqual(expect.arrayContaining(["StatCard", "Chart", "Kanban", "Chat", "CommandPalette", "Pricing"]));
@@ -223,7 +229,7 @@ describe("registry + metadata", () => {
     const llms = await readFile(path.join(root, "public/llms.txt"), "utf8");
     expect(llms).toContain("Husnul Fajri Suhadi");
     expect(llms).toContain("CC BY 4.0");
-    expect(llms).toContain("Every block and page is free under MIT");
+    expect(llms).toContain("Every block and page is under MIT");
     expect(llms).not.toContain("locked preview");
     for (const item of index.items) {
       const itemText = await readFile(path.join(root, "public/registry", `${item.name}.json`), "utf8");
@@ -237,25 +243,25 @@ describe("registry + metadata", () => {
 });
 
 describe("cli", () => {
-  it("list shows everything free; info pages has an install command", async () => {
+  it("list shows every block; info pages has an install command", async () => {
     const cwd = await mkdtemp(path.join(tmpdir(), "gridui-"));
     const { stdout: list } = await runCli(["list"], cwd);
     expect(list).toContain("extras");
-    expect(list).toContain("[Free       ] pages");
-    expect(list).toContain("25 blocks — all free (MIT).");
-    expect(list).not.toMatch(/\[Free\s+\] index\s/);
+    expect(list).toMatch(/^\s+pages\s/m);
+    expect(list).toContain("25 blocks (MIT).");
+    expect(list).not.toMatch(/^\s+index\s/m);
     const { stdout: info } = await runCli(["info", "pages"], cwd);
-    expect(info).toContain("pages (Free, MIT)");
+    expect(info).toContain("pages (MIT)");
     expect(info).toContain("Install: gridui add pages");
-    const { stdout: freeInfo } = await runCli(["info", "extras"], cwd);
-    expect(freeInfo).toContain("Install: gridui add extras");
+    const { stdout: extrasInfo } = await runCli(["info", "extras"], cwd);
+    expect(extrasInfo).toContain("Install: gridui add extras");
     const { stdout: json } = await runCli(["list", "--json"], cwd);
     expect(json).toContain("approval-queue");
     const parsed = JSON.parse(json);
-    expect(parsed.every((i: { tier: string }) => i.tier === "free")).toBe(true);
+    expect(parsed.every((i: object) => !("tier" in i))).toBe(true);
   });
 
-  it("add copies a free block plus dependencies, byte for byte; --dir works", async () => {
+  it("add copies a block plus dependencies, byte for byte; --dir works", async () => {
     const cwd = await mkdtemp(path.join(tmpdir(), "gridui-"));
     const { stdout } = await runCli(["add", "approval-card"], cwd);
     expect(stdout).toContain("3 file(s) copied"); // approval-card + primitives + status-badge
@@ -288,7 +294,7 @@ describe("cli", () => {
     expect(again).toContain("0 file(s) written, 2 kept");
   });
 
-  it("advanced blocks and pages copy freely; add all copies everything", async () => {
+  it("advanced blocks and pages copy in full; add all copies everything", async () => {
     const cwd = await mkdtemp(path.join(tmpdir(), "gridui-"));
     await runCli(["add", "pages"], cwd);
     expect(await readdir(path.join(cwd, "src/components/gridui"))).toContain("pages.tsx");
@@ -350,10 +356,10 @@ describe("table suite", () => {
   });
 });
 
-describe("catalog + all-free release", () => {
-  it("every catalog card is free with an install command; hero count is blocks not cards", () => {
+describe("catalog + MIT release", () => {
+  it("every catalog card has an install command and no tier field; hero count is blocks not cards", () => {
     for (const item of catalog.items) {
-      expect(item.tier).toBe("free");
+      expect(item).not.toHaveProperty("tier");
       expect(item.installCommand).toBeTruthy();
     }
     expect(catalog.counts).toEqual({ core: 22, extras: 15, pages: 6 });
@@ -361,7 +367,7 @@ describe("catalog + all-free release", () => {
     expect(catalog.items.filter((i) => ["approval-queue","permission-gate","import-wizard","settings-billing"].includes(i.id) || i.id.startsWith("page-"))).toHaveLength(10);
     for (const id of ["table-orders", "table-employees", "table-products", "table-finance", "table-editable", "table-tree"]) {
       const item = catalog.items.find((i) => i.id === id)!;
-      expect(item.tier).toBe("free");
+      expect(item).not.toHaveProperty("tier");
       expect(item.installCommand).toBe("npx gridui add table-suite");
     }
   });
@@ -393,20 +399,19 @@ describe("catalog + all-free release", () => {
     expect(pkg.license).toBe("MIT");
     expect(pkg.files).toEqual(expect.arrayContaining(["bin", "public", "src/registry/gridui"]));
     const gitignore = await readFile(path.join(root, ".gitignore"), "utf8");
-    expect(gitignore).not.toMatch(/^pro-src\/$/m);
-    expect(gitignore).not.toMatch(/^src\/local-pro\/$/m);
+    expect(gitignore).not.toMatch(/^src\//m);
   });
 
-  it("shell shows Free badges, theme switcher (not hidden on mobile) and Skeleton", () => {
+  it("shell shows catalog cards, theme switcher (not hidden on mobile) and Skeleton", () => {
     window.history.replaceState(null, "", "/?lang=ar#/");
     const { container } = render(<DemoShell catalog={{
       categories: [{ id: "x", label: { ar: "تصنيف", en: "Cat" } }],
       counts: { core: 22, extras: 15, pages: 6 },
       items: [
-        { id: "free-one", categoryId: "x", tier: "free", title: { ar: "مجاني", en: "Free one" },
+        { id: "first-one", categoryId: "x", title: { ar: "الأول", en: "First one" },
           description: { ar: "وصف", en: "Desc" }, installCommand: "npx gridui add extras",
           render: ({ locale }) => <Skeleton locale={locale} variant="card" /> },
-        { id: "advanced-one", categoryId: "x", tier: "free", title: { ar: "متقدم", en: "Advanced one" },
+        { id: "advanced-one", categoryId: "x", title: { ar: "متقدم", en: "Advanced one" },
           description: { ar: "وصف", en: "Desc" },
           render: () => <p>open advanced body</p> },
       ],
@@ -417,12 +422,31 @@ describe("catalog + all-free release", () => {
     expect(themes).toBeTruthy();
     expect(themes!.className).not.toContain("hidden");
     expect(themes!.querySelectorAll("button")).toHaveLength(5);
-    // Catalog page (#/catalog): badges + Skeleton card.
+    // Catalog page (#/catalog): cards + Skeleton, no tier filter.
     window.location.hash = "#/catalog";
     fireEvent(window, new Event("hashchange"));
-    expect(screen.getAllByText("مجاني · MIT").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("الأول")).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "النوع" })).toBeNull();
     expect(screen.getByRole("status", { name: "جاري التحميل" })).toBeTruthy(); // Skeleton rendered
     window.history.replaceState(null, "", "/");
+  });
+
+  it("catalog Pricing example and billing plans use Starter/Growth/Scale", () => {
+    const pricing = catalog.items.find((i) => i.id === "pricing")!;
+    const view = render(<div>{pricing.render({ locale: "en", dir: "ltr", theme: "warm" })}</div>);
+    for (const name of ["Starter", "Growth", "Scale"]) {
+      expect(within(view.container).getByText(name)).toBeTruthy();
+    }
+    fireEvent.click(within(view.container).getByRole("button", { name: "Yearly" }));
+    expect(within(view.container).getByText("2 months included")).toBeTruthy();
+    view.unmount();
+    expect(BILLING_PLANS.map((plan) => plan.key)).toEqual(["starter", "growth", "scale"]);
+    const billing = render(<SettingsBilling lang="en" />);
+    expect(within(billing.container).getByText("Scale")).toBeTruthy();
+    billing.unmount();
+    const form = render(<MultiStepForm lang="en" initialStep={2} />);
+    expect(within(form.container).getByText("Scale")).toBeTruthy();
+    form.unmount();
   });
 
   it("figma-kit exposes its 7 brands x 3 shapes as a working, persisted switcher", () => {
@@ -512,7 +536,7 @@ describe("hash routing (multi-page demo)", () => {
     expect(parseRoute("#/pages")).toEqual({ name: "pages" });
     expect(parseRoute("#/themes")).toEqual({ name: "themes" });
     expect(parseRoute("#/docs")).toEqual({ name: "docs" });
-    expect(parseRoute("#/pricing")).toEqual({ name: "pricing" });
+    expect(parseRoute("#/license")).toEqual({ name: "license" });
     expect(parseRoute("#/nope").name).toBe("not-found");
     // Legacy single-page hashes land on the new pages.
     expect(parseRoute("#docs/resource-table")).toEqual({
@@ -531,11 +555,11 @@ describe("hash routing (multi-page demo)", () => {
     expect(canonicalHash(parseRoute("#/nope"))).toBeNull();
   });
 
-  it("header + mobile menu link every page; pricing says everything free", () => {
+  it("header + mobile menu link every page; license page states MIT terms", () => {
     window.localStorage.clear();
-    window.history.replaceState(null, "", "/?lang=ar#/pricing");
+    window.history.replaceState(null, "", "/?lang=ar#/license");
     const { container } = render(<DemoShell catalog={catalog} />);
-    for (const href of ["#/", "#/catalog", "#/pages", "#/themes", "#/docs", "#/pricing"]) {
+    for (const href of ["#/", "#/catalog", "#/pages", "#/themes", "#/docs", "#/license"]) {
       expect(container.querySelector(`a[href="${href}"]`), `nav link ${href}`).toBeTruthy();
     }
     // Mobile menu opens and carries the same page links.
@@ -543,8 +567,9 @@ describe("hash routing (multi-page demo)", () => {
     const mobileNav = container.querySelector("#mobile-nav");
     expect(mobileNav).toBeTruthy();
     expect(mobileNav!.querySelectorAll("a")).toHaveLength(6);
-    expect(screen.getAllByText(/مجاني — MIT/).length).toBeGreaterThan(0);
-    expect(container.textContent).toContain("مفيش شراء ولا اشتراك");
+    expect(screen.getAllByText(/ترخيص MIT/).length).toBeGreaterThan(0);
+    expect(container.textContent).toContain("إشعار حقوق النشر");
+    expect(container.textContent).toContain("«كما هو»");
     expect(container.textContent).not.toMatch(/\$\s?149|149\s?ج/);
     // Advanced/page items are listed open, linking to their pages.
     expect(container.querySelector('a[href="#/components/page-dashboard"]')).toBeTruthy();

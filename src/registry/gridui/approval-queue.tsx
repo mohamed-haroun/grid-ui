@@ -4,7 +4,6 @@
  * title: Approval queue
  * titleAr: قائمة موافقات
  * description: Triage queue with urgent tab, bulk approve, progress and J/K/A/R keyboard flow. قائمة فرز بتبويب عاجل وموافقة جماعية وتقدم وتنقل بالكيبورد.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: approval-card, primitives

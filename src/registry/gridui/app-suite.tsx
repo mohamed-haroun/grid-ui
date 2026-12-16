@@ -3,8 +3,7 @@
  * name: app-suite
  * title: App suite — auth, forms, dashboard, reports & settings
  * titleAr: مجموعة التطبيق — دخول ونماذج وداشبورد وتقارير وإعدادات
- * description: Nine independent free blocks, each testable on its own with zero props: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview and SettingsOverview. Real local interaction (validation, password strength, wizard steps, drag-and-drop upload with progress, card formatting + Luhn, dirty tracking, period/search/filter, sortable report table with real CSV export, settings sections with danger zone), callbacks for every action, loading/empty/error/success via the state prop plus internal submit states, mobile layouts, full keyboard support, Arabic RTL and English LTR via lang/locale/dir. تسع كتل مجانية مستقلة، كل واحدة تتختبر لوحدها من غير props: تسجيل، دخول، نموذج متعدد الخطوات، رفع ملفات، دفع، إعدادات نموذج، داشبورد، تقارير وإعدادات. تفاعل محلي حقيقي وcallbacks لكل إجراء، وحالات تحميل/فراغ/خطأ/نجاح، وموبايل وكيبورد، وعربي RTL وإنجليزي LTR.
- * tier: free
+ * description: Nine independent blocks, each testable on its own with zero props: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview and SettingsOverview. Real local interaction (validation, password strength, wizard steps, drag-and-drop upload with progress, card formatting + Luhn, dirty tracking, period/search/filter, sortable report table with real CSV export, settings sections with danger zone), callbacks for every action, loading/empty/error/success via the state prop plus internal submit states, mobile layouts, full keyboard support, Arabic RTL and English LTR via lang/locale/dir. تسع كتل مستقلة، كل واحدة تتختبر لوحدها من غير props: تسجيل، دخول، نموذج متعدد الخطوات، رفع ملفات، دفع، إعدادات نموذج، داشبورد، تقارير وإعدادات. تفاعل محلي حقيقي وcallbacks لكل إجراء، وحالات تحميل/فراغ/خطأ/نجاح، وموبايل وكيبورد، وعربي RTL وإنجليزي LTR.
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives
@@ -500,7 +499,7 @@ export function LoginForm({
 export interface MultiStepValues {
   name: string; email: string; phone: string;
   storeName: string; category: string; city: string; teamSize: string;
-  plan: "starter" | "growth" | "pro"; whatsappAlerts: boolean; emailReports: boolean; notes: string;
+  plan: "starter" | "growth" | "scale"; whatsappAlerts: boolean; emailReports: boolean; notes: string;
 }
 export interface MultiStepFormProps extends AppSuiteCommonProps {
   initialValues?: Partial<MultiStepValues>;
@@ -582,7 +581,7 @@ export function MultiStepForm({
   const plans = [
     { value: "starter" as const, en: "Starter", ar: "البداية", price: 299, hintEn: "Up to 100 orders/mo", hintAr: "لحد 100 طلب/شهر" },
     { value: "growth" as const, en: "Growth", ar: "النمو", price: 599, hintEn: "Up to 1,000 orders/mo", hintAr: "لحد 1,000 طلب/شهر" },
-    { value: "pro" as const, en: "Pro", ar: "الاحترافية", price: 1199, hintEn: "Unlimited orders", hintAr: "طلبات بلا حدود" },
+    { value: "scale" as const, en: "Scale", ar: "التوسّع", price: 1199, hintEn: "Unlimited orders", hintAr: "طلبات بلا حدود" },
   ];
   const reviewRows: Array<[string, string, number]> = [
     [labels.name, values.name || "—", 0], [labels.email, values.email || "—", 0],
@@ -2054,7 +2053,7 @@ export function SettingsOverview({
     { id: "s2", deviceEn: "Android app", deviceAr: "تطبيق أندرويد", place: "الجيزة", current: false },
     { id: "s3", deviceEn: "Safari · iPhone", deviceAr: "Safari · آيفون", place: "الإسكندرية", current: false },
   ]);
-  const [plan, setPlan] = useState<"starter" | "growth" | "pro">("growth");
+  const [plan, setPlan] = useState<"starter" | "growth" | "scale">("growth");
   const [deleteText, setDeleteText] = useState("");
   const [saving, setSaving] = useState<SettingsSection | null>(null);
   const [deleted, setDeleted] = useState(false);
@@ -2143,7 +2142,7 @@ export function SettingsOverview({
   const plans = [
     { value: "starter" as const, en: "Starter", ar: "البداية", price: 299 },
     { value: "growth" as const, en: "Growth", ar: "النمو", price: 599 },
-    { value: "pro" as const, en: "Pro", ar: "الاحترافية", price: 1199 },
+    { value: "scale" as const, en: "Scale", ar: "التوسّع", price: 1199 },
   ];
 
   return (

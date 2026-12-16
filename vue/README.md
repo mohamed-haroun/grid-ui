@@ -1,15 +1,15 @@
 # GridUI for Vue
 
 **Connected back-office blocks for Vue 3 — Arabic RTL built in.**
-The free GridUI blocks, ported from the React package
+The GridUI blocks, ported from the React package
 (`../src/registry/gridui/`) to Vue 3 + TypeScript + Tailwind CSS 4.
 Every block ships Arabic (default, RTL) and English, logical CSS
 properties, `Intl` number/money formatting (`ar-EG`), bidi-safe phone
 display, and loading / empty / error states where the React block has them.
 
-> بلوكات لوحات تحكم جاهزة لـ Vue 3، منقولة من نسخة React المجانية —
+> بلوكات لوحات تحكم جاهزة لـ Vue 3، منقولة من نسخة React —
 > والعربي RTL مدمج فيها من الأساس. ١٧ بلوك أساسي (منهم ستة جداول متخصصة) + primitives + ١٥ إضافة،
-> كلها مجانية MIT. البلوكات المتقدمة والصفحات الكاملة منشورة بمصدرها في React، ولسه مش منقولة لـVue.
+> كلها مرخّصة MIT. البلوكات المتقدمة والصفحات الكاملة منشورة بمصدرها في React، ولسه مش منقولة لـVue.
 
 ![GridUI Vue demo — Arabic RTL](screenshots/demo-ar.png)
 
@@ -18,7 +18,7 @@ display, and loading / empty / error states where the React block has them.
 - **Not published to npm yet.** This package lives in the repo at
   `grid-ui-v2/vue/` and is consumed from source / a local build for now.
   The package name `@gridui/vue` is a placeholder until publishing is decided.
-- Everything in GridUI is free MIT. Advanced blocks/pages are published with full source in React; they are not ported to Vue yet, so no advanced/page source is in this folder.
+- GridUI is MIT licensed. Advanced blocks/pages are published with full source in React; they are not ported to Vue yet, so no advanced/page source is in this folder.
 
 ## Quick start (in this repo)
 
@@ -40,11 +40,11 @@ mobile navigation, and global search (Ctrl/⌘+K, Arabic or English):
 | Route | Page |
 | --- | --- |
 | `#/` | Home — what GridUI Vue is, live stat cards, the three shelves |
-| `#/catalog` | All 61 free component pages, searchable, filterable by category (`?cat=primitives\|core\|extras&q=…`) |
+| `#/catalog` | All 61 component pages, searchable, filterable by category (`?cat=primitives\|core\|extras&q=…`) |
 | `#/components/<id>` | One page per component (61): live preview, usage code, prev/next, related |
 | `#/themes` | 7 themes + Figma Kit brand/shape modes, applied live |
 | `#/docs` | Setup, language/direction, themes, Vue API notes, honest limits |
-| `#/pricing` | Everything free MIT (advanced/pages in React; Vue port pending) |
+| `#/license` | MIT license (advanced/pages in React; Vue port pending) |
 
 Legacy section hashes (`#primitives`, `#data`, `#forms`, `#workflow`,
 `#extras`) land on the matching catalog category. Page screenshots live in
@@ -78,7 +78,7 @@ const selected = ref<Array<string | number>>([]);
 ```
 
 Or register the main blocks globally: `app.use(GridUiVue)` (default export).
-Figma Kit is the default theme. Set `data-theme="figma-kit|figma-karoon|figma-counter|warm|dark"` on `<html>` to switch — the first three apply free Figma designs (CC BY 4.0: Husnul Fajri Suhadi; Karoon by interfacelogic Studio; Counter by DjectStudio) as structurally different themes (geometry/density/borders/type, not a colour swap), identical to the React package: `figma-kit` is border-first flat Manrope with switchable modes `data-brand="blue|indigo|violet|green|teal|orange|rose"` × `data-shape="rounded|sharp|pill"` (the Vue demo shows the switcher and persists it); `figma-karoon` is RTL-native Noto Sans Arabic, deep AA blue, compact, filled controls; `figma-counter` is warm neutrals, ink primary, one sparing orange accent, mono numerals. Figma token values are not public — these are faithful reconstructions, not extracted tokens — for the
+Figma Kit is the default theme. Set `data-theme="figma-kit|figma-karoon|figma-counter|warm|dark"` on `<html>` to switch — the first three apply Figma designs (CC BY 4.0: Husnul Fajri Suhadi; Karoon by interfacelogic Studio; Counter by DjectStudio) as structurally different themes (geometry/density/borders/type, not a colour swap), identical to the React package: `figma-kit` is border-first flat Manrope with switchable modes `data-brand="blue|indigo|violet|green|teal|orange|rose"` × `data-shape="rounded|sharp|pill"` (the Vue demo shows the switcher and persists it); `figma-karoon` is RTL-native Noto Sans Arabic, deep AA blue, compact, filled controls; `figma-counter` is warm neutrals, ink primary, one sparing orange accent, mono numerals. Figma token values are not public — these are faithful reconstructions, not extracted tokens — for the
 ready themes, or override the CSS variables (`--paper`, `--surface`,
 `--ink`, `--primary`, `--action`, `--gold`, and the `--gui-*` component
 tokens) to rebrand without touching component code.
@@ -88,7 +88,7 @@ the `gui-*` classes in `styles.css`), `lucide-vue-next` icons.
 
 ## Catalog — what's actually in here
 
-### Primitives (foundation, free)
+### Primitives (foundation)
 
 `GuiRoot`, `GuiButton`, `GuiIconButton`, `GuiCard`, `GuiField`, `GuiInput`,
 `GuiTextarea`, `GuiSelect`, `GuiCheckbox`, `GuiSwitch`, `GuiAvatar`,
@@ -99,7 +99,7 @@ the `gui-*` classes in `styles.css`), `lucide-vue-next` icons.
 `fmtDate`, `relTime`, `toCsv`, `parseCsv`, `download`, Egyptian-phone
 helpers, `amountInWordsAr`, `useLang`, `useDebounced`, `useOutsideClose`.
 
-### Core blocks — free MIT (22 demo pages)
+### Core blocks — MIT (22 demo pages)
 
 | Component | What it does |
 | --- | --- |
@@ -154,9 +154,9 @@ Idiomatic Vue instead of callback props:
 - Toasts: `useToasts()` + `<ToastStack>` for core blocks,
   `useToast()` + `<ToastViewport>` for extras — same split as React.
 
-## Advanced & pages — free MIT in React (not in this Vue package yet)
+## Advanced & pages — MIT in React (not in this Vue package yet)
 
-The 4 advanced core blocks and 6 complete pages are free MIT, open in the React demo and published with full source on public GitHub. They are not ported to Vue yet.
+The 4 advanced core blocks and 6 complete pages are MIT licensed, open in the React demo and published with full source on public GitHub. They are not ported to Vue yet.
 
 - Advanced: `approval-queue`, `permission-gate`, `import-wizard`, `settings-billing`
 - Pages: Dashboard, Orders, Invoice, Login, Settings, Approvals
@@ -169,7 +169,7 @@ The 4 advanced core blocks and 6 complete pages are free MIT, open in the React 
 - `lucide-vue-next@0.469` is pinned to match the React icon set; upstream
   now recommends `@lucide/vue` (icon names changed there) — migrating is a
   deliberate follow-up, not done silently.
-- Charts are dependency-free SVG, same as React — not a charting library.
+- Charts are pure SVG, same as React — not a charting library.
 - Demo data is fictional. Approval/permission-style UI renders decisions;
   always enforce authorization and money movement on your server.
 - Library bundle externalises `vue` and `lucide-vue-next`; your app must
@@ -180,6 +180,7 @@ The 4 advanced core blocks and 6 complete pages are free MIT, open in the React 
 ## Licence
 
 All GridUI blocks and pages: MIT, same as the React
-tier. Design foundation credit as in the root README (Husnul Fajri Suhadi's
-free UI kit, CC BY 4.0 — discipline only, no assets copied). Icons: Lucide
+package. Design foundation credit as in the root README (Husnul Fajri
+Suhadi's "Design System Free UI Kit", CC BY 4.0 — discipline only, no
+assets copied). Icons: Lucide
 (ISC).

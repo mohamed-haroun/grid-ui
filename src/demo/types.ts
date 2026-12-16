@@ -58,7 +58,7 @@ export type CatalogSpan = "half" | "full";
 /* Interactive docs (rendered by `src/demo/docs.tsx`)                  */
 /*                                                                     */
 /* All fields are optional: when a catalog item omits them, the docs   */
-/* view generates a fallback from the item's id / tier / tags /        */
+/* view generates a fallback from the item's id / tags /               */
 /* installCommand. Catalog authors can progressively enrich items      */
 /* with real props, variants and usage snippets without shell changes. */
 /* ------------------------------------------------------------------ */
@@ -113,8 +113,6 @@ export interface CatalogItem {
   span?: CatalogSpan;
   /** Shows a gold "featured" badge and sorts first within its category. */
   featured?: boolean;
-  /** Free (MIT) — shown as a clear badge on every card. */
-  tier: "free";
   /** Copyable install command shown in the card footer, e.g.
    *  `npx gridui add resource-table`. */
   installCommand?: string;

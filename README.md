@@ -19,9 +19,9 @@ restyle it, and never wait on a library release.
 npx gridui init                 # theme CSS (5 themes) + config + blocks folder
 npx gridui add resource-table   # one block (+ its dependencies)
 npx gridui add table-suite      # six specialised tables: orders/employees/products/finance/editable/tree
-npx gridui add all              # every block — all free MIT
-npx gridui add pages            # six complete pages — free MIT, full source
-npx gridui list                 # see the catalog — everything free MIT
+npx gridui add all              # every block — MIT
+npx gridui add pages            # six complete pages — MIT, full source
+npx gridui list                 # see the catalog
 npx gridui info pages           # details before you copy
 ```
 
@@ -52,12 +52,12 @@ registered — see *Honest limits*.)
 `npx gridui list` is always the source of truth; `public/registry.json` and
 `public/llms.txt` are generated from the same source.
 
-### Core blocks — all free (MIT)
+### Core blocks — MIT
 
 Plus `primitives`, the shared foundation every core block depends on
 (MIT, copied automatically as a dependency — not counted as a block).
 Every card in the demo catalog, every `gridui list` line and every registry
-item is free MIT with full source and an install command.
+item is MIT with full source and an install command.
 
 | Block | What it does |
 | --- | --- |
@@ -110,7 +110,7 @@ variants where variants matter:
 - **EmptyState** — `inbox` / `search` / `error` / `success` presets
 - **Skeleton** — `lines` / `card` / `table` / `stat` shimmer placeholders
 
-### Pages — free, MIT
+### Pages — MIT
 
 Six complete, realistic screens composed from the blocks above
 (open in the public demo; full source is in the package). Demo data
@@ -142,7 +142,7 @@ The Vue 3 + TypeScript port in `vue/` covers the core/extras/table/app suites �
 RTL/English, same themes (three Figma designs + warm/dark), `v-model` + slots API, its own demo and
 tests. The six specialised tables are one Vue `TableSuite` component with
 `kind="orders|employees|products|finance|editable|tree"` and six demo pages.
-The advanced blocks/pages are free MIT in React and not ported to Vue yet. See
+The advanced blocks/pages are MIT in React and not ported to Vue yet. See
 `vue/README.md`. Not published to npm yet; consume from source or a local
 build.
 
@@ -151,9 +151,9 @@ build.
 The React demo is split into pages with direct hash links: `#/` (home),
 `#/catalog`, `#/components/<id>` (one page per component: live preview,
 copyable install command and usage example, props table, variants that
-update the example, Free MIT status), `#/pages` (full free pages),
-`#/themes`, `#/docs` (setup + component index) and `#/pricing`
-(everything free MIT — no purchase or subscription). Search (⌘K)
+update the example, MIT licence status), `#/pages` (full pages),
+`#/themes`, `#/docs` (setup + component index) and `#/license`
+(MIT licence terms). Search (⌘K)
 jumps straight to a component page; legacy hashes (`#docs/<id>`,
 `#catalog`, `#theme-gallery`, `#setup`) redirect to the new pages. Docs
 and catalog load lazily; the initial bundle is split into
@@ -215,16 +215,15 @@ import any CSS.
 - Keyboard and screen-reader basics are included (tabs, palette, switches,
   progress values, live regions), and `prefers-reduced-motion` is respected.
 
-## Free — everything, MIT
+## Licence — MIT
 
-Everything is free under MIT (see `LICENSE`): all core and advanced
+Everything is under MIT (see `LICENSE`): all core and advanced
 blocks (`approval-queue`, `permission-gate`, `import-wizard`,
 `settings-billing`), the 6 complete `pages`, the `primitives`
 foundation and all 15 `extras` components. Source is in this repository,
 the registry and the CLI — `gridui add pages` and `gridui add all` copy
 it into your project. Use it commercially, modify it, ship it.
-Attribution appreciated, not required. There is no paid tier, checkout
-or locked preview.
+Attribution appreciated, not required.
 
 ## For AI agents
 
@@ -238,18 +237,18 @@ node scripts/build-registry.mjs
 ```
 
 Block metadata lives in an `@gridui` header comment at the top of each file
-(name, title, Arabic title, description, tier, dependencies, categories);
+(name, title, Arabic title, description, dependencies, categories);
 files without it get sensible derived metadata.
 
 ## Design foundation & licence
 
-Three designs applied from free Figma templates, all licensed **CC BY 4.0**:
+Three designs applied from Figma templates, all licensed **CC BY 4.0**:
 
 - **Design System — Free UI Kit for Web & Mobile** by **Husnul Fajri Suhadi** —
   https://www.figma.com/community/file/1704093626547562553/design-system-free-ui-kit-for-web-mobile-variables-light-dark-7-brands
 - **Karoon: RTL UI Kit** by **interfacelogic Studio** (karoon.pro) —
   https://www.figma.com/community/file/1698394041960849933/karoon-rtl-ui-kit-for-persian-arabic-and-english
-- **Counter · E-commerce Admin Dashboard UI Kit (Free Version)** by **DjectStudio** —
+- **Counter · E-commerce Admin Dashboard UI Kit** by **DjectStudio** —
   https://www.figma.com/community/file/1710744946809543447/counter-e-commerce-admin-dashboard-ui-kit-free-version
 
 No unlicensed assets are copied. Icons: [Lucide](https://lucide.dev) (ISC).
@@ -267,7 +266,7 @@ All GridUI blocks and pages: MIT — see `LICENSE`.
 - **UI only where it matters.** Approval/permission components render
   decisions — always enforce authorization and money movement on your
   server.
-- Charts are intentionally dependency-free SVG — great for dashboards, not a
+- Charts are intentionally SVG with no dependencies — great for dashboards, not a
   replacement for a full charting library (zoom, huge series, annotations).
 - React blocks require React 18+ and Tailwind CSS 4. A Vue 3 port lives in `vue/` (advanced blocks/pages are React-only for now); no Angular port yet.
 

@@ -4,7 +4,6 @@
  * title: Confirm action
  * titleAr: تأكيد إجراء
  * description: Danger confirmation with consequences, type-to-confirm, reason capture and async state. تأكيد إجراءات خطرة بالعواقب وكتابة للتأكيد وسبب وحالة تنفيذ.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

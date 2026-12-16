@@ -4,7 +4,6 @@
  * title: Import wizard
  * titleAr: معالج استيراد
  * description: Real CSV parsing, auto column mapping, per-row validation, error report and progress. قراءة CSV حقيقية وربط أعمدة تلقائي وتحقق لكل صف وتقرير أخطاء وتقدم.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: phone-field, primitives

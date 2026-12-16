@@ -4,7 +4,6 @@
  * title: Row detail drawer
  * titleAr: درج تفاصيل الصف
  * description: Slide-over with status editing, payment collection, delivery info, line items and activity. درج جانبي بتعديل حالة وتحصيل دفع وبيانات توصيل ومنتجات وسجل نشاط.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: activity-timeline, primitives, resource-table, status-badge
@@ -35,7 +34,7 @@ const BTN = "min-h-9! px-3! py-0! text-[13px]! font-semibold!";
 const SEG = "flex w-full [&>button]:min-h-9! [&>button]:px-2.5! [&>button]:py-1! [&>button]:text-[13px]! [&>button]:font-semibold!";
 
 const LINE_ITEMS = [
-  { name: "سماعات بلوتوث برو", sku: "AUD-220", qty: 1, price: 2450 },
+  { name: "سماعات بلوتوث بلس", sku: "AUD-220", qty: 1, price: 2450 },
   { name: "جراب حماية جلد طبيعي", sku: "ACC-118", qty: 2, price: 650 },
   { name: "شاحن سريع 65 واط", sku: "PWR-065", qty: 1, price: 1100 },
 ];

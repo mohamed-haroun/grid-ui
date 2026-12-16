@@ -4,7 +4,6 @@
  * title: Permission gate
  * titleAr: بوابة صلاحيات
  * description: Role-based gating with blurred lock preview, access requests and a full permission matrix. حجب حسب الدور بمعاينة مقفولة وطلب صلاحية ومصفوفة صلاحيات كاملة.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives
@@ -74,7 +73,7 @@ export function PermissionGate({
         ))}
       </div>
       <p className="text-[13px] gui-muted">
-        {t(lang, "Margin 31% · best seller: سماعات بلوتوث برو", "الهامش ٣١٪ · الأكثر مبيعًا: سماعات بلوتوث برو")}
+        {t(lang, "Margin 31% · best seller: سماعات بلوتوث بلس", "الهامش ٣١٪ · الأكثر مبيعًا: سماعات بلوتوث بلس")}
       </p>
     </div>
   );

@@ -4,7 +4,6 @@
  * title: Approval card
  * titleAr: بطاقة موافقة
  * description: Diff view, attachments, live SLA countdown, approve/reject/request-changes with comments. عرض فروقات ومرفقات وعدّاد SLA حي وموافقة/رفض/طلب تعديلات بتعليق.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives, status-badge

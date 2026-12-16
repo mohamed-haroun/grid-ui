@@ -4,7 +4,6 @@
  * title: Extras — stats, charts, kanban, chat, command palette & more
  * titleAr: إضافات — إحصائيات ورسوم وكانبان ومحادثة ولوحة أوامر
  * description: Fifteen interactive blocks beyond the core set: stat cards (3 variants), SVG charts (bar/line/donut), calendar, tabs, accordion, avatar stack, progress ring, stepper, toasts, drag-and-drop kanban, chat, command palette, pricing, empty states and skeletons. Arabic RTL and English, themed by --gui-* CSS variables.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies:
@@ -1008,7 +1007,7 @@ export function Pricing({ locale = "en", plans, currency = "EGP", onChoose }: {
             </button>
           ))}
         </div>
-        {yearly && <span className="rounded-full px-2.5 py-1 text-[13px] font-black" style={{ background: soft(gui.success, 14), color: gui.success }}>{t(locale, "2 months free", "شهرين هدية")}</span>}
+        {yearly && <span className="rounded-full px-2.5 py-1 text-[13px] font-black" style={{ background: soft(gui.success, 14), color: gui.success }}>{t(locale, "2 months included", "شهرين هدية")}</span>}
       </div>
       <div className="grid items-stretch gap-4 pt-3 md:grid-cols-3">
         {plans.map((plan) => {

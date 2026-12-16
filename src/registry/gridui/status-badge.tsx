@@ -4,7 +4,6 @@
  * title: Status badge system
  * titleAr: نظام حالات وشارات
  * description: 17 built-in statuses in 6 tones, three shapes, pulse, icons and a click-to-change select. 17 حالة جاهزة في 6 درجات وثلاثة أشكال ونبض وأيقونات وتغيير بالضغط.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

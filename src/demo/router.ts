@@ -5,10 +5,10 @@
  *   #/                  home
  *   #/catalog           component catalog
  *   #/components/<id>   one page per component (preview + docs)
- *   #/pages             complete free pages
+ *   #/pages             complete pages
  *   #/themes            theme gallery
  *   #/docs              documentation index + setup
- *   #/pricing           everything free MIT
+ *   #/license           MIT license
  *
  * Legacy hashes from the old single-page demo keep working and are
  * canonicalised by the shell: #docs/<id>, #catalog-<id>, #catalog,
@@ -22,7 +22,7 @@ export type Route =
   | { name: "pages" }
   | { name: "themes" }
   | { name: "docs" }
-  | { name: "pricing" }
+  | { name: "license" }
   | { name: "not-found"; path: string };
 
 export const ROUTES = {
@@ -31,7 +31,7 @@ export const ROUTES = {
   pages: "#/pages",
   themes: "#/themes",
   docs: "#/docs",
-  pricing: "#/pricing",
+  license: "#/license",
   component: (id: string) => `#/components/${encodeURIComponent(id)}`,
 } as const;
 
@@ -42,7 +42,7 @@ const SIMPLE: Record<string, Route> = {
   "/pages": { name: "pages" },
   "/themes": { name: "themes" },
   "/docs": { name: "docs" },
-  "/pricing": { name: "pricing" },
+  "/license": { name: "license" },
 };
 
 /** Old single-page anchors → their new page. */
@@ -96,8 +96,8 @@ export function canonicalHash(route: Route): string | null {
       return ROUTES.themes;
     case "docs":
       return ROUTES.docs;
-    case "pricing":
-      return ROUTES.pricing;
+    case "license":
+      return ROUTES.license;
     case "component":
       return ROUTES.component(route.id);
     case "not-found":

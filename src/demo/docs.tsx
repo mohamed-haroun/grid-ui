@@ -5,7 +5,6 @@ import {
   BookOpen,
   Check,
   Copy,
-  Lock,
   Search,
   Sparkles,
   Terminal,
@@ -26,7 +25,7 @@ import { cn, copyText } from "../lib/utils";
  *
  * Reads everything from the `CatalogItem`: explicit `docs` / `usage` /
  * `props` / `variants` when the catalog provides them, otherwise a
- * generated fallback derived from id, category, tier, tags and
+ * generated fallback derived from id, category, tags and
  * installCommand — so every card gets a full docs page today, and
  * catalog authors can enrich items one by one without shell changes.
  *
@@ -82,11 +81,11 @@ const localePropFor = (item: CatalogItem) =>
     ? "locale"
     : "lang";
 
-const NON_VARIANT_TAGS = new Set(["free", "page"]);
+const NON_VARIANT_TAGS = new Set(["page"]);
 
 function fallbackVariants(item: CatalogItem): CatalogVariantDoc[] {
-  // Core catalog tags are [name, tier, ...variants]; extras/pages carry
-  // only [id, tier, ...], so whatever remains is a real variant name.
+  // Core catalog tags are [name, ...variants]; extras/pages carry
+  // only [id, ...], so whatever remains is a real variant name.
   return (item.tags ?? [])
     .filter((tag) => tag !== item.id && !NON_VARIANT_TAGS.has(tag))
     .map((name) => ({ name }));
@@ -183,7 +182,6 @@ const t = {
     install: "التثبيت",
     installHint:
       "أمر واحد ينسخ مصدر المكوّن في مشروعك (src/components/gridui) — الكود بعدها ملكك وتعدّله بحرية.",
-    proInstallHint: "One command copies the component source into your project — you own it.",
     usage: "مثال الاستخدام",
     variants: "أشكال العرض",
     variantsHint: "اختر شكلًا ليتحدّث مثال الاستخدام فورًا.",
@@ -197,13 +195,7 @@ const t = {
     notes: "ملاحظات",
     copy: "انسخ",
     copied: "اتنسخ!",
-    freeBadge: "مجاني · MIT",
-    proBadge: "مجاني · MIT",
-    testBadge: "مجاني · MIT",
-    testInstallHint: "مفتوح مجانًا: المصدر منشور على GitHub العام وينسخ بأمر التثبيت.",
-    testNote: "مجاني بترخيص MIT: انسخه في أي مشروع، تجاري أو شخصي، من غير مقابل.",
-    freeNote: "مجاني: انسخه في أي مشروع، تجاري أو شخصي، من غير مقابل.",
-    proNote: "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
+    licenseNote: "بترخيص MIT: انسخه في أي مشروع، تجاري أو شخصي، مع إبقاء إشعار حقوق النشر والترخيص.",
     generatedNote:
       "مثال الاستخدام والخصائص مولّدة من بيانات الكتالوج كبداية سريعة — المرجع الكامل هو مصدر المكوّن بعد نسخه في مشروعك.",
     featured: "مميّز",
@@ -223,8 +215,6 @@ const t = {
     install: "Install",
     installHint:
       "One command copies the component source into your project (src/components/gridui) — the code is yours to edit.",
-    proInstallHint:
-      "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
     usage: "Usage",
     variants: "Variants",
     variantsHint: "Pick a variant and the usage example updates instantly.",
@@ -238,14 +228,8 @@ const t = {
     notes: "Notes",
     copy: "Copy",
     copied: "Copied!",
-    freeBadge: "Free · MIT",
-    proBadge: "Free · MIT",
-    testBadge: "Free · MIT",
-    testInstallHint: "Open and free: source is published on public GitHub and copies with the install command.",
-    testNote: "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
-    freeNote: "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
-    proNote:
-      "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
+    licenseNote:
+      "MIT-licensed: copy it into any project, commercial or personal, keeping the copyright and license notice.",
     generatedNote:
       "The usage example and props are generated from catalog data as a quick start — the full reference is the component source once copied into your project.",
     featured: "Featured",
@@ -329,19 +313,6 @@ function Section({
   );
 }
 
-function TierBadge({ copy }: { tier?: "free"; copy: Copy }) {
-  return (
-    <span
-      className={cn(
-        "r-sm inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold leading-4",
-        "bg-primary-soft text-primary",
-      )}
-    >
-      {copy.freeBadge}
-    </span>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Docs page                                                           */
 /* ------------------------------------------------------------------ */
@@ -380,7 +351,6 @@ export default function ItemDocs({
     [item, locale, selectedVariant],
   );
   const activeVariant = selectedVariant ?? docs.variants[0]?.name;
-  const isProLocked = false;
 
   const index = items.findIndex((i) => i.id === item.id);
   const prev = index > 0 ? items[index - 1] : undefined;
@@ -405,7 +375,7 @@ export default function ItemDocs({
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   const NextIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
   const overview = item.docs?.overview?.[locale] ?? item.description[locale];
-  const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== item.tier && tag !== "page");
+  const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== "page");
 
   const toc: Array<[string, string]> = [
     ["docs-preview", copy.preview],
@@ -417,7 +387,7 @@ export default function ItemDocs({
   ];
 
   return (
-    <div className="animate-fade-up mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6">
+    <div className="animate-fade-up w-full px-4 pb-16 pt-6 sm:px-6 lg:px-10">
       {/* Back + docs search */}
       <div className="flex flex-wrap items-center gap-3">
         <button
@@ -428,7 +398,7 @@ export default function ItemDocs({
           <BackIcon size={15} />
           {backLabel ?? copy.back}
         </button>
-        <div className="relative ms-auto w-full max-w-sm">
+        <div className="relative ms-auto w-full max-w-sm xl:max-w-md">
           <label className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
             <Search size={16} className="shrink-0 text-muted" />
             <input
@@ -458,7 +428,6 @@ export default function ItemDocs({
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold">
                         {result.title[locale]}
                       </span>
-                      <TierBadge tier={result.tier} copy={copy} />
                     </button>
                   </li>
                 ))
@@ -468,7 +437,7 @@ export default function ItemDocs({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_190px]">
+      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_200px] xl:gap-12 2xl:grid-cols-[minmax(0,1fr)_232px]">
         <article className="min-w-0">
           {/* Header */}
           <header>
@@ -488,7 +457,6 @@ export default function ItemDocs({
               <h1 className="text-[24px] font-bold leading-snug tracking-tight sm:text-[28px]">
                 {item.title[locale]}
               </h1>
-              <TierBadge tier={item.tier} copy={copy} />
               {item.featured && (
                 <span className="r-sm inline-flex shrink-0 items-center gap-1 bg-gold-soft px-2 py-0.5 text-[11px] font-bold leading-5 text-ink">
                   <Sparkles size={11} className="text-gold" aria-hidden />
@@ -512,7 +480,7 @@ export default function ItemDocs({
             )}
             <p className="mt-3 flex items-start gap-1.5 text-[13px] leading-relaxed text-muted">
               
-              <span>{copy.freeNote}</span>
+              <span>{copy.licenseNote}</span>
             </p>
           </header>
 
@@ -542,9 +510,8 @@ export default function ItemDocs({
                 <span dir="ltr" className="truncate font-mono text-[12px] font-medium text-muted">
                   {componentNameFor(item)}
                 </span>
-                <TierBadge tier={item.tier} copy={copy} />
               </div>
-              <div className="dot-grid overflow-x-auto rounded-b-[inherit] bg-paper p-4 sm:p-5">
+              <div className="dot-grid overflow-x-auto rounded-b-[inherit] bg-paper p-4 sm:p-5 lg:p-6">
                 <div className="min-w-0">{item.render({ locale, dir, theme })}</div>
               </div>
             </div>
@@ -556,9 +523,7 @@ export default function ItemDocs({
             title={copy.install}
             hint={copy.installHint}
           >
-            {!isProLocked && (
-              <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />
-            )}
+            <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />
           </Section>
 
           {/* Variants (before usage so the snippet visibly reacts) */}
@@ -669,7 +634,7 @@ export default function ItemDocs({
           {/* Related */}
           {related.length > 0 && (
             <Section id="docs-related" title={copy.related}>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {related.map((rel) => (
                   <button
                     key={rel.id}
@@ -680,7 +645,6 @@ export default function ItemDocs({
                     <span className="flex items-center gap-2 text-sm font-semibold">
                       <BookOpen size={15} className="shrink-0 text-primary" aria-hidden />
                       <span className="min-w-0 flex-1 truncate">{rel.title[locale]}</span>
-                      <TierBadge tier={rel.tier} copy={copy} />
                     </span>
                     <span className="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-muted">
                       {rel.description[locale]}

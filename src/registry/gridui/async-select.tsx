@@ -4,7 +4,6 @@
  * title: Async select
  * titleAr: اختيار بحثي من API
  * description: Debounced server search, keyboard navigation, match highlighting, loading/error/retry. بحث خادم مؤجل وتنقل بالكيبورد وتمييز المطابقة وحالات تحميل وخطأ وإعادة.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

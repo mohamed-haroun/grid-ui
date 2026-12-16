@@ -4,7 +4,7 @@
  *   #/                  home
  *   #/catalog           catalog (?cat=primitives|core|extras&q=…)
  *   #/components/<id>   one page per component
- *   #/themes  #/docs  #/pricing
+ *   #/themes  #/docs  #/license
  * Legacy section hashes (#primitives, #data, …) land on the catalog.
  */
 import type { CategoryId } from "./catalog";
@@ -15,7 +15,7 @@ export type Route =
   | { name: "component"; id: string }
   | { name: "themes" }
   | { name: "docs" }
-  | { name: "pricing" }
+  | { name: "license" }
   | { name: "not-found"; path: string };
 
 const LEGACY: Record<string, CategoryId> = {
@@ -51,7 +51,7 @@ export function parseRoute(hash: string): Route {
       }
       case "themes": return { name: "themes" };
       case "docs": return { name: "docs" };
-      case "pricing": return { name: "pricing" };
+      case "license": return { name: "license" };
       case "components": return { name: "catalog", cat: "all", q: "" };
     }
   }
@@ -73,7 +73,7 @@ export const href = {
   component: (id: string) => `#/components/${id}`,
   themes: "#/themes",
   docs: "#/docs",
-  pricing: "#/pricing",
+  license: "#/license",
 };
 
 export function navigate(to: string) {

@@ -15,18 +15,16 @@ import {
   Check,
   Copy,
   CornerDownLeft,
-  Crown,
   FileStack,
   Home,
   Languages,
   LayoutGrid,
-  Lock,
   Menu,
   Palette,
   Search,
+  ScrollText,
   SearchX,
   Sparkles,
-  Terminal,
   X,
 } from "lucide-react";
 import {
@@ -52,7 +50,7 @@ const t = {
     navPages: "الصفحات الكاملة",
     navThemes: "الثيمات",
     navDocs: "التوثيق",
-    navPricing: "التسعير",
+    navLicense: "الترخيص",
     navSetup: "البدء",
     openMenu: "افتح القائمة",
     closeMenu: "اقفل القائمة",
@@ -63,15 +61,15 @@ const t = {
     exploreTitle: "استكشف GridUI",
     explore: [
       ["الكتالوج", "كل المكوّنات بمعاينة حية وفلاتر وبحث."],
-      ["الصفحات الكاملة", "لوحة تحكم وطلبات وفواتير وموافقات — صفحات كاملة مجانية جاهزة."],
+      ["الصفحات الكاملة", "لوحة تحكم وطلبات وفواتير وموافقات — صفحات كاملة جاهزة."],
       ["الثيمات", "خمسة ثيمات كاملة، منها ٣ تصاميم Figma مرخصة."],
       ["التوثيق", "البدء في ٣ خطوات وفهرس توثيق كل مكوّن."],
-      ["التسعير", "كله مجاني MIT — من غير لف."],
+      ["الترخيص", "ترخيص MIT — استخدم وعدّل ووزّع."],
     ] as Array<[string, string]>,
     pagesTitle: "صفحات كاملة",
     pagesSub:
-      "صفحات جاهزة مركبة من عناصر GridUI: لوحة تحكم وطلبات وفواتير وموافقات وإعدادات ودخول. كلها مجانية MIT ومفتوحة هنا، والمصدر موجود في النسخة العامة.",
-    pagesCta: "شوف التسعير المجاني",
+      "صفحات جاهزة مركبة من عناصر GridUI: لوحة تحكم وطلبات وفواتير وموافقات وإعدادات ودخول، والمصدر موجود في النسخة العامة بترخيص MIT.",
+    pagesCta: "شوف الترخيص",
     docsTitle: "التوثيق",
     docsSub: "ابدأ من هنا، وبعدين افتح صفحة أي مكوّن لمعاينته الحية وأمر تثبيته وخصائصه.",
     docsIndexTitle: "فهرس المكوّنات",
@@ -80,33 +78,33 @@ const t = {
     cliRows: [
       ["npx gridui@latest init", "يجهّز CSS الثيمات الخمسة وملف الإعداد ومجلد المكوّنات."],
       ["npx gridui add resource-table", "ينسخ مصدر أي مكوّن في مشروعك — الكود بعدها ملكك."],
-      ["npx gridui list", "يعرض كل البلوكات المجانية."],
+      ["npx gridui list", "يعرض كل البلوكات."],
       ["npx gridui info resource-table", "تفاصيل بلوك واحد قبل نسخه."],
     ] as Array<[string, string]>,
-    pricingTitle: "التسعير",
-    pricingSub:
-      "GridUI كله مجاني بترخيص MIT: كل العناصر والصفحات الكاملة مفتوحة وتتنسخ في مشروعك دلوقتي، من غير شراء ولا اشتراك.",
-    freePlan: "مجاني",
-    freePlanPrice: "مجاني — MIT",
-    freePlanSub: "للاستخدام الشخصي والتجاري، من غير مقابل.",
-    freeFeatures: [
+    licenseTitle: "الترخيص",
+    licenseSub:
+      "GridUI مرخّص بترخيص MIT: تقدر تستخدم الكود وتنسخه وتعدّله وتدمجه وتنشره وتوزّعه وتبيع نسخ منه، في مشاريع شخصية أو تجارية.",
+    licenseCardTitle: "ترخيص MIT",
+    licenseCardMark: "MIT",
+    licenseCardSub: "للاستخدام الشخصي والتجاري، بشرط إبقاء إشعار حقوق النشر ونص الترخيص في النسخ أو الأجزاء الجوهرية.",
+    licenseFeatures: [
       "كل البلوكات الأساسية + الإضافات",
       "٥ ثيمات كاملة (٣ تصاميم Figma + دافي وليلي)",
       "عربي RTL وإنجليزي LTR، React وVue",
-      "الكود بيتنسخ في مشروعك وملكك بالكامل",
+      "الكود بيتنسخ في مشروعك وتعدّله على مزاجك",
     ],
-    proPlan: "المتقدم والصفحات",
-    proPlanPrice: "مجاني — MIT",
-    proPlanSub: "مفتوح كله دلوقتي — مفيش شراء ولا اشتراك.",
-    proFeatures: [
+    advancedCardTitle: "العناصر المتقدمة والصفحات",
+    advancedCardMark: "MIT",
+    advancedCardSub: "نفس شروط MIT تنطبق عليها، والمصدر موجود في النسخة العامة على GitHub وقابل للنسخ بالCLI.",
+    advancedFeatures: [
       "٤ بلوكات متقدمة: طابور موافقات، صلاحيات، معالج استيراد، إعدادات وفوترة",
       "٦ صفحات كاملة: لوحة تحكم، طلبات، فاتورة، موافقات، إعدادات، دخول",
-      "المصدر موجود في النسخة العامة على GitHub",
-      "مفتوح في الكتالوج وقابل للنسخ بالCLI",
+      "البرنامج يُقدَّم «كما هو» من غير أي ضمان من أي نوع",
+      "أبقِ إشعار حقوق النشر والترخيص مع الكود المنسوخ",
     ],
-    pricingNote:
-      "أي أرقام أسعار شفتها جوه مكوّن الأسعار في الكتالوج دي أرقام توضيحية لشكل الكارت بس — مش أسعار GridUI.",
-    proIncludedTitle: "العناصر المتقدمة والصفحات المجانية",
+    licenseNote:
+      "أي أرقام أسعار جوه مكوّن الأسعار في الكتالوج دي أمثلة لشكل الكارت في تطبيقك — بدّلها بخططك وأسعارك.",
+    includedTitle: "العناصر المتقدمة والصفحات الكاملة",
     notFoundTitle: "الصفحة دي مش موجودة",
     notFoundSub: "الرابط ممكن يكون قديم أو مكتوب غلط. ارجع للرئيسية أو ابحث عن مكوّن.",
     backHome: "ارجع للرئيسية",
@@ -119,7 +117,7 @@ const t = {
     heroSub:
       "جداول وفواتير وصلاحيات وتقارير للأنظمة الداخلية — عربي وRTL من الأساس، والكود ملكك بعد نسخه.",
     ctaBrowse: "تصفّح المكوّنات",
-    heroFeatures: ["كله مجاني MIT", "React وVue", "TypeScript", "RTL من الأساس"],
+    heroFeatures: ["ترخيص MIT", "React وVue", "TypeScript", "RTL من الأساس"],
     setupHint: "أمر واحد يجهّز الثيمات وملف الإعداد ومجلد المكوّنات.",
     copied: "اتنسخ!",
     copy: "انسخ",
@@ -133,22 +131,12 @@ const t = {
     statThemesSub: "٣ تصاميم Figma + دافي وليلي",
     statLanguages: "عربي RTL وإنجليزي LTR",
     statLanguagesSub: "تبديل فوري من غير إعادة تحميل",
-    freeBadge: "مجاني · MIT",
-    proBadge: "مجاني · MIT",
-    testBadge: "مجاني · MIT",
-    testOpen: "مفتوح مجانًا — المصدر منشور على GitHub العام",
-    proLocked: "مجاني · MIT",
     catalogTitle: "الكتالوج",
     catalogSub: "معاينة حية كاملة لكل مكوّن — جرّبها هنا، وبدّل الثيم أو اللغة وشاهدها تتغيّر فورًا.",
     all: "الكل",
-    tierAll: "الكل",
-    tierFree: "مجاني",
-    tierPro: "مجاني",
-    tierTest: "مجاني",
     filterPlaceholder: "صفِّ بالاسم أو الوسم…",
     results: (n: number) => `${formatNumber(n)} عنصر`,
     categories: "التصنيفات",
-    tierLabel: "النوع",
     clearAll: "مسح كل الفلاتر",
     livePreview: "معاينة حية",
     featured: "مميّز",
@@ -171,7 +159,7 @@ const t = {
     applyTheme: "طبّق الثيم",
     creditTitle: "المصدر والترخيص",
     creditBody:
-      "التصاميم الثلاثة مطبقة من قوالب Figma مجانية مرخصة CC BY 4.0: Design System لـ Husnul Fajri Suhadi (القاعدة الأساسية: Manrope و٧ ألوان براند × ٣ أشكال زوايا)، وKaroon لـ interfacelogic Studio (قواعد RTL)، وCounter لـ DjectStudio (الهدوء الدافي). قيم الـtokens الدقيقة غير منشورة في ملفات Figma، فالقيم هنا إعادة بناء أمينة من الأوضاع والخطوط والوصف المنشور — لا نسخ أصول ولا ادعاء استخراج حرفي.",
+      "التصاميم الثلاثة مطبقة من قوالب Figma مرخصة CC BY 4.0: Design System Free UI Kit لـ Husnul Fajri Suhadi (القاعدة الأساسية: Manrope و٧ ألوان براند × ٣ أشكال زوايا)، وKaroon لـ interfacelogic Studio (قواعد RTL)، وCounter لـ DjectStudio (الهدوء الدافي). قيم الـtokens الدقيقة غير منشورة في ملفات Figma، فالقيم هنا إعادة بناء أمينة من الأوضاع والخطوط والوصف المنشور — لا نسخ أصول ولا ادعاء استخراج حرفي.",
     setupTitle: "ابدأ في ثلاث خطوات",
     setupSteps: [
       ["هيّئ المشروع", "أمر init يكتب CSS الثيمات الخمسة وملف الإعداد."],
@@ -212,7 +200,7 @@ const t = {
     navPages: "Full pages",
     navThemes: "Themes",
     navDocs: "Docs",
-    navPricing: "Pricing",
+    navLicense: "License",
     navSetup: "Get started",
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -223,15 +211,15 @@ const t = {
     exploreTitle: "Explore GridUI",
     explore: [
       ["Catalog", "Every component with a live preview, filters and search."],
-      ["Full pages", "Dashboard, orders, invoices and approvals — ready free pages."],
+      ["Full pages", "Dashboard, orders, invoices and approvals — ready-made pages."],
       ["Themes", "Five complete themes, including 3 licensed Figma designs."],
       ["Docs", "Start in three steps, plus the docs index for every component."],
-      ["Pricing", "Everything is free under MIT — no fine print."],
+      ["License", "MIT license — use, modify and distribute."],
     ] as Array<[string, string]>,
     pagesTitle: "Full pages",
     pagesSub:
-      "Complete pages composed from GridUI blocks: dashboard, orders, invoice, approvals, settings and login. All of them are free under MIT and open here, with source in the public package.",
-    pagesCta: "See free pricing",
+      "Complete pages composed from GridUI blocks: dashboard, orders, invoice, approvals, settings and login, with source in the public package under the MIT license.",
+    pagesCta: "See the license",
     docsTitle: "Documentation",
     docsSub: "Start here, then open any component's page for its live preview, install command and props.",
     docsIndexTitle: "Component index",
@@ -240,33 +228,33 @@ const t = {
     cliRows: [
       ["npx gridui@latest init", "Writes the five themes' CSS, config and blocks folder."],
       ["npx gridui add resource-table", "Copies any component's source into your project — you own it."],
-      ["npx gridui list", "Lists every free block."],
+      ["npx gridui list", "Lists every block."],
       ["npx gridui info resource-table", "Details for one block before you copy it."],
     ] as Array<[string, string]>,
-    pricingTitle: "Pricing",
-    pricingSub:
-      "All of GridUI is free under MIT: every block and complete page is open and copies into your project today, with no purchase or subscription.",
-    freePlan: "Free",
-    freePlanPrice: "$0 — MIT",
-    freePlanSub: "Personal and commercial use, at no cost.",
-    freeFeatures: [
+    licenseTitle: "License",
+    licenseSub:
+      "GridUI is MIT-licensed: use, copy, modify, merge, publish, distribute, sublicense and sell copies of the code, in personal or commercial projects.",
+    licenseCardTitle: "MIT License",
+    licenseCardMark: "MIT",
+    licenseCardSub: "For personal and commercial use, provided the copyright notice and license text stay in all copies or substantial portions.",
+    licenseFeatures: [
       "All core blocks + extras",
       "5 complete themes (3 Figma designs + warm & dark)",
       "Arabic RTL & English LTR, React & Vue",
-      "Code copies into your project and is fully yours",
+      "Code copies into your project, yours to edit",
     ],
-    proPlan: "المتقدم والصفحات",
-    proPlanPrice: "$0 — MIT",
-    proPlanSub: "All open now — no purchase or subscription.",
-    proFeatures: [
+    advancedCardTitle: "Advanced blocks & pages",
+    advancedCardMark: "MIT",
+    advancedCardSub: "The same MIT terms cover them; source is in the public GitHub package and copyable with the CLI.",
+    advancedFeatures: [
       "4 advanced blocks: approval queue, permissions, import wizard, settings & billing",
       "6 full pages: dashboard, orders, invoice, approvals, settings, login",
-      "Source is in the public GitHub package",
-      "Open in the catalog and copyable with the CLI",
+      "The software is provided \u201cas is\u201d, without warranty of any kind",
+      "Keep the copyright and license notice with the copied code",
     ],
-    pricingNote:
-      "Any prices inside the Pricing component in the catalog are illustrative numbers for the card design only — they are not GridUI prices.",
-    proIncludedTitle: "Advanced blocks & free pages",
+    licenseNote:
+      "Any prices inside the Pricing component in the catalog illustrate the card for your app — swap in your own plans and prices.",
+    includedTitle: "Advanced blocks & full pages",
     notFoundTitle: "This page does not exist",
     notFoundSub: "The link may be old or mistyped. Go home, or search for a component.",
     backHome: "Back to home",
@@ -279,7 +267,7 @@ const t = {
     heroSub:
       "Tables, invoices, permissions and reports for back offices — Arabic RTL built in, and you own the code once you copy it.",
     ctaBrowse: "Browse components",
-    heroFeatures: ["All free · MIT", "React & Vue", "TypeScript", "RTL built in"],
+    heroFeatures: ["MIT licensed", "React & Vue", "TypeScript", "RTL built in"],
     setupHint: "One command sets up the themes, config and blocks folder.",
     copied: "Copied!",
     copy: "Copy",
@@ -293,23 +281,13 @@ const t = {
     statThemesSub: "3 Figma designs + warm & dark",
     statLanguages: "Arabic RTL & English LTR",
     statLanguagesSub: "instant switch, no reload",
-    freeBadge: "Free · MIT",
-    proBadge: "Free · MIT",
-    testBadge: "Free · MIT",
-    testOpen: "Open and free — source is published on public GitHub",
-    proLocked: "Free · MIT",
     catalogTitle: "Catalog",
     catalogSub:
       "A complete live preview of every component — try it here, switch theme or language and watch it change.",
     all: "All",
-    tierAll: "All",
-    tierFree: "Free",
-    tierPro: "Pro",
-    tierTest: "Free",
     filterPlaceholder: "Filter by name or tag…",
     results: (n: number) => `${formatNumber(n)} items`,
     categories: "Categories",
-    tierLabel: "Tier",
     clearAll: "Clear all filters",
     livePreview: "Live preview",
     featured: "Featured",
@@ -332,7 +310,7 @@ const t = {
     applyTheme: "Apply theme",
     creditTitle: "Source & licence",
     creditBody:
-      "The three designs are applied from free Figma templates licensed CC BY 4.0: Design System by Husnul Fajri Suhadi (the base: Manrope, 7 brand colours × 3 corner shapes), Karoon by interfacelogic Studio (RTL rules), and Counter by DjectStudio (warm calm). Exact token values are not published in the Figma files, so values here are faithful reconstructions from the published modes, fonts and descriptions — no copied assets, no claim of literal token extraction.",
+      "The three designs are applied from Figma templates licensed CC BY 4.0: Design System Free UI Kit by Husnul Fajri Suhadi (the base: Manrope, 7 brand colours × 3 corner shapes), Karoon by interfacelogic Studio (RTL rules), and Counter by DjectStudio (warm calm). Exact token values are not published in the Figma files, so values here are faithful reconstructions from the published modes, fonts and descriptions — no copied assets, no claim of literal token extraction.",
     setupTitle: "Start in three steps",
     setupSteps: [
       ["Initialise", "The init command writes the five themes' CSS and config."],
@@ -440,19 +418,6 @@ function CopyButton({
   );
 }
 
-function TierBadge({ copy }: { tier?: "free"; copy: Copy }) {
-  return (
-    <span
-      className={cn(
-        "r-sm inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold leading-4",
-        "bg-primary-soft text-primary",
-      )}
-    >
-      {copy.freeBadge}
-    </span>
-  );
-}
-
 /** Compact theme customiser: kit brand/shape modes live next to the
  *  catalog they restyle, not in a separate hero panel. */
 function CustomizeStrip({
@@ -514,6 +479,9 @@ function CustomizeStrip({
             </button>
           ))}
         </div>
+        <p className="hidden min-w-0 flex-1 text-[13px] leading-relaxed text-muted xl:block">
+          {copy.themeDesc["figma-kit"]}
+        </p>
         <div
           className="r-md ms-auto flex items-center gap-0.5 border border-line bg-surface-2 p-0.5"
           role="group"
@@ -559,8 +527,6 @@ function fromUrl<T extends string>(param: string, allowed: readonly T[]): T | nu
   return value && (allowed as readonly string[]).includes(value) ? (value as T) : null;
 }
 
-type TierFilter = "all" | "free";
-
 export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   // `catalog` is null while its lazy chunk loads (see App.tsx); the
   // shell (hero, themes, locale, search) renders immediately.
@@ -579,7 +545,6 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     () => fromUrl("shape", KIT_SHAPES) ?? stored("gridui-kit-shape", KIT_SHAPES, "rounded"),
   );
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [tierFilter, setTierFilter] = useState<TierFilter>("all");
   const [query, setQuery] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -602,7 +567,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
       pages: copy.navPages,
       themes: copy.navThemes,
       docs: copy.navDocs,
-      pricing: copy.navPricing,
+      license: copy.navLicense,
       "not-found": copy.notFoundTitle,
     };
     document.title =
@@ -634,7 +599,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   }, []);
 
   // Hash routing (see router.ts): #/, #/catalog, #/components/<id>,
-  // #/pages, #/themes, #/docs, #/pricing. Legacy single-page hashes
+  // #/pages, #/themes, #/docs, #/license. Legacy single-page hashes
   // (#docs/<id>, #catalog, #theme-gallery, #setup…) are canonicalised
   // in place, so old shared links land on the new pages and the
   // browser back button keeps working.
@@ -694,11 +659,10 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         .filter(
           (item) =>
             (activeCategory === "all" || item.categoryId === activeCategory) &&
-            (tierFilter === "all" || item.tier === tierFilter) &&
             matches(item, query),
         )
         .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false)),
-    [items, activeCategory, tierFilter, query, matches],
+    [items, activeCategory, query, matches],
   );
 
   const countFor = (categoryId: string) =>
@@ -728,17 +692,16 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     { value: "2", label: copy.statLanguages, sub: copy.statLanguagesSub },
   ];
 
-  const hasFilters = activeCategory !== "all" || tierFilter !== "all" || query.trim() !== "";
+  const hasFilters = activeCategory !== "all" || query.trim() !== "";
   const clearFilters = () => {
     setQuery("");
     setActiveCategory("all");
-    setTierFilter("all");
   };
 
   const componentItem =
     route.name === "component" ? items.find((item) => item.id === route.id) : undefined;
   const pageItems = items.filter((item) => item.categoryId === "pages");
-  const proItems = items.filter((item) => ["approval-queue","permission-gate","import-wizard","settings-billing"].includes(item.id) || item.categoryId === "pages");
+  const advancedItems = items.filter((item) => ["approval-queue","permission-gate","import-wizard","settings-billing"].includes(item.id) || item.categoryId === "pages");
   const featuredItems = items.filter((item) => item.featured).slice(0, 4);
   const ForwardIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
@@ -753,19 +716,22 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     { href: ROUTES.pages, label: copy.navPages, icon: FileStack, active: route.name === "pages" },
     { href: ROUTES.themes, label: copy.navThemes, icon: Palette, active: route.name === "themes" },
     { href: ROUTES.docs, label: copy.navDocs, icon: BookOpen, active: route.name === "docs" },
-    { href: ROUTES.pricing, label: copy.navPricing, icon: Crown, active: route.name === "pricing" },
+    { href: ROUTES.license, label: copy.navLicense, icon: ScrollText, active: route.name === "license" },
   ];
 
-  /** One catalog card — shared by home (featured), catalog and pages. */
-  const renderCard = (item: CatalogItem) => {
-    const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== item.tier);
+  /** One catalog card — shared by home (featured), catalog and pages.
+   *  "wide" items span two grid columns (tables/forms stay readable);
+   *  on the pages grid every card is one column so complete pages sit
+   *  side by side on wide screens instead of stretching full-width. */
+  const renderCard = (item: CatalogItem, layout: "wide" | "page" = "wide") => {
+    const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== "page");
     return (
       <article
         key={item.id}
         id={`catalog-${item.id}`}
         className={cn(
           "gui-catalog-card r-xl min-w-0 scroll-mt-20 border border-line bg-surface",
-          item.span === "full" && "md:col-span-2",
+          layout === "wide" && item.span === "full" && "md:col-span-2",
         )}
       >
         <header className="px-4 pb-3 pt-3.5">
@@ -785,7 +751,6 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 {copy.featured}
               </span>
             )}
-            <TierBadge tier={item.tier} copy={copy} />
             <a
               href={ROUTES.component(item.id)}
               aria-label={`${copy.docs}: ${item.title[locale]}`}
@@ -845,7 +810,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           ) : (
             <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-[13px] font-medium text-muted">
               <Sparkles size={13} className="shrink-0 text-gold" aria-hidden />
-              {copy.freeBadge}
+              <span dir="ltr">MIT</span>
             </span>
           )}
         </footer>
@@ -857,7 +822,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     <div className="gui-demo min-h-screen bg-paper text-ink">
       {/* ---------- Header ---------- */}
       <header className="gui-shell-header glass sticky top-0 z-40 border-b border-line">
-        <div className="mx-auto flex h-[52px] max-w-[1200px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
+        <div className="flex h-[52px] w-full items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10">
           <a href={ROUTES.home} className="flex shrink-0 items-center gap-2" aria-label="GridUI">
             <Logo size={24} />
             <span className="hidden text-[16px] font-bold tracking-tight min-[430px]:inline" dir="ltr">
@@ -867,7 +832,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
 
           <nav
             aria-label={copy.menu}
-            className="ms-1 hidden items-center gap-0.5 text-sm font-medium text-muted lg:flex"
+            className="ms-1 hidden items-center gap-0.5 text-sm font-medium text-muted xl:flex"
           >
             {navLinks.map((link) => (
               <a
@@ -891,7 +856,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               aria-label={menuOpen ? copy.closeMenu : copy.openMenu}
-              className="r-md flex h-9 w-9 items-center justify-center border border-line bg-surface transition-colors hover:border-primary lg:hidden"
+              className="r-md flex h-9 w-9 items-center justify-center border border-line bg-surface transition-colors hover:border-primary xl:hidden"
             >
               {menuOpen ? <X size={17} /> : <Menu size={17} />}
             </button>
@@ -899,7 +864,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label={copy.search}
-              className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-2.5 text-sm text-muted transition-colors hover:border-primary hover:text-ink sm:w-56 sm:px-3"
+              className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-2.5 text-sm text-muted transition-colors hover:border-primary hover:text-ink sm:w-56 sm:px-3 xl:w-72 2xl:w-80"
             >
               <Search size={16} className="shrink-0" />
               <span className="hidden flex-1 truncate text-start sm:inline">{copy.search}</span>
@@ -960,7 +925,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           <nav
             id="mobile-nav"
             aria-label={copy.menu}
-            className="border-t border-line bg-surface px-4 py-2 lg:hidden"
+            className="border-t border-line bg-surface px-4 py-2 sm:px-6 xl:hidden"
           >
             <ul className="grid grid-cols-2 gap-1">
               {navLinks.map((link) => (
@@ -991,7 +956,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           componentItem ? (
             <Suspense
               fallback={
-                <p className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-muted sm:px-6">
+                <p className="w-full px-4 py-16 text-center text-sm text-muted sm:px-6 lg:px-10">
                   {copy.docsLoading}
                 </p>
               }
@@ -1013,16 +978,16 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </Suspense>
           ) : catalog === null ? (
             <p
-              className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-muted sm:px-6"
+              className="w-full px-4 py-16 text-center text-sm text-muted sm:px-6 lg:px-10"
               role="status"
             >
               {copy.loadingPage}
             </p>
           ) : (
             <>            {/* ---------- Not found ---------- */}
-            <section className="mx-auto max-w-[1200px] px-4 py-16 text-center sm:px-6">
+            <section className="w-full px-4 sm:px-6 lg:px-10 py-16 text-center">
               <SearchX size={36} className="mx-auto text-muted" aria-hidden />
-              <h1 className="mt-4 text-[22px] font-bold tracking-tight">{copy.notFoundTitle}</h1>
+              <h1 className="mt-4 text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.notFoundTitle}</h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
                 {copy.componentNotFound}
               </p>
@@ -1048,18 +1013,18 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           <>
             {/* ---------- Home hero ---------- */}
             <section className="gui-hero hero-glow border-b border-line">
-              <div className="mx-auto max-w-[1200px] px-4 pb-6 pt-7 sm:px-6 sm:pt-9">
-                <div className="grid items-end gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_auto]">
-                  <div className="min-w-0 max-w-xl">
+              <div className="w-full px-4 sm:px-6 lg:px-10 pb-6 pt-7 sm:pt-9">
+                <div className="grid items-center gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(430px,580px)] xl:gap-x-16">
+                  <div className="min-w-0 max-w-3xl">
                     <p className="gui-hero-badge r-md inline-flex max-w-full items-center gap-1.5 border border-line bg-surface px-2.5 py-1 text-[12.5px] font-semibold">
                       <Sparkles size={13} className="shrink-0 text-gold" />
                       <span className="min-w-0 truncate">{copy.heroBadge}</span>
                     </p>
-                    <h1 className="gui-hero-title mt-3 text-[25px] font-bold leading-[1.35] tracking-tight sm:text-[32px]">
+                    <h1 className="gui-hero-title mt-3 text-[25px] font-bold leading-[1.35] tracking-tight sm:text-[32px] lg:text-[40px] 2xl:text-[44px]">
                       {copy.heroTitleA}{" "}
                       <span className="gui-hero-accent">{copy.heroTitleB}</span>
                     </h1>
-                    <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+                    <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted lg:text-base">
                       {copy.heroSub}
                     </p>
                     <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-medium text-muted">
@@ -1072,8 +1037,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     </ul>
                   </div>
 
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="r-xl min-w-0 border border-line bg-surface p-4 lg:p-5">
+                    <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                       <a
                         href={ROUTES.catalog}
                         className="gui-hero-cta r-md inline-flex h-10 items-center justify-center gap-1.5 bg-action px-4 text-sm font-semibold text-action-ink transition-transform hover:-translate-y-0.5"
@@ -1083,7 +1048,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                       </a>
                       <div
                         dir="ltr"
-                        className="gui-code r-md flex h-10 scroll-mt-24 items-center gap-2 px-3"
+                        className="gui-code r-md flex h-10 min-w-0 flex-1 scroll-mt-24 items-center justify-between gap-2 px-3 sm:justify-start"
                       >
                         <span className="font-mono text-sm font-semibold text-gold">$</span>
                         <code className="whitespace-nowrap font-mono text-[13px] font-medium">
@@ -1105,7 +1070,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   {stats.map((stat) => (
                     <div key={stat.label} className="min-w-0">
                       <div className="flex items-baseline gap-1.5">
-                        <dd className="gui-stat-value text-[17px] font-bold leading-none">{stat.value}</dd>
+                        <dd className="gui-stat-value text-[17px] font-bold leading-none lg:text-[20px]">{stat.value}</dd>
                         <dt className="truncate text-[13px] font-medium">{stat.label}</dt>
                       </div>
                       {stat.sub && <dd className="mt-1 text-[12.5px] leading-snug text-muted">{stat.sub}</dd>}
@@ -1127,10 +1092,10 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </section>
 
             {/* ---------- Home: featured + explore ---------- */}
-            <section className="mx-auto max-w-[1200px] px-4 pb-4 pt-8 sm:px-6">
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-8">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-[22px] font-bold tracking-tight">{copy.featuredTitle}</h2>
+                  <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.featuredTitle}</h2>
                   <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.featuredSub}</p>
                 </div>
                 <a
@@ -1146,16 +1111,16 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   {copy.catalogLoading}
                 </p>
               ) : (
-                <div className="mt-4 grid grid-flow-dense items-start gap-4 md:grid-cols-2">
-                  {featuredItems.map(renderCard)}
+                <div className="mt-4 grid grid-flow-dense items-start gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {featuredItems.map((item) => renderCard(item))}
                 </div>
               )}
             </section>
 
-            <section className="mx-auto max-w-[1200px] px-4 pb-14 pt-6 sm:px-6">
-              <h2 className="text-[22px] font-bold tracking-tight">{copy.exploreTitle}</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-5">
-                {[ROUTES.catalog, ROUTES.pages, ROUTES.themes, ROUTES.docs, ROUTES.pricing].map(
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-14 pt-6">
+              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.exploreTitle}</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+                {[ROUTES.catalog, ROUTES.pages, ROUTES.themes, ROUTES.docs, ROUTES.license].map(
                   (href, i) => (
                     <a
                       key={href}
@@ -1180,7 +1145,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </>
         ) : route.name === "catalog" ? (
           <>
-            <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6">
+            <div className="w-full px-4 sm:px-6 lg:px-10 pt-6">
               <CustomizeStrip
                 copy={copy}
                 theme={theme}
@@ -1191,13 +1156,13 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               />
             </div>
             {/* ---------- Catalog ---------- */}
-            <section id="catalog" className="mx-auto max-w-[1200px] scroll-mt-14 px-4 pb-16 pt-8 sm:px-6">
+            <section id="catalog" className="w-full px-4 sm:px-6 lg:px-10 scroll-mt-14 pb-16 pt-8">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <h1 className="text-[22px] font-bold tracking-tight">{copy.catalogTitle}</h1>
+                  <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.catalogTitle}</h1>
                   <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.catalogSub}</p>
                 </div>
-                <label className="r-md flex h-10 w-full max-w-sm items-center gap-2 border border-line bg-surface px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
+                <label className="r-md flex h-10 w-full items-center gap-2 border border-line bg-surface px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 sm:w-80 xl:w-96">
                   <Search size={16} className="shrink-0 text-muted" />
                   <input
                     value={query}
@@ -1219,7 +1184,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 </label>
               </div>
 
-              <div className="mt-5 grid gap-6 lg:grid-cols-[196px_minmax(0,1fr)]">
+              <div className="mt-5 grid gap-6 lg:grid-cols-[208px_minmax(0,1fr)] xl:gap-8 2xl:grid-cols-[232px_minmax(0,1fr)]">
                 {/* Filters: sidebar on desktop, chip row on mobile */}
                 <aside className="min-w-0 lg:sticky lg:top-[68px] lg:self-start">
                   <p className="mb-2 hidden text-[12.5px] font-semibold text-muted lg:block">
@@ -1252,34 +1217,6 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     ))}
                   </nav>
 
-                  <p className="mb-2 mt-5 hidden text-[12.5px] font-semibold text-muted lg:block">
-                    {copy.tierLabel}
-                  </p>
-                  <div
-                    className="r-md mt-3 inline-flex items-center gap-0.5 border border-line bg-surface p-0.5 lg:mt-0 lg:grid lg:w-full lg:grid-cols-2"
-                    role="group"
-                    aria-label={copy.tierLabel}
-                  >
-                    {([
-                      ["all", copy.tierAll],
-                      ["free", copy.tierFree],
-                    ] as Array<[TierFilter, string]>).map(([value, label]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        aria-pressed={tierFilter === value}
-                        onClick={() => setTierFilter(value)}
-                        className={cn(
-                          "r-sm min-h-8 px-3 text-[13px] font-semibold transition-colors lg:px-1",
-                          tierFilter === value
-                            ? "bg-primary text-primary-ink"
-                            : "text-muted hover:text-ink",
-                        )}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
                 </aside>
 
                 <div className="min-w-0">
@@ -1302,7 +1239,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   </div>
 
                   {catalog === null ? (
-                    <div className="mt-3 grid items-start gap-4 md:grid-cols-2" role="status" aria-label={copy.catalogLoading}>
+                    <div className="mt-3 grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3 min-[2100px]:grid-cols-4" role="status" aria-label={copy.catalogLoading}>
                       {[0, 1, 2, 3].map((i) => (
                         <div key={i} className="r-xl animate-pulse border border-line bg-surface p-4">
                           <div className="h-4 w-1/3 rounded bg-surface-2" />
@@ -1331,8 +1268,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                       </button>
                     </div>
                   ) : (
-                    <div className="mt-3 grid grid-flow-dense items-start gap-4 md:grid-cols-2">
-                      {visibleItems.map(renderCard)}
+                    <div className="mt-3 grid grid-flow-dense items-start gap-4 md:grid-cols-2 2xl:grid-cols-3 min-[2100px]:grid-cols-4">
+                      {visibleItems.map((item) => renderCard(item))}
                     </div>
                   )}
                 </div>
@@ -1341,21 +1278,18 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
 
           </>
         ) : route.name === "pages" ? (
-          <>            {/* ---------- Full pages (free) ---------- */}
-            <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6">
+          <>            {/* ---------- Full pages ---------- */}
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-8">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <h1 className="flex flex-wrap items-center gap-2.5 text-[22px] font-bold tracking-tight">
-                    {copy.pagesTitle}
-                    <TierBadge tier="free" copy={copy} />
-                  </h1>
+                  <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.pagesTitle}</h1>
                   <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pagesSub}</p>
                 </div>
                 <a
-                  href={ROUTES.pricing}
+                  href={ROUTES.license}
                   className="r-md inline-flex h-10 shrink-0 items-center gap-1.5 border border-line bg-surface px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
                 >
-                  <Crown size={15} className="text-gold" />
+                  <ScrollText size={15} className="text-gold" />
                   {copy.pagesCta}
                 </a>
               </div>
@@ -1364,8 +1298,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   {copy.catalogLoading}
                 </p>
               ) : (
-                <div className="mt-5 grid items-start gap-4 md:grid-cols-2">
-                  {pageItems.map(renderCard)}
+                <div className="mt-5 grid items-start gap-4 2xl:grid-cols-2 min-[2400px]:grid-cols-3">
+                  {pageItems.map((item) => renderCard(item, "page"))}
                 </div>
               )}
             </section>
@@ -1373,8 +1307,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         ) : route.name === "themes" ? (
           <>            {/* ---------- Themes gallery + credit ---------- */}
             <section className="border-b border-line bg-surface">
-              <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
-                <h1 className="text-[22px] font-bold tracking-tight">{copy.themesTitle}</h1>
+              <div className="w-full px-4 sm:px-6 lg:px-10 py-10">
+                <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.themesTitle}</h1>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.themesSub}</p>
                 <div className="mt-4">
                   <CustomizeStrip
@@ -1387,7 +1321,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   />
                 </div>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-5">
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
                   {THEMES.map((name) => (
                     <button
                       key={name}
@@ -1451,7 +1385,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
 
                 <div className="r-lg mt-5 border border-line bg-paper px-4 py-3">
                   <h3 className="text-[13px] font-bold">{copy.creditTitle} · CC BY 4.0</h3>
-                  <p className="mt-1 max-w-4xl text-[13px] leading-relaxed text-muted">
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted xl:columns-2 xl:gap-12">
                     {copy.creditBody}
                   </p>
                 </div>
@@ -1462,8 +1396,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         ) : route.name === "docs" ? (
           <>            {/* ---------- Docs ---------- */}
             <section className="border-b border-line bg-surface">
-              <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
-                <h1 className="text-[22px] font-bold tracking-tight">{copy.docsTitle}</h1>
+              <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
+                <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.docsTitle}</h1>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.docsSub}</p>
                 <div dir="ltr" className="gui-code r-md mt-4 flex h-10 w-fit max-w-full items-center gap-2 px-3">
                   <span className="font-mono text-sm font-semibold text-gold">$</span>
@@ -1480,8 +1414,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </section>
             {/* ---------- Setup steps ---------- */}
-            <section className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
-              <h2 className="text-[22px] font-bold tracking-tight">{copy.setupTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-10 py-10">
+              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.setupTitle}</h2>
               <ol className="mt-5 grid gap-3 md:grid-cols-3">
                 {copy.setupSteps.map(([title, body], i) => (
                   <li key={title} className="r-xl border border-line bg-surface p-4">
@@ -1511,8 +1445,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 <ForwardIcon size={15} />
               </a>
             </section>
-            <section className="mx-auto max-w-[1200px] px-4 pb-4 sm:px-6">
-              <h2 className="text-[22px] font-bold tracking-tight">{copy.cliTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4">
+              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.cliTitle}</h2>
               <div className="r-xl mt-4 divide-y divide-line overflow-hidden border border-line bg-surface">
                 {copy.cliRows.map(([command, description]) => (
                   <div key={command} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
@@ -1532,8 +1466,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </section>
 
-            <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6">
-              <h2 className="text-[22px] font-bold tracking-tight">{copy.docsIndexTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-6">
+              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.docsIndexTitle}</h2>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.docsIndexSub}</p>
               {catalog === null ? (
                 <p className="py-10 text-center text-sm text-muted" role="status">
@@ -1543,7 +1477,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 categories.map((category) => (
                   <div key={category.id} className="mt-6">
                     <h3 className="text-[15px] font-bold text-primary">{category.label[locale]}</h3>
-                    <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-2">
+                    <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                       {items
                         .filter((item) => item.categoryId === category.id)
                         .map((item) => (
@@ -1556,7 +1490,6 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                               <span className="min-w-0 flex-1 truncate text-sm font-semibold">
                                 {item.title[locale]}
                               </span>
-                              <TierBadge tier={item.tier} copy={copy} />
                             </a>
                           </li>
                         ))}
@@ -1566,22 +1499,22 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               )}
             </section>
           </>
-        ) : route.name === "pricing" ? (
-          <>            {/* ---------- Pricing: everything free under MIT ---------- */}
-            <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6">
-              <h1 className="text-[22px] font-bold tracking-tight">{copy.pricingTitle}</h1>
-              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pricingSub}</p>
+        ) : route.name === "license" ? (
+          <>            {/* ---------- License: MIT ---------- */}
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-8">
+              <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.licenseTitle}</h1>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.licenseSub}</p>
 
               <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
                 <article className="r-xl border border-primary/50 bg-surface p-5 ring-2 ring-primary/20">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="text-lg font-bold">{copy.freePlan}</h2>
-                    <TierBadge tier="free" copy={copy} />
-                  </div>
-                  <p className="mt-2 text-[26px] font-bold leading-tight">{copy.freePlanPrice}</p>
-                  <p className="mt-1 text-sm text-muted">{copy.freePlanSub}</p>
-                  <ul className="mt-4 space-y-2 text-sm leading-relaxed">
-                    {copy.freeFeatures.map((feature) => (
+                  <h2 className="flex items-center gap-2 text-lg font-bold">
+                    <ScrollText size={18} className="text-primary" aria-hidden />
+                    {copy.licenseCardTitle}
+                  </h2>
+                  <p className="mt-2 text-start text-[26px] font-bold leading-tight">{copy.licenseCardMark}</p>
+                  <p className="mt-1 text-sm text-muted">{copy.licenseCardSub}</p>
+                  <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm leading-relaxed xl:grid-cols-2">
+                    {copy.licenseFeatures.map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
                         <Check size={15} className="mt-1 shrink-0 text-primary" aria-hidden />
                         <span>{feature}</span>
@@ -1598,17 +1531,14 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 </article>
 
                 <article className="r-xl border border-line bg-surface p-5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="flex items-center gap-2 text-lg font-bold">
-                      <Crown size={18} className="text-gold" aria-hidden />
-                      {copy.proPlan}
-                    </h2>
-                    <TierBadge tier="free" copy={copy} />
-                  </div>
-                  <p className="mt-2 text-[26px] font-bold leading-tight">{copy.proPlanPrice}</p>
-                  <p className="mt-1 text-sm text-muted">{copy.proPlanSub}</p>
-                  <ul className="mt-4 space-y-2 text-sm leading-relaxed">
-                    {copy.proFeatures.map((feature) => (
+                  <h2 className="flex items-center gap-2 text-lg font-bold">
+                    <Sparkles size={18} className="text-gold" aria-hidden />
+                    {copy.advancedCardTitle}
+                  </h2>
+                  <p className="mt-2 text-start text-[26px] font-bold leading-tight">{copy.advancedCardMark}</p>
+                  <p className="mt-1 text-sm text-muted">{copy.advancedCardSub}</p>
+                  <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm leading-relaxed xl:grid-cols-2">
+                    {copy.advancedFeatures.map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
                         <Check size={14} className="mt-1 shrink-0 text-primary" aria-hidden />
                         <span>{feature}</span>
@@ -1626,14 +1556,14 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
 
               <p className="r-lg mt-5 border border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm font-semibold leading-relaxed">
-                {copy.pricingNote}
+                {copy.licenseNote}
               </p>
 
-              {catalog !== null && proItems.length > 0 && (
+              {catalog !== null && advancedItems.length > 0 && (
                 <>
-                  <h2 className="mt-8 text-[18px] font-bold tracking-tight">{copy.proIncludedTitle}</h2>
-                  <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-2">
-                    {proItems.map((item) => (
+                  <h2 className="mt-8 text-[18px] font-bold tracking-tight">{copy.includedTitle}</h2>
+                  <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                    {advancedItems.map((item) => (
                       <li key={item.id}>
                         <a
                           href={ROUTES.component(item.id)}
@@ -1643,7 +1573,6 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                           <span className="min-w-0 flex-1 truncate text-sm font-semibold">
                             {item.title[locale]}
                           </span>
-                          <TierBadge tier={item.tier} copy={copy} />
                         </a>
                       </li>
                     ))}
@@ -1654,9 +1583,9 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </>
         ) : (
           <>            {/* ---------- Not found ---------- */}
-            <section className="mx-auto max-w-[1200px] px-4 py-16 text-center sm:px-6">
+            <section className="w-full px-4 sm:px-6 lg:px-10 py-16 text-center">
               <SearchX size={36} className="mx-auto text-muted" aria-hidden />
-              <h1 className="mt-4 text-[22px] font-bold tracking-tight">{copy.notFoundTitle}</h1>
+              <h1 className="mt-4 text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.notFoundTitle}</h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
                 {copy.notFoundSub}
               </p>
@@ -1682,9 +1611,9 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
 
       {/* ---------- Footer ---------- */}
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
           <div className="flex flex-wrap items-start justify-between gap-8">
-            <div className="max-w-sm">
+            <div className="max-w-md">
               <div className="flex items-center gap-2.5">
                 <Logo size={24} />
                 <span className="text-[16px] font-bold tracking-tight" dir="ltr">
@@ -1693,7 +1622,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
               <p className="mt-2.5 text-sm leading-relaxed text-muted">{copy.footerTagline}</p>
             </div>
-            <nav className="flex gap-12 text-sm font-medium text-muted" aria-label="GridUI">
+            <nav className="flex gap-12 text-sm font-medium text-muted lg:mx-auto xl:gap-20" aria-label="GridUI">
               <div className="flex flex-col gap-2">
                 {navLinks.map((link) => (
                   <a
@@ -1851,7 +1780,6 @@ function CommandPalette({
                   <span className="r-sm hidden shrink-0 bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted sm:inline">
                     {categoryLabel(item.categoryId)}
                   </span>
-                  <TierBadge tier={item.tier} copy={copy} />
                   {index === active && (
                     <CornerDownLeft size={15} className="shrink-0 text-primary" aria-hidden />
                   )}

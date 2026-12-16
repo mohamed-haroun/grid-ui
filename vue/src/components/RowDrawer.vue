@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>();
 const { lang, tr } = useLang(props);
 const LINE_ITEMS = [
-  { name: "سماعات بلوتوث برو", sku: "AUD-220", qty: 1, price: 2450 },
+  { name: "سماعات بلوتوث بلس", sku: "AUD-220", qty: 1, price: 2450 },
   { name: "جراب حماية جلد طبيعي", sku: "ACC-118", qty: 2, price: 650 },
   { name: "شاحن سريع ٦٥ واط", sku: "PWR-065", qty: 1, price: 1100 },
 ];

@@ -4,7 +4,6 @@
  * title: Pages — dashboard, orders, invoice, login, settings, approvals
  * titleAr: صفحات كاملة — داشبورد وطلبات وفاتورة ودخول وإعدادات واعتمادات
  * description: Six complete, realistic screens composed from GridUI extras, each accepting optional data props (initialOrders, initialLines, initialQueue, stats, initialProfile…) that seed its internal state, with fictional demo data as the default: an analytics dashboard, a store orders board with search and status filters, an editable invoice with VAT totals and print, a validated login, tabbed settings with toggles, and an approvals queue. Arabic RTL and English, themed by --gui-* CSS variables. Demo data is fictional — wire your own API.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: extras

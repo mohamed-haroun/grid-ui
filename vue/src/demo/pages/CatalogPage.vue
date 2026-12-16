@@ -32,21 +32,21 @@ const grouped = computed(() =>
 </script>
 
 <template>
-  <div class="grid gap-6">
+  <div class="grid gap-7 xl:gap-8">
     <header class="grid gap-2 pt-2">
-      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">
+      <h2 class="text-[30px] font-extrabold leading-tight sm:text-[38px] xl:text-[44px]">
         {{ tr("Component catalog", "كتالوج المكوّنات") }}
       </h2>
-      <p class="max-w-2xl text-[15px] leading-relaxed gui-muted">
-        {{ tr(`${COMPONENTS.length} free components, each with its own page and live preview. Search in Arabic or English.`,
-              `${COMPONENTS.length} مكوّن مجاني، كل واحد له صفحة ومعاينة حية. ابحث بالعربي أو الإنجليزي.`) }}
+      <p class="max-w-4xl text-base leading-relaxed gui-muted xl:text-[17px]">
+        {{ tr(`${COMPONENTS.length} components, each with its own page and live preview. Search in Arabic or English.`,
+              `${COMPONENTS.length} مكوّن، كل واحد له صفحة ومعاينة حية. ابحث بالعربي أو الإنجليزي.`) }}
       </p>
     </header>
 
-    <label class="flex h-12 w-full items-center gap-2.5 border px-3.5 sm:max-w-xl"
+    <label class="flex h-[52px] w-full items-center gap-2.5 border px-4 sm:max-w-2xl xl:max-w-none"
       style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
       <Search :size="17" aria-hidden="true" style="color: var(--muted); flex: none" />
-      <input v-model="query" type="search" class="w-full min-w-0 bg-transparent text-[15px] outline-none"
+      <input v-model="query" type="search" class="w-full min-w-0 bg-transparent text-base outline-none"
         :placeholder="tr('Search: table, جدول, موبايل, kanban…', 'ابحث: جدول، موبايل، table، kanban…')"
         :aria-label="tr('Search components', 'ابحث في المكوّنات')" />
       <button v-if="query" type="button" class="flex-none text-sm font-semibold"
@@ -55,7 +55,7 @@ const grouped = computed(() =>
       </button>
     </label>
 
-    <nav class="gui-nav-scroll flex items-center gap-1.5 pb-0.5" :aria-label="tr('Categories', 'التصنيفات')">
+    <nav class="flex flex-wrap items-center gap-2 pb-0.5" :aria-label="tr('Categories', 'التصنيفات')">
       <a :href="href.catalog('all', query.trim())" class="gui-chip flex-none"
         :data-active="cat === 'all'" :aria-current="cat === 'all' ? 'page' : undefined">
         {{ tr("All", "الكل") }} · {{ COMPONENTS.length }}
@@ -78,12 +78,12 @@ const grouped = computed(() =>
       </button>
     </p>
 
-    <section v-for="group in grouped" :key="group.cat.id" class="grid gap-3">
+    <section v-for="group in grouped" :key="group.cat.id" class="grid gap-4">
       <div>
-        <h3 class="text-[18px] font-bold">{{ tr(group.cat.en, group.cat.ar) }}</h3>
-        <p class="text-sm gui-muted">{{ tr(group.cat.descEn, group.cat.descAr) }}</p>
+        <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr(group.cat.en, group.cat.ar) }}</h3>
+        <p class="text-[15px] gui-muted">{{ tr(group.cat.descEn, group.cat.descAr) }}</p>
       </div>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5 2xl:grid-cols-5 [&>*]:min-w-0">
         <ComponentCard v-for="item in group.items" :key="item.id" :item="item" :lang="lang" />
       </div>
     </section>

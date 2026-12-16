@@ -4,7 +4,6 @@
  * title: Connected resource table
  * titleAr: جدول بيانات متصل
  * description: Search, status chips, sorting, selection, column picker, CSV export, pagination, loading/empty/error. بحث وفلاتر حالة وترتيب وتحديد وإظهار أعمدة وتصدير CSV وصفحات وحالات تحميل/فراغ/خطأ.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives, status-badge

@@ -67,10 +67,9 @@ const tableItem = (
   categoryId: "data",
   title: { ar, en },
   description: { ar: dAr, en: dEn },
-  tags: [id, "free"],
+  tags: [id],
   span: "full",
   featured: id === "table-orders" || id === "table-products",
-  tier: "free",
   installCommand: "npx gridui add table-suite",
   usage: [
     `import { ${component} } from "@/components/gridui/table-suite";`,
@@ -116,7 +115,7 @@ const tableItems: CatalogItem[] = [
     "TreeTable", ({ locale }) => <TreeTable lang={locale} />),
 ];
 
-const appItem = (id:string, ar:string,en:string,dAr:string,dEn:string,comp:string,cat:string,render:CatalogItem["render"]):CatalogItem=>({id,categoryId:cat,title:{ar,en},description:{ar:dAr,en:dEn},tags:[id,"free"],span:"full",featured:["form-register","dashboard-overview","reports-overview"].includes(id),tier:"free",installCommand:"npx gridui add app-suite",usage:`import { ${comp} } from "@/components/gridui/app-suite";\n\nexport default function Example(){ return <${comp} lang="ar" />; }`,props:[{name:"lang",type:'"ar" | "en"',default:'"ar"',description:{ar:"لغة الواجهة واتجاهها.",en:"UI language and direction."}},{name:"state",type:'"ready"|"loading"|"empty"|"error"|"success"',default:'"ready"',description:{ar:"حالة العرض.",en:"Display state."}},{name:"onSubmit / callbacks",type:"callbacks",description:{ar:"ربط الإجراءات بالباك إند.",en:"Wire actions to your backend."}}],render});
+const appItem = (id:string, ar:string,en:string,dAr:string,dEn:string,comp:string,cat:string,render:CatalogItem["render"]):CatalogItem=>({id,categoryId:cat,title:{ar,en},description:{ar:dAr,en:dEn},tags:[id],span:"full",featured:["form-register","dashboard-overview","reports-overview"].includes(id),installCommand:"npx gridui add app-suite",usage:`import { ${comp} } from "@/components/gridui/app-suite";\n\nexport default function Example(){ return <${comp} lang="ar" />; }`,props:[{name:"lang",type:'"ar" | "en"',default:'"ar"',description:{ar:"لغة الواجهة واتجاهها.",en:"UI language and direction."}},{name:"state",type:'"ready"|"loading"|"empty"|"error"|"success"',default:'"ready"',description:{ar:"حالة العرض.",en:"Display state."}},{name:"onSubmit / callbacks",type:"callbacks",description:{ar:"ربط الإجراءات بالباك إند.",en:"Wire actions to your backend."}}],render});
 const appItems:CatalogItem[]=[
  appItem("form-register","نموذج تسجيل","Register form","نوع حساب وقوة كلمة سر وموبايل مصري وشروط.","Account type, password strength, Egyptian phone and terms.","RegisterForm","forms",({locale})=><div className="mx-auto max-w-xl"><RegisterForm lang={locale}/></div>),
  appItem("form-login","نموذج دخول","Login form","بريد أو موبايل وتنبيه Caps Lock وسوشيال.","Email or phone, Caps Lock warning and social.","LoginForm","forms",({locale})=><div className="mx-auto max-w-xl"><LoginForm lang={locale}/></div>),
@@ -133,17 +132,16 @@ const coreItems: CatalogItem[] = GRIDUI_BLOCKS.filter((b) => b.name !== "table-s
   categoryId: catId[b.category] ?? "data",
   title: b.title,
   description: b.description,
-  tags: [b.name, b.tier, ...b.variants],
+  tags: [b.name, ...b.variants],
   span: ["resource-table", "filter-bar", "bulk-actions", "resource-form", "approval-card", "activity-timeline", "status-badge"].includes(b.name) ? "full" : "half",
   featured: ["resource-table", "resource-form", "import-wizard"].includes(b.name),
-  tier: b.tier,
   installCommand: `npx gridui add ${b.name}`,
   render: ({ locale }) => coreRender[b.name]?.(locale) ?? null,
 }));
 
 const extra = (id: string, ar: string, en: string, dAr: string, dEn: string, render: CatalogItem["render"], span: CatalogItem["span"] = "half", featured = false): CatalogItem => ({
   id, categoryId: "extras", title: { ar, en }, description: { ar: dAr, en: dEn },
-  tags: [id, "free"], span, featured, tier: "free", installCommand: "npx gridui add extras", render,
+  tags: [id], span, featured, installCommand: "npx gridui add extras", render,
 });
 
 const extraItems: CatalogItem[] = [
@@ -168,15 +166,15 @@ const extraItems: CatalogItem[] = [
       initial={[{ id: "1", from: "them", text: locale === "ar" ? "طلبى وصل فين؟" : "Where is my order?", name: locale === "ar" ? "منى" : "Mona" }]}
       quickReplies={locale === "ar" ? ["في الطريق", "هيوصل النهاردة"] : ["On its way", "Arriving today"]} />)),
   extra("command-palette", "لوحة أوامر", "Command palette", "بحث ⌘K وتنقل كامل بالكيبورد.", "⌘K search with full keyboard flow.", ({ locale }) => <X.CommandPalette locale={locale} commands={[{ id: "1", label: locale === "ar" ? "طلب جديد" : "New order", run: () => {} }, { id: "2", label: locale === "ar" ? "تصدير" : "Export", run: () => {} }]} />),
-  extra("pricing", "أسعار", "Pricing", "كارت أسعار بتبديل شهري وسنوي لتطبيقك — GridUI نفسه كله مجاني MIT.", "Pricing card with monthly/yearly toggle for your app — GridUI itself is entirely free under MIT.", ({ locale }) => (
+  extra("pricing", "أسعار", "Pricing", "كارت أسعار بتبديل شهري وسنوي لخطط تطبيقك.", "Pricing card with a monthly/yearly toggle for your app's plans.", ({ locale }) => (
     <div>
       <p className="r-md mb-3 border border-gold/50 bg-gold-soft/60 px-3.5 py-2.5 text-sm font-bold leading-relaxed">
-        {locale === "ar" ? "GridUI كله مجاني MIT. الأرقام اللي تحت مثال لشكل كارت الأسعار في تطبيقك." : "All of GridUI is free under MIT. The numbers below only illustrate a pricing card for your app."}
+        {locale === "ar" ? "الأرقام اللي تحت مثال لشكل كارت الأسعار في تطبيقك — بدّلها بخططك وأسعارك." : "The numbers below illustrate a pricing card for your app — swap in your own plans and prices."}
       </p>
       <X.Pricing locale={locale} plans={[
-      { name: locale === "ar" ? "مجاني" : "Free", monthly: 0, yearly: 0, cta: locale === "ar" ? "ابدأ مجانًا" : "Start free", features: [{ label: locale === "ar" ? "كل البلوكات الأساسية + الإضافات" : "All core blocks + extras", included: true }, { label: locale === "ar" ? "ترخيص MIT" : "MIT", included: true }] },
-      { name: locale === "ar" ? "احترافي" : "Professional", monthly: 149, yearly: 1490, featured: true, cta: locale === "ar" ? "ابدأ" : "Start", features: [{ label: locale === "ar" ? "صفحات كاملة" : "Complete pages", included: true }, { label: locale === "ar" ? "نسخ متقدمة" : "Advanced variants", included: true }] },
-      { name: locale === "ar" ? "فريق" : "Team", monthly: 499, yearly: 4990, cta: locale === "ar" ? "كلّمنا" : "Contact us", features: [{ label: locale === "ar" ? "فريق كامل" : "Whole team", included: true }, { label: locale === "ar" ? "دعم أولوية" : "Priority support", included: true }] },
+      { name: locale === "ar" ? "البداية" : "Starter", monthly: 199, yearly: 1990, cta: locale === "ar" ? "ابدأ" : "Start", features: [{ label: locale === "ar" ? "١٠٠ طلب شهريًا" : "100 orders a month", included: true }, { label: locale === "ar" ? "تقارير أساسية" : "Basic reports", included: true }, { label: "API", included: false }] },
+      { name: locale === "ar" ? "النمو" : "Growth", monthly: 499, yearly: 4990, featured: true, cta: locale === "ar" ? "اختر النمو" : "Choose Growth", features: [{ label: locale === "ar" ? "٢٠٠٠ طلب شهريًا" : "2,000 orders a month", included: true }, { label: locale === "ar" ? "موافقات وصلاحيات" : "Approvals & permissions", included: true }] },
+      { name: locale === "ar" ? "التوسّع" : "Scale", monthly: 1199, yearly: 11990, cta: locale === "ar" ? "كلّمنا" : "Contact us", features: [{ label: locale === "ar" ? "فروع متعددة وطلبات غير محدودة" : "Multi-branch, unlimited orders", included: true }, { label: locale === "ar" ? "دعم أولوية" : "Priority support", included: true }] },
       ]} />
     </div>), "full"),
   extra("progress-stepper", "تقدم وخطوات", "Progress & stepper", "حلقة تقدم وخطوات وأعضاء.", "Progress ring, stepper and avatars.", ({ locale }) => (
@@ -205,9 +203,9 @@ const pageRender: Record<string, CatalogItem["render"]> = {
 };
 const page = (id: string, ar: string, en: string, features: Bilingual[]): CatalogItem => ({
   id, categoryId: "pages", title: { ar, en },
-  description: { ar: "صفحة كاملة مجانية مركبة من عناصر GridUI، جاهزة للنسخ والتوصيل ببياناتك. " + features.map((f) => f.ar).join(" · "), en: "A complete free page composed from GridUI blocks, ready to copy and wire to your data. " + features.map((f) => f.en).join(" · ") },
-  tags: [id, "free", "page"], span: "full", featured: id === "page-dashboard",
-  tier: "free", installCommand: "npx gridui add pages",
+  description: { ar: "صفحة كاملة مركبة من عناصر GridUI، جاهزة للنسخ والتوصيل ببياناتك. " + features.map((f) => f.ar).join(" · "), en: "A complete page composed from GridUI blocks, ready to copy and wire to your data. " + features.map((f) => f.en).join(" · ") },
+  tags: [id, "page"], span: "full", featured: id === "page-dashboard",
+  installCommand: "npx gridui add pages",
   render: pageRender[id],
 });
 
@@ -250,11 +248,11 @@ export const catalog: Catalog = {
     { id: "forms", label: { ar: "نماذج وحقول", en: "Forms" } },
     { id: "workflow", label: { ar: "سير عمل", en: "Workflow" } },
     { id: "feedback", label: { ar: "تنبيهات وحالات", en: "Feedback" } },
-    { id: "extras", label: { ar: "إضافات مجانية", en: "Extras · Free" } },
-    { id: "pages", label: { ar: "صفحات كاملة · مجانية", en: "Pages · Free" } },
+    { id: "extras", label: { ar: "إضافات", en: "Extras" } },
+    { id: "pages", label: { ar: "صفحات كاملة", en: "Full pages" } },
   ],
   items: [...coreItems, ...tableItems, ...appItems, ...extraItems, ...pageItems],
-  // All core blocks are free (table-suite is one block with six
-  // table pages) + 15 extra components + 6 pages. Hero shows 42 blocks.
+  // Core blocks (table-suite is one block with six table pages)
+  // + 15 extra components + 6 pages. Hero shows 43 blocks.
   counts: { core: GRIDUI_BLOCKS.length, extras: 15, pages: pageItems.length },
 };

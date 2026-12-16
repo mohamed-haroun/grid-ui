@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * GridUI Vue demo site shell — hash-routed pages:
- * #/ home · #/catalog · #/components/<id> · #/themes · #/docs · #/pricing
+ * #/ home · #/catalog · #/components/<id> · #/themes · #/docs · #/license
  * Arabic RTL default, English LTR, theme + language persist.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -14,7 +14,7 @@ import CatalogPage from "./pages/CatalogPage.vue";
 import ComponentPage from "./pages/ComponentPage.vue";
 import ThemesPage from "./pages/ThemesPage.vue";
 import DocsPage from "./pages/DocsPage.vue";
-import PricingPage from "./pages/PricingPage.vue";
+import LicensePage from "./pages/LicensePage.vue";
 
 const params = new URLSearchParams(window.location.search);
 const stored = (key: string, allowed: string[], fallback: string) => {
@@ -47,7 +47,7 @@ const pageTitle = computed(() => {
     }
     case "themes": return `${tr("Themes", "الثيمات")} · ${base}`;
     case "docs": return `${tr("Documentation", "التوثيق")} · ${base}`;
-    case "pricing": return `${tr("Pricing", "التسعير")} · ${base}`;
+    case "license": return `${tr("License", "الترخيص")} · ${base}`;
     default: return `${tr("Not found", "مش موجود")} · ${base}`;
   }
 });
@@ -148,7 +148,7 @@ const NAV = computed(() => [
   { key: "catalog", to: href.catalog(), label: tr("Catalog", "الكتالوج") },
   { key: "themes", to: href.themes, label: tr("Themes", "الثيمات") },
   { key: "docs", to: href.docs, label: tr("Docs", "التوثيق") },
-  { key: "pricing", to: href.pricing, label: tr("Pricing", "التسعير") },
+  { key: "license", to: href.license, label: tr("License", "الترخيص") },
 ]);
 const navActive = (key: string) =>
   route.value.name === key || (key === "catalog" && route.value.name === "component");
@@ -159,35 +159,35 @@ const navActive = (key: string) =>
     @click="skipToContent">
     {{ tr("Skip to content", "تخطَّ للمحتوى") }}
   </button>
-  <div class="gui-demo mx-auto w-full max-w-[1200px] px-4 pb-10 sm:px-6">
-    <header class="gui-shell-header sticky top-0 z-40 -mx-4 border-b px-4 pb-2.5 pt-3 sm:-mx-6 sm:px-6"
+  <div class="gui-demo w-full px-4 pb-12 sm:px-6 lg:px-8 xl:px-10 2xl:px-12">
+    <header class="gui-shell-header sticky top-0 z-40 -mx-4 border-b px-4 pb-3 pt-3.5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10 2xl:-mx-12 2xl:px-12"
       style="background: color-mix(in srgb, var(--paper) 92%, transparent); border-color: var(--line); backdrop-filter: blur(12px)">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
         <a :href="href.home" class="flex min-w-0 items-center gap-2.5">
-          <span class="grid size-9 flex-none place-items-center text-white"
+          <span class="grid size-10 flex-none place-items-center text-white xl:size-11"
             style="background: var(--primary); border-radius: var(--radius-md)">
-            <LayoutGrid :size="18" aria-hidden="true" />
+            <LayoutGrid :size="20" aria-hidden="true" />
           </span>
           <span class="min-w-0">
-            <span class="block text-[17px] font-bold leading-tight">GridUI <span style="color: var(--primary)">Vue</span></span>
+            <span class="block text-lg font-bold leading-tight xl:text-xl">GridUI <span style="color: var(--primary)">Vue</span></span>
           </span>
         </a>
 
-        <nav class="ms-2 hidden items-center gap-1 lg:flex" :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
-          <a v-for="entry in NAV" :key="entry.key" :href="entry.to" class="gui-chip"
+        <nav class="ms-3 hidden items-center gap-1.5 lg:flex" :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
+          <a v-for="entry in NAV" :key="entry.key" :href="entry.to" class="gui-chip xl:min-h-11 xl:px-4 xl:text-sm"
             :data-active="navActive(entry.key)"
             :aria-current="navActive(entry.key) ? 'page' : undefined">
             {{ entry.label }}
           </a>
         </nav>
 
-        <div class="ms-auto flex min-w-0 flex-wrap items-center gap-2">
-          <div class="relative hidden min-w-0 md:block md:w-44 xl:w-52">
-            <label class="flex h-9 items-center gap-2 border px-3"
+        <div class="ms-auto flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
+          <div class="relative hidden min-w-0 md:block md:w-52 xl:w-72 2xl:w-80">
+            <label class="flex h-10 items-center gap-2 border px-3.5"
               style="border-color: var(--line); border-radius: var(--radius-md); background: var(--surface)">
               <Search :size="15" aria-hidden="true" style="color: var(--muted); flex: none" />
               <input ref="searchInput" v-model="searchQuery" type="search"
-                class="w-full min-w-0 bg-transparent text-sm outline-none"
+                class="w-full min-w-0 bg-transparent text-[15px] outline-none"
                 :placeholder="tr('Search… (Ctrl+K)', 'ابحث… (Ctrl+K)')"
                 :aria-label="tr('Search components', 'ابحث في المكوّنات')"
                 role="combobox" :aria-expanded="searchOpen && searchResults.length > 0"
@@ -217,14 +217,14 @@ const navActive = (key: string) =>
 
           <div class="flex overflow-hidden border" role="group" :aria-label="tr('Language', 'اللغة')"
             style="border-color: var(--line); border-radius: var(--radius-md)">
-            <button type="button" class="min-h-9 px-3 text-[13px] font-semibold" :aria-pressed="lang === 'ar'"
+            <button type="button" class="min-h-10 px-3.5 text-sm font-semibold" :aria-pressed="lang === 'ar'"
               :style="lang === 'ar' ? { background: 'var(--primary)', color: 'var(--primary-ink)' } : { color: 'var(--muted)' }"
               @click="lang = 'ar'">العربي</button>
-            <button type="button" class="min-h-9 px-3 text-[13px] font-semibold" :aria-pressed="lang === 'en'"
+            <button type="button" class="min-h-10 px-3.5 text-sm font-semibold" :aria-pressed="lang === 'en'"
               :style="lang === 'en' ? { background: 'var(--primary)', color: 'var(--primary-ink)' } : { color: 'var(--muted)' }"
               @click="lang = 'en'">English</button>
           </div>
-          <select v-model="theme" class="gui-input hidden h-9 w-36 min-w-0 py-0 text-sm sm:block xl:w-48"
+          <select v-model="theme" class="gui-input hidden h-10 w-40 min-w-0 py-0 text-sm sm:block xl:w-56"
             :aria-label="tr('Theme', 'الثيم')">
             <option v-for="entry in THEMES" :key="entry.id" :value="entry.id">{{ tr(entry.en, entry.ar) }}</option>
           </select>
@@ -278,7 +278,7 @@ const navActive = (key: string) =>
       </div>
     </header>
 
-    <main id="main" class="pt-5">
+    <main id="main" class="pt-6 xl:pt-8">
       <HomePage v-if="route.name === 'home'" :lang="lang" />
       <CatalogPage v-else-if="route.name === 'catalog'" :lang="lang" :cat="route.cat" :q="route.q" />
       <ComponentPage v-else-if="route.name === 'component'" :key="route.id"
@@ -288,10 +288,10 @@ const navActive = (key: string) =>
         @update:theme="theme = $event" @update:kit-brand="kitBrand = $event"
         @update:kit-shape="kitShape = $event" />
       <DocsPage v-else-if="route.name === 'docs'" :lang="lang" />
-      <PricingPage v-else-if="route.name === 'pricing'" :lang="lang" />
+      <LicensePage v-else-if="route.name === 'license'" :lang="lang" />
       <div v-else class="grid justify-items-start gap-3 py-10">
         <p class="gui-eyebrow">404</p>
-        <h2 class="text-[26px] font-extrabold">{{ tr("Page not found", "الصفحة مش موجودة") }}</h2>
+        <h2 class="text-[30px] font-extrabold xl:text-4xl">{{ tr("Page not found", "الصفحة مش موجودة") }}</h2>
         <p class="text-[15px] gui-muted">
           <code dir="ltr">{{ route.path }}</code> —
           {{ tr("check the link, or start from home.", "راجع الرابط، أو ابدأ من الرئيسية.") }}
@@ -303,17 +303,17 @@ const navActive = (key: string) =>
       </div>
     </main>
 
-    <footer class="mt-12 grid gap-4 border-t pb-6 pt-6" style="border-color: var(--line)">
-      <nav class="flex flex-wrap items-center gap-1.5" :aria-label="tr('Footer navigation', 'تنقل أسفل الصفحة')">
+    <footer class="mt-14 grid gap-4 border-t pb-6 pt-7 xl:grid-cols-2 xl:gap-x-12" style="border-color: var(--line)">
+      <nav class="flex flex-wrap items-center gap-1.5 xl:col-span-2" :aria-label="tr('Footer navigation', 'تنقل أسفل الصفحة')">
         <a v-for="entry in NAV" :key="entry.key" :href="entry.to" class="gui-chip">{{ entry.label }}</a>
-        <span class="gui-tag ms-auto">{{ tr("Advanced + pages: free MIT in React", "المتقدم والصفحات: مجانية MIT في React") }}</span>
+        <span class="gui-tag ms-auto">{{ tr("Advanced + pages: MIT in React", "المتقدم والصفحات: MIT في React") }}</span>
       </nav>
-      <p class="text-sm gui-muted">
-        GridUI Vue — {{ tr("all free MIT; advanced blocks/pages are published in React, Vue port pending.", "الكل مجاني MIT؛ البلوكات المتقدمة والصفحات منشورة في React، ونسخة Vue لسه.") }}
+      <p class="text-[15px] leading-relaxed gui-muted">
+        GridUI Vue — {{ tr("MIT licensed; advanced blocks/pages are published in React, Vue port pending.", "مرخّصة MIT؛ البلوكات المتقدمة والصفحات منشورة في React، ونسخة Vue لسه.") }}
       </p>
-      <p class="text-xs leading-relaxed gui-muted">
-        {{ tr("Design discipline adapted from the free Figma kits by Husnul Fajri Suhadi (Design System), interfacelogic Studio (Karoon RTL) and DjectStudio (Counter), CC BY 4.0 — reconstructed values, no assets copied.",
-              "انضباط التصميم مقتبس من كيتات Figma المجانية: Husnul Fajri Suhadi (Design System) وinterfacelogic Studio (Karoon RTL) وDjectStudio (Counter)، برخصة CC BY 4.0 — قيم مُعاد بناؤها، من غير نسخ أصول.") }}
+      <p class="text-[13px] leading-relaxed gui-muted">
+        {{ tr("Design discipline adapted from the Figma kits by Husnul Fajri Suhadi (Design System), interfacelogic Studio (Karoon RTL) and DjectStudio (Counter), CC BY 4.0 — reconstructed values, no assets copied.",
+              "انضباط التصميم مقتبس من كيتات Figma: Husnul Fajri Suhadi (Design System) وinterfacelogic Studio (Karoon RTL) وDjectStudio (Counter)، برخصة CC BY 4.0 — قيم مُعاد بناؤها، من غير نسخ أصول.") }}
       </p>
     </footer>
     <ToastViewport :lang="lang" :toasts="toasts" @dismiss="dismiss" />

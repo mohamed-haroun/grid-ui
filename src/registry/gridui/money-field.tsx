@@ -4,7 +4,6 @@
  * title: Money field
  * titleAr: حقل فلوس
  * description: Formatted amount with currency picker, steppers, VAT shortcut and Arabic amount-in-words. مبلغ منسّق بعملات وخطوات واختصار ضريبة والمبلغ مكتوبًا بالحروف.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

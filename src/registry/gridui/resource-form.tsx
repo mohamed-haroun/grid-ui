@@ -4,7 +4,6 @@
  * title: Resource form
  * titleAr: نموذج إدخال كامل
  * description: Validated order form composing async-select, money, phone and error-summary, with live summary. نموذج طلب بتحقق كامل يركّب الاختيار البحثي والفلوس والموبايل وملخص الأخطاء مع ملخص حي.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: async-select, error-summary, money-field, phone-field, primitives

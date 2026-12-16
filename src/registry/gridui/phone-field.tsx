@@ -4,7 +4,6 @@
  * title: Egyptian phone field
  * titleAr: حقل موبايل مصري
  * description: Normalises +20/0020/0, detects Vodafone/Etisalat/Orange/WE, validates and deep-links WhatsApp. بيوحّد الصيغ وبيكتشف الشبكة وبيتحقق ويربط واتساب مباشرة.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

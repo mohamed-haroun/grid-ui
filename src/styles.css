@@ -4,8 +4,8 @@
    GridUI design system
    Identity: warm paper, deep ink, deep emerald, one orange
    action, a touch of gold, and a quiet dot grid.
-   Spacing / type / component discipline follows the free,
-   licensed "Design System Free UI Kit" by Husnul Fajri Suhadi
+   Spacing / type / component discipline follows the licensed
+   "Design System Free UI Kit" by Husnul Fajri Suhadi
    (CC BY 4.0) — applied as discipline only; no assets copied.
    ============================================================ */
 
@@ -482,3 +482,10 @@ html[lang="ar"] .gui-demo{line-height:1.72}
 @media (max-width:640px){
   .gui-demo{font-size:14.5px}
 }
+
+/* Full-width demo shell: containers span the viewport (w-full +
+   proportional side padding in shell/docs); media inside previews
+   must never push the page sideways. */
+.gui-demo{width:100%;max-width:100%}
+.gui-demo img,.gui-demo svg,.gui-demo video{max-width:100%}
+.gui-catalog-card{min-width:0}

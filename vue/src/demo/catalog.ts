@@ -1,7 +1,7 @@
 /**
- * Demo site data: every free GridUI Vue component gets one catalog entry
+ * Demo site data: every GridUI Vue component gets one catalog entry
  * and one page at #/components/<id>. Advanced blocks/pages are named on the
- * pricing page only — their free MIT source lives in the React package.
+ * license page only — their MIT source lives in the React package.
  */
 export type CategoryId = "primitives" | "core" | "extras";
 
@@ -35,7 +35,7 @@ export const CATEGORIES: Array<{
     descEn: "17 connected back-office blocks across 22 pages: resource table, six specialised tables, filters, forms, approvals and export.",
   },
   {
-    id: "extras", ar: "إضافات مجانية", en: "Extras",
+    id: "extras", ar: "إضافات", en: "Extras",
     descAr: "رسوم وتقويم وكانبان وشات وأسعار والحاجات الصغيرة اللي كل لوحة تحكم محتاجاها.",
     descEn: "Charts, calendar, kanban, chat, pricing and the small pieces every back office needs.",
   },
@@ -320,7 +320,7 @@ export const COMPONENTS: CatalogItem[] = [
       variants: "plain · gradient · compact" }),
   x("chart", "Chart", "الرسوم", "Charts",
     "رسوم SVG خفيفة بدون مكتبات: أعمدة وخط ودونات، بقيم عند المرور.",
-    "Dependency-free SVG charts: bar, line and donut, with hover values.",
+    "Pure SVG charts: bar, line and donut, with hover values.",
     "chart bar line donut graph رسم بياني",
     { usage: '<Chart :lang="lang" type="bar" :data="points" />',
       variants: "bar · line · donut" }),
@@ -474,7 +474,7 @@ export const KIT_SHAPES = [
   { id: "pill", ar: "كبسولة", en: "Pill" },
 ];
 
-/** Advanced/pages named here for pricing only — free MIT source is in React. */
+/** Advanced/pages named here for the license page only — MIT source is in React. */
 export const ADVANCED_BLOCKS = ["approval-queue", "permission-gate", "import-wizard", "settings-billing"];
 export const PAGE_NAMES_AR = ["لوحة المؤشرات", "الطلبات", "الفاتورة", "تسجيل الدخول", "الإعدادات", "الموافقات"];
 export const PAGE_NAMES_EN = ["Dashboard", "Orders", "Invoice", "Login", "Settings", "Approvals"];

@@ -4,7 +4,6 @@
  * title: Filter bar
  * titleAr: شريط فلاتر
  * description: Faceted filters with counts, amount slider, date presets and removable active pills. فلاتر متعددة بعدّادات وسلايدر مبلغ وفترات تاريخ وحبوب فلاتر مفعّلة قابلة للإزالة.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives, status-badge

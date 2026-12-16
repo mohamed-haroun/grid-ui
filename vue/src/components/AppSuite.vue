@@ -1,6 +1,6 @@
 <script lang="ts">
 /**
- * AppSuite — nine complete app screens in one block (free, no Pro gate).
+ * AppSuite — nine complete app screens in one block.
  *
  *   <AppSuite kind="register" />       sign-up: strength meter, EG phone, terms
  *   <AppSuite kind="login" />          email-or-phone, caps-lock hint, remember me
@@ -410,8 +410,8 @@ const discountValue = computed(() => (discountApplied.value ? Math.round(props.a
 const payTotal = computed(() => props.amount + shipping.value + codFee.value - discountValue.value);
 const orderLines = computed(() => [
   { label: tr("Order subtotal", "إجمالي الطلب"), value: money(props.amount) },
-  { label: shipping.value === 0 ? tr("Shipping (free over 2,000)", "الشحن (مجاني فوق 2,000)") : tr("Shipping", "الشحن"),
-    value: shipping.value === 0 ? tr("Free", "مجاني") : money(shipping.value) },
+  { label: shipping.value === 0 ? tr("Shipping (included over 2,000)", "الشحن (مشمول فوق 2,000)") : tr("Shipping", "الشحن"),
+    value: shipping.value === 0 ? tr("Included", "مشمول") : money(shipping.value) },
   ...(codFee.value ? [{ label: tr("Cash-on-delivery fee", "رسوم الدفع عند الاستلام"), value: money(codFee.value) }] : []),
   ...(discountValue.value ? [{ label: tr("Discount WELCOME10 (−10%)", "خصم WELCOME10 (−10٪)"), value: `−${money(discountValue.value)}` }] : []),
 ]);
@@ -605,7 +605,7 @@ const dashOrders: Array<{ id: string; customer: string; customerEn: string; tota
   { id: "ORD-1038", customer: "كريم سامي", customerEn: "Karim Samy", total: 3320, status: "shipped" },
 ];
 const dashProducts = computed(() => [
-  { name: tr("Bluetooth Headphones Pro", "سماعات بلوتوث برو"), sold: 542, pct: 92 },
+  { name: tr("Bluetooth Headphones Plus", "سماعات بلوتوث بلس"), sold: 542, pct: 92 },
   { name: tr("Ethiopian Specialty Coffee 500g", "بن مختص إثيوبي 500جم"), sold: 860, pct: 100 },
   { name: tr("Royal Oud Perfume", "عطر عود ملكي"), sold: 411, pct: 70 },
   { name: tr("Summer Linen Shirt", "قميص كتان صيفي"), sold: 318, pct: 54 },
@@ -653,7 +653,7 @@ const REPORT_ROWS: Record<string, ReportRow[]> = {
   ],
   products: [
     { name: "بن مختص إثيوبي 500جم", nameEn: "Ethiopian Coffee 500g", orders: 860, revenue: 361200, note: "الأعلى مبيعًا", noteEn: "Best seller" },
-    { name: "سماعات بلوتوث برو", nameEn: "Bluetooth Headphones Pro", orders: 542, revenue: 1029258, note: "مخزون منخفض", noteEn: "Low stock" },
+    { name: "سماعات بلوتوث بلس", nameEn: "Bluetooth Headphones Plus", orders: 542, revenue: 1029258, note: "مخزون منخفض", noteEn: "Low stock" },
     { name: "عطر عود ملكي", nameEn: "Royal Oud Perfume", orders: 411, revenue: 678150, note: "عادي", noteEn: "Normal" },
     { name: "قميص كتان صيفي", nameEn: "Summer Linen Shirt", orders: 318, revenue: 238182, note: "موسمي", noteEn: "Seasonal" },
   ],
@@ -914,7 +914,7 @@ const dangerReady = computed(() => ["DELETE", "حذف"].includes(dangerConfirm.v
                 <Mail :size="16" aria-hidden="true" class="absolute top-1/2 -translate-y-1/2" style="inset-inline-start:.7rem;color:var(--gui-faint)" />
                 <input :id="fid('reg-email')" v-model="reg.email" type="email" class="gui-input" autocomplete="email"
                   dir="ltr" :aria-invalid="!!errorFor('reg-email')"
-                  :style="{ paddingInlineStart: '2.3rem', textAlign: dir === 'rtl' ? 'right' : 'left' }"
+                  :style="{ [dir === 'rtl' ? 'paddingInlineEnd' : 'paddingInlineStart']: '2.3rem', textAlign: dir === 'rtl' ? 'right' : 'left' }"
                   placeholder="you@store.com" />
               </span>
             </GuiField>
@@ -925,7 +925,7 @@ const dangerReady = computed(() => ["DELETE", "حذف"].includes(dangerConfirm.v
                 <Phone :size="16" aria-hidden="true" class="absolute top-1/2 -translate-y-1/2" style="inset-inline-start:.7rem;color:var(--gui-faint)" />
                 <input :id="fid('reg-phone')" v-model="reg.phone" type="tel" inputmode="tel" class="gui-input"
                   autocomplete="tel" dir="ltr" :aria-invalid="!!errorFor('reg-phone')"
-                  :style="{ paddingInlineStart: '2.3rem', textAlign: dir === 'rtl' ? 'right' : 'left' }"
+                  :style="{ [dir === 'rtl' ? 'paddingInlineEnd' : 'paddingInlineStart']: '2.3rem', textAlign: dir === 'rtl' ? 'right' : 'left' }"
                   placeholder="0100 123 4567" />
               </span>
             </GuiField>
@@ -986,7 +986,7 @@ const dangerReady = computed(() => ["DELETE", "حذف"].includes(dangerConfirm.v
                 <Mail :size="16" aria-hidden="true" class="absolute top-1/2 -translate-y-1/2" style="inset-inline-start:.7rem;color:var(--gui-faint)" />
                 <input :id="fid('login-id')" v-model="login.identifier" class="gui-input" autocomplete="username"
                   dir="ltr" :aria-invalid="!!errorFor('login-id')"
-                  :style="{ paddingInlineStart: '2.3rem', textAlign: dir === 'rtl' ? 'right' : 'left' }"
+                  :style="{ [dir === 'rtl' ? 'paddingInlineEnd' : 'paddingInlineStart']: '2.3rem', textAlign: dir === 'rtl' ? 'right' : 'left' }"
                   :placeholder="tr('you@store.com or 0100…', 'you@store.com أو 0100…')" />
               </span>
             </GuiField>

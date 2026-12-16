@@ -1,7 +1,7 @@
 /**
- * GridUI for Vue 3 — free blocks ported from GridUI React.
- * 16 free core blocks + primitives + 15 free extras.
- * Pro blocks/pages are NOT included (see README: "Pro — coming soon").
+ * GridUI for Vue 3 — blocks ported from GridUI React, MIT licensed.
+ * Core blocks + primitives + 15 extras.
+ * Advanced blocks/pages are not included yet (see README).
  * Arabic-first (lang="ar" default, RTL), English via lang="en" / locale="en",
  * themed through --gui-* / --paper/--primary CSS variables (src/styles.css).
  */
@@ -33,7 +33,7 @@ export { default as GuiDrawer } from "./components/primitives/GuiDrawer.vue";
 export { default as ToastStack } from "./components/primitives/ToastStack.vue";
 export { default as SegmentedControl } from "./components/primitives/SegmentedControl.vue";
 
-/* 16 free core blocks */
+/* core blocks */
 export { default as ResourceTable } from "./components/ResourceTable.vue";
 export type { ResourceColumn } from "./components/ResourceTable.vue";
 export { default as TableSuite } from "./components/TableSuite.vue";
@@ -73,7 +73,7 @@ export { default as StatusBadgeShowcase } from "./components/StatusBadgeShowcase
 export { default as ExportMenu } from "./components/ExportMenu.vue";
 export type { ExportFormat, ExportScope } from "./components/ExportMenu.vue";
 
-/* extras (free) — namespaced where they collide with primitives */
+/* extras — namespaced where they collide with primitives */
 export { default as StatCard } from "./components/extras/StatCard.vue";
 export { default as Chart } from "./components/extras/Chart.vue";
 export type { ChartPoint } from "./components/extras/Chart.vue";

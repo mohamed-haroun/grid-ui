@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * GridUI registry builder — every block is free and MIT-licensed.
+ * GridUI registry builder — every block is MIT-licensed.
  * Reads src/registry/gridui/*.tsx (including approval-queue,
  * permission-gate, import-wizard, settings-billing and pages) and
  * generates public/registry.json, public/registry/<name>.json and
@@ -86,7 +86,6 @@ async function main() {
       title: meta.title || titleize(name),
       ...(meta.titleAr ? { titleAr: meta.titleAr } : {}),
       description: meta.description || `GridUI ${titleize(name)} — copy-in React block, Arabic RTL and English built in.`,
-      tier: "free",
       categories: list(meta.categories),
       dependencies: meta.dependencies !== undefined ? list(meta.dependencies) : derived.npm,
       registryDependencies: meta.registryDependencies !== undefined ? list(meta.registryDependencies) : derived.registry,
@@ -129,7 +128,7 @@ async function main() {
   }
   for (const [file, text] of outputs) await writeFile(file, text);
 
-  console.log(`registry: ${items.length} blocks (all free MIT with source) -> public/registry.json, public/registry/*.json, public/llms.txt`);
+  console.log(`registry: ${items.length} blocks (MIT, with source) -> public/registry.json, public/registry/*.json, public/llms.txt`);
 }
 
 function buildLlms(items, version) {
@@ -138,25 +137,25 @@ function buildLlms(items, version) {
   lines.push("");
   lines.push("> Connected back-office blocks for React + Tailwind CSS, copy-in like shadcn/ui.");
   lines.push("> Arabic RTL and English are built into every block. You copy the source, you own it,");
-  lines.push("> you rebrand it with CSS variables. Every block and page is free under MIT.");
+  lines.push("> you rebrand it with CSS variables. Every block and page is under MIT.");
   lines.push("> Advanced blocks and complete pages are included with full source.");
   lines.push("");
   lines.push(`Version: ${version}. Registry index: /registry.json — one item per block at /registry/<name>.json`);
   lines.push("");
   lines.push("## Install (pick one)");
   lines.push("");
-  lines.push("GridUI CLI (copies FREE source into src/components/gridui/, resolves block dependencies):");
+  lines.push("GridUI CLI (copies source into src/components/gridui/, resolves block dependencies):");
   lines.push("  npx gridui init                 # theme CSS (5 themes) + config + blocks folder");
-  lines.push("  npx gridui list                 # every free block");
+  lines.push("  npx gridui list                 # every block");
   lines.push("  npx gridui info <name>          # details for one block");
-  lines.push("  npx gridui add <name>           # one free block, e.g. npx gridui add resource-table");
-  lines.push("  npx gridui add all              # every block, all free MIT");
+  lines.push("  npx gridui add <name>           # one block, e.g. npx gridui add resource-table");
+  lines.push("  npx gridui add all              # every block, MIT");
   lines.push("  npx gridui add <name> --dir src/ui/gridui --force");
   lines.push("");
-  lines.push("shadcn CLI (same registry, hosted; free blocks only — Pro items have no files):");
+  lines.push("shadcn CLI (same registry, hosted):");
   lines.push(`  npx shadcn@latest add ${HOMEPAGE}/registry/<name>.json`);
   lines.push("");
-  lines.push("Manual (free blocks): fetch /registry/<name>.json, write files[].content to files[].target,");
+  lines.push("Manual: fetch /registry/<name>.json, write files[].content to files[].target,");
   lines.push("install files' npm `dependencies`, and repeat for `registryDependencies`.");
   lines.push("Every item includes its full source in `files[].content`.");
   lines.push("");
@@ -168,7 +167,7 @@ function buildLlms(items, version) {
   lines.push("   Extras also accept --gui-bg --gui-surface --gui-ink --gui-muted --gui-brand");
   lines.push("   --gui-brand-ink --gui-accent --gui-line --gui-danger --gui-success --gui-radius,");
   lines.push("   which override the core variables when present.");
-  lines.push("3. Themes: set data-theme=\"figma-kit\" (default) | \"figma-karoon\" | \"figma-counter\" | \"warm\" | \"dark\" on <html>. The first three apply free Figma designs (CC BY 4.0) as structurally different themes, not colour swaps: figma-kit (Husnul Fajri Suhadi) is border-first/flat Manrope with 7 brand colours (data-brand=blue|indigo|violet|green|teal|orange|rose) x 3 corner shapes (data-shape=rounded|sharp|pill); figma-karoon (interfacelogic Studio) is RTL-native Noto Sans Arabic, deep AA blue, compact, strong borders, filled checkbox/radio/pagination, LTR email/phone in RTL; figma-counter (DjectStudio) is warm calm neutrals, ink primary, one sparing orange accent, Mona/Hubot Sans + mono numerals, soft large cards. Figma token values are not public: values are faithful reconstructions from published modes/fonts/descriptions/live preview, not extracted tokens.");
+  lines.push("3. Themes: set data-theme=\"figma-kit\" (default) | \"figma-karoon\" | \"figma-counter\" | \"warm\" | \"dark\" on <html>. The first three apply Figma designs (CC BY 4.0) as structurally different themes, not colour swaps: figma-kit (Husnul Fajri Suhadi) is border-first/flat Manrope with 7 brand colours (data-brand=blue|indigo|violet|green|teal|orange|rose) x 3 corner shapes (data-shape=rounded|sharp|pill); figma-karoon (interfacelogic Studio) is RTL-native Noto Sans Arabic, deep AA blue, compact, strong borders, filled checkbox/radio/pagination, LTR email/phone in RTL; figma-counter (DjectStudio) is warm calm neutrals, ink primary, one sparing orange accent, Mona/Hubot Sans + mono numerals, soft large cards. Figma token values are not public: values are faithful reconstructions from published modes/fonts/descriptions/live preview, not extracted tokens.");
   lines.push("4. Arabic: set dir=\"rtl\" on a parent element and pass the Arabic locale prop");
   lines.push("   (core blocks: lang=\"ar\"; extras: locale=\"ar\"). Numbers and money are");
   lines.push("   formatted with Intl (ar-EG), phones stay bidi-safe LTR.");
@@ -177,7 +176,7 @@ function buildLlms(items, version) {
   lines.push("");
   for (const item of items) {
     {
-      lines.push(`### ${item.name} (Free, MIT)`);
+      lines.push(`### ${item.name} (MIT)`);
       lines.push(`${item.title}${item.titleAr ? ` — ${item.titleAr}` : ""}`);
       lines.push(item.description);
       lines.push(`Install: npx gridui add ${item.name}`);
@@ -196,7 +195,7 @@ function buildLlms(items, version) {
   lines.push("- Demo data inside blocks is fictional. Wire real data through props and callbacks;");
   lines.push("  never ship the demo names, orders, or invoices as if they were the user's data.");
   lines.push("- Permission/approval UI is presentation only — always enforce authorization on the server.");
-  lines.push("- Every block is free MIT: copy the source from the registry or CLI.");
+  lines.push("- Every block is MIT: copy the source from the registry or CLI.");
   lines.push("- Never copy index.ts — it is a demo barrel, not a block.");
   lines.push("");
   lines.push("## Licence & credit");
@@ -204,7 +203,7 @@ function buildLlms(items, version) {
   lines.push("License: MIT for every block and page.");
   lines.push("Design foundation: \"Design System — Free UI Kit for Web & Mobile\" by Husnul Fajri Suhadi,");
   lines.push("CC BY 4.0 — https://www.figma.com/community/file/1704093626547562553/design-system-free-ui-kit-for-web-mobile-variables-light-dark-7-brands");
-  lines.push("Designs applied from free Figma templates licensed CC BY 4.0 (Husnul Fajri Suhadi; Karoon by interfacelogic Studio, karoon.pro; Counter by DjectStudio); no unlicensed assets copied. Icons: Lucide (ISC).");
+  lines.push("Designs applied from Figma templates licensed CC BY 4.0 (Husnul Fajri Suhadi; Karoon by interfacelogic Studio, karoon.pro; Counter by DjectStudio); no unlicensed assets copied. Icons: Lucide (ISC).");
   lines.push("");
   return lines.join("\n");
 }

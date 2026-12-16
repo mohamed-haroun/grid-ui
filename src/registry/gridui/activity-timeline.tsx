@@ -4,7 +4,6 @@
  * title: Activity timeline
  * titleAr: سجل نشاط
  * description: Day-grouped events with kind filters, relative times and a note composer. أحداث مجمعة بالأيام وفلاتر نوع وأوقات نسبية وكتابة ملحوظات.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

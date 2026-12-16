@@ -4,7 +4,6 @@
  * title: Primitives & design tokens
  * titleAr: الأساسيات ومتغيرات التصميم
  * description: Shared foundation for every GridUI block: --gui-* theme tokens (bridged to host --paper/--surface/--primary/--action themes), Button/Card/Field/Input/Checkbox/Switch/Avatar, Dropdown, Modal, Drawer, toasts, loading/empty/error states, formatting and CSV helpers. Arabic RTL and English.
- * tier: free
  * type: registry:ui
  * dependencies: lucide-react
  * registryDependencies:

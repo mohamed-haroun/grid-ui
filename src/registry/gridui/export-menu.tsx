@@ -4,7 +4,6 @@
  * title: Export menu
  * titleAr: قائمة تصدير
  * description: CSV/Excel/JSON/print downloads with scope and column selection, Arabic UTF-8 headers. تنزيل CSV وExcel وJSON وطباعة بنطاق وأعمدة مختارة وعناوين عربي سليمة.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives, resource-table

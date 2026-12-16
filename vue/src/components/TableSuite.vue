@@ -144,7 +144,7 @@ const DEMO: Record<TableSuiteKind, Row[]> = {
   ],
   products: [
     { id: "PRD-01", name: "قميص كتان صيفي", nameEn: "Summer Linen Shirt", sku: "SH-LIN-01", category: "ملابس", categoryEn: "Apparel", price: 749, stock: 42, capacity: 60, sold: 318, status: "active" },
-    { id: "PRD-02", name: "سماعات بلوتوث برو", nameEn: "Bluetooth Headphones Pro", sku: "EL-HDP-02", category: "إلكترونيات", categoryEn: "Electronics", price: 1899, stock: 8, capacity: 50, sold: 542, status: "active" },
+    { id: "PRD-02", name: "سماعات بلوتوث بلس", nameEn: "Bluetooth Headphones Plus", sku: "EL-HDP-02", category: "إلكترونيات", categoryEn: "Electronics", price: 1899, stock: 8, capacity: 50, sold: 542, status: "active" },
     { id: "PRD-03", name: "بن مختص إثيوبي ٥٠٠جم", nameEn: "Ethiopian Specialty Coffee 500g", sku: "GR-COF-03", category: "بقالة", categoryEn: "Grocery", price: 420, stock: 120, capacity: 150, sold: 860, status: "active" },
     { id: "PRD-04", name: "ساعة جلد كلاسيك", nameEn: "Classic Leather Watch", sku: "AC-WAT-04", category: "إكسسوارات", categoryEn: "Accessories", price: 2450, stock: 0, capacity: 30, sold: 129, status: "active" },
     { id: "PRD-05", name: "كتاب تعلّم Laravel", nameEn: "Learn Laravel Book", sku: "BK-LAR-05", category: "كتب", categoryEn: "Books", price: 350, stock: 75, capacity: 100, sold: 204, status: "active" },
@@ -172,7 +172,7 @@ const DEMO: Record<TableSuiteKind, Row[]> = {
   ],
   editable: [
     { id: "ITM-01", name: "قميص كتان صيفي", nameEn: "Summer Linen Shirt", category: "ملابس", categoryEn: "Apparel", qty: 12, price: 749, discount: 10 },
-    { id: "ITM-02", name: "سماعات بلوتوث برو", nameEn: "Bluetooth Headphones Pro", category: "إلكترونيات", categoryEn: "Electronics", qty: 4, price: 1899, discount: 0 },
+    { id: "ITM-02", name: "سماعات بلوتوث بلس", nameEn: "Bluetooth Headphones Plus", category: "إلكترونيات", categoryEn: "Electronics", qty: 4, price: 1899, discount: 0 },
     { id: "ITM-03", name: "بن مختص إثيوبي", nameEn: "Ethiopian Specialty Coffee", category: "بقالة", categoryEn: "Grocery", qty: 30, price: 420, discount: 5 },
     { id: "ITM-04", name: "عطر عود ملكي", nameEn: "Royal Oud Perfume", category: "عطور", categoryEn: "Perfume", qty: 6, price: 1650, discount: 15 },
     { id: "ITM-05", name: "كتاب تعلّم Laravel", nameEn: "Learn Laravel Book", category: "كتب", categoryEn: "Books", qty: 20, price: 350, discount: 0 },

@@ -4,7 +4,6 @@
  * title: Bulk actions bar
  * titleAr: شريط إجراءات جماعية
  * description: Assign/tag/export/archive/delete for selected rows, with progress and undo toasts. تعيين ووسم وتصدير وأرشفة وحذف للصفوف المحددة مع تقدم وتراجع.
- * tier: free
  * type: registry:block
  * dependencies: lucide-react
  * registryDependencies: primitives

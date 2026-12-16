@@ -30,7 +30,9 @@ describe("hash router", () => {
       .toEqual({ name: "component", id: "resource-table" });
     expect(parseRoute("#/themes")).toEqual({ name: "themes" });
     expect(parseRoute("#/docs")).toEqual({ name: "docs" });
-    expect(parseRoute("#/pricing")).toEqual({ name: "pricing" });
+    expect(parseRoute("#/license")).toEqual({ name: "license" });
+    expect(parseRoute("#/pricing")).toEqual({ name: "not-found", path: "#/pricing" });
+    expect(href.license).toBe("#/license");
     expect(parseRoute("#/components")).toEqual({ name: "catalog", cat: "all", q: "" });
   });
 
@@ -45,7 +47,7 @@ describe("hash router", () => {
 });
 
 describe("catalog data", () => {
-  it("has one unique page per free component", () => {
+  it("has one unique page per component", () => {
     expect(COMPONENTS).toHaveLength(70);
     expect(new Set(COMPONENTS.map((item) => item.id)).size).toBe(70);
     expect(byCategory("primitives")).toHaveLength(24);
@@ -69,11 +71,11 @@ describe("catalog data", () => {
 });
 
 describe("demo pages render + navigate", () => {
-  it("home links to catalog, docs, themes and pricing", async () => {
+  it("home links to catalog, docs, themes and license", async () => {
     const wrapper = await mountAt("#/");
     const text = wrapper.text();
     expect(text).toContain("بلوكات لوحات تحكم مترابطة");
-    for (const to of ["#/catalog", "#/themes", "#/docs", "#/pricing"]) {
+    for (const to of ["#/catalog", "#/themes", "#/docs", "#/license"]) {
       expect(wrapper.find(`a[href="${to}"]`).exists()).toBe(true);
     }
     expect(wrapper.find('a[href="#/components/resource-table"]').exists()).toBe(true);
@@ -122,10 +124,11 @@ describe("demo pages render + navigate", () => {
 
   it("hash navigation switches pages without reload", async () => {
     const wrapper = await mountAt("#/");
-    window.location.hash = "#/pricing";
+    window.location.hash = "#/license";
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     await nextTick();
-    expect(wrapper.text()).toContain("مجاني — MIT");
+    expect(wrapper.text()).toContain("الترخيص");
+    expect(wrapper.text()).toContain("MIT");
     window.location.hash = "#/docs";
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     await nextTick();
@@ -133,13 +136,13 @@ describe("demo pages render + navigate", () => {
     wrapper.unmount();
   });
 
-  it("pricing says advanced/pages are free MIT in React", async () => {
-    const wrapper = await mountAt("#/pricing");
+  it("license page says advanced/pages are MIT in React, with no plan wording", async () => {
+    const wrapper = await mountAt("#/license");
     const text = wrapper.text();
     expect(text).toContain("approval-queue");
-    expect(text).toContain("مجاني — MIT");
-    expect(text).toContain("كود المتقدم والصفحات مجاني MIT");
-    expect(text).not.toContain("السعر لسه مش معلن");
+    expect(text).toContain("الترخيص");
+    expect(text).toContain("كود المتقدم والصفحات مرخّص MIT");
+    expect(text).not.toMatch(/مجاني|\bFree\b|\bPro\b|\btier\b/);
     wrapper.unmount();
   });
 
