@@ -25,7 +25,7 @@ function onKey(e: KeyboardEvent, i: number, options: Array<{ value: T }>) {
     role="radiogroup" :aria-label="label">
     <button v-for="(o, i) in options" :key="o.value" ref="buttons" type="button" role="radio"
       :aria-checked="model === o.value" :tabindex="model === o.value ? 0 : -1"
-      class="px-3.5 py-1.5 text-[13px] font-bold transition-all"
+      class="inline-flex min-h-10 flex-1 items-center justify-center whitespace-nowrap px-3.5 py-1.5 text-sm font-bold transition-all"
       :style="model === o.value
         ? { background: 'var(--gui-surface)', color: 'var(--gui-ink)', boxShadow: 'var(--gui-shadow)' }
         : { color: 'var(--gui-muted)' }"

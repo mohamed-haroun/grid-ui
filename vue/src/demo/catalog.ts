@@ -1,0 +1,441 @@
+/**
+ * Demo site data: every free GridUI Vue component gets one catalog entry
+ * and one page at #/components/<id>. Pro blocks/pages are named on the
+ * pricing page only — no Pro source lives in this package.
+ */
+export type CategoryId = "primitives" | "core" | "extras";
+
+export interface CatalogItem {
+  id: string;
+  /** Exported component name(s), shown as code. */
+  name: string;
+  category: CategoryId;
+  ar: string;
+  en: string;
+  descAr: string;
+  descEn: string;
+  keywords: string;
+  /** Template usage line; defaults to `<Name :lang="lang" />`. */
+  usage?: string;
+  /** Variant / mode names, language-neutral. */
+  variants?: string;
+}
+
+export const CATEGORIES: Array<{
+  id: CategoryId; ar: string; en: string; descAr: string; descEn: string;
+}> = [
+  {
+    id: "primitives", ar: "الأساسيات", en: "Primitives",
+    descAr: "أزرار وحقول ومفاتيح وقوائم ومودال وحالات — الأساس اللي كل بلوك مبني عليه.",
+    descEn: "Buttons, fields, toggles, menus, modal and states — the foundation every block is built on.",
+  },
+  {
+    id: "core", ar: "البلوكات الأساسية", en: "Core blocks",
+    descAr: "١٦ بلوك لوحات تحكم مترابط: جداول وفلاتر ونماذج وموافقات وتصدير.",
+    descEn: "16 connected back-office blocks: tables, filters, forms, approvals and export.",
+  },
+  {
+    id: "extras", ar: "إضافات مجانية", en: "Extras",
+    descAr: "رسوم وتقويم وكانبان وشات وأسعار والحاجات الصغيرة اللي كل لوحة تحكم محتاجاها.",
+    descEn: "Charts, calendar, kanban, chat, pricing and the small pieces every back office needs.",
+  },
+];
+
+const p = (
+  id: string, name: string, ar: string, en: string,
+  descAr: string, descEn: string, keywords: string,
+  extra: Partial<CatalogItem> = {},
+): CatalogItem => ({ id, name, category: "primitives", ar, en, descAr, descEn, keywords, ...extra });
+const c = (
+  id: string, name: string, ar: string, en: string,
+  descAr: string, descEn: string, keywords: string,
+  extra: Partial<CatalogItem> = {},
+): CatalogItem => ({ id, name, category: "core", ar, en, descAr, descEn, keywords, ...extra });
+const x = (
+  id: string, name: string, ar: string, en: string,
+  descAr: string, descEn: string, keywords: string,
+  extra: Partial<CatalogItem> = {},
+): CatalogItem => ({ id, name, category: "extras", ar, en, descAr, descEn, keywords, ...extra });
+
+export const COMPONENTS: CatalogItem[] = [
+  /* ---------- primitives (24) ---------- */
+  p("gui-root", "GuiRoot", "الجذر", "Root wrapper",
+    "بيظبط اللغة والاتجاه (RTL/LTR) لأي جزء من الواجهة.",
+    "Sets language and direction (RTL/LTR) for any part of the UI.",
+    "root dir rtl ltr lang اتجاه لغة جذر",
+    { usage: '<GuiRoot lang="ar">…</GuiRoot>' }),
+  p("gui-button", "GuiButton", "الأزرار", "Buttons",
+    "ستة أشكال وثلاثة مقاسات وحالة تحميل وتعطيل.",
+    "Six variants, three sizes, loading and disabled states.",
+    "button primary accent ghost danger زر أزرار",
+    { usage: '<GuiButton variant="primary">احفظ</GuiButton>',
+      variants: "primary · accent · soft · ghost · danger-soft · quiet — sm · md · lg" }),
+  p("gui-icon-button", "GuiIconButton", "زر أيقونة", "Icon button",
+    "زر أيقونة واحد بتسمية واضحة لقارئ الشاشة.",
+    "A single-icon button with a clear screen-reader label.",
+    "icon button bell settings أيقونة إشعارات",
+    { usage: '<GuiIconButton label="الإشعارات"><Bell :size="18" /></GuiIconButton>' }),
+  p("gui-card", "GuiCard", "بطاقة", "Card",
+    "سطح البطاقة الأساسي بحدود الثيم وزواياه.",
+    "The base card surface with the theme's borders and corners.",
+    "card surface panel بطاقة سطح",
+    { usage: "<GuiCard>…</GuiCard>" }),
+  p("gui-field", "GuiField", "حقل بتسمية", "Labelled field",
+    "تسمية ونجمة مطلوب وتلميح ورسالة خطأ حوالين أي إدخال.",
+    "Label, required mark, hint and error message around any input.",
+    "field label hint error required تسمية خطأ مطلوب",
+    { usage: '<GuiField label="اسم المتجر" required html-for="name">…</GuiField>' }),
+  p("gui-input", "GuiInput", "حقل نص", "Text input",
+    "حقل نصي بشكل الثيم وحالة خطأ.",
+    "A themed text input with an error state.",
+    "input text حقل نص إدخال",
+    { usage: '<GuiInput v-model="name" placeholder="متجر النور" />' }),
+  p("gui-textarea", "GuiTextarea", "نص طويل", "Textarea",
+    "منطقة نص متعددة الأسطر بنفس شكل الحقول.",
+    "A multi-line text area matching the field style.",
+    "textarea notes ملحوظات نص طويل",
+    { usage: '<GuiTextarea v-model="notes" rows="3" />' }),
+  p("gui-select", "GuiSelect", "قائمة اختيار", "Select",
+    "قائمة اختيار أصلية بشكل الثيم واتجاه صح.",
+    "A native select with theme styling and correct direction.",
+    "select dropdown city قائمة اختيار مدينة",
+    { usage: '<GuiSelect v-model="city"><option value="cairo">القاهرة</option></GuiSelect>' }),
+  p("gui-checkbox", "GuiCheckbox", "مربع اختيار", "Checkbox",
+    "مربع اختيار بتسمية وتلميح اختياري.",
+    "A checkbox with a label and optional hint.",
+    "checkbox check مربع اختيار",
+    { usage: '<GuiCheckbox v-model="daily" label="التقرير اليومي" />' }),
+  p("gui-switch", "GuiSwitch", "مفتاح تشغيل", "Switch",
+    "مفتاح تشغيل/إيقاف بتسمية وتلميح.",
+    "An on/off switch with label and hint.",
+    "switch toggle مفتاح تشغيل إيقاف",
+    { usage: '<GuiSwitch v-model="notify" label="إشعارات واتساب" />' }),
+  p("gui-avatar", "GuiAvatar", "أفاتار", "Avatar",
+    "أفاتار بالأحرف الأولى ولون ثابت من الاسم.",
+    "Initials avatar with a stable colour derived from the name.",
+    "avatar initials أفاتار أحرف",
+    { usage: '<GuiAvatar name="سارة محمود" :size="44" />' }),
+  p("gui-avatar-stack", "GuiAvatarStack", "مجموعة أفاتار", "Avatar stack",
+    "أفاتارات متراكبة مع عدّاد للباقيين.",
+    "Overlapping avatars with a counter for the rest.",
+    "avatar stack group مجموعة فريق",
+    { usage: '<GuiAvatarStack :names="team" :max="4" />' }),
+  p("gui-progress-bar", "GuiProgressBar", "شريط تقدم", "Progress bar",
+    "شريط تقدم بتسمية ونسبة مئوية.",
+    "A labelled progress bar with a percentage.",
+    "progress bar upload تقدم رفع",
+    { usage: '<GuiProgressBar :value="64" label="تقدم الرفع" />' }),
+  p("gui-spinner", "GuiSpinner", "مؤشر تحميل", "Spinner",
+    "مؤشر تحميل دوّار صغير.",
+    "A small spinning loading indicator.",
+    "spinner loading تحميل انتظار",
+    { usage: "<GuiSpinner :size=\"18\" />" }),
+  p("loading-state", "LoadingState", "حالة التحميل", "Loading state",
+    "هيكل تحميل (skeleton) على شكل صفوف.",
+    "A row-shaped loading skeleton.",
+    "loading skeleton state تحميل هيكل",
+    { usage: '<LoadingState :lang="lang" :rows="3" />' }),
+  p("empty-state", "EmptyState", "حالة الفراغ", "Empty state",
+    "رسالة فراغ بأيقونة وتلميح وإجراء اختياري.",
+    "An empty message with icon, hint and optional action.",
+    "empty state inbox فراغ فاضي",
+    { usage: '<EmptyState :lang="lang" compact />' }),
+  p("error-state", "ErrorState", "حالة الخطأ", "Error state",
+    "رسالة خطأ مع زر إعادة محاولة.",
+    "An error message with a retry button.",
+    "error state retry خطأ إعادة",
+    { usage: '<ErrorState :lang="lang" retryable @retry="reload" />' }),
+  p("async-boundary", "AsyncBoundary", "حد الحالات", "Async boundary",
+    "بيبدّل بين تحميل وفراغ وخطأ ومحتوى حسب الحالة.",
+    "Switches between loading, empty, error and content by state.",
+    "async boundary state حالات تحميل خطأ",
+    { usage: '<AsyncBoundary :state="state" :lang="lang">…</AsyncBoundary>',
+      variants: "ready · loading · empty · error" }),
+  p("gui-dropdown", "GuiDropdown", "قائمة منسدلة", "Dropdown menu",
+    "قائمة منسدلة بتنقّل بالكيبورد وإغلاق بـEsc.",
+    "A dropdown menu with keyboard navigation and Escape to close.",
+    "dropdown menu قائمة منسدلة",
+    { usage: '<GuiDropdown label="القائمة"><template #trigger>…</template>…</GuiDropdown>' }),
+  p("gui-menu-item", "GuiMenuItem", "عنصر قائمة", "Menu item",
+    "عنصر قائمة بحالات: محدد، معطّل، خطر.",
+    "A menu item with checked, disabled and danger states.",
+    "menu item عنصر قائمة حذف",
+    { usage: "<GuiMenuItem danger>حذف</GuiMenuItem>" }),
+  p("gui-modal", "GuiModal", "مودال", "Modal",
+    "نافذة منبثقة: التركيز محبوس جوه وEsc بيقفل وبيرجع للزرار.",
+    "A dialog with trapped focus; Escape closes and focus returns.",
+    "modal dialog popup مودال نافذة",
+    { usage: '<GuiModal :open="open" :lang="lang" title="…" @close="open = false">…</GuiModal>' }),
+  p("gui-drawer", "GuiDrawer", "درج جانبي", "Drawer",
+    "لوحة جانبية منزلقة من حافة الشاشة باتجاه اللغة.",
+    "A slide-over panel from the language-aware screen edge.",
+    "drawer slide over درج جانبي",
+    { usage: '<GuiDrawer :open="open" :lang="lang" @close="open = false">…</GuiDrawer>' }),
+  p("toast-stack", "ToastStack", "تنبيهات أساسية", "Toast stack",
+    "تنبيهات البلوكات الأساسية مع useToasts.",
+    "Core-block toasts, driven by useToasts().",
+    "toast notification تنبيه إشعار",
+    { usage: '<ToastStack :lang="lang" :toasts="toasts" @dismiss="dismiss" />' }),
+  p("segmented-control", "SegmentedControl", "اختيار مجزأ", "Segmented control",
+    "اختيار واحد من مجموعة صغيرة، زي الفترة الزمنية.",
+    "Pick one of a small set, like a time period.",
+    "segmented period tabs اختيار فترة",
+    { usage: '<SegmentedControl v-model="period" :options="options" />' }),
+
+  /* ---------- core blocks (16) ---------- */
+  c("resource-table", "ResourceTable", "جدول الموارد", "Resource table",
+    "بحث وشرائح حالة وفرز واختيار وتصدير CSV وترقيم صفحات، بثلاثة أشكال وحالات تحميل وفراغ وخطأ.",
+    "Search, status chips, sorting, selection, CSV export and pagination — three variants, loading/empty/error states.",
+    "table orders search sort pagination جدول طلبات بحث فرز",
+    { usage: '<ResourceTable v-model:selected="selected" :lang="lang" />',
+      variants: "connected · compact · cards" }),
+  c("filter-bar", "FilterBar", "شريط الفلاتر", "Filter bar",
+    "فلاتر متعددة بعدّادات ومنزلق مبلغ ونطاقات تاريخ وحبوب قابلة للإزالة.",
+    "Faceted filters with counts, an amount slider, date presets and removable pills.",
+    "filter facets pills فلاتر تصفية",
+    { usage: '<FilterBar v-model="filters" :lang="lang" />',
+      variants: "horizontal · sidebar · chips" }),
+  c("saved-views", "SavedViews", "العروض المحفوظة", "Saved views",
+    "عروض مسمّاة: اختيار وإنشاء وتسمية ونسخ وتثبيت وافتراضي وحذف مع تراجع.",
+    "Named presets: select, create, rename, duplicate, pin, default, delete with undo.",
+    "saved views presets عروض محفوظة",
+    { usage: '<SavedViews :lang="lang" @select="apply" />' }),
+  c("bulk-actions", "BulkActions", "الإجراءات الجماعية", "Bulk actions",
+    "تعيين ووسم وتصدير وأرشفة وحذف للعناصر المحددة، مع تأكيد وتراجع.",
+    "Assign, tag, export, archive and delete the selection, with confirm and undo.",
+    "bulk actions selection جماعية تحديد حذف",
+    { usage: '<BulkActions :lang="lang" :count="selected.length" />',
+      variants: "floating · inline" }),
+  c("row-drawer", "RowDrawer", "درج الصف", "Row drawer",
+    "تفاصيل الصف: تعديل الحالة وتحصيل الدفع والتوصيل والبنود وسجل النشاط.",
+    "Row details: status editing, payment collection, delivery, line items, activity tab.",
+    "row drawer details order درج تفاصيل طلب",
+    { usage: '<RowDrawer v-model:open="open" :lang="lang" :row="row" />' }),
+  c("resource-form", "ResourceForm", "نموذج المورد", "Resource form",
+    "نموذج كامل بيجمع الاختيار البحثي والفلوس والموبايل وملخص الأخطاء وملخص حي.",
+    "A full form composing async select, money, phone and error summary, with a live summary.",
+    "form order create نموذج طلب إنشاء",
+    { usage: '<ResourceForm :lang="lang" variant="steps" />',
+      variants: "single · two-column · steps" }),
+  c("async-select", "AsyncSelect", "الاختيار البحثي", "Async select",
+    "بحث خادم مؤجل مع تنقّل كيبورد وتمييز المطابقة واختيار متعدد وإنشاء جديد.",
+    "Debounced server search with keyboard navigation, match highlighting, multi-select and create-new.",
+    "async select search customer بحثي عميل اختيار",
+    { usage: '<AsyncSelect v-model="customer" :lang="lang" multiple allow-create />' }),
+  c("date-range", "DateRange", "نطاق التاريخ", "Date range",
+    "اختصارات جاهزة وتقويم شهرين لاختيار نطاق وعدد الأيام، مع ملخص.",
+    "Presets plus a two-month range calendar and day count, with a summary.",
+    "date range calendar presets تاريخ نطاق تقويم",
+    { usage: '<DateRange v-model="range" :lang="lang" />' }),
+  c("money-field", "MoneyField", "حقل الفلوس", "Money field",
+    "اختيار عملة وخطوات ومبالغ سريعة وضريبة ١٤٪ والمبلغ مكتوب بالعربي.",
+    "Currency picker, steppers, quick amounts, +14% VAT and the Arabic amount in words.",
+    "money amount currency vat فلوس مبلغ عملة ضريبة",
+    { usage: '<MoneyField v-model="amount" :lang="lang" />' }),
+  c("phone-field", "PhoneField", "حقل الموبايل", "Phone field",
+    "بيوحّد +20 والأرقام العربية، وبيعرف الشبكة، وبيتحقق، مع واتساب واتصال ونسخ.",
+    "Normalises +20 and Arabic-Indic digits, detects the operator, validates, with WhatsApp/call/copy.",
+    "phone mobile egypt whatsapp موبايل رقم شبكة",
+    { usage: '<PhoneField v-model="phone" :lang="lang" />' }),
+  c("error-summary", "ErrorSummary", "ملخص الأخطاء", "Error summary",
+    "أخطاء مجمعة قابلة للنقر بتوديك للحقل وتركّز عليه، ونسخة نجاح.",
+    "Grouped clickable errors that scroll to and focus the field; success variant too.",
+    "error summary validation أخطاء تحقق",
+    { usage: '<ErrorSummary :lang="lang" :errors="errors" />',
+      variants: "error · success" }),
+  c("confirm-action", "ConfirmAction", "تأكيد محروس", "Confirm action",
+    "تأكيد بالعواقب وكتابة النص وسبب اختياري وحالة انشغال.",
+    "Confirmation with consequences, type-to-confirm, optional reason and busy state.",
+    "confirm delete guard تأكيد حذف",
+    { usage: '<ConfirmAction :lang="lang" type-to-confirm="ORD-1042" />',
+      variants: "dialog · inline" }),
+  c("approval-card", "ApprovalCard", "بطاقة موافقة", "Approval card",
+    "عرض الفروق والمرفقات وعدّاد SLA حي وموافقة أو رفض بسبب أو طلب تعديل، مع تراجع.",
+    "Diff view, attachments, live SLA countdown, approve / reject with reason / request changes, with undo.",
+    "approval approve reject sla موافقة رفض",
+    { usage: '<ApprovalCard :lang="lang" @decide="onDecide" />' }),
+  c("activity-timeline", "ActivityTimeline", "سجل النشاط", "Activity timeline",
+    "أحداث مجمعة بالأيام وفلاتر أنواع وأوقات نسبية وكتابة ملحوظات.",
+    "Day-grouped events, kind filters, relative times and a note composer.",
+    "timeline activity history سجل نشاط تاريخ",
+    { usage: '<ActivityTimeline :lang="lang" />' }),
+  c("status-badge", "StatusBadge / StatusSelect", "شارات الحالة", "Status badges",
+    "١٧ حالة بست درجات وثلاثة أشكال ونبض وأيقونات، واختيار بالنقر للتغيير.",
+    "17 statuses, 6 tones, three variants, pulse and icons, plus click-to-change select.",
+    "status badge select حالة شارة",
+    { usage: '<StatusBadge status="pending" :lang="lang" />',
+      variants: "dot · soft · solid" }),
+  c("export-menu", "ExportMenu", "قائمة التصدير", "Export menu",
+    "تنزيل حقيقي CSV وExcel وJSON وطباعة، باختيار الأعمدة والنطاق وعناوين عربية.",
+    "Real CSV, Excel (TSV) and JSON downloads plus print, with column/scope selection and Arabic headers.",
+    "export csv excel json print تصدير تنزيل",
+    { usage: '<ExportMenu :lang="lang" variant="panel" />',
+      variants: "menu · panel" }),
+
+  /* ---------- extras (15) ---------- */
+  x("stat-card", "StatCard", "بطاقة إحصائية", "Stat card",
+    "رقم رئيسي مع تغيّر ورسم مصغر وتلميح.",
+    "A headline number with delta, sparkline and hint.",
+    "stat kpi card sales إحصائية مبيعات",
+    { usage: '<StatCard :lang="lang" label="مبيعات النهارده" value="٤٨٫٥ ألف" :delta="12" />',
+      variants: "plain · gradient · compact" }),
+  x("chart", "Chart", "الرسوم", "Charts",
+    "رسوم SVG خفيفة بدون مكتبات: أعمدة وخط ودونات، بقيم عند المرور.",
+    "Dependency-free SVG charts: bar, line and donut, with hover values.",
+    "chart bar line donut graph رسم بياني",
+    { usage: '<Chart :lang="lang" type="bar" :data="points" />',
+      variants: "bar · line · donut" }),
+  x("calendar", "Calendar", "التقويم", "Calendar",
+    "شبكة شهر بنقاط أحداث وقفزة لليوم وحد أدنى وأقصى.",
+    "A month grid with event dots, today jump and min/max.",
+    "calendar month events تقويم شهر أحداث",
+    { usage: '<Calendar v-model="day" :lang="lang" />' }),
+  x("tabs", "Tabs", "التبويبات", "Tabs",
+    "تبويبات بشارات وتنقّل بأسهم الكيبورد.",
+    "Tabs with badges and arrow-key navigation.",
+    "tabs panels تبويبات",
+    { usage: '<Tabs :lang="lang" :tabs="tabs">…</Tabs>',
+      variants: "pills · underline · boxed" }),
+  x("accordion", "Accordion", "الأكورديون", "Accordion",
+    "أقسام قابلة للطي، واحد أو أكثر مفتوحين.",
+    "Collapsible sections, single or multiple open.",
+    "accordion faq collapse أكورديون أسئلة",
+    { usage: '<Accordion :lang="lang" :items="items" />' }),
+  x("avatar", "Avatar / AvatarStack", "الأفاتار الإضافي", "Avatar & stack",
+    "أفاتار بحلقة ومجموعة متراكبة بعدّاد.",
+    "A ringed avatar and an overlapping stack with a counter.",
+    "avatar stack team أفاتار فريق",
+    { usage: '<AvatarStack :lang="lang" :names="team" />' }),
+  x("progress", "ProgressRing / ProgressBar", "التقدم", "Progress",
+    "حلقة تقدم وشريط تقدم بتسميات.",
+    "A progress ring and a labelled progress bar.",
+    "progress ring bar goal تقدم هدف",
+    { usage: '<ProgressRing :lang="lang" :value="72" />' }),
+  x("stepper", "Stepper", "الخطوات", "Stepper",
+    "خطوات أفقية أو عمودية بحالات مكتمل وحالي وقادم.",
+    "Horizontal or vertical steps with done/current/upcoming states.",
+    "stepper steps wizard خطوات معالج",
+    { usage: '<Stepper v-model="step" :lang="lang" :steps="steps" />',
+      variants: "horizontal · vertical" }),
+  x("toast", "ToastViewport / useToast", "التنبيهات", "Toasts",
+    "تنبيهات الإضافات مع useToast للإرسال والإغلاق.",
+    "Extras toasts, pushed and dismissed through useToast().",
+    "toast notification تنبيه إشعار",
+    { usage: '<ToastViewport :lang="lang" :toasts="toasts" @dismiss="dismiss" />' }),
+  x("kanban", "Kanban", "الكانبان", "Kanban",
+    "أعمدة وبطاقات بالسحب والإفلات وأزرار نقل وإضافة سريعة.",
+    "Columns and cards with drag & drop, move buttons and inline add.",
+    "kanban board cards drag كانبان لوحة بطاقات",
+    { usage: '<Kanban v-model="columns" :lang="lang" />' }),
+  x("chat", "Chat", "الشات", "Chat",
+    "فقاعات رسائل وردود سريعة ومؤشر كتابة.",
+    "Message bubbles, quick replies and a typing indicator.",
+    "chat messages whatsapp شات رسائل محادثة",
+    { usage: '<Chat v-model="messages" :lang="lang" title="أحمد الشاذلي" />' }),
+  x("command-palette", "CommandPalette", "لوحة الأوامر", "Command palette",
+    "بحث أوامر بـCtrl/⌘+K مجمع وبتنقّل كيبورد كامل.",
+    "Ctrl/⌘+K command search, grouped, fully keyboard-driven.",
+    "command palette search shortcut أوامر بحث اختصار",
+    { usage: '<CommandPalette v-model:open="open" :lang="lang" :commands="commands" />' }),
+  x("pricing", "Pricing", "بطاقات الأسعار", "Pricing cards",
+    "خطط شهرية وسنوية بخطة مميزة وقائمة مزايا.",
+    "Monthly/yearly plans with a featured plan and feature list.",
+    "pricing plans monthly yearly أسعار خطط اشتراك",
+    { usage: '<Pricing :lang="lang" :plans="plans" @choose="onChoose" />' }),
+  x("extras-empty-state", "ExtrasEmptyState", "فراغ الإضافات", "Extras empty state",
+    "حالات فراغ للبريد والبحث والخطأ والنجاح بإجراء اختياري.",
+    "Empty states for inbox, search, error and success, with an optional action.",
+    "empty state search inbox فراغ بحث",
+    { usage: '<ExtrasEmptyState :lang="lang" variant="search" />',
+      variants: "inbox · search · error · success" }),
+  x("skeleton", "Skeleton", "الهيكل", "Skeleton",
+    "هياكل تحميل: أسطر وبطاقة وجدول وإحصائية.",
+    "Loading skeletons: lines, card, table and stat.",
+    "skeleton loading placeholder هيكل تحميل",
+    { usage: '<Skeleton :lang="lang" variant="table" :rows="3" />',
+      variants: "lines · card · table · stat" }),
+];
+
+export const byId = (id: string) => COMPONENTS.find((item) => item.id === id);
+export const byCategory = (category: CategoryId) =>
+  COMPONENTS.filter((item) => item.category === category);
+
+const normalize = (value: string) =>
+  value.toLowerCase().replace(/[ً-ٰٟ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").trim();
+
+export function searchComponents(query: string, category: CategoryId | "all" = "all") {
+  const q = normalize(query);
+  return COMPONENTS.filter((item) => {
+    if (category !== "all" && item.category !== category) return false;
+    if (!q) return true;
+    const haystack = normalize(
+      `${item.id} ${item.name} ${item.ar} ${item.en} ${item.descAr} ${item.descEn} ${item.keywords}`,
+    );
+    return q.split(/\s+/).every((word) => haystack.includes(word));
+  });
+}
+
+/* ---------- themes ---------- */
+export interface ThemeDef {
+  id: string; ar: string; en: string; descAr: string; descEn: string; credit?: string;
+}
+export const THEMES: ThemeDef[] = [
+  {
+    id: "figma-kit", ar: "Figma Kit — Husnul", en: "Figma Kit — Husnul",
+    descAr: "الثيم الافتراضي: مسطح بحدود واضحة وخط Manrope، مع ٧ ألوان براند × ٣ أشكال زوايا.",
+    descEn: "The default: border-first flat Manrope, with 7 brand colours × 3 corner shapes.",
+    credit: "Husnul Fajri Suhadi — Design System (CC BY 4.0)",
+  },
+  {
+    id: "figma-karoon", ar: "Karoon — عربي أصيل", en: "Karoon — RTL native",
+    descAr: "مصمم للعربي أصلًا: Noto Sans Arabic وأزرق عميق وكثافة مدمجة وعناصر ممتلئة.",
+    descEn: "RTL-native: Noto Sans Arabic, deep AA blue, compact density, filled controls.",
+    credit: "interfacelogic Studio — Karoon RTL (CC BY 4.0)",
+  },
+  {
+    id: "figma-counter", ar: "Counter — هادي", en: "Counter — calm",
+    descAr: "ألوان محايدة دافئة وأساسي حبري ولمسة برتقالية واحدة وأرقام مونو.",
+    descEn: "Warm neutrals, ink primary, one sparing orange accent, mono numerals.",
+    credit: "DjectStudio — Counter (CC BY 4.0)",
+  },
+  {
+    id: "warm", ar: "دافئ", en: "Warm",
+    descAr: "أخضر غامق وذهبي على ورق دافئ — هوية GridUI الأولى.",
+    descEn: "Deep green and gold on warm paper — GridUI's first identity.",
+  },
+  {
+    id: "violet", ar: "بنفسجي", en: "Violet",
+    descAr: "بنفسجي هادي على خلفية فاتحة مائلة للبنفسج.",
+    descEn: "Calm violet on a violet-tinted light background.",
+  },
+  {
+    id: "ocean", ar: "محيط", en: "Ocean",
+    descAr: "أزرق محيطي منعش للوحات البيانات.",
+    descEn: "Fresh ocean blue for data dashboards.",
+  },
+  {
+    id: "dark", ar: "داكن", en: "Dark",
+    descAr: "وضع ليلي كامل بنفس التباين المقروء.",
+    descEn: "A full night mode with the same readable contrast.",
+  },
+];
+
+export const KIT_BRANDS = [
+  { id: "blue", color: "#2563eb", ar: "أزرق", en: "Blue" },
+  { id: "indigo", color: "#4f46e5", ar: "نيلي", en: "Indigo" },
+  { id: "violet", color: "#7c3aed", ar: "بنفسجي", en: "Violet" },
+  { id: "green", color: "#15803d", ar: "أخضر", en: "Green" },
+  { id: "teal", color: "#0f766e", ar: "فيروزي", en: "Teal" },
+  { id: "orange", color: "#c2410c", ar: "برتقالي", en: "Orange" },
+  { id: "rose", color: "#be123c", ar: "وردي", en: "Rose" },
+];
+export const KIT_SHAPES = [
+  { id: "rounded", ar: "مدوّر", en: "Rounded" },
+  { id: "sharp", ar: "حاد", en: "Sharp" },
+  { id: "pill", ar: "كبسولة", en: "Pill" },
+];
+
+/** Pro is named here for the pricing page only — no Pro source, no price yet. */
+export const PRO_BLOCKS = ["approval-queue", "permission-gate", "import-wizard", "settings-billing"];
+export const PRO_PAGES_AR = ["لوحة المؤشرات", "الطلبات", "الفاتورة", "تسجيل الدخول", "الإعدادات", "الموافقات"];
+export const PRO_PAGES_EN = ["Dashboard", "Orders", "Invoice", "Login", "Settings", "Approvals"];

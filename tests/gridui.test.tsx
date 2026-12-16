@@ -26,6 +26,7 @@ import {
 } from "../src/registry/gridui/extras";
 import { catalog } from "../src/demo/catalog";
 import { DemoShell } from "../src/demo/shell";
+import { canonicalHash, parseRoute } from "../src/demo/router";
 
 const exec = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -400,6 +401,7 @@ describe("catalog + pro protection", () => {
   });
 
   it("shell shows Free/Pro badges, theme switcher (not hidden on mobile) and Skeleton", () => {
+    window.history.replaceState(null, "", "/?lang=ar#/");
     const { container } = render(<DemoShell catalog={{
       categories: [{ id: "x", label: { ar: "تصنيف", en: "Cat" } }],
       counts: { core: 20, extras: 15, pages: 6 },
@@ -412,14 +414,19 @@ describe("catalog + pro protection", () => {
           render: () => <p>locked preview body</p> },
       ],
     }} />);
-    expect(screen.getByText("مجاني · MIT")).toBeTruthy();
-    expect(screen.getByText("Pro · معاينة")).toBeTruthy();
+    // Home page: honest hero count + theme switcher visible on mobile too.
     expect(screen.getAllByText(/٤١|41/).length).toBeGreaterThan(0); // honest hero count 20+15+6
     const themes = container.querySelector("#themes");
     expect(themes).toBeTruthy();
     expect(themes!.className).not.toContain("hidden");
     expect(themes!.querySelectorAll("button")).toHaveLength(5);
+    // Catalog page (#/catalog): badges + Skeleton card.
+    window.location.hash = "#/catalog";
+    fireEvent(window, new Event("hashchange"));
+    expect(screen.getByText("مجاني · MIT")).toBeTruthy();
+    expect(screen.getByText("Pro · معاينة")).toBeTruthy();
     expect(screen.getByRole("status", { name: "جاري التحميل" })).toBeTruthy(); // Skeleton rendered
+    window.history.replaceState(null, "", "/");
   });
 
   it("figma-kit exposes its 7 brands x 3 shapes as a working, persisted switcher", () => {
@@ -495,5 +502,85 @@ describe("catalog + pro protection", () => {
       if (!/\.(js|css|html|json|txt)$/.test(file)) continue;
       expectNoProFingerprints(path.relative(root, file), await readFile(file, "utf8"));
     }
+  });
+});
+
+describe("hash routing (multi-page demo)", () => {
+  it("parses every page route and canonicalises legacy hashes", () => {
+    expect(parseRoute("")).toEqual({ name: "home" });
+    expect(parseRoute("#/")).toEqual({ name: "home" });
+    expect(parseRoute("#/catalog")).toEqual({ name: "catalog" });
+    expect(parseRoute("#/catalog/")).toEqual({ name: "catalog" });
+    expect(parseRoute("#/components/resource-table")).toEqual({
+      name: "component", id: "resource-table",
+    });
+    expect(parseRoute("#/pages")).toEqual({ name: "pages" });
+    expect(parseRoute("#/themes")).toEqual({ name: "themes" });
+    expect(parseRoute("#/docs")).toEqual({ name: "docs" });
+    expect(parseRoute("#/pricing")).toEqual({ name: "pricing" });
+    expect(parseRoute("#/nope").name).toBe("not-found");
+    // Legacy single-page hashes land on the new pages.
+    expect(parseRoute("#docs/resource-table")).toEqual({
+      name: "component", id: "resource-table",
+    });
+    expect(parseRoute("#catalog-resource-table")).toEqual({
+      name: "component", id: "resource-table",
+    });
+    expect(parseRoute("#catalog")).toEqual({ name: "catalog" });
+    expect(parseRoute("#theme-gallery")).toEqual({ name: "themes" });
+    expect(parseRoute("#setup")).toEqual({ name: "docs" });
+    expect(parseRoute("#top")).toEqual({ name: "home" });
+    expect(canonicalHash(parseRoute("#docs/resource-table"))).toBe(
+      "#/components/resource-table",
+    );
+    expect(canonicalHash(parseRoute("#/nope"))).toBeNull();
+  });
+
+  it("header + mobile menu link every page; pricing invents no Pro price", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/pricing");
+    const { container } = render(<DemoShell catalog={catalog} />);
+    for (const href of ["#/", "#/catalog", "#/pages", "#/themes", "#/docs", "#/pricing"]) {
+      expect(container.querySelector(`a[href="${href}"]`), `nav link ${href}`).toBeTruthy();
+    }
+    // Mobile menu opens and carries the same page links.
+    fireEvent.click(screen.getByRole("button", { name: "افتح القائمة" }));
+    const mobileNav = container.querySelector("#mobile-nav");
+    expect(mobileNav).toBeTruthy();
+    expect(mobileNav!.querySelectorAll("a")).toHaveLength(6);
+    // Honest pricing: free MIT + Pro with no announced price, no sale.
+    expect(screen.getByText("السعر لسه ما اتعلنش")).toBeTruthy();
+    expect(screen.getByText(/مفيش شراء ولا اشتراك متاح/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/\$\s?149|149\s?ج/);
+    // Pro items are listed as locked previews linking to their pages.
+    expect(container.querySelector('a[href="#/components/page-dashboard"]')).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("search (⌘K palette) navigates to the component page", async () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/");
+    render(<DemoShell catalog={catalog} />);
+    fireEvent.click(screen.getByRole("button", { name: "ابحث عن مكوّن…" }));
+    const input = within(screen.getByRole("dialog")).getByLabelText("ابحث وانتقل إلى مكوّن…");
+    fireEvent.change(input, { target: { value: "resource-table" } });
+    const result = screen
+      .getAllByRole("button")
+      .find((b) => b.textContent?.includes("جدول بيانات متصل"));
+    expect(result).toBeTruthy();
+    fireEvent.click(result!);
+    expect(window.location.hash).toBe("#/components/resource-table");
+    // The component page (lazy docs chunk) renders with a back link.
+    expect(await screen.findByText("رجوع للكتالوج")).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("unknown component id shows a not-found page, not a blank screen", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=en#/components/does-not-exist");
+    render(<DemoShell catalog={catalog} />);
+    expect(screen.getByText("This page does not exist")).toBeTruthy();
+    expect(screen.getByText(/No component with that name/)).toBeTruthy();
+    window.history.replaceState(null, "", "/");
   });
 });

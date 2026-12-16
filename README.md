@@ -144,10 +144,16 @@ build.
 
 ## Interactive docs
 
-The demo catalog links every card to a docs page (`#docs/<id>`): live
-preview, copyable install command and usage example, props table,
-variants that update the example, and Free/Pro status. Docs and catalog
-load lazily; the initial bundle is split into vendor/catalog/docs chunks.
+The React demo is split into pages with direct hash links: `#/` (home),
+`#/catalog`, `#/components/<id>` (one page per component: live preview,
+copyable install command and usage example, props table, variants that
+update the example, Free/Pro status), `#/pages` (full Pro pages),
+`#/themes`, `#/docs` (setup + component index) and `#/pricing` (Free vs
+Pro — Pro has no announced price and nothing is sold yet). Search (⌘K)
+jumps straight to a component page; legacy hashes (`#docs/<id>`,
+`#catalog`, `#theme-gallery`, `#setup`) redirect to the new pages. Docs
+and catalog load lazily; the initial bundle is split into
+vendor/catalog/docs chunks.
 
 ## Themes & rebranding
 

@@ -8,8 +8,8 @@ export interface FieldError {
 }
 export const DEMO_ERRORS: FieldError[] = [
   { fieldId: "gui-demo-name", label: "اسم العميل", message: "الاسم مطلوب", section: "بيانات العميل" },
-  { fieldId: "gui-demo-phone", label: "رقم الموبايل", message: "الرقم ناقص رقمين — الموبايل المصري ١١ رقم", section: "بيانات العميل" },
-  { fieldId: "gui-demo-amount", label: "المبلغ", message: "المبلغ أكبر من حد الائتمان المتاح (٥٬٠٠٠ ج.م)", section: "الدفع" },
+  { fieldId: "gui-demo-phone", label: "رقم الموبايل", message: "الرقم ناقص رقمين — الموبايل المصري 11 رقم", section: "بيانات العميل" },
+  { fieldId: "gui-demo-amount", label: "المبلغ", message: "المبلغ أكبر من حد الائتمان المتاح (5,000 ج.م)", section: "الدفع" },
   { fieldId: "gui-demo-date", label: "تاريخ التوصيل", message: "التاريخ في الماضي — اختر بكرة أو بعده", section: "التوصيل" },
 ];
 </script>
@@ -17,7 +17,11 @@ export const DEMO_ERRORS: FieldError[] = [
 import { computed, nextTick, ref, watch } from "vue";
 import { AlertOctagon, ArrowUpRight, CheckCircle2, ChevronDown, X } from "lucide-vue-next";
 import GuiRoot from "./primitives/GuiRoot.vue";
-import { fmtNum, useLang, type GuiCommonProps } from "../lib/utils";
+import { useLang, type GuiCommonProps } from "../lib/utils";
+
+/* Numeral policy (matches React): Arabic text, Western digits 0-9. */
+const fmtNum = (v: number, l: string = "ar") =>
+  new Intl.NumberFormat(l === "ar" ? "ar-EG-u-nu-latn" : "en-US").format(v);
 
 const props = withDefaults(
   defineProps<GuiCommonProps & {
@@ -70,23 +74,23 @@ function jump(e: FieldError) {
   <GuiRoot v-if="!dismissed && errors.length" :lang="lang" :dir="dir">
     <div :key="shakeKey" ref="rootEl" tabindex="-1"
       :role="isError ? 'alert' : 'status'" :aria-live="isError ? 'assertive' : 'polite'"
-      :class="['rounded-[var(--gui-radius)] p-4 outline-none', isError && 'gui-shake']"
+      :class="['rounded-[var(--gui-radius)] p-4 outline-none sm:p-5', isError && 'gui-shake']"
       :style="{ background: bg, border: `1.5px solid color-mix(in srgb, ${color} 35%, transparent)` }">
       <div class="flex items-center gap-2.5">
         <span class="gui-pop grid size-9 flex-none place-items-center rounded-full text-white" :style="{ background: color }">
           <AlertOctagon v-if="isError" :size="18" aria-hidden="true" />
           <CheckCircle2 v-else :size="18" aria-hidden="true" />
         </span>
-        <h3 class="flex-1 font-extrabold" :style="{ color }">{{ heading }}</h3>
+        <h3 class="min-w-0 flex-1 text-[15px] font-extrabold leading-snug" :style="{ color }">{{ heading }}</h3>
         <button type="button" :aria-expanded="!collapsed"
           :aria-label="collapsed ? tr('Show details', 'اعرض التفاصيل') : tr('Hide details', 'اخفي التفاصيل')"
-          class="grid size-11 place-items-center rounded-full transition-transform hover:opacity-70"
+          class="-my-1 grid size-10 flex-none place-items-center rounded-full transition-transform hover:bg-[color-mix(in_srgb,var(--gui-surface)_60%,transparent)]"
           :style="{ color }" @click="collapsed = !collapsed">
           <ChevronDown :size="17" aria-hidden="true"
             :style="{ transition: 'transform .2s', transform: collapsed ? undefined : 'rotate(180deg)' }" />
         </button>
         <button v-if="dismissible" type="button" :aria-label="tr('Dismiss', 'إغلاق')"
-          class="grid size-11 place-items-center rounded-full hover:opacity-70" :style="{ color }"
+          class="-my-1 grid size-10 flex-none place-items-center rounded-full hover:bg-[color-mix(in_srgb,var(--gui-surface)_60%,transparent)]" :style="{ color }"
           @click="dismissed = true; emit('dismiss')">
           <X :size="17" aria-hidden="true" />
         </button>
@@ -94,24 +98,29 @@ function jump(e: FieldError) {
       <div class="grid transition-all duration-300" :aria-hidden="collapsed || undefined" :inert="collapsed || undefined"
         :style="{ gridTemplateRows: collapsed ? '0fr' : '1fr', opacity: collapsed ? 0 : 1 }">
         <div class="overflow-hidden">
-          <div class="grid gap-3 pt-3">
+          <div class="grid gap-3.5 pt-3.5">
             <div v-for="section in sections" :key="section || 'all'">
               <p v-if="section && sections.length > 1" class="gui-eyebrow mb-1.5" :style="{ color }">{{ section }}</p>
               <ul class="grid gap-1" style="list-style: none; margin: 0; padding: 0">
                 <li v-for="e in errors.filter((x) => (x.section ?? '') === section)" :key="e.fieldId + e.message">
-                  <button type="button"
-                    class="group flex min-h-11 w-full items-center gap-2 rounded-[.65rem] px-2.5 py-2 text-start text-sm transition-colors"
+                  <button v-if="e.fieldId" type="button"
+                    class="group flex min-h-11 w-full items-center gap-2 rounded-[.65rem] bg-[color-mix(in_srgb,var(--gui-surface)_55%,transparent)] px-3 py-2 text-start text-sm leading-relaxed transition-colors hover:bg-[color-mix(in_srgb,var(--gui-surface)_88%,transparent)]"
                     @click="jump(e)">
                     <span class="font-extrabold">{{ e.label }}:</span>
-                    <span class="flex-1">{{ e.message }}</span>
-                    <ArrowUpRight :size="15" aria-hidden="true"
-                      class="flex-none opacity-60 transition-opacity group-hover:opacity-100 rtl:-scale-x-100"
-                      :style="{ color }" />
+                    <span class="min-w-0 flex-1">{{ e.message }}</span>
+                    <span class="grid size-7 flex-none place-items-center rounded-full transition-transform group-hover:-translate-y-px"
+                      :style="{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }">
+                      <ArrowUpRight :size="14" aria-hidden="true" class="rtl:-scale-x-100" />
+                    </span>
                   </button>
+                  <p v-else class="flex min-h-11 items-center gap-2 rounded-[.65rem] bg-[color-mix(in_srgb,var(--gui-surface)_55%,transparent)] px-3 py-2 text-sm leading-relaxed">
+                    <span class="font-extrabold">{{ e.label }}:</span>
+                    <span class="min-w-0 flex-1">{{ e.message }}</span>
+                  </p>
                 </li>
               </ul>
             </div>
-            <p v-if="isError" class="text-xs gui-muted">
+            <p v-if="isError" class="text-[13px] gui-muted">
               {{ tr("Click any item to jump straight to the field.", "اضغط على أي بند عشان تروح للحقل على طول.") }}
             </p>
           </div>

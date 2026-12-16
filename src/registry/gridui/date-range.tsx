@@ -122,14 +122,14 @@ export function DateRange({
       new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { weekday: "narrow" })
         .format(new Date(2026, 11, 14 + i))); // a Monday
     return (
-      <div className="min-w-60 flex-1">
+      <div className="min-w-56 flex-1">
         <p className="mb-2 text-center text-sm font-extrabold">
           {new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { month: "long", year: "numeric" }).format(first)}
         </p>
-        <div className="grid grid-cols-7 gap-0.5 text-center" role="group"
+        <div className="grid grid-cols-7 text-center" role="group"
           aria-label={fmtDate(first, lang, { month: "long", year: "numeric" })}>
           {weekdays.map((w, i) => (
-            <span key={i} className="py-1.5 text-xs font-extrabold gui-faint" aria-hidden>{w}</span>
+            <span key={i} className="py-1.5 text-[11px] font-extrabold gui-muted" aria-hidden>{w}</span>
           ))}
           {cells.map((d, i) => {
             if (!d) return <span key={i} />;
@@ -154,13 +154,13 @@ export function DateRange({
                 onClick={() => pick(d)}
                 onFocus={() => { setFocusedDay(s); setHover(s); }}
                 onMouseEnter={() => setHover(s)}
-                className="gui-num relative grid h-11 place-items-center text-sm font-bold transition-all disabled:opacity-30"
+                className="gui-num gui-day relative grid h-11 place-items-center text-sm font-bold transition-colors disabled:opacity-30"
                 style={{
                   borderRadius: isFrom && isTo ? ".6rem"
                     : isFrom ? (lang === "ar" ? "0 .6rem .6rem 0" : ".6rem 0 0 .6rem")
                     : isTo ? (lang === "ar" ? ".6rem 0 0 .6rem" : "0 .6rem .6rem 0") : inRange ? 0 : ".6rem",
                   background: isFrom || isTo ? "var(--gui-brand)"
-                    : inRange ? "var(--gui-brand-soft)" : "transparent",
+                    : inRange ? "var(--gui-brand-soft)" : undefined,
                   color: isFrom || isTo ? "var(--gui-brand-ink)"
                     : inRange ? "var(--gui-brand-strong)" : "var(--gui-ink)",
                   boxShadow: isFrom || isTo ? "0 5px 12px -4px var(--gui-brand)" : undefined,
@@ -178,18 +178,18 @@ export function DateRange({
   };
 
   const control = (
-    <div ref={wrapRef} className="relative">
+    <div ref={wrapRef} className="relative min-w-0">
       <button ref={triggerRef} id={inputId} type="button" disabled={disabled}
         aria-expanded={open} aria-haspopup="dialog" aria-invalid={!!error}
         aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="gui-input flex items-center gap-2.5 text-start disabled:opacity-55"
+        className="gui-input flex min-w-0 items-center gap-2.5 text-start disabled:opacity-55"
         style={{ borderColor: open ? "var(--gui-brand)" : error ? "var(--gui-danger)" : undefined,
           paddingInlineEnd: from ? "3.2rem" : undefined,
           boxShadow: open ? "0 0 0 3px color-mix(in srgb,var(--gui-brand) 28%,transparent)" : undefined }}>
 
         <CalendarRange size={18} aria-hidden style={{ color: "var(--gui-brand)", flex: "none" }} />
-        <span className={cn("min-w-0 flex-1 truncate font-bold", !from && "gui-faint")}>{summary}</span>
+        <span className={cn("min-w-0 flex-1 truncate text-[15px] font-bold", !from && "gui-faint")}>{summary}</span>
         {days > 0 && (
           <span className="gui-tag gui-num flex-none">
             {fmtNum(days, lang)} {t(lang, days === 1 ? "day" : "days", "يوم")}
@@ -198,7 +198,7 @@ export function DateRange({
       </button>
       {from && !disabled && (
         <button type="button" aria-label={t(lang, "Clear dates", "امسح التواريخ")}
-          className="absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full gui-muted hover:opacity-70"
+          className="absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full gui-muted hover:opacity-70"
           style={{ insetInlineEnd: ".15rem" }}
           onClick={() => { setRange({ from: null, to: null }); triggerRef.current?.focus(); }}>
           <X size={15} aria-hidden />
@@ -208,17 +208,18 @@ export function DateRange({
       {open && (
         <div role="dialog" aria-label={t(lang, "Choose date range", "اختر نطاق التاريخ")}
           className="gui-menu gui-scroll"
-          style={{ top: "calc(100% + .45rem)", insetInlineStart: 0, width: "min(42rem,calc(100vw - 2rem))", padding: "1rem" }}>
+          style={{ top: "calc(100% + .45rem)", insetInlineStart: 0, width: "min(42rem,calc(100vw - 1rem))", maxHeight: "min(34rem,calc(100dvh - 1rem))", padding: "1rem" }}>
           <div className="flex flex-col gap-4 md:flex-row">
-            <div className="flex flex-row flex-wrap gap-1.5 md:w-36 md:flex-col md:flex-nowrap">
+            <div className="grid grid-cols-3 gap-1.5 md:flex md:w-36 md:flex-col md:flex-nowrap">
               {DATE_PRESETS.map((p) => {
                 const r = p.range();
                 const active = range.from === r.from && range.to === r.to;
                 return (
                   <button key={p.key} type="button" aria-pressed={active}
-                    className="min-h-11 rounded-[.65rem] px-3 py-2 text-start text-sm font-bold transition-all"
+                    className="min-h-11 rounded-[.65rem] px-2.5 py-2 text-center text-[13px] font-bold transition-colors md:text-start md:text-sm"
                     style={active
-                      ? { background: "var(--gui-brand)", color: "var(--gui-brand-ink)" }
+                      ? { background: "var(--gui-brand-soft)", color: "var(--gui-brand-strong)",
+                          boxShadow: "inset 0 0 0 1.5px var(--gui-brand)" }
                       : { background: "var(--gui-surface-2)", color: "var(--gui-muted)" }}
                     onClick={() => { setRange(r); setOpen(false); }}>
                     {t(lang, p.en, p.ar)}
@@ -244,7 +245,7 @@ export function DateRange({
                   <ChevronRight size={17} aria-hidden className="rtl:rotate-180" />
                 </button>
               </div>
-              <div ref={gridRef} className="flex flex-col gap-5 sm:flex-row" onMouseLeave={() => setHover(null)}
+              <div ref={gridRef} className="flex flex-col gap-4 sm:flex-row sm:gap-5" onMouseLeave={() => setHover(null)}
                 onKeyDown={(e) => {
                   const deltas: Record<string, number> = {
                     ArrowRight: lang === "ar" ? -1 : 1, ArrowLeft: lang === "ar" ? 1 : -1,

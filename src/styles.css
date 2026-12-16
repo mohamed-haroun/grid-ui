@@ -432,8 +432,6 @@ html[data-theme="figma-counter"] .gui-catalog-card{border-radius:24px}
 html[data-theme^="figma-"] .gui-hero-dots{display:none}
 /* Code surfaces stay dark in every theme (incl. dark, where --ink flips). */
 .gui-code{background:var(--code-bg,#0f172a);color:var(--code-ink,#e2e8f0)}
-/* Catalog preview fade: signals clipped live content below. */
-.preview-fade{background:linear-gradient(180deg,transparent,var(--paper) 88%)}
 
 /* ============================================================
    Arabic typography & spacing (all themes, React + Vue)
@@ -468,4 +466,19 @@ html[lang="ar"] .gui-hero-title{line-height:1.34;padding-block:.06em}
 @media (max-width:640px){
   html[lang="ar"] .gui-hero-title{line-height:1.42}
   [dir="rtl"] .gui-table td{padding:.82rem .8rem}
+}
+
+/* ============================================================
+   Demo display density (shell/catalog/docs chrome only —
+   registry components keep their own gui-root typography).
+   Calm shadcn-like scale: 15px base, semibold headings,
+   no giant hero type, previews at natural height.
+   ============================================================ */
+.gui-demo{font-size:15px;line-height:1.6}
+html[lang="ar"] .gui-demo{line-height:1.72}
+.gui-demo h1,.gui-demo h2,.gui-demo h3{line-height:1.38;text-wrap:balance}
+.gui-demo .animate-fade-up{animation-duration:.45s}
+.gui-catalog-card{box-shadow:var(--shadow-card)}
+@media (max-width:640px){
+  .gui-demo{font-size:14.5px}
 }

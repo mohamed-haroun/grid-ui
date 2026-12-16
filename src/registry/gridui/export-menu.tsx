@@ -25,6 +25,10 @@ import { DEMO_ORDERS } from "./resource-table";
 export type ExportFormat = "csv" | "xlsx" | "json" | "pdf";
 export type ExportScope = "filtered" | "selected" | "all";
 
+const BTN = "min-h-9! px-3! py-0! text-[13px]! font-semibold!";
+const CHIP = "min-h-8! gap-1.5! px-2.5! py-0.5! text-[13px]! font-semibold! max-sm:min-h-9!";
+const SEG = "[&>button]:min-h-9! [&>button]:px-2.5! [&>button]:py-1! [&>button]:text-[13px]! [&>button]:font-semibold!";
+
 const COLUMNS = [
   { key: "id", en: "Order no.", ar: "رقم الطلب" },
   { key: "customer", en: "Customer", ar: "العميل" },
@@ -95,9 +99,9 @@ export function ExportMenu({
 
   if (variant === "menu") {
     return (
-      <GuiRoot lang={lang} dir={dir} className={className}>
+      <GuiRoot lang={lang} dir={dir} className={`min-w-0 max-w-full ${className ?? ""}`}>
         <Dropdown label={t(lang, "Export", "تصدير")} trigger={
-          <Button variant="ghost" loading={progress !== null}>
+          <Button variant="ghost" className={BTN} loading={progress !== null}>
             <Download size={16} aria-hidden />{t(lang, "Export", "تصدير")}
           </Button>
         }>
@@ -124,16 +128,16 @@ export function ExportMenu({
   }
 
   return (
-    <GuiRoot lang={lang} dir={dir} className={className}>
-      <Card className="grid gap-5 p-5">
+    <GuiRoot lang={lang} dir={dir} className={`min-w-0 max-w-full ${className ?? ""}`}>
+      <Card className="grid gap-4 p-4">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-10 place-items-center rounded-[.8rem]"
+          <span className="grid size-9 shrink-0 place-items-center rounded-[.65rem]"
             style={{ background: "var(--gui-brand-soft)", color: "var(--gui-brand-strong)" }}>
-            <Download size={19} aria-hidden />
+            <Download size={17} aria-hidden />
           </span>
           <div className="leading-tight">
-            <h3 className="font-extrabold">{t(lang, "Export orders", "تصدير الطلبات")}</h3>
-            <p className="text-sm leading-relaxed gui-muted">
+            <h3 className="text-[15px] font-bold">{t(lang, "Export orders", "تصدير الطلبات")}</h3>
+            <p className="text-[13px] leading-relaxed gui-muted">
               {t(lang, "Arabic headers, UTF-8 — Excel won't mangle the text.",
                 "عناوين عربي وترميز UTF-8 — Excel مش هيبوّظ النص.")}
             </p>
@@ -141,8 +145,8 @@ export function ExportMenu({
         </div>
 
         <div className="grid gap-2">
-          <p className="gui-eyebrow">{t(lang, "Scope", "النطاق")}</p>
-          <SegmentedControl value={scope} onChange={setScope} label={t(lang, "Export scope", "نطاق التصدير")}
+          <p className="gui-eyebrow font-bold!">{t(lang, "Scope", "النطاق")}</p>
+          <SegmentedControl className={SEG} value={scope} onChange={setScope} label={t(lang, "Export scope", "نطاق التصدير")}
             options={[
               { value: "filtered", label: `${t(lang, "Filtered", "المفلترة")} (${fmtNum(counts.filtered, lang)})` },
               { value: "selected", label: `${t(lang, "Selected", "المحددة")} (${fmtNum(counts.selected, lang)})` },
@@ -151,7 +155,7 @@ export function ExportMenu({
         </div>
 
         <div className="grid gap-2">
-          <p className="gui-eyebrow">{t(lang, "Format", "الصيغة")}</p>
+          <p className="gui-eyebrow font-bold!">{t(lang, "Format", "الصيغة")}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup"
             aria-label={t(lang, "Export format", "صيغة التصدير")}
             onKeyDown={(e) => {
@@ -171,12 +175,12 @@ export function ExportMenu({
               <button key={f.key} type="button" role="radio" aria-checked={format === f.key}
                 tabIndex={format === f.key ? 0 : -1}
                 onClick={() => setFormat(f.key)}
-                className="grid min-h-[5.5rem] place-items-center content-center gap-1 rounded-[.9rem] px-2 py-3.5 text-sm font-extrabold transition-all hover:-translate-y-0.5"
+                className="grid min-h-[4.5rem] place-items-center content-center gap-0.5 rounded-[.75rem] px-2 py-2.5 text-[13px] font-semibold transition-colors"
                 style={format === f.key
-                  ? { background: "var(--gui-brand-soft)", border: "2px solid var(--gui-brand)", color: "var(--gui-brand-strong)" }
-                  : { background: "var(--gui-surface-2)", border: "1.5px solid var(--gui-line)", color: "var(--gui-muted)" }}>
+                  ? { background: "var(--gui-brand-soft)", border: "1.5px solid var(--gui-brand)", color: "var(--gui-brand-strong)" }
+                  : { background: "var(--gui-surface)", border: "1px solid var(--gui-line)", color: "var(--gui-muted)" }}>
                 {f.icon}{t(lang, f.en, f.ar)}
-                <span className="text-xs font-semibold leading-snug opacity-80">{t(lang, f.hintEn, f.hintAr)}</span>
+                <span className="text-[11px] font-medium leading-snug opacity-80">{t(lang, f.hintEn, f.hintAr)}</span>
               </button>
             ))}
           </div>
@@ -184,9 +188,9 @@ export function ExportMenu({
 
         <div className="grid gap-2">
           <p className="flex items-center gap-2">
-            <span className="gui-eyebrow">{t(lang, "Columns", "الأعمدة")}</span>
-            <span className="text-[13px] gui-muted"><span className="gui-num">{fmtNum(columns.size, lang)}/{fmtNum(COLUMNS.length, lang)}</span></span>
-            <button type="button" className="ms-auto min-h-11 px-1 text-sm font-extrabold underline"
+            <span className="gui-eyebrow font-bold!">{t(lang, "Columns", "الأعمدة")}</span>
+            <span className="text-xs gui-muted"><span className="gui-num">{fmtNum(columns.size, lang)}/{fmtNum(COLUMNS.length, lang)}</span></span>
+            <button type="button" className="ms-auto min-h-8 px-1 text-[13px] font-semibold underline underline-offset-2"
               style={{ color: "var(--gui-brand-strong)" }}
               onClick={() => setColumns(columns.size === COLUMNS.length
                 ? new Set(["id", "customer", "total"]) : new Set(COLUMNS.map((c) => c.key)))}>
@@ -197,7 +201,7 @@ export function ExportMenu({
             {COLUMNS.map((c) => {
               const on = columns.has(c.key);
               return (
-                <button key={c.key} type="button" className="gui-chip" data-active={on} aria-pressed={on}
+                <button key={c.key} type="button" className={`gui-chip ${CHIP}`} data-active={on} aria-pressed={on}
                   onClick={() => setColumns((p) => {
                     const n = new Set(p);
                     if (n.has(c.key)) { if (n.size > 1) n.delete(c.key); } else n.add(c.key);
@@ -212,27 +216,27 @@ export function ExportMenu({
 
         {progress !== null ? (
           <div className="grid gap-1.5" aria-live="polite">
-            <p className="flex justify-between text-sm font-bold">
+            <p className="flex justify-between text-[13px] font-semibold">
               <span>{t(lang, "Preparing your file…", "بنجهّز الملف…")}</span>
               <span className="gui-num">{fmtNum(Math.round(progress), lang)}٪</span>
             </p>
             <ProgressBar value={progress} label={t(lang, "Export progress", "تقدم التصدير")} />
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="accent" disabled={counts[scope] === 0} onClick={() => runExport(format)}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Button variant="accent" className={`${BTN} min-h-10!`} disabled={counts[scope] === 0} onClick={() => runExport(format)}>
               <Download size={16} aria-hidden />
               {t(lang, `Download ${counts[scope]} rows`, `نزّل ${fmtNum(counts[scope], lang)} صف`)}
             </Button>
             {lastExport && (
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold"
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium"
                 style={{ color: "var(--gui-success)" }} role="status">
                 <Check size={15} aria-hidden />
                 <code dir="ltr" className="gui-num truncate">{lastExport}</code>
               </span>
             )}
-            <span className="ms-auto flex items-center gap-2 text-sm gui-muted">
-              <Checkbox label={t(lang, "Email me a copy", "ابعتلي نسخة بالإيميل")}
+            <span className="ms-auto flex items-center gap-2 text-[13px] gui-muted">
+              <Checkbox className="min-h-9! gap-2! text-[13px]! font-medium!" label={t(lang, "Email me a copy", "ابعتلي نسخة بالإيميل")}
                 checked={emailCopy} onChange={(e) => setEmailCopy(e.target.checked)} />
             </span>
           </div>

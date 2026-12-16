@@ -23,12 +23,12 @@ const cursor = ref((() => {
   return new Date(base.getFullYear(), base.getMonth(), 1);
 })());
 const title = computed(() =>
-  new Intl.DateTimeFormat(lang.value === "ar" ? "ar-EG" : "en-GB", { month: "long", year: "numeric" })
+  new Intl.DateTimeFormat(lang.value === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { month: "long", year: "numeric" })
     .format(cursor.value));
 const firstDay = computed(() => (lang.value === "ar" ? 6 : 1)); // Sat (ar-EG) / Mon (en-GB)
 const weekdays = computed(() =>
   Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(lang.value === "ar" ? "ar-EG" : "en-GB", { weekday: "short" })
+    new Intl.DateTimeFormat(lang.value === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { weekday: "short" })
       .format(new Date(2026, 11, 13 + ((firstDay.value + i) % 7)))));
 const cells = computed<Array<Date | null>>(() => {
   const first = cursor.value;
@@ -51,7 +51,10 @@ function onGridKey(e: KeyboardEvent) {
   const rtl = lang.value === "ar";
   const delta = e.key === "ArrowRight" ? (rtl ? -1 : 1)
     : e.key === "ArrowLeft" ? (rtl ? 1 : -1)
-    : e.key === "ArrowDown" ? 7 : e.key === "ArrowUp" ? -7 : 0;
+    : e.key === "ArrowDown" ? 7 : e.key === "ArrowUp" ? -7
+    : e.key === "PageDown" ? 30 : e.key === "PageUp" ? -30
+    : e.key === "Home" ? -((new Date(`${btn.dataset.day}T12:00:00`).getDay() - firstDay.value + 7) % 7)
+    : e.key === "End" ? 6 - ((new Date(`${btn.dataset.day}T12:00:00`).getDay() - firstDay.value + 7) % 7) : 0;
   if (!delta) return;
   e.preventDefault();
   const cur = new Date(`${btn.dataset.day}T12:00:00`);
@@ -80,13 +83,13 @@ const disabledDay = (d: Date) => {
   <GuiRoot :lang="lang" :dir="dir">
     <div class="gui-card p-4">
       <div class="mb-3 flex items-center gap-2">
-        <h3 class="flex-1 font-extrabold">{{ title }}</h3>
+        <h3 class="min-w-0 flex-1 truncate font-extrabold">{{ title }}</h3>
         <GuiButton size="sm" variant="soft" @click="jumpToday">{{ tr("Today", "النهارده") }}</GuiButton>
-        <button type="button" class="gui-icon-btn" :aria-label="tr('Previous month', 'الشهر اللي قبله')"
+        <button type="button" class="gui-icon-btn" style="width: 2.75rem; height: 2.75rem" :aria-label="tr('Previous month', 'الشهر اللي قبله')"
           @click="cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1)">
           <ChevronLeft :size="17" aria-hidden="true" class="rtl:rotate-180" />
         </button>
-        <button type="button" class="gui-icon-btn" :aria-label="tr('Next month', 'الشهر اللي بعده')"
+        <button type="button" class="gui-icon-btn" style="width: 2.75rem; height: 2.75rem" :aria-label="tr('Next month', 'الشهر اللي بعده')"
           @click="cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1)">
           <ChevronRight :size="17" aria-hidden="true" class="rtl:rotate-180" />
         </button>
@@ -96,15 +99,16 @@ const disabledDay = (d: Date) => {
         <template v-for="(d, i) in cells" :key="i">
           <span v-if="!d" />
           <button v-else type="button" :disabled="disabledDay(d)" :data-day="iso(d)"
-            class="gui-num relative grid h-11 place-items-center text-sm font-bold transition-all disabled:opacity-30"
+            :tabindex="model === iso(d) || (iso(d) === todayIso && !cells.some((c) => c && iso(c) === model)) || (d.getDate() === 1 && !cells.some((c) => c && (iso(c) === model || iso(c) === todayIso))) ? 0 : -1"
+            class="gui-num relative grid h-11 place-items-center text-sm font-bold transition-all enabled:hover:-translate-y-px disabled:opacity-30"
             style="border-radius: var(--radius-md)"
             :aria-label="dayLabel(d)"
             :aria-current="iso(d) === todayIso ? 'date' : undefined"
             :aria-pressed="model === iso(d)"
             :style="model === iso(d)
-              ? { background: 'var(--gui-brand)', color: 'var(--gui-brand-ink)' }
+              ? { background: 'var(--gui-brand)', color: 'var(--gui-brand-ink)', boxShadow: iso(d) === todayIso ? 'inset 0 0 0 2px var(--gui-brand-ink)' : undefined }
               : iso(d) === todayIso
-                ? { background: 'var(--gui-accent-soft)', color: 'var(--gui-accent)' }
+                ? { background: 'var(--gui-accent-soft)', color: 'var(--gui-ink)', boxShadow: 'inset 0 0 0 2px var(--gui-accent)' }
                 : undefined"
             @click="pick(d)">
             {{ fmtNum(d.getDate(), lang) }}

@@ -1,0 +1,155 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
+import App from "../src/demo/App.vue";
+import { COMPONENTS, byCategory, searchComponents } from "../src/demo/catalog";
+import { href, parseRoute } from "../src/demo/router";
+
+window.scrollTo = vi.fn() as typeof window.scrollTo;
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.location.hash = "#/";
+});
+
+async function mountAt(hash: string) {
+  window.location.hash = hash;
+  const wrapper = mount(App, { attachTo: document.body });
+  await nextTick();
+  return wrapper;
+}
+
+describe("hash router", () => {
+  it("parses every page route", () => {
+    expect(parseRoute("")).toEqual({ name: "home" });
+    expect(parseRoute("#/")).toEqual({ name: "home" });
+    expect(parseRoute("#/catalog")).toEqual({ name: "catalog", cat: "all", q: "" });
+    expect(parseRoute("#/catalog?cat=core&q=%D8%AC%D8%AF%D9%88%D9%84"))
+      .toEqual({ name: "catalog", cat: "core", q: "جدول" });
+    expect(parseRoute("#/components/resource-table"))
+      .toEqual({ name: "component", id: "resource-table" });
+    expect(parseRoute("#/themes")).toEqual({ name: "themes" });
+    expect(parseRoute("#/docs")).toEqual({ name: "docs" });
+    expect(parseRoute("#/pricing")).toEqual({ name: "pricing" });
+    expect(parseRoute("#/components")).toEqual({ name: "catalog", cat: "all", q: "" });
+  });
+
+  it("keeps legacy section hashes and reports unknown paths", () => {
+    expect(parseRoute("#primitives")).toEqual({ name: "catalog", cat: "primitives", q: "" });
+    expect(parseRoute("#data")).toEqual({ name: "catalog", cat: "core", q: "" });
+    expect(parseRoute("#extras")).toEqual({ name: "catalog", cat: "extras", q: "" });
+    expect(parseRoute("#/nope")).toEqual({ name: "not-found", path: "#/nope" });
+    expect(href.catalog("core", "جدول")).toContain("#/catalog?");
+    expect(href.component("kanban")).toBe("#/components/kanban");
+  });
+});
+
+describe("catalog data", () => {
+  it("has one unique page per free component", () => {
+    expect(COMPONENTS).toHaveLength(55);
+    expect(new Set(COMPONENTS.map((item) => item.id)).size).toBe(55);
+    expect(byCategory("primitives")).toHaveLength(24);
+    expect(byCategory("core")).toHaveLength(16);
+    expect(byCategory("extras")).toHaveLength(15);
+    for (const item of COMPONENTS) {
+      expect(item.ar.length).toBeGreaterThan(0);
+      expect(item.en.length).toBeGreaterThan(0);
+      expect(item.descAr.length).toBeGreaterThan(0);
+      expect(item.descEn.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("searches in Arabic and English, with category filter", () => {
+    expect(searchComponents("جدول").map((i) => i.id)).toContain("resource-table");
+    expect(searchComponents("موبايل").map((i) => i.id)).toContain("phone-field");
+    expect(searchComponents("kanban").map((i) => i.id)).toEqual(["kanban"]);
+    expect(searchComponents("kanban", "core")).toHaveLength(0);
+    expect(searchComponents("")).toHaveLength(55);
+  });
+});
+
+describe("demo pages render + navigate", () => {
+  it("home links to catalog, docs, themes and pricing", async () => {
+    const wrapper = await mountAt("#/");
+    const text = wrapper.text();
+    expect(text).toContain("بلوكات لوحات تحكم مترابطة");
+    for (const to of ["#/catalog", "#/themes", "#/docs", "#/pricing"]) {
+      expect(wrapper.find(`a[href="${to}"]`).exists()).toBe(true);
+    }
+    expect(wrapper.find('a[href="#/components/resource-table"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("catalog lists every component and filters by search", async () => {
+    const wrapper = await mountAt("#/catalog");
+    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(55);
+    const input = wrapper.find('main input[type="search"]');
+    await input.setValue("كانبان");
+    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(1);
+    expect(wrapper.find('a[href="#/components/kanban"]').exists()).toBe(true);
+    await input.setValue("zzz-no-match");
+    expect(wrapper.text()).toContain("لا مكوّن مطابق");
+    wrapper.unmount();
+  });
+
+  it("component page shows live preview, usage and prev/next", async () => {
+    const wrapper = await mountAt("#/components/money-field");
+    expect(wrapper.text()).toContain("حقل الفلوس");
+    expect(wrapper.text()).toContain("معاينة حية");
+    expect(wrapper.text()).toContain('import { MoneyField } from "@gridui/vue"');
+    expect(wrapper.find('a[href="#/components/date-range"]').exists()).toBe(true);
+    expect(wrapper.find('a[href="#/components/phone-field"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("unknown component and unknown page show a way back", async () => {
+    const missing = await mountAt("#/components/nope");
+    expect(missing.text()).toContain("المكوّن مش موجود");
+    missing.unmount();
+    const lost = await mountAt("#/nowhere");
+    expect(lost.text()).toContain("الصفحة مش موجودة");
+    lost.unmount();
+  });
+
+  it("hash navigation switches pages without reload", async () => {
+    const wrapper = await mountAt("#/");
+    window.location.hash = "#/pricing";
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    await nextTick();
+    expect(wrapper.text()).toContain("السعر لسه مش معلن");
+    window.location.hash = "#/docs";
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    await nextTick();
+    expect(wrapper.text()).toContain("التوثيق");
+    wrapper.unmount();
+  });
+
+  it("pricing names Pro without inventing a price or checkout", async () => {
+    const wrapper = await mountAt("#/pricing");
+    const text = wrapper.text();
+    expect(text).toContain("approval-queue");
+    expect(text).toContain("السعر لسه مش معلن");
+    expect(text).toContain("كود Pro مش موجود");
+    wrapper.unmount();
+  });
+
+  it("themes page applies a theme to the document", async () => {
+    const wrapper = await mountAt("#/themes");
+    const dark = wrapper.findAll("button").find((b) => b.text().includes("داكن"));
+    expect(dark).toBeTruthy();
+    await dark!.trigger("click");
+    await nextTick();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    wrapper.unmount();
+  });
+
+  it("language toggle flips direction to English LTR", async () => {
+    const wrapper = await mountAt("#/catalog");
+    const english = wrapper.findAll("button").find((b) => b.text() === "English");
+    await english!.trigger("click");
+    await nextTick();
+    expect(document.documentElement.dir).toBe("ltr");
+    expect(wrapper.text()).toContain("Component catalog");
+    wrapper.unmount();
+  });
+});

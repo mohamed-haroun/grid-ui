@@ -12,7 +12,7 @@
  * variants: dot, soft, solid, select
  */
 import { useState } from "react";
-import { CheckCircle2, CircleDashed, Clock3, PauseCircle, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronDown, CircleDashed, Clock3, PauseCircle, XCircle } from "lucide-react";
 import { Dropdown, GuiRoot, MenuItem, cn, t, type GuiCommonProps } from "./primitives";
 
 export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral" | "brand";
@@ -48,7 +48,7 @@ const TONE_VAR: Record<StatusTone, { fg: string; bg: string; solid: string }> = 
   danger: { fg: "var(--gui-danger)", bg: "var(--gui-danger-soft)", solid: "#c62828" },
   info: { fg: "var(--gui-info)", bg: "var(--gui-info-soft)", solid: "#0369a1" },
   neutral: { fg: "var(--gui-muted)", bg: "var(--gui-surface-2)", solid: "#64748b" },
-  brand: { fg: "var(--gui-brand-strong)", bg: "var(--gui-brand-soft)", solid: "var(--gui-brand)" },
+  brand: { fg: "var(--gui-brand-strong)", bg: "var(--gui-brand-soft)", solid: "color-mix(in srgb, var(--gui-brand) 76%, #000)" },
 };
 
 export interface StatusBadgeProps extends GuiCommonProps {
@@ -77,13 +77,13 @@ export function StatusBadge({
   const pad = size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-[13px]";
 
   const badge = variant === "dot" ? (
-    <span className={cn("inline-flex items-center gap-2 whitespace-nowrap font-bold leading-snug", size === "sm" ? "text-[13px]" : "text-sm", className)}
+    <span className={cn("inline-flex max-w-full items-center gap-2 font-bold leading-snug", size === "sm" ? "text-[13px]" : "text-sm", className)}
       style={{ color: c.fg }}>
-      <span className={cn("gui-dot", pulse && "gui-dot-pulse")} style={{ background: c.fg, color: c.fg }} aria-hidden />
-      {text}
+      <span className={cn("gui-dot flex-none", pulse && "gui-dot-pulse")} style={{ background: c.fg, color: c.fg }} aria-hidden />
+      <span className="min-w-0 break-words">{text}</span>
     </span>
   ) : (
-    <span className={cn("gui-badge inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-extrabold leading-snug", pad, className)}
+    <span className={cn("gui-badge inline-flex max-w-full items-center gap-1.5 rounded-full font-extrabold leading-snug", pad, className)}
       style={variant === "solid"
         ? { background: c.solid, color: "#fff", boxShadow: `0 4px 12px -4px ${c.solid}` }
         : { background: c.bg, color: c.fg, border: `1px solid color-mix(in srgb, ${c.fg} 38%, transparent)` }}>
@@ -91,7 +91,7 @@ export function StatusBadge({
         ? <Icon size={size === "sm" ? 13 : 15} aria-hidden className="flex-none" />
         : <span className={cn("gui-dot", pulse && "gui-dot-pulse")}
             style={{ width: 7, height: 7, background: variant === "solid" ? "#fff" : c.fg, color: c.fg }} aria-hidden />}
-      {text}
+      <span className="min-w-0 break-words">{text}</span>
     </span>
   );
   return <GuiRoot lang={lang} dir={dir} className="inline-block">{badge}</GuiRoot>;
@@ -116,8 +116,9 @@ export function StatusSelect({ value, defaultValue, options, onChange, locale, l
         label={t(lang, `Status: ${STATUS_META[current].en}. Change status`,
           `الحالة: ${STATUS_META[current].ar}. غيّر الحالة`)}
         trigger={
-          <span className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full px-1.5 transition-transform hover:scale-[1.03]">
+          <span className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full ps-1 pe-2 transition-colors hover:bg-[var(--gui-surface-2)]">
             <StatusBadge status={current} lang={lang} variant={variant} />
+            <ChevronDown size={15} aria-hidden className="flex-none gui-muted" />
           </span>
         }>
         {(close) => (

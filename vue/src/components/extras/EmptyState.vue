@@ -28,13 +28,13 @@ const meta = computed(() => ({
 </script>
 <template>
   <GuiRoot :lang="lang" :dir="dir">
-    <div :class="['grid place-items-center gap-2 px-4 text-center', compact ? 'py-6' : 'py-12']">
+    <div :role="variant === 'error' ? 'alert' : 'status'" :class="['grid place-items-center gap-2 px-4 text-center', compact ? 'py-6' : 'py-12']">
       <span class="gui-pop grid place-items-center rounded-full"
         :style="{ width: compact ? '48px' : '64px', height: compact ? '48px' : '64px', background: meta.bg, color: meta.fg }">
         <component :is="meta.icon" :size="compact ? 22 : 28" aria-hidden="true" />
       </span>
-      <p class="text-base font-extrabold">{{ title ?? meta.title }}</p>
-      <p class="max-w-sm text-sm gui-muted">{{ hint ?? meta.hint }}</p>
+      <p class="break-words text-lg font-black leading-snug">{{ title ?? meta.title }}</p>
+      <p class="max-w-sm break-words text-sm font-semibold leading-relaxed gui-muted">{{ hint ?? meta.hint }}</p>
       <div v-if="$slots.action" class="mt-2"><slot name="action" /></div>
     </div>
   </GuiRoot>

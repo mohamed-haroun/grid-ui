@@ -85,7 +85,7 @@ export function PhoneField({
   const control = (
     <div className="grid min-w-0 gap-2">
       <div className="gui-input flex min-w-0 items-stretch gap-0 overflow-hidden p-0" dir="ltr"
-        style={{ minHeight: "3rem",
+        style={{ minHeight: "2.875rem", padding: 0,
           borderColor: error ? "var(--gui-danger)" : focused ? "var(--gui-brand)" : valid && touched ? "var(--gui-success)" : undefined,
           boxShadow: focused ? "0 0 0 3px color-mix(in srgb,var(--gui-brand) 28%,transparent)" : undefined,
           opacity: disabled ? .55 : 1 }}>
@@ -108,8 +108,8 @@ export function PhoneField({
           aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
           className="gui-num min-w-0 flex-1 bg-transparent px-3 py-2.5 text-start text-base font-extrabold tracking-[.02em] outline-none placeholder:font-semibold placeholder:text-[var(--gui-faint)]" />
         {operator && digits.length >= 3 && (
-          <span className="gui-pop me-2 hidden flex-none items-center gap-1.5 self-center rounded-full px-2.5 py-1 text-xs font-extrabold text-white min-[480px]:inline-flex"
-            style={{ background: operator.color }}>
+          <span className="gui-pop me-2 hidden flex-none items-center gap-1.5 self-center rounded-full px-2.5 py-1 text-xs font-extrabold min-[480px]:inline-flex"
+            style={{ background: `color-mix(in srgb, ${operator.color} 13%, transparent)`, color: operator.color }}>
             {lang === "ar" ? operator.ar : operator.name}
           </span>
         )}
@@ -119,13 +119,16 @@ export function PhoneField({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {digits.length > 0 && !valid && (
-          <span className="flex items-center gap-1" aria-hidden>
-            {Array.from({ length: 11 }).map((_, i) => (
-              <span key={i} className="h-1.5 rounded-full transition-all"
-                style={{ width: i < digits.length ? 14 : 8,
-                  background: i < digits.length ? "var(--gui-brand)" : "var(--gui-line)" }} />
-            ))}
+        {digits.length > 0 && !valid && digits.length < 11 && (
+          <span className="flex items-center gap-2">
+            <span className="h-1.5 w-24 overflow-hidden rounded-full" aria-hidden
+              style={{ background: "var(--gui-line)" }}>
+              <span className="block h-full rounded-full transition-all"
+                style={{ width: `${(digits.length / 11) * 100}%`, background: "var(--gui-brand)" }} />
+            </span>
+            <span className="text-xs font-bold gui-muted">
+              {t(lang, `${11 - digits.length} digits to go`, `باقي ${11 - digits.length} أرقام`)}
+            </span>
           </span>
         )}
         {operator && digits.length >= 3 && (
@@ -146,17 +149,17 @@ export function PhoneField({
           <span className="ms-auto flex gap-1.5">
             <a href={`https://wa.me/${toInternational(digits).replace("+", "")}`}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-extrabold transition-transform hover:-translate-y-px"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-extrabold transition-transform hover:-translate-y-px"
               style={{ background: "#25d366", color: "#07331a" }}>
               <MessageCircle size={14} aria-hidden />واتساب
             </a>
             <a href={`tel:${toInternational(digits)}`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-extrabold"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-extrabold"
               style={{ background: "var(--gui-brand-soft)", color: "var(--gui-brand-strong)" }}>
               <Phone size={14} aria-hidden />{t(lang, "Call", "اتصال")}
             </a>
             <button type="button"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-extrabold"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-extrabold"
               style={{ border: "1.5px solid var(--gui-line)", color: "var(--gui-muted)" }}
               onClick={async () => {
                 try {

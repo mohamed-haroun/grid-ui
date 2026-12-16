@@ -8,7 +8,6 @@ import {
   useState,
 } from "react";
 import {
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   Blocks,
@@ -16,24 +15,25 @@ import {
   Check,
   Copy,
   CornerDownLeft,
-  Expand,
+  Crown,
+  FileStack,
+  Home,
   Languages,
-  LayoutDashboard,
+  LayoutGrid,
   Lock,
+  Menu,
   Palette,
   Search,
   SearchX,
-  Settings,
   Sparkles,
   Terminal,
-  Users,
-  Wallet,
   X,
 } from "lucide-react";
 import {
-  KIT_BRANDS, KIT_SHAPES, THEMES,
-  type Catalog, type KitBrand, type KitShape, type Locale, type ThemeName,
+  KIT_BRANDS, KIT_SHAPES, THEMES, variantLabel,
+  type Catalog, type CatalogItem, type KitBrand, type KitShape, type Locale, type ThemeName,
 } from "./types";
+import { ROUTES, canonicalHash, parseRoute, routeKey, type Route } from "./router";
 
 /** Per-item interactive docs — its own chunk, loaded on first open. */
 const ItemDocs = lazy(() => import("./docs"));
@@ -47,18 +47,80 @@ const SETUP_COMMAND = "npx gridui@latest init";
 
 const t = {
   ar: {
-    navComponents: "المكوّنات",
+    navHome: "الرئيسية",
+    navComponents: "الكتالوج",
+    navPages: "الصفحات الكاملة",
     navThemes: "الثيمات",
+    navDocs: "التوثيق",
+    navPricing: "التسعير",
     navSetup: "البدء",
+    openMenu: "افتح القائمة",
+    closeMenu: "اقفل القائمة",
+    menu: "القائمة",
+    featuredTitle: "مكوّنات مميّزة",
+    featuredSub: "ابدأ من هنا — كل كارت يودّيك لصفحة المكوّن بمعاينته وتوثيقه.",
+    viewCatalog: "شوف الكتالوج كله",
+    exploreTitle: "استكشف GridUI",
+    explore: [
+      ["الكتالوج", "كل المكوّنات بمعاينة حية وفلاتر وبحث."],
+      ["الصفحات الكاملة", "لوحة تحكم وطلبات وفواتير وموافقات — صفحات Pro جاهزة."],
+      ["الثيمات", "خمسة ثيمات كاملة، منها ٣ تصاميم Figma مرخصة."],
+      ["التوثيق", "البدء في ٣ خطوات وفهرس توثيق كل مكوّن."],
+      ["التسعير", "إيه المجاني وإيه Pro — من غير لف."],
+    ] as Array<[string, string]>,
+    pagesTitle: "صفحات كاملة",
+    pagesSub:
+      "صفحات جاهزة مركبة من عناصر GridUI: لوحة تحكم وطلبات وفواتير وموافقات وإعدادات ودخول. دي عناصر Pro — المعاينة هنا مقفولة (وصف ومميزات فقط) والمصدر مش موجود في النسخة المجانية.",
+    pagesCta: "شوف الفرق بين المجاني وPro",
+    docsTitle: "التوثيق",
+    docsSub: "ابدأ من هنا، وبعدين افتح صفحة أي مكوّن لمعاينته الحية وأمر تثبيته وخصائصه.",
+    docsIndexTitle: "فهرس المكوّنات",
+    docsIndexSub: "كل مكوّن له صفحة مستقلة برابط مباشر تقدر تشاركه.",
+    cliTitle: "أوامر CLI",
+    cliRows: [
+      ["npx gridui@latest init", "يجهّز CSS الثيمات الخمسة وملف الإعداد ومجلد المكوّنات."],
+      ["npx gridui add resource-table", "ينسخ مصدر مكوّن مجاني في مشروعك — الكود بعدها ملكك."],
+      ["npx gridui list", "يعرض كل البلوكات: المجاني وPro (معاينة مقفولة)."],
+      ["npx gridui info resource-table", "تفاصيل بلوك واحد قبل نسخه."],
+    ] as Array<[string, string]>,
+    pricingTitle: "التسعير",
+    pricingSub:
+      "النواة مجانية بترخيص MIT وتتنسخ في مشروعك دلوقتي. نسخة Pro لسه من غير سعر معلن ومفيش بيع شغال — الصفحة دي بتوضح الفرق بس، ومش عرض شراء.",
+    freePlan: "مجاني",
+    freePlanPrice: "مجاني — MIT",
+    freePlanSub: "للاستخدام الشخصي والتجاري، من غير مقابل.",
+    freeFeatures: [
+      "١٦ بلوك أساسي + الإضافات المجانية",
+      "٥ ثيمات كاملة (٣ تصاميم Figma + دافي وليلي)",
+      "عربي RTL وإنجليزي LTR، React وVue",
+      "الكود بيتنسخ في مشروعك وملكك بالكامل",
+    ],
+    proPlan: "Pro",
+    proPlanPrice: "السعر لسه ما اتعلنش",
+    proPlanSub: "معاينة مقفولة حاليًا — مفيش شراء ولا اشتراك متاح دلوقتي.",
+    proFeatures: [
+      "٤ بلوكات متقدمة: طابور موافقات، صلاحيات، معالج استيراد، إعدادات وفوترة",
+      "٦ صفحات كاملة: لوحة تحكم، طلبات، فاتورة، موافقات، إعدادات، دخول",
+      "المصدر بييجي مع التوزيع المرخص لما يتوفر",
+      "مش موجود في النسخة المجانية ولا في المعاينة دي",
+    ],
+    pricingNote:
+      "أي أرقام أسعار شفتها جوه مكوّن الأسعار في الكتالوج دي أرقام توضيحية لشكل الكارت بس — مش أسعار GridUI.",
+    proIncludedTitle: "إيه اللي داخل Pro؟",
+    notFoundTitle: "الصفحة دي مش موجودة",
+    notFoundSub: "الرابط ممكن يكون قديم أو مكتوب غلط. ارجع للرئيسية أو ابحث عن مكوّن.",
+    backHome: "ارجع للرئيسية",
+    componentNotFound: "مفيش مكوّن بالاسم ده في الكتالوج.",
+    loadingPage: "جاري التحميل…",
     search: "ابحث عن مكوّن…",
-    heroBadge: "مكوّنات React تُنسخ في مشروعك — لا مكتبة تُثبَّت",
-    heroTitleA: "لوحات تحكم عربية",
-    heroTitleB: "جاهزة من أول نسخة.",
+    heroBadge: "تُنسخ في مشروعك — لا مكتبة تُثبَّت",
+    heroTitleA: "مكوّنات لوحات تحكم بالعربي",
+    heroTitleB: "جاهزة للنسخ في مشروعك.",
     heroSub:
-      "بلوكات متصلة ببعضها للأنظمة الداخلية: جداول وفواتير وصلاحيات وتقارير — بالعربي وRTL من الأساس، وتملك الكود بعد نسخه.",
+      "جداول وفواتير وصلاحيات وتقارير للأنظمة الداخلية — عربي وRTL من الأساس، والكود ملكك بعد نسخه.",
     ctaBrowse: "تصفّح المكوّنات",
-    heroFeatures: ["نواة مجانية MIT", "React وVue", "TypeScript", "RTL من الأساس"],
-    setupHint: "أمر واحد يكتب CSS الثيمات وملف الإعداد وينشئ مجلد البلوكات في مشروعك.",
+    heroFeatures: ["نواة مجانية", "React وVue", "TypeScript", "RTL من الأساس"],
+    setupHint: "أمر واحد يجهّز الثيمات وملف الإعداد ومجلد المكوّنات.",
     copied: "اتنسخ!",
     copy: "انسخ",
     statBlocks: "بلوك وصفحة جاهزة",
@@ -75,13 +137,17 @@ const t = {
     proBadge: "Pro · معاينة",
     proLocked: "معاينة مقفولة — بلا أمر تثبيت",
     catalogTitle: "الكتالوج",
-    catalogSub: "كل مكوّن معروض حيًّا — بدّل الثيم أو اللغة وشاهده يتغيّر فورًا. افتح التوثيق للمعاينة الكاملة والاستخدام.",
+    catalogSub: "معاينة حية كاملة لكل مكوّن — جرّبها هنا، وبدّل الثيم أو اللغة وشاهدها تتغيّر فورًا.",
     all: "الكل",
     tierAll: "الكل",
     tierFree: "مجاني",
-    tierPro: "Pro",
+    tierPro: "مدفوع",
     filterPlaceholder: "صفِّ بالاسم أو الوسم…",
     results: (n: number) => `${formatNumber(n)} عنصر`,
+    categories: "التصنيفات",
+    tierLabel: "النوع",
+    clearAll: "مسح كل الفلاتر",
+    livePreview: "معاينة حية",
     featured: "مميّز",
     docs: "التوثيق",
     openDocs: "افتح التوثيق والمعاينة الكاملة",
@@ -95,9 +161,9 @@ const t = {
     palettePlaceholder: "ابحث وانتقل إلى مكوّن…",
     paletteEmpty: "لا مكوّن بهذا الاسم.",
     paletteHint: "للانتقال · Esc للإغلاق",
-    themesTitle: "خمسة ثيمات، شخصيات مختلفة فعلًا",
+    themesTitle: "خمسة ثيمات مختلفة فعلًا",
     themesSub:
-      "مش تبديل ألوان: كل ثيم له خطه وهندسته وكثافته وحدوده. اختر واحدًا وسيتغيّر الموقع والكتالوج كله فورًا.",
+      "مش تبديل ألوان: كل ثيم له خطه وهندسته وكثافته. اختر واحدًا ويتغيّر الكتالوج كله فورًا.",
     activeTheme: "الثيم الحالي",
     applyTheme: "طبّق الثيم",
     creditTitle: "المصدر والترخيص",
@@ -138,18 +204,80 @@ const t = {
     } as Record<ThemeName, string>,
   },
   en: {
-    navComponents: "Components",
+    navHome: "Home",
+    navComponents: "Catalog",
+    navPages: "Full pages",
     navThemes: "Themes",
+    navDocs: "Docs",
+    navPricing: "Pricing",
     navSetup: "Get started",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    menu: "Menu",
+    featuredTitle: "Featured components",
+    featuredSub: "Start here — every card opens the component's own page with preview and docs.",
+    viewCatalog: "View the full catalog",
+    exploreTitle: "Explore GridUI",
+    explore: [
+      ["Catalog", "Every component with a live preview, filters and search."],
+      ["Full pages", "Dashboard, orders, invoices and approvals — ready Pro pages."],
+      ["Themes", "Five complete themes, including 3 licensed Figma designs."],
+      ["Docs", "Start in three steps, plus the docs index for every component."],
+      ["Pricing", "What is free and what is Pro — no fine print."],
+    ] as Array<[string, string]>,
+    pagesTitle: "Full pages",
+    pagesSub:
+      "Complete pages composed from GridUI blocks: dashboard, orders, invoice, approvals, settings and login. These are Pro items — the preview here is locked (description and features only) and their source is not in the free package.",
+    pagesCta: "See Free vs Pro",
+    docsTitle: "Documentation",
+    docsSub: "Start here, then open any component's page for its live preview, install command and props.",
+    docsIndexTitle: "Component index",
+    docsIndexSub: "Every component has its own page with a direct, shareable link.",
+    cliTitle: "CLI commands",
+    cliRows: [
+      ["npx gridui@latest init", "Writes the five themes' CSS, config and blocks folder."],
+      ["npx gridui add resource-table", "Copies a free component's source into your project — you own it."],
+      ["npx gridui list", "Lists every block: free and Pro (locked preview)."],
+      ["npx gridui info resource-table", "Details for one block before you copy it."],
+    ] as Array<[string, string]>,
+    pricingTitle: "Pricing",
+    pricingSub:
+      "The core is free under MIT and copies into your project today. Pro has no announced price and nothing is for sale yet — this page only explains the difference; it is not an offer to buy.",
+    freePlan: "Free",
+    freePlanPrice: "$0 — MIT",
+    freePlanSub: "Personal and commercial use, at no cost.",
+    freeFeatures: [
+      "16 core blocks + the free extras",
+      "5 complete themes (3 Figma designs + warm & dark)",
+      "Arabic RTL & English LTR, React & Vue",
+      "Code copies into your project and is fully yours",
+    ],
+    proPlan: "Pro",
+    proPlanPrice: "Price not announced yet",
+    proPlanSub: "Locked preview for now — no purchase or subscription is available yet.",
+    proFeatures: [
+      "4 advanced blocks: approval queue, permissions, import wizard, settings & billing",
+      "6 full pages: dashboard, orders, invoice, approvals, settings, login",
+      "Source ships with the licensed Pro distribution when it is available",
+      "Not included in the free package or this preview",
+    ],
+    pricingNote:
+      "Any prices inside the Pricing component in the catalog are illustrative numbers for the card design only — they are not GridUI prices.",
+    proIncludedTitle: "What is in Pro?",
+    notFoundTitle: "This page does not exist",
+    notFoundSub: "The link may be old or mistyped. Go home, or search for a component.",
+    backHome: "Back to home",
+    componentNotFound: "No component with that name in the catalog.",
+    loadingPage: "Loading…",
     search: "Search components…",
     heroBadge: "Copy-in React components — not another installed library",
-    heroTitleA: "Arabic-first dashboards,",
-    heroTitleB: "world-class, ready to paste.",
+    heroTitleA: "Arabic-first dashboard blocks,",
+    heroTitleB: "ready to copy into your project.",
     heroSub:
-      "Connected back-office blocks — tables, invoices, permissions, reports — with Arabic RTL built in, and you own the code once you copy it.",
+      "Tables, invoices, permissions and reports for back offices — Arabic RTL built in, and you own the code once you copy it.",
     ctaBrowse: "Browse components",
     heroFeatures: ["Free MIT core", "React & Vue", "TypeScript", "RTL built in"],
-    setupHint: "One command writes the theme CSS + config and creates the blocks folder in your project.",
+    setupHint: "One command sets up the themes, config and blocks folder.",
     copied: "Copied!",
     copy: "Copy",
     statBlocks: "ready blocks & pages",
@@ -167,13 +295,17 @@ const t = {
     proLocked: "Locked preview — no install command",
     catalogTitle: "Catalog",
     catalogSub:
-      "Every component is live — switch theme or language and watch it change. Open the docs for the full preview and usage.",
+      "A complete live preview of every component — try it here, switch theme or language and watch it change.",
     all: "All",
     tierAll: "All",
     tierFree: "Free",
     tierPro: "Pro",
     filterPlaceholder: "Filter by name or tag…",
     results: (n: number) => `${formatNumber(n)} items`,
+    categories: "Categories",
+    tierLabel: "Tier",
+    clearAll: "Clear all filters",
+    livePreview: "Live preview",
     featured: "Featured",
     docs: "Docs",
     openDocs: "Open docs and full preview",
@@ -306,7 +438,7 @@ function TierBadge({ tier, copy }: { tier: "free" | "pro"; copy: Copy }) {
   return (
     <span
       className={cn(
-        "r-sm inline-flex shrink-0 items-center gap-1 px-2 py-0.5 text-[11px] font-extrabold leading-5",
+        "r-sm inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold leading-4",
         tier === "pro" ? "bg-ink text-paper" : "bg-primary-soft text-primary",
       )}
     >
@@ -316,148 +448,8 @@ function TierBadge({ tier, copy }: { tier: "free" | "pro"; copy: Copy }) {
   );
 }
 
-/**
- * Real dashboard preview for the hero: browser chrome + sidebar +
- * stat tiles + chart + invoice rows, all in theme tokens so every
- * theme/brand/shape switch is visible immediately.
- */
-function HeroPreview({ locale }: { locale: Locale }) {
-  const ar = locale === "ar";
-  const nav = [
-    { icon: LayoutDashboard, label: ar ? "نظرة عامة" : "Overview", active: true },
-    { icon: Wallet, label: ar ? "الفواتير" : "Invoices", active: false },
-    { icon: Users, label: ar ? "العملاء" : "Customers", active: false },
-    { icon: Settings, label: ar ? "الإعدادات" : "Settings", active: false },
-  ];
-  const rows = ar
-    ? [
-        ["فاتورة #1042", "مدفوعة", "12,400", true],
-        ["فاتورة #1041", "قيد المراجعة", "8,750", false],
-        ["فاتورة #1040", "مدفوعة", "21,300", true],
-      ]
-    : [
-        ["Invoice #1042", "Paid", "12,400", true],
-        ["Invoice #1041", "In review", "8,750", false],
-        ["Invoice #1040", "Paid", "21,300", true],
-      ];
-  return (
-    <div aria-hidden className="gui-hero-preview shadow-card r-xl overflow-hidden border border-line bg-surface">
-      {/* Browser chrome */}
-      <div className="flex items-center gap-3 border-b border-line bg-surface-2 px-4 py-2.5">
-        <span className="flex gap-1.5" dir="ltr">
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        </span>
-        <span
-          dir="ltr"
-          className="r-sm mx-auto flex items-center gap-1.5 bg-surface px-3 py-1 font-mono text-[11px] font-medium text-muted"
-        >
-          <Lock size={11} className="text-primary" />
-          app.gridui.dev/dashboard
-        </span>
-        <span className="r-sm bg-gold-soft px-2 py-0.5 text-[11px] font-bold text-ink">
-          {ar ? "RTL ✓" : "LTR ✓"}
-        </span>
-      </div>
-
-      <div className="flex">
-        {/* Sidebar */}
-        <div className="hidden w-40 shrink-0 flex-col gap-1 border-e border-line p-3 sm:flex">
-          <div className="mb-3 flex items-center gap-2 px-1.5">
-            <Logo size={22} />
-            <span className="gui-num text-sm font-bold text-ink" dir="ltr">GridUI</span>
-          </div>
-          {nav.map((item) => (
-            <span
-              key={item.label}
-              className={cn(
-                "r-sm flex items-center gap-2 px-2.5 py-2 text-[13px] font-semibold",
-                item.active ? "bg-primary-soft text-primary" : "text-muted",
-              )}
-            >
-              <item.icon size={15} />
-              {item.label}
-            </span>
-          ))}
-          <span className="r-sm mt-auto flex items-center gap-2 bg-surface-2 px-2.5 py-2">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-ink">
-              {ar ? "م" : "M"}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-[12px] font-bold leading-4 text-ink">
-                {ar ? "محمد هارون" : "Mohamed Haroun"}
-              </span>
-              <span className="block truncate text-[11px] leading-4 text-muted">
-                {ar ? "مدير النظام" : "Admin"}
-              </span>
-            </span>
-          </span>
-        </div>
-
-        {/* Main */}
-        <div className="min-w-0 flex-1 p-4 sm:p-5">
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            {[
-              [ar ? "الإيراد" : "Revenue", "EGP 482k", "+12.4%"],
-              [ar ? "طلبات" : "Orders", "1,284", "+8.1%"],
-              [ar ? "تحويل" : "Conversion", "4.9%", "+0.6%"],
-            ].map(([label, value, delta]) => (
-              <div key={label} className="gui-preview-tile r-md bg-surface-2 p-3">
-                <p className="truncate text-[11px] font-medium text-muted">{label}</p>
-                <p className="gui-num mt-0.5 truncate text-[15px] font-bold text-ink sm:text-lg">
-                  {value}
-                </p>
-                <p className="gui-num text-[11px] font-bold text-primary"><span dir="ltr">{delta}</span></p>
-              </div>
-            ))}
-          </div>
-
-          <svg viewBox="0 0 440 64" className="mt-4 w-full" role="presentation">
-            <defs>
-              <linearGradient id="gridui-spark" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0,52 C50,45 80,56 120,40 C160,24 200,36 240,27 C280,18 320,30 360,16 C395,4 420,10 440,5 L440,64 L0,64 Z"
-              fill="url(#gridui-spark)"
-            />
-            <path
-              d="M0,52 C50,45 80,56 120,40 C160,24 200,36 240,27 C280,18 320,30 360,16 C395,4 420,10 440,5"
-              fill="none"
-              stroke="var(--primary)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-            <circle cx="360" cy="16" r="4.5" fill="var(--gold)" stroke="var(--surface)" strokeWidth="2" />
-          </svg>
-
-          <div className="mt-2 divide-y divide-line">
-            {rows.map(([name, status, amount, paid]) => (
-              <div key={name as string} className="flex items-center justify-between gap-3 py-2 text-[13px]">
-                <span className="truncate font-medium text-ink">{name}</span>
-                <span
-                  className={cn(
-                    "r-sm shrink-0 px-2 py-0.5 text-[11px] font-semibold",
-                    paid ? "bg-primary-soft text-primary" : "bg-gold-soft text-ink",
-                  )}
-                >
-                  {status}
-                </span>
-                <span className="gui-num shrink-0 font-bold text-ink" dir="ltr">{amount}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Theme customiser strip under the hero preview (kit modes live here,
- *  next to the thing they change — not as a bar above the hero). */
+/** Compact theme customiser: kit brand/shape modes live next to the
+ *  catalog they restyle, not in a separate hero panel. */
 function CustomizeStrip({
   copy,
   theme,
@@ -475,9 +467,9 @@ function CustomizeStrip({
 }) {
   if (theme !== "figma-kit") {
     return (
-      <div className="r-lg mt-3 flex items-center gap-3 border border-line bg-surface px-4 py-3">
-        <Palette size={17} className="shrink-0 text-primary" />
-        <p className="text-sm leading-relaxed">
+      <div className="r-lg flex items-center gap-2.5 border border-line bg-surface px-3.5 py-2.5">
+        <Palette size={15} className="shrink-0 text-primary" />
+        <p className="text-[13px] leading-relaxed">
           <strong className="font-bold">{copy.themeNames[theme]}</strong>
           <span className="text-muted"> — {copy.themeDesc[theme]}</span>
         </p>
@@ -486,12 +478,12 @@ function CustomizeStrip({
   }
   return (
     <div
-      className="r-lg mt-3 border border-line bg-surface px-4 py-3"
+      className="r-lg border border-line bg-surface px-3.5 py-2.5"
       role="group"
       aria-label={copy.kitModes}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        <span className="flex items-center gap-2 text-[13px] font-extrabold">
+        <span className="flex items-center gap-1.5 text-[13px] font-bold">
           <Palette size={15} className="text-primary" />
           {copy.themeNames["figma-kit"]}
         </span>
@@ -505,14 +497,14 @@ function CustomizeStrip({
               aria-pressed={kitBrand === brand}
               onClick={() => setKitBrand(brand)}
               className={cn(
-                "flex h-9 w-7 items-center justify-center rounded-full transition-transform hover:scale-110",
+                "flex h-8 w-7 items-center justify-center rounded-full transition-transform hover:scale-110",
                 kitBrand === brand && "ring-2 ring-primary ring-offset-2 ring-offset-surface",
               )}
             >
               <span
                 aria-hidden
                 className="rounded-full border border-line"
-                style={{ background: KIT_BRAND_SWATCH[brand], width: 18, height: 18 }}
+                style={{ background: KIT_BRAND_SWATCH[brand], width: 16, height: 16 }}
               />
             </button>
           ))}
@@ -529,7 +521,7 @@ function CustomizeStrip({
               aria-pressed={kitShape === shape}
               onClick={() => setKitShape(shape)}
               className={cn(
-                "r-sm min-h-9 px-3 text-[13px] font-bold transition-colors",
+                "r-sm min-h-8 px-2.5 text-[13px] font-semibold transition-colors",
                 kitShape === shape
                   ? "bg-primary text-primary-ink shadow-card"
                   : "text-muted hover:text-ink",
@@ -585,8 +577,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   const [tierFilter, setTierFilter] = useState<TierFilter>("all");
   const [query, setQuery] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
-  const [docsId, setDocsId] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
 
   const dir = locale === "ar" ? "rtl" : "ltr";
   const copy = t[locale];
@@ -598,10 +590,22 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     root.dataset.theme = theme;
     root.dataset.brand = kitBrand;
     root.dataset.shape = kitShape;
+    const pageTitles: Record<Route["name"], string> = {
+      home: copy.navHome,
+      catalog: copy.navComponents,
+      component: items.find((i) => route.name === "component" && i.id === route.id)?.title[locale] ?? copy.navComponents,
+      pages: copy.navPages,
+      themes: copy.navThemes,
+      docs: copy.navDocs,
+      pricing: copy.navPricing,
+      "not-found": copy.notFoundTitle,
+    };
     document.title =
-      locale === "ar"
-        ? "GridUI — مكوّنات React بالعربي، جاهزة للنسخ"
-        : "GridUI — Copy-in React components, Arabic RTL built in";
+      route.name === "home"
+        ? locale === "ar"
+          ? "GridUI — مكوّنات React بالعربي، جاهزة للنسخ"
+          : "GridUI — Copy-in React components, Arabic RTL built in"
+        : `${pageTitles[route.name]} — GridUI`;
     try {
       window.localStorage.setItem("gridui-locale", locale);
       window.localStorage.setItem("gridui-theme", theme);
@@ -610,7 +614,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     } catch {
       /* private mode — shell still works */
     }
-  }, [locale, dir, theme, kitBrand, kitShape]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale, dir, theme, kitBrand, kitShape, route, items]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -623,39 +628,51 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Docs deep links: #docs/<item-id>. Opening/closing writes the hash,
-  // so the browser back button and shared links both work.
+  // Hash routing (see router.ts): #/, #/catalog, #/components/<id>,
+  // #/pages, #/themes, #/docs, #/pricing. Legacy single-page hashes
+  // (#docs/<id>, #catalog, #theme-gallery, #setup…) are canonicalised
+  // in place, so old shared links land on the new pages and the
+  // browser back button keeps working.
   useEffect(() => {
     const syncFromHash = () => {
-      const match = window.location.hash.match(/^#docs\/(.+)$/);
-      setDocsId(match ? decodeURIComponent(match[1]) : null);
-      if (!match && ["#catalog", "#setup", "#top", "#theme-gallery"].includes(window.location.hash)) {
-        const target = window.location.hash.slice(1);
-        window.setTimeout(() => {
-          document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
-        }, 60);
+      const next = parseRoute(window.location.hash);
+      const canonical = canonicalHash(next);
+      if (canonical && window.location.hash !== canonical) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}${canonical}`,
+        );
       }
+      setRoute(next);
+      setMenuOpen(false);
     };
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
-  const openDocs = useCallback((id: string) => {
-    window.location.hash = `docs/${encodeURIComponent(id)}`;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  // Each page starts at the top.
+  const currentRouteKey = routeKey(route);
+  useEffect(() => {
+    try {
+      window.scrollTo({ top: 0 });
+    } catch {
+      /* jsdom / embedded webviews without scrollTo */
+    }
+  }, [currentRouteKey]);
+
+  const navigate = useCallback((href: string) => {
+    setMenuOpen(false);
+    setPaletteOpen(false);
+    setRoute(parseRoute(href));
+    if (window.location.hash !== href) window.location.hash = href;
   }, []);
 
-  const closeDocs = useCallback((backToId: string | null) => {
-    window.location.hash = backToId ? `catalog-${backToId}` : "catalog";
-    if (backToId) {
-      window.setTimeout(() => {
-        document
-          .getElementById(`catalog-${backToId}`)
-          ?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 60);
-    }
-  }, []);
+  const openComponent = useCallback(
+    (id: string) => navigate(ROUTES.component(id)),
+    [navigate],
+  );
 
   const matches = useCallback((item: Catalog["items"][number], q: string) => {
     const needle = q.trim().toLowerCase();
@@ -682,19 +699,14 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   const countFor = (categoryId: string) =>
     items.filter((item) => item.categoryId === categoryId).length;
 
-  const jumpTo = useCallback((id: string) => {
-    setPaletteOpen(false);
-    setActiveCategory("all");
-    setTierFilter("all");
-    setQuery("");
-    setHighlightedId(id);
-    window.setTimeout(() => {
-      document
-        .getElementById(`catalog-${id}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 60);
-    window.setTimeout(() => setHighlightedId(null), 2400);
-  }, []);
+  /** Search (⌘K) goes straight to the component's own page. */
+  const jumpTo = useCallback(
+    (id: string) => {
+      setPaletteOpen(false);
+      openComponent(id);
+    },
+    [openComponent],
+  );
 
   const counts = catalog?.counts;
   const blockTotal = counts ? counts.core + counts.extras + counts.pages : items.length;
@@ -711,33 +723,158 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     { value: "2", label: copy.statLanguages, sub: copy.statLanguagesSub },
   ];
 
-  const docsItem = docsId ? items.find((item) => item.id === docsId) : undefined;
+  const hasFilters = activeCategory !== "all" || tierFilter !== "all" || query.trim() !== "";
+  const clearFilters = () => {
+    setQuery("");
+    setActiveCategory("all");
+    setTierFilter("all");
+  };
+
+  const componentItem =
+    route.name === "component" ? items.find((item) => item.id === route.id) : undefined;
+  const pageItems = items.filter((item) => item.categoryId === "pages");
+  const proItems = items.filter((item) => item.tier === "pro");
+  const featuredItems = items.filter((item) => item.featured).slice(0, 4);
   const ForwardIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
+  const navLinks: Array<{ href: string; label: string; icon: typeof Home; active: boolean }> = [
+    { href: ROUTES.home, label: copy.navHome, icon: Home, active: route.name === "home" },
+    {
+      href: ROUTES.catalog,
+      label: copy.navComponents,
+      icon: LayoutGrid,
+      active: route.name === "catalog" || route.name === "component",
+    },
+    { href: ROUTES.pages, label: copy.navPages, icon: FileStack, active: route.name === "pages" },
+    { href: ROUTES.themes, label: copy.navThemes, icon: Palette, active: route.name === "themes" },
+    { href: ROUTES.docs, label: copy.navDocs, icon: BookOpen, active: route.name === "docs" },
+    { href: ROUTES.pricing, label: copy.navPricing, icon: Crown, active: route.name === "pricing" },
+  ];
+
+  /** One catalog card — shared by home (featured), catalog and pages. */
+  const renderCard = (item: CatalogItem) => {
+    const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== item.tier);
+    return (
+      <article
+        key={item.id}
+        id={`catalog-${item.id}`}
+        className={cn(
+          "gui-catalog-card r-xl min-w-0 scroll-mt-20 border border-line bg-surface",
+          item.span === "full" && "md:col-span-2",
+        )}
+      >
+        <header className="px-4 pb-3 pt-3.5">
+          <div className="flex items-center gap-2">
+            <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-6">
+              <a
+                href={ROUTES.component(item.id)}
+                className="block max-w-full truncate transition-colors hover:text-primary"
+                title={item.title[locale]}
+              >
+                {item.title[locale]}
+              </a>
+            </h3>
+            {item.featured && (
+              <span className="r-sm inline-flex shrink-0 items-center gap-1 bg-gold-soft px-1.5 py-0.5 text-[11px] font-bold leading-4 text-ink">
+                <Sparkles size={11} className="text-gold" aria-hidden />
+                {copy.featured}
+              </span>
+            )}
+            <TierBadge tier={item.tier} copy={copy} />
+            <a
+              href={ROUTES.component(item.id)}
+              aria-label={`${copy.docs}: ${item.title[locale]}`}
+              className="r-sm inline-flex h-8 shrink-0 items-center gap-1 border border-line px-2 text-[12.5px] font-semibold text-muted transition-colors hover:border-primary hover:text-primary"
+            >
+              <BookOpen size={13} />
+              {copy.docs}
+            </a>
+          </div>
+          <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted">
+            {item.description[locale]}
+          </p>
+          {tags.length > 0 && (
+            <ul className="mt-2 flex flex-wrap items-center gap-1">
+              {tags.slice(0, 4).map((tag) => (
+                <li
+                  key={tag}
+                  className="r-sm bg-surface-2 px-1.5 py-0.5 text-[11.5px] font-medium leading-4 text-muted"
+                  title={tag}
+                >
+                  {variantLabel(locale, tag)}
+                </li>
+              ))}
+              {tags.length > 4 && (
+                <li className="px-1 text-[11.5px] font-medium text-muted">
+                  +{formatNumber(tags.length - 4)}
+                </li>
+              )}
+            </ul>
+          )}
+        </header>
+
+        {/* Complete live preview at natural height — never height-capped
+            or faded out. Wide internals scroll sideways, not clip. */}
+        <div
+          aria-label={`${copy.livePreview}: ${item.title[locale]}`}
+          className="dot-grid overflow-x-auto border-t border-line bg-paper px-4 py-4 sm:px-5"
+        >
+          <div className="min-w-0">{item.render({ locale, dir, theme })}</div>
+        </div>
+
+        <footer className="flex items-center gap-2 border-t border-line px-4 py-2.5">
+          {item.installCommand ? (
+            <span dir="ltr" className="flex min-w-0 flex-1 items-center gap-2">
+              <code className="r-sm min-w-0 flex-1 truncate bg-surface-2 px-2 py-1 font-mono text-[12px] text-muted">
+                <span className="font-semibold text-gold">$ </span>
+                {item.installCommand}
+              </code>
+              <CopyButton
+                text={item.installCommand}
+                label={copy.copy}
+                copiedLabel={copy.copied}
+                iconOnly
+                className="r-sm h-8 w-8 justify-center border border-line text-muted hover:border-primary hover:text-primary"
+              />
+            </span>
+          ) : (
+            <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-[13px] font-medium text-muted">
+              <Lock size={13} className="shrink-0" aria-hidden />
+              {copy.proLocked}
+            </span>
+          )}
+        </footer>
+      </article>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="gui-demo min-h-screen bg-paper text-ink">
       {/* ---------- Header ---------- */}
       <header className="gui-shell-header glass sticky top-0 z-40 border-b border-line">
-        <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-2 px-4 sm:gap-4 sm:px-6">
-          <a href="#top" className="flex shrink-0 items-center gap-2" aria-label="GridUI">
-            <Logo size={28} />
-            <span className="hidden text-[17px] font-extrabold tracking-tight min-[430px]:inline" dir="ltr">
+        <div className="mx-auto flex h-[52px] max-w-[1200px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
+          <a href={ROUTES.home} className="flex shrink-0 items-center gap-2" aria-label="GridUI">
+            <Logo size={24} />
+            <span className="hidden text-[16px] font-bold tracking-tight min-[430px]:inline" dir="ltr">
               Grid<span className="text-primary">UI</span>
             </span>
           </a>
 
-          <nav className="ms-1 hidden items-center gap-1 text-sm font-medium text-muted lg:flex">
-            {[
-              ["#catalog", copy.navComponents],
-              ["#theme-gallery", copy.navThemes],
-              ["#setup", copy.navSetup],
-            ].map(([href, label]) => (
+          <nav
+            aria-label={copy.menu}
+            className="ms-1 hidden items-center gap-0.5 text-sm font-medium text-muted lg:flex"
+          >
+            {navLinks.map((link) => (
               <a
-                key={href}
-                href={href}
-                className="r-sm px-2.5 py-1.5 transition-colors hover:bg-surface-2 hover:text-ink"
+                key={link.href}
+                href={link.href}
+                aria-current={link.active ? "page" : undefined}
+                className={cn(
+                  "r-sm whitespace-nowrap px-2.5 py-1.5 transition-colors hover:bg-surface-2 hover:text-ink",
+                  link.active && "bg-primary-soft font-bold text-primary hover:bg-primary-soft hover:text-primary",
+                )}
               >
-                {label}
+                {link.label}
               </a>
             ))}
           </nav>
@@ -745,9 +882,19 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           <div className="ms-auto flex items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              aria-label={menuOpen ? copy.closeMenu : copy.openMenu}
+              className="r-md flex h-9 w-9 items-center justify-center border border-line bg-surface transition-colors hover:border-primary lg:hidden"
+            >
+              {menuOpen ? <X size={17} /> : <Menu size={17} />}
+            </button>
+            <button
+              type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label={copy.search}
-              className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-2.5 text-sm text-muted transition-colors hover:border-primary hover:text-ink sm:w-64 sm:px-3"
+              className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-2.5 text-sm text-muted transition-colors hover:border-primary hover:text-ink sm:w-56 sm:px-3"
             >
               <Search size={16} className="shrink-0" />
               <span className="hidden flex-1 truncate text-start sm:inline">{copy.search}</span>
@@ -763,7 +910,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               id="themes"
               role="group"
               aria-label={copy.navThemes}
-              className="r-md flex items-center gap-0.5 border border-line bg-surface p-1"
+              className="r-md flex items-center gap-0.5 border border-line bg-surface p-0.5"
             >
               {THEMES.map((name) => (
                 <button
@@ -774,7 +921,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   aria-pressed={theme === name}
                   onClick={() => setTheme(name)}
                   className={cn(
-                    "flex h-7 w-7 items-center justify-center rounded-full transition-transform hover:scale-110",
+                    "flex h-8 w-7 items-center justify-center rounded-full transition-transform hover:scale-110",
                     theme === name && "ring-2 ring-primary ring-offset-1 ring-offset-surface",
                   )}
                 >
@@ -783,8 +930,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     className="rounded-full border border-line"
                     style={{
                       background: `linear-gradient(135deg, ${THEME_SWATCH[name][0]} 50%, ${THEME_SWATCH[name][1]} 50%)`,
-                      width: 16,
-                      height: 16,
+                      width: 15,
+                      height: 15,
                     }}
                   />
                 </button>
@@ -794,7 +941,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             <button
               type="button"
               onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
-              className="r-md flex h-9 items-center gap-1.5 border border-line bg-surface px-2.5 text-sm font-bold transition-colors hover:border-primary sm:px-3"
+              className="r-md flex h-9 items-center gap-1.5 border border-line bg-surface px-2.5 text-sm font-semibold transition-colors hover:border-primary sm:px-3"
               aria-label={locale === "ar" ? "Switch to English" : "التبديل إلى العربية"}
             >
               <Languages size={16} className="text-primary" />
@@ -802,99 +949,166 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </button>
           </div>
         </div>
+
+        {/* Mobile navigation */}
+        {menuOpen && (
+          <nav
+            id="mobile-nav"
+            aria-label={copy.menu}
+            className="border-t border-line bg-surface px-4 py-2 lg:hidden"
+          >
+            <ul className="grid grid-cols-2 gap-1">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    aria-current={link.active ? "page" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      "r-md flex min-h-11 items-center gap-2 px-3 text-sm font-semibold transition-colors",
+                      link.active
+                        ? "bg-primary-soft text-primary"
+                        : "text-muted hover:bg-surface-2 hover:text-ink",
+                    )}
+                  >
+                    <link.icon size={16} className="shrink-0" aria-hidden />
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
 
       <main id="top">
-        {docsItem ? (
-          <Suspense
-            fallback={
-              <p className="mx-auto max-w-5xl px-4 py-24 text-center text-muted sm:px-6">
-                {copy.docsLoading}
+        {route.name === "component" ? (
+          componentItem ? (
+            <Suspense
+              fallback={
+                <p className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-muted sm:px-6">
+                  {copy.docsLoading}
+                </p>
+              }
+            >
+              <ItemDocs
+                key={componentItem.id}
+                item={componentItem}
+                category={categories.find((c) => c.id === componentItem.categoryId)}
+                items={items}
+                locale={locale}
+                dir={dir}
+                theme={theme}
+                onBack={() =>
+                  navigate(componentItem.categoryId === "pages" ? ROUTES.pages : ROUTES.catalog)
+                }
+                backLabel={componentItem.categoryId === "pages" ? copy.navPages : undefined}
+                onOpen={openComponent}
+              />
+            </Suspense>
+          ) : catalog === null ? (
+            <p
+              className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-muted sm:px-6"
+              role="status"
+            >
+              {copy.loadingPage}
+            </p>
+          ) : (
+            <>            {/* ---------- Not found ---------- */}
+            <section className="mx-auto max-w-[1200px] px-4 py-16 text-center sm:px-6">
+              <SearchX size={36} className="mx-auto text-muted" aria-hidden />
+              <h1 className="mt-4 text-[22px] font-bold tracking-tight">{copy.notFoundTitle}</h1>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+                {copy.componentNotFound}
               </p>
-            }
-          >
-            <ItemDocs
-              key={docsItem.id}
-              item={docsItem}
-              category={categories.find((c) => c.id === docsItem.categoryId)}
-              items={items}
-              locale={locale}
-              dir={dir}
-              theme={theme}
-              onBack={() => closeDocs(docsItem.id)}
-              onOpen={openDocs}
-            />
-          </Suspense>
-        ) : (
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                <a
+                  href={ROUTES.home}
+                  className="r-md inline-flex h-10 items-center gap-1.5 bg-action px-4 text-sm font-semibold text-action-ink transition-transform hover:-translate-y-0.5"
+                >
+                  <Home size={15} />
+                  {copy.backHome}
+                </a>
+                <a
+                  href={ROUTES.catalog}
+                  className="r-md inline-flex h-10 items-center gap-1.5 border border-line bg-surface px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+                >
+                  {copy.viewCatalog}
+                </a>
+              </div>
+            </section>
+            </>
+          )
+        ) : route.name === "home" ? (
           <>
-            {/* ---------- Hero (compact) ---------- */}
-            <section className="gui-hero hero-glow relative overflow-hidden border-b border-line">
-              <div className="relative mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-12 lg:pb-12 lg:pt-14">
-                <div className="min-w-0">
-                  <p className="gui-hero-badge animate-fade-up r-md inline-flex max-w-full items-center gap-2 border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold">
-                    <Sparkles size={14} className="shrink-0 text-gold" />
-                    <span className="min-w-0 truncate">{copy.heroBadge}</span>
-                  </p>
-
-                  <h1
-                    className="gui-hero-title animate-fade-up mt-5 text-[34px] font-extrabold leading-[1.18] tracking-tight sm:text-[40px] xl:text-[44px] sm:leading-[1.15]"
-                    style={{ animationDelay: "60ms" }}
-                  >
-                    {copy.heroTitleA}
-                    <br />
-                    <span className="gui-hero-accent">{copy.heroTitleB}</span>
-                  </h1>
-
-                  <p
-                    className="animate-fade-up mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-[17px]"
-                    style={{ animationDelay: "120ms" }}
-                  >
-                    {copy.heroSub}
-                  </p>
-
-                  <div
-                    className="animate-fade-up mt-7 flex flex-wrap items-center gap-3"
-                    style={{ animationDelay: "180ms" }}
-                  >
-                    <a
-                      href="#catalog"
-                      className="gui-hero-cta r-md inline-flex min-h-11 flex-1 items-center justify-center gap-2 bg-action px-5 py-2.5 font-bold text-action-ink transition-transform hover:-translate-y-0.5 sm:flex-none"
-                    >
-                      {copy.ctaBrowse}
-                      <ArrowDown size={17} />
-                    </a>
-                    <div
-                      id="setup"
-                      dir="ltr"
-                      className="gui-code r-md flex min-h-11 flex-1 scroll-mt-24 items-center justify-between gap-2.5 px-4 py-2 sm:flex-none sm:justify-start"
-                    >
-                      <span className="font-mono text-sm font-semibold text-gold">$</span>
-                      <code className="min-w-0 truncate whitespace-nowrap font-mono text-[13px] font-medium sm:text-sm">
-                        {SETUP_COMMAND}
-                      </code>
-                      <CopyButton
-                        text={SETUP_COMMAND}
-                        label={copy.copy}
-                        copiedLabel={copy.copied}
-                        className="r-sm bg-white/10 px-2.5 py-1 text-[13px] text-white hover:bg-white/20"
-                      />
-                    </div>
+            {/* ---------- Home hero ---------- */}
+            <section className="gui-hero hero-glow border-b border-line">
+              <div className="mx-auto max-w-[1200px] px-4 pb-6 pt-7 sm:px-6 sm:pt-9">
+                <div className="grid items-end gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_auto]">
+                  <div className="min-w-0 max-w-xl">
+                    <p className="gui-hero-badge r-md inline-flex max-w-full items-center gap-1.5 border border-line bg-surface px-2.5 py-1 text-[12.5px] font-semibold">
+                      <Sparkles size={13} className="shrink-0 text-gold" />
+                      <span className="min-w-0 truncate">{copy.heroBadge}</span>
+                    </p>
+                    <h1 className="gui-hero-title mt-3 text-[25px] font-bold leading-[1.35] tracking-tight sm:text-[32px]">
+                      {copy.heroTitleA}{" "}
+                      <span className="gui-hero-accent">{copy.heroTitleB}</span>
+                    </h1>
+                    <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+                      {copy.heroSub}
+                    </p>
+                    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-medium text-muted">
+                      {copy.heroFeatures.map((feature) => (
+                        <li key={feature} className="flex items-center gap-1">
+                          <Check size={13} className="shrink-0 text-primary" aria-hidden />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <p className="animate-fade-up mt-3 text-sm text-muted" style={{ animationDelay: "220ms" }}>
-                    {copy.setupHint}
-                  </p>
-                  <ul className="animate-fade-up mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold" style={{ animationDelay: "260ms" }}>
-                    {copy.heroFeatures.map((feature) => (
-                      <li key={feature} className="flex items-center gap-1.5">
-                        <Check size={15} className="shrink-0 text-primary" aria-hidden />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
+
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <a
+                        href={ROUTES.catalog}
+                        className="gui-hero-cta r-md inline-flex h-10 items-center justify-center gap-1.5 bg-action px-4 text-sm font-semibold text-action-ink transition-transform hover:-translate-y-0.5"
+                      >
+                        {copy.ctaBrowse}
+                        <ForwardIcon size={15} />
+                      </a>
+                      <div
+                        dir="ltr"
+                        className="gui-code r-md flex h-10 scroll-mt-24 items-center gap-2 px-3"
+                      >
+                        <span className="font-mono text-sm font-semibold text-gold">$</span>
+                        <code className="whitespace-nowrap font-mono text-[13px] font-medium">
+                          {SETUP_COMMAND}
+                        </code>
+                        <CopyButton
+                          text={SETUP_COMMAND}
+                          label={copy.copy}
+                          copiedLabel={copy.copied}
+                          className="r-sm bg-white/10 px-2 py-0.5 text-[12.5px] text-white hover:bg-white/20"
+                        />
+                      </div>
+                    </div>
+                    <p className="mt-2 text-[13px] text-muted">{copy.setupHint}</p>
+                  </div>
                 </div>
 
-                <div className="animate-fade-up min-w-0" style={{ animationDelay: "140ms" }}>
-                  <HeroPreview locale={locale} />
+                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-4 lg:grid-cols-4">
+                  {stats.map((stat) => (
+                    <div key={stat.label} className="min-w-0">
+                      <div className="flex items-baseline gap-1.5">
+                        <dd className="gui-stat-value text-[17px] font-bold leading-none">{stat.value}</dd>
+                        <dt className="truncate text-[13px] font-medium">{stat.label}</dt>
+                      </div>
+                      {stat.sub && <dd className="mt-1 text-[12.5px] leading-snug text-muted">{stat.sub}</dd>}
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="mt-4">
                   <CustomizeStrip
                     copy={copy}
                     theme={theme}
@@ -905,40 +1119,81 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   />
                 </div>
               </div>
-
-              {/* Stats: numbers with their meaning attached */}
-              <div className="relative border-t border-line bg-surface/70">
-                <dl className="mx-auto grid max-w-[1280px] grid-cols-2 px-4 sm:px-6 lg:grid-cols-4">
-                  {stats.map((stat, i) => (
-                    <div
-                      key={stat.label}
-                      className={cn(
-                        "px-1 py-4 sm:px-4",
-                        i > 0 && "border-s border-line",
-                        i === 2 && "max-lg:border-s-0 max-lg:border-t max-lg:border-line",
-                        i === 3 && "max-lg:border-t max-lg:border-line",
-                      )}
-                    >
-                      <dd className="gui-stat-value text-[22px] font-extrabold leading-none">
-                        {stat.value}
-                      </dd>
-                      <dt className="mt-1.5 text-sm font-semibold">{stat.label}</dt>
-                      {stat.sub && <dd className="mt-0.5 text-[13px] text-muted">{stat.sub}</dd>}
-                    </div>
-                  ))}
-                </dl>
-              </div>
             </section>
 
+            {/* ---------- Home: featured + explore ---------- */}
+            <section className="mx-auto max-w-[1200px] px-4 pb-4 pt-8 sm:px-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-[22px] font-bold tracking-tight">{copy.featuredTitle}</h2>
+                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.featuredSub}</p>
+                </div>
+                <a
+                  href={ROUTES.catalog}
+                  className="r-md inline-flex h-10 shrink-0 items-center gap-1.5 border border-line bg-surface px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+                >
+                  {copy.viewCatalog}
+                  <ForwardIcon size={15} />
+                </a>
+              </div>
+              {catalog === null ? (
+                <p className="py-10 text-center text-sm text-muted" role="status">
+                  {copy.catalogLoading}
+                </p>
+              ) : (
+                <div className="mt-4 grid grid-flow-dense items-start gap-4 md:grid-cols-2">
+                  {featuredItems.map(renderCard)}
+                </div>
+              )}
+            </section>
+
+            <section className="mx-auto max-w-[1200px] px-4 pb-14 pt-6 sm:px-6">
+              <h2 className="text-[22px] font-bold tracking-tight">{copy.exploreTitle}</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                {[ROUTES.catalog, ROUTES.pages, ROUTES.themes, ROUTES.docs, ROUTES.pricing].map(
+                  (href, i) => (
+                    <a
+                      key={href}
+                      href={href}
+                      className="r-xl group border border-line bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-primary/60"
+                    >
+                      <span className="flex items-center justify-between gap-2 text-[15px] font-bold">
+                        {copy.explore[i][0]}
+                        <ForwardIcon
+                          size={15}
+                          className="shrink-0 text-primary transition-transform group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
+                        />
+                      </span>
+                      <span className="mt-1.5 block text-sm leading-relaxed text-muted">
+                        {copy.explore[i][1]}
+                      </span>
+                    </a>
+                  ),
+                )}
+              </div>
+            </section>
+          </>
+        ) : route.name === "catalog" ? (
+          <>
+            <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6">
+              <CustomizeStrip
+                copy={copy}
+                theme={theme}
+                kitBrand={kitBrand}
+                setKitBrand={setKitBrand}
+                kitShape={kitShape}
+                setKitShape={setKitShape}
+              />
+            </div>
             {/* ---------- Catalog ---------- */}
-            <section id="catalog" className="mx-auto max-w-[1280px] scroll-mt-16 px-4 pb-20 pt-12 sm:px-6">
+            <section id="catalog" className="mx-auto max-w-[1200px] scroll-mt-14 px-4 pb-16 pt-8 sm:px-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <h2 className="text-[28px] font-extrabold tracking-tight">{copy.catalogTitle}</h2>
-                  <p className="mt-1.5 max-w-2xl leading-relaxed text-muted">{copy.catalogSub}</p>
+                  <h1 className="text-[22px] font-bold tracking-tight">{copy.catalogTitle}</h1>
+                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.catalogSub}</p>
                 </div>
-                <label className="r-md flex h-11 w-full max-w-sm items-center gap-2 border border-line bg-surface px-3.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
-                  <Search size={17} className="shrink-0 text-muted" />
+                <label className="r-md flex h-10 w-full max-w-sm items-center gap-2 border border-line bg-surface px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
+                  <Search size={16} className="shrink-0 text-muted" />
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
@@ -953,243 +1208,182 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                       aria-label={copy.clearFilter}
                       className="shrink-0 text-muted transition-colors hover:text-ink"
                     >
-                      <X size={16} />
+                      <X size={15} />
                     </button>
                   )}
                 </label>
               </div>
 
-              {/* Toolbar: categories + tier + count */}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <nav
-                  aria-label={copy.catalogTitle}
-                  className="scrollbar-none -mx-4 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0"
-                >
-                  {[{ id: "all", label: copy.all, count: items.length },
-                    ...categories.map((c) => ({ id: c.id, label: c.label[locale], count: countFor(c.id) })),
-                  ].map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      aria-pressed={activeCategory === cat.id}
-                      onClick={() => setActiveCategory(cat.id)}
-                      className={cn(
-                        "r-md inline-flex min-h-10 shrink-0 items-center gap-1.5 border px-3 py-2 text-[13px] font-semibold transition-colors",
-                        activeCategory === cat.id
-                          ? "border-primary bg-primary text-primary-ink"
-                          : "border-line bg-surface text-muted hover:border-primary hover:text-ink",
-                      )}
-                    >
-                      {cat.label}
-                      <span
-                        className={cn(
-                          "r-sm px-1.5 py-0.5 text-[11px] font-bold leading-4",
-                          activeCategory === cat.id
-                            ? "bg-primary-ink/20 text-primary-ink"
-                            : "bg-surface-2 text-muted",
-                        )}
-                      >
-                        {formatNumber(cat.count)}
-                      </span>
-                    </button>
-                  ))}
-                </nav>
-
-                <div
-                  className="r-md flex shrink-0 items-center gap-0.5 border border-line bg-surface p-0.5"
-                  role="group"
-                  aria-label={`${copy.tierFree} / ${copy.tierPro}`}
-                >
-                  {([
-                    ["all", copy.tierAll],
-                    ["free", copy.tierFree],
-                    ["pro", copy.tierPro],
-                  ] as Array<[TierFilter, string]>).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={tierFilter === value}
-                      onClick={() => setTierFilter(value)}
-                      className={cn(
-                        "r-sm min-h-9 px-3 text-[13px] font-bold transition-colors",
-                        tierFilter === value
-                          ? "bg-primary text-primary-ink"
-                          : "text-muted hover:text-ink",
-                      )}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {catalog && (
-                  <p className="shrink-0 text-sm font-medium text-muted" aria-live="polite">
-                    {copy.results(visibleItems.length)}
+              <div className="mt-5 grid gap-6 lg:grid-cols-[196px_minmax(0,1fr)]">
+                {/* Filters: sidebar on desktop, chip row on mobile */}
+                <aside className="min-w-0 lg:sticky lg:top-[68px] lg:self-start">
+                  <p className="mb-2 hidden text-[12.5px] font-semibold text-muted lg:block">
+                    {copy.categories}
                   </p>
-                )}
-              </div>
-
-              {/* Grid */}
-              {catalog === null ? (
-                <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3" role="status" aria-label={copy.catalogLoading}>
-                  {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="shadow-card r-xl animate-pulse border border-line bg-surface p-5">
-                      <div className="h-5 w-1/3 rounded bg-surface-2" />
-                      <div className="mt-3 h-4 w-2/3 rounded bg-surface-2" />
-                      <div className="mt-5 h-48 rounded-[14px] bg-surface-2" />
-                    </div>
-                  ))}
-                </div>
-              ) : items.length === 0 ? (
-                <div className="r-xl mt-6 border border-dashed border-line bg-surface px-6 py-16 text-center">
-                  <Blocks size={36} className="mx-auto text-primary" />
-                  <h3 className="mt-4 text-lg font-bold">{copy.comingTitle}</h3>
-                  <p className="mx-auto mt-1.5 max-w-md text-muted">{copy.comingSub}</p>
-                </div>
-              ) : visibleItems.length === 0 ? (
-                <div className="r-xl mt-6 border border-dashed border-line bg-surface px-6 py-16 text-center">
-                  <SearchX size={36} className="mx-auto text-muted" />
-                  <h3 className="mt-4 text-lg font-bold">{copy.emptyTitle}</h3>
-                  <p className="mt-1.5 text-muted">{copy.emptySub}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      setActiveCategory("all");
-                      setTierFilter("all");
-                    }}
-                    className="r-md mt-5 min-h-11 bg-primary px-5 py-2.5 font-bold text-primary-ink transition-transform hover:-translate-y-0.5"
+                  <nav
+                    aria-label={copy.categories}
+                    className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0"
                   >
-                    {copy.clearFilter}
-                  </button>
-                </div>
-              ) : (
-                <div className="mt-6 grid grid-flow-dense gap-5 md:grid-cols-2 xl:grid-cols-3">
-                  {visibleItems.map((item) => {
-                    const tags = (item.tags ?? []).filter(
-                      (tag) => tag !== item.id && tag !== item.tier,
-                    );
-                    return (
-                      <article
-                        key={item.id}
-                        id={`catalog-${item.id}`}
+                    {[{ id: "all", label: copy.all, count: items.length },
+                      ...categories.map((c) => ({ id: c.id, label: c.label[locale], count: countFor(c.id) })),
+                    ].map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        aria-pressed={activeCategory === cat.id}
+                        onClick={() => setActiveCategory(cat.id)}
                         className={cn(
-                          "gui-catalog-card card-lift shadow-card r-xl flex min-w-0 scroll-mt-24 flex-col overflow-hidden border bg-surface",
-                          item.span === "full" && "md:col-span-2",
-                          highlightedId === item.id
-                            ? "border-gold ring-4 ring-gold/30"
-                            : "border-line hover:border-primary/50",
+                          "r-md flex min-h-9 shrink-0 items-center gap-2 border px-3 py-1.5 text-sm transition-colors lg:w-full lg:border-transparent lg:px-2.5",
+                          activeCategory === cat.id
+                            ? "border-primary bg-primary-soft font-semibold text-primary"
+                            : "border-line bg-surface text-muted hover:text-ink lg:bg-transparent lg:hover:bg-surface-2",
                         )}
                       >
-                        <header className="px-5 pb-3 pt-4">
-                          <div className="flex items-start gap-2">
-                            <h3 className="min-w-0 flex-1 truncate text-[15px] font-bold leading-6">
-                              <button
-                                type="button"
-                                onClick={() => openDocs(item.id)}
-                                className="max-w-full truncate text-start transition-colors hover:text-primary"
-                                title={item.title[locale]}
-                              >
-                                {item.title[locale]}
-                              </button>
-                            </h3>
-                            {item.featured && (
-                              <span className="r-sm inline-flex shrink-0 items-center gap-1 bg-gold-soft px-2 py-0.5 text-[11px] font-bold leading-5 text-ink">
-                                <Sparkles size={11} className="text-gold" aria-hidden />
-                                {copy.featured}
-                              </span>
-                            )}
-                            <TierBadge tier={item.tier} copy={copy} />
-                          </div>
-                          <p className="mt-1 line-clamp-2 min-h-10 text-sm leading-5 text-muted">
-                            {item.description[locale]}
-                          </p>
-                          {tags.length > 0 && (
-                            <ul className="mt-2 flex flex-wrap items-center gap-1">
-                              {tags.slice(0, 3).map((tag) => (
-                                <li
-                                  key={tag}
-                                  className="r-sm bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] font-medium leading-4 text-muted"
-                                  dir="auto"
-                                >
-                                  {tag}
-                                </li>
-                              ))}
-                              {tags.length > 3 && (
-                                <li className="px-1 text-[11px] font-semibold text-muted">
-                                  +{formatNumber(tags.length - 3)}
-                                </li>
-                              )}
-                            </ul>
-                          )}
-                        </header>
+                        <span className="min-w-0 flex-1 truncate text-start">{cat.label}</span>
+                        <span className="text-[12px] font-medium text-muted">
+                          {formatNumber(cat.count)}
+                        </span>
+                      </button>
+                    ))}
+                  </nav>
 
-                        {/* Capped live preview: uniform card height, fade
-                            signals there is more in the docs page. */}
-                        <div
-                          className={cn(
-                            "relative mx-4 overflow-hidden rounded-[14px] border border-line bg-paper",
-                            item.span === "full" ? "h-[340px]" : "h-[280px]",
-                          )}
-                        >
-                          <div className="p-4">{item.render({ locale, dir, theme })}</div>
-                          <div className="preview-fade pointer-events-none absolute inset-x-0 bottom-0 h-14" aria-hidden />
-                          <button
-                            type="button"
-                            onClick={() => openDocs(item.id)}
-                            aria-label={`${copy.openDocs}: ${item.title[locale]}`}
-                            title={copy.openDocs}
-                            className="r-sm absolute bottom-2.5 end-2.5 inline-flex h-9 w-9 items-center justify-center border border-line bg-surface text-muted shadow-card transition-colors hover:border-primary hover:text-primary"
-                          >
-                            <Expand size={15} />
-                          </button>
+                  <p className="mb-2 mt-5 hidden text-[12.5px] font-semibold text-muted lg:block">
+                    {copy.tierLabel}
+                  </p>
+                  <div
+                    className="r-md mt-3 inline-flex items-center gap-0.5 border border-line bg-surface p-0.5 lg:mt-0 lg:grid lg:w-full lg:grid-cols-3"
+                    role="group"
+                    aria-label={copy.tierLabel}
+                  >
+                    {([
+                      ["all", copy.tierAll],
+                      ["free", copy.tierFree],
+                      ["pro", copy.tierPro],
+                    ] as Array<[TierFilter, string]>).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={tierFilter === value}
+                        onClick={() => setTierFilter(value)}
+                        className={cn(
+                          "r-sm min-h-8 px-3 text-[13px] font-semibold transition-colors lg:px-1",
+                          tierFilter === value
+                            ? "bg-primary text-primary-ink"
+                            : "text-muted hover:text-ink",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </aside>
+
+                <div className="min-w-0">
+                  <div className="flex min-h-8 flex-wrap items-center gap-3">
+                    {catalog && (
+                      <p className="text-sm font-medium text-muted" aria-live="polite">
+                        {copy.results(visibleItems.length)}
+                      </p>
+                    )}
+                    {hasFilters && (
+                      <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="r-sm inline-flex items-center gap-1 px-1.5 py-1 text-[13px] font-semibold text-primary transition-colors hover:bg-primary-soft"
+                      >
+                        <X size={13} aria-hidden />
+                        {copy.clearAll}
+                      </button>
+                    )}
+                  </div>
+
+                  {catalog === null ? (
+                    <div className="mt-3 grid items-start gap-4 md:grid-cols-2" role="status" aria-label={copy.catalogLoading}>
+                      {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className="r-xl animate-pulse border border-line bg-surface p-4">
+                          <div className="h-4 w-1/3 rounded bg-surface-2" />
+                          <div className="mt-2.5 h-3.5 w-2/3 rounded bg-surface-2" />
+                          <div className="mt-4 h-44 rounded-[12px] bg-surface-2" />
                         </div>
+                      ))}
+                    </div>
+                  ) : items.length === 0 ? (
+                    <div className="r-xl mt-3 border border-dashed border-line bg-surface px-6 py-12 text-center">
+                      <Blocks size={30} className="mx-auto text-primary" />
+                      <h3 className="mt-3 font-bold">{copy.comingTitle}</h3>
+                      <p className="mx-auto mt-1 max-w-md text-sm text-muted">{copy.comingSub}</p>
+                    </div>
+                  ) : visibleItems.length === 0 ? (
+                    <div className="r-xl mt-3 border border-dashed border-line bg-surface px-6 py-12 text-center">
+                      <SearchX size={30} className="mx-auto text-muted" />
+                      <h3 className="mt-3 font-bold">{copy.emptyTitle}</h3>
+                      <p className="mt-1 text-sm text-muted">{copy.emptySub}</p>
+                      <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="r-md mt-4 inline-flex h-10 items-center bg-primary px-4 text-sm font-semibold text-primary-ink transition-transform hover:-translate-y-0.5"
+                      >
+                        {copy.clearFilter}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-3 grid grid-flow-dense items-start gap-4 md:grid-cols-2">
+                      {visibleItems.map(renderCard)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
 
-                        <footer className="mt-auto flex items-center gap-2.5 px-5 py-3.5">
-                          <button
-                            type="button"
-                            onClick={() => openDocs(item.id)}
-                            aria-label={`${copy.docs}: ${item.title[locale]}`}
-                            className="r-md inline-flex min-h-10 shrink-0 items-center gap-1.5 bg-primary px-3.5 py-2 text-sm font-bold text-primary-ink transition-transform hover:-translate-y-0.5"
-                          >
-                            <BookOpen size={15} />
-                            {copy.docs}
-                          </button>
-                          {item.installCommand ? (
-                            <span dir="ltr" className="flex min-w-0 flex-1 items-center gap-2 font-mono text-[12.5px]">
-                              <code className="min-w-0 flex-1 truncate text-muted">
-                                <span className="font-semibold text-gold">$ </span>
-                                {item.installCommand}
-                              </code>
-                              <CopyButton
-                                text={item.installCommand}
-                                label={copy.copy}
-                                copiedLabel={copy.copied}
-                                iconOnly
-                                className="r-sm h-9 w-9 justify-center border border-line text-muted hover:border-primary hover:text-primary"
-                              />
-                            </span>
-                          ) : (
-                            <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-[13px] font-medium text-muted">
-                              <Lock size={13} className="shrink-0" aria-hidden />
-                              {copy.proLocked}
-                            </span>
-                          )}
-                        </footer>
-                      </article>
-                    );
-                  })}
+          </>
+        ) : route.name === "pages" ? (
+          <>            {/* ---------- Full pages (Pro) ---------- */}
+            <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <h1 className="flex flex-wrap items-center gap-2.5 text-[22px] font-bold tracking-tight">
+                    {copy.pagesTitle}
+                    <TierBadge tier="pro" copy={copy} />
+                  </h1>
+                  <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pagesSub}</p>
+                </div>
+                <a
+                  href={ROUTES.pricing}
+                  className="r-md inline-flex h-10 shrink-0 items-center gap-1.5 border border-line bg-surface px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+                >
+                  <Crown size={15} className="text-gold" />
+                  {copy.pagesCta}
+                </a>
+              </div>
+              {catalog === null ? (
+                <p className="py-10 text-center text-sm text-muted" role="status">
+                  {copy.catalogLoading}
+                </p>
+              ) : (
+                <div className="mt-5 grid items-start gap-4 md:grid-cols-2">
+                  {pageItems.map(renderCard)}
                 </div>
               )}
             </section>
+          </>
+        ) : route.name === "themes" ? (
+          <>            {/* ---------- Themes gallery + credit ---------- */}
+            <section className="border-b border-line bg-surface">
+              <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
+                <h1 className="text-[22px] font-bold tracking-tight">{copy.themesTitle}</h1>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.themesSub}</p>
+                <div className="mt-4">
+                  <CustomizeStrip
+                    copy={copy}
+                    theme={theme}
+                    kitBrand={kitBrand}
+                    setKitBrand={setKitBrand}
+                    kitShape={kitShape}
+                    setKitShape={setKitShape}
+                  />
+                </div>
 
-            {/* ---------- Themes gallery + credit ---------- */}
-            <section id="theme-gallery" className="scroll-mt-16 border-y border-line bg-surface">
-              <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6">
-                <h2 className="text-[28px] font-extrabold tracking-tight">{copy.themesTitle}</h2>
-                <p className="mt-1.5 max-w-2xl leading-relaxed text-muted">{copy.themesSub}</p>
-
-                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                   {THEMES.map((name) => (
                     <button
                       key={name}
@@ -1198,7 +1392,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                       aria-pressed={theme === name}
                       aria-label={`${copy.applyTheme}: ${copy.themeNames[name]}`}
                       className={cn(
-                        "r-xl group border bg-paper p-4 text-start transition-all hover:-translate-y-0.5",
+                        "r-xl group border bg-paper p-3 text-start transition-all hover:-translate-y-0.5",
                         theme === name
                           ? "border-primary ring-2 ring-primary/30"
                           : "border-line hover:border-primary/50",
@@ -1206,7 +1400,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     >
                       <span
                         aria-hidden
-                        className="flex h-20 flex-col justify-between rounded-[12px] border border-line p-3"
+                        className="flex h-14 flex-col justify-between rounded-[10px] border border-line p-2.5"
                         style={{
                           background: THEME_SWATCH[name][1],
                           borderRadius:
@@ -1235,41 +1429,62 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                           />
                         </span>
                       </span>
-                      <span className="mt-3.5 flex items-center gap-2 font-bold">
+                      <span className="mt-2.5 flex items-center gap-2 text-sm font-semibold">
                         {copy.themeNames[name]}
                         {theme === name && (
-                          <span className="r-sm inline-flex items-center gap-1 bg-primary-soft px-2 py-0.5 text-[11px] font-extrabold text-primary">
+                          <span className="r-sm inline-flex items-center gap-1 bg-primary-soft px-1.5 py-0.5 text-[11px] font-bold text-primary">
                             <Check size={11} aria-hidden />
                             {copy.activeTheme}
                           </span>
                         )}
                       </span>
-                      <span className="mt-1 block text-sm leading-relaxed text-muted">
+                      <span className="mt-0.5 block text-[13px] leading-relaxed text-muted">
                         {copy.themeDesc[name]}
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="r-lg mt-8 border border-line bg-paper px-5 py-4">
-                  <h3 className="text-sm font-extrabold">{copy.creditTitle} · CC BY 4.0</h3>
-                  <p className="mt-1.5 max-w-4xl text-sm leading-relaxed text-muted">
+                <div className="r-lg mt-5 border border-line bg-paper px-4 py-3">
+                  <h3 className="text-[13px] font-bold">{copy.creditTitle} · CC BY 4.0</h3>
+                  <p className="mt-1 max-w-4xl text-[13px] leading-relaxed text-muted">
                     {copy.creditBody}
                   </p>
                 </div>
               </div>
             </section>
 
+          </>
+        ) : route.name === "docs" ? (
+          <>            {/* ---------- Docs ---------- */}
+            <section className="border-b border-line bg-surface">
+              <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
+                <h1 className="text-[22px] font-bold tracking-tight">{copy.docsTitle}</h1>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.docsSub}</p>
+                <div dir="ltr" className="gui-code r-md mt-4 flex h-10 w-fit max-w-full items-center gap-2 px-3">
+                  <span className="font-mono text-sm font-semibold text-gold">$</span>
+                  <code className="whitespace-nowrap font-mono text-[13px] font-medium">
+                    {SETUP_COMMAND}
+                  </code>
+                  <CopyButton
+                    text={SETUP_COMMAND}
+                    label={copy.copy}
+                    copiedLabel={copy.copied}
+                    className="r-sm bg-white/10 px-2 py-0.5 text-[12.5px] text-white hover:bg-white/20"
+                  />
+                </div>
+              </div>
+            </section>
             {/* ---------- Setup steps ---------- */}
-            <section className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6">
-              <h2 className="text-[28px] font-extrabold tracking-tight">{copy.setupTitle}</h2>
-              <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            <section className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
+              <h2 className="text-[22px] font-bold tracking-tight">{copy.setupTitle}</h2>
+              <ol className="mt-5 grid gap-3 md:grid-cols-3">
                 {copy.setupSteps.map(([title, body], i) => (
-                  <li key={title} className="shadow-card r-xl border border-line bg-surface p-5">
-                    <span className="r-md flex h-9 w-9 items-center justify-center bg-primary-soft text-[15px] font-extrabold text-primary">
+                  <li key={title} className="r-xl border border-line bg-surface p-4">
+                    <span className="r-md flex h-8 w-8 items-center justify-center bg-primary-soft text-sm font-bold text-primary">
                       {formatNumber(i + 1)}
                     </span>
-                    <h3 className="mt-3.5 font-bold">{title}</h3>
+                    <h3 className="mt-2.5 text-[15px] font-semibold">{title}</h3>
                     <p className="mt-1 text-sm leading-relaxed text-muted">{body}</p>
                     {i === 0 && (
                       <p dir="ltr" className="mt-3 truncate font-mono text-[12.5px] text-muted">
@@ -1285,12 +1500,177 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 ))}
               </ol>
               <a
-                href="#catalog"
-                className="r-md mt-8 inline-flex min-h-11 items-center gap-2 border border-line bg-surface px-5 py-2.5 font-bold transition-colors hover:border-primary hover:text-primary"
+                href={ROUTES.catalog}
+                className="r-md mt-5 inline-flex h-10 items-center gap-1.5 border border-line bg-surface px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
               >
                 {copy.ctaBrowse}
-                <ForwardIcon size={17} />
+                <ForwardIcon size={15} />
               </a>
+            </section>
+            <section className="mx-auto max-w-[1200px] px-4 pb-4 sm:px-6">
+              <h2 className="text-[22px] font-bold tracking-tight">{copy.cliTitle}</h2>
+              <div className="r-xl mt-4 divide-y divide-line overflow-hidden border border-line bg-surface">
+                {copy.cliRows.map(([command, description]) => (
+                  <div key={command} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+                    <code dir="ltr" className="r-sm bg-surface-2 px-2 py-1 font-mono text-[12.5px] font-medium">
+                      {command}
+                    </code>
+                    <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">{description}</p>
+                    <CopyButton
+                      text={command}
+                      label={copy.copy}
+                      copiedLabel={copy.copied}
+                      iconOnly
+                      className="r-sm h-8 w-8 justify-center border border-line text-muted hover:border-primary hover:text-primary"
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6">
+              <h2 className="text-[22px] font-bold tracking-tight">{copy.docsIndexTitle}</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.docsIndexSub}</p>
+              {catalog === null ? (
+                <p className="py-10 text-center text-sm text-muted" role="status">
+                  {copy.catalogLoading}
+                </p>
+              ) : (
+                categories.map((category) => (
+                  <div key={category.id} className="mt-6">
+                    <h3 className="text-[15px] font-bold text-primary">{category.label[locale]}</h3>
+                    <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {items
+                        .filter((item) => item.categoryId === category.id)
+                        .map((item) => (
+                          <li key={item.id}>
+                            <a
+                              href={ROUTES.component(item.id)}
+                              className="r-lg flex items-center gap-2.5 border border-line bg-surface px-3.5 py-2.5 transition-colors hover:border-primary"
+                            >
+                              <BookOpen size={15} className="shrink-0 text-primary" aria-hidden />
+                              <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                                {item.title[locale]}
+                              </span>
+                              <TierBadge tier={item.tier} copy={copy} />
+                            </a>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                ))
+              )}
+            </section>
+          </>
+        ) : route.name === "pricing" ? (
+          <>            {/* ---------- Pricing: Free vs Pro, no invented price ---------- */}
+            <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6">
+              <h1 className="text-[22px] font-bold tracking-tight">{copy.pricingTitle}</h1>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pricingSub}</p>
+
+              <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
+                <article className="r-xl border border-primary/50 bg-surface p-5 ring-2 ring-primary/20">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-lg font-bold">{copy.freePlan}</h2>
+                    <TierBadge tier="free" copy={copy} />
+                  </div>
+                  <p className="mt-2 text-[26px] font-bold leading-tight">{copy.freePlanPrice}</p>
+                  <p className="mt-1 text-sm text-muted">{copy.freePlanSub}</p>
+                  <ul className="mt-4 space-y-2 text-sm leading-relaxed">
+                    {copy.freeFeatures.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2">
+                        <Check size={15} className="mt-1 shrink-0 text-primary" aria-hidden />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href={ROUTES.catalog}
+                    className="r-md mt-5 inline-flex h-10 items-center gap-1.5 bg-action px-4 text-sm font-semibold text-action-ink transition-transform hover:-translate-y-0.5"
+                  >
+                    {copy.ctaBrowse}
+                    <ForwardIcon size={15} />
+                  </a>
+                </article>
+
+                <article className="r-xl border border-line bg-surface p-5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="flex items-center gap-2 text-lg font-bold">
+                      <Crown size={18} className="text-gold" aria-hidden />
+                      {copy.proPlan}
+                    </h2>
+                    <TierBadge tier="pro" copy={copy} />
+                  </div>
+                  <p className="mt-2 text-[26px] font-bold leading-tight">{copy.proPlanPrice}</p>
+                  <p className="mt-1 text-sm text-muted">{copy.proPlanSub}</p>
+                  <ul className="mt-4 space-y-2 text-sm leading-relaxed">
+                    {copy.proFeatures.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2">
+                        <Lock size={14} className="mt-1 shrink-0 text-gold" aria-hidden />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href={ROUTES.pages}
+                    className="r-md mt-5 inline-flex h-10 items-center gap-1.5 border border-line bg-paper px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+                  >
+                    {copy.navPages}
+                    <ForwardIcon size={15} />
+                  </a>
+                </article>
+              </div>
+
+              <p className="r-lg mt-5 border border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm font-semibold leading-relaxed">
+                {copy.pricingNote}
+              </p>
+
+              {catalog !== null && proItems.length > 0 && (
+                <>
+                  <h2 className="mt-8 text-[18px] font-bold tracking-tight">{copy.proIncludedTitle}</h2>
+                  <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {proItems.map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={ROUTES.component(item.id)}
+                          className="r-lg flex items-center gap-2.5 border border-line bg-surface px-3.5 py-2.5 transition-colors hover:border-primary"
+                        >
+                          <Lock size={14} className="shrink-0 text-gold" aria-hidden />
+                          <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                            {item.title[locale]}
+                          </span>
+                          <TierBadge tier="pro" copy={copy} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          </>
+        ) : (
+          <>            {/* ---------- Not found ---------- */}
+            <section className="mx-auto max-w-[1200px] px-4 py-16 text-center sm:px-6">
+              <SearchX size={36} className="mx-auto text-muted" aria-hidden />
+              <h1 className="mt-4 text-[22px] font-bold tracking-tight">{copy.notFoundTitle}</h1>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+                {copy.notFoundSub}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                <a
+                  href={ROUTES.home}
+                  className="r-md inline-flex h-10 items-center gap-1.5 bg-action px-4 text-sm font-semibold text-action-ink transition-transform hover:-translate-y-0.5"
+                >
+                  <Home size={15} />
+                  {copy.backHome}
+                </a>
+                <a
+                  href={ROUTES.catalog}
+                  className="r-md inline-flex h-10 items-center gap-1.5 border border-line bg-surface px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+                >
+                  {copy.viewCatalog}
+                </a>
+              </div>
             </section>
           </>
         )}
@@ -1298,12 +1678,12 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
 
       {/* ---------- Footer ---------- */}
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-8">
             <div className="max-w-sm">
               <div className="flex items-center gap-2.5">
-                <Logo size={28} />
-                <span className="text-[17px] font-extrabold tracking-tight" dir="ltr">
+                <Logo size={24} />
+                <span className="text-[16px] font-bold tracking-tight" dir="ltr">
                   Grid<span className="text-primary">UI</span>
                 </span>
               </div>
@@ -1311,9 +1691,19 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </div>
             <nav className="flex gap-12 text-sm font-medium text-muted" aria-label="GridUI">
               <div className="flex flex-col gap-2">
-                <a href="#catalog" className="py-0.5 transition-colors hover:text-ink">{copy.navComponents}</a>
-                <a href="#theme-gallery" className="py-0.5 transition-colors hover:text-ink">{copy.navThemes}</a>
-                <a href="#setup" className="py-0.5 transition-colors hover:text-ink">{copy.navSetup}</a>
+                {navLinks.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    aria-current={link.active ? "page" : undefined}
+                    className={cn(
+                      "py-0.5 transition-colors hover:text-ink",
+                      link.active && "font-bold text-primary",
+                    )}
+                  >
+                    {link.label}
+                  </a>
+                ))}
               </div>
               <div className="flex flex-col gap-2">
                 {THEMES.map((name) => (
@@ -1333,9 +1723,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </nav>
           </div>
-          <div className="mt-8 border-t border-line pt-5 text-[13px] leading-relaxed text-muted">
+          <div className="mt-6 border-t border-line pt-4 text-[13px] text-muted">
             <p>© {new Date().getFullYear()} {copy.footerRights}</p>
-            <p className="mt-1 max-w-4xl">{copy.creditBody}</p>
           </div>
         </div>
       </footer>
@@ -1393,17 +1782,17 @@ function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-4 pt-[10vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-4 pt-[8vh] backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={copy.palettePlaceholder}
       onClick={onClose}
     >
       <div
-        className="animate-pop shadow-card r-xl w-full max-w-xl overflow-hidden border border-line bg-surface"
+        className="animate-pop shadow-card r-xl w-full max-w-lg overflow-hidden border border-line bg-surface"
         onClick={(e) => e.stopPropagation()}
       >
-        <label className="flex items-center gap-3 border-b border-line px-4 py-3.5">
+        <label className="flex items-center gap-2.5 border-b border-line px-3.5 py-3">
           <Search size={18} className="shrink-0 text-primary" />
           <input
             ref={inputRef}
@@ -1411,7 +1800,7 @@ function CommandPalette({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={copy.palettePlaceholder}
             aria-label={copy.palettePlaceholder}
-            className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted"
+            className="w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted"
             onKeyDown={(e) => {
               if (e.key === "Escape") onClose();
               if (e.key === "ArrowDown") {
@@ -1434,7 +1823,7 @@ function CommandPalette({
         </label>
 
         {results.length === 0 ? (
-          <p className="px-5 py-10 text-center text-muted">{copy.paletteEmpty}</p>
+          <p className="px-5 py-8 text-center text-sm text-muted">{copy.paletteEmpty}</p>
         ) : (
           <ul className="max-h-[48vh] overflow-y-auto p-1.5">
             {results.map((item, index) => (
@@ -1444,7 +1833,7 @@ function CommandPalette({
                   onMouseEnter={() => setActive(index)}
                   onClick={() => onPick(item.id)}
                   className={cn(
-                    "r-md flex w-full items-center gap-3 px-3 py-2.5 text-start transition-colors",
+                    "r-md flex w-full items-center gap-2.5 px-2.5 py-2 text-start transition-colors",
                     index === active && "bg-primary-soft",
                   )}
                 >

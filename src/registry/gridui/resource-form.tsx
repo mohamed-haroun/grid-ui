@@ -16,7 +16,7 @@ import {
   ArrowLeft, ArrowRight, Check, PartyPopper, RotateCcw, Save, Truck, UserRound, Wallet,
 } from "lucide-react";
 import {
-  Button, Card, Field, GuiRoot, Input, ProgressBar, Select, Switch, Textarea,
+  Button, Card, Field, GuiRoot, Input, Select, Switch, Textarea,
   ToastStack, cn, fmtMoney, t, useToasts, type GuiCommonProps,
 } from "./primitives";
 import { AsyncSelect } from "./async-select";
@@ -192,7 +192,9 @@ export function ResourceForm({
           onChange={(v) => set("deposit", v)}
           error={errors.find((e) => e.fieldId === "gui-form-deposit")?.message}
           hint={values.amount != null && values.deposit != null && remaining >= 0
-            ? t(lang, `${fmtMoney(remaining, lang)} left on delivery`, `باقي ${fmtMoney(remaining, lang)} عند الاستلام`)
+            ? t(lang,
+                `${fmtMoney(remaining + (values.giftWrap ? 50 : 0), lang)} left on delivery`,
+                `باقي ${fmtMoney(remaining + (values.giftWrap ? 50 : 0), lang)} عند الاستلام`)
             : undefined} />
       </div>
     </>
@@ -205,28 +207,30 @@ export function ResourceForm({
           onChange={(e) => set("notes", e.target.value)}
           placeholder={t(lang, "e.g. Call before arriving, gift wrap…", "مثال: اتصل قبل الوصول، تغليف هدية…")} />
       </Field>
-      <div className="gui-inset grid gap-3 p-4">
+      <div className="gui-inset grid gap-x-5 gap-y-1 p-4 sm:grid-cols-2">
         <Switch checked={values.notifyWhatsApp} onChange={(v) => set("notifyWhatsApp", v)}
           label={t(lang, "Send WhatsApp confirmation", "ابعت تأكيد واتساب للعميل")} />
         <Switch checked={values.giftWrap} onChange={(v) => set("giftWrap", v)}
-          label={t(lang, "Gift wrap (+50 EGP)", "تغليف هدية (+50 ج.م)")} />
+          label={t(lang, "Gift wrap (+50 EGP)", "تغليف هدية (\u2066+50 ج.م\u2069)")} />
       </div>
     </>
   );
 
   const section = (heading: string, fields: ReactNode, cols: boolean) => (
-    <fieldset className="grid min-w-0 gap-4" style={{ border: 0, margin: 0, padding: 0 }}>
-      <legend className="gui-eyebrow mb-1">{heading}</legend>
+    <fieldset className="grid min-w-0 gap-3 border-t pt-5 first:border-t-0 first:pt-0"
+      style={{ borderColor: "var(--gui-line)", margin: 0, paddingInline: 0, paddingBottom: 0 }}>
+      <legend className="gui-eyebrow float-start mb-2 w-full">{heading}</legend>
       <div className={cn("grid min-w-0 gap-4", cols && "sm:grid-cols-2")}>{fields}</div>
     </fieldset>
   );
 
   const due = Math.max(0, remaining) + (values.giftWrap ? 50 : 0);
   const summaryRow = (label: string, value: string | null, sign = "") => (
-    <p key={label} className="grid grid-cols-[1fr_auto] items-baseline gap-3">
+    <p key={label} className="flex items-baseline gap-2">
       <span className="gui-muted">{label}</span>
+      <span aria-hidden className="mx-1 flex-1 border-b border-dotted" style={{ borderColor: "var(--gui-line-strong)" }} />
       {value === null
-        ? <span className="gui-faint" aria-label={t(lang, "Not entered yet", "لسه ما اتدخلش")}>—</span>
+        ? <span className="gui-muted" aria-label={t(lang, "Not entered yet", "لسه ما اتدخلش")}>—</span>
         : <strong className="gui-num text-end">{sign}{value}</strong>}
     </p>
   );
@@ -247,7 +251,7 @@ export function ResourceForm({
           ? <span className="gui-num text-end text-xl font-black" style={{ color: "var(--gui-brand-strong)" }}>
               {fmtMoney(due, lang)}
             </span>
-          : <span className="gui-faint" aria-label={t(lang, "Enter the total first", "ادخل الإجمالي الأول")}>—</span>}
+          : <span className="gui-muted" aria-label={t(lang, "Enter the total first", "ادخل الإجمالي الأول")}>—</span>}
       </p>
       <p className="text-[13px] leading-relaxed gui-muted">
         {values.amount == null
@@ -275,7 +279,7 @@ export function ResourceForm({
               `${fmtMoney(values.amount ?? 0, lang)} · ${values.city} · ${fmtMoney(due, lang)} due on delivery.`,
               `${fmtMoney(values.amount ?? 0, lang)} · ${values.city} · باقي ${fmtMoney(due, lang)} عند الاستلام.`)}
           </p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
             <Button variant="ghost" onClick={() => { setSaved(false); setValues(EMPTY_ORDER_FORM); setStep(0); }}>
               <RotateCcw size={15} aria-hidden />{t(lang, "New order", "طلب جديد")}
             </Button>
@@ -295,13 +299,13 @@ export function ResourceForm({
           {t(lang, "Back", "رجوع")}
         </Button>
       )}
-      <Button variant="quiet" onClick={onCancel}>{t(lang, "Cancel", "إلغاء")}</Button>
-      <span className="ms-auto flex items-center gap-3">
+      <span className="ms-auto flex flex-wrap items-center gap-2">
         {errors.length > 0 && (
           <span className="text-sm font-bold" style={{ color: "var(--gui-danger)" }} aria-live="polite">
             {t(lang, `${errors.length} to fix`, `باقي ${errors.length} يتصلحوا`)}
           </span>
         )}
+        <Button variant="quiet" onClick={onCancel}>{t(lang, "Cancel", "إلغاء")}</Button>
         {variant === "steps" && step < 2 ? (
           <Button variant="accent" onClick={nextStep}>
             {t(lang, "Continue", "كمّل")}
@@ -320,7 +324,7 @@ export function ResourceForm({
   return (
     <GuiRoot lang={lang} dir={dir} className={className}>
       <Card className="p-5 sm:p-6">
-        <header className="mb-5 flex flex-wrap items-center gap-3">
+        <header className="mb-6 flex flex-wrap items-center gap-3">
           <div className="me-auto">
             <h3 className="text-lg font-extrabold">{title ?? t(lang, "New order", "طلب جديد")}</h3>
             <p className="text-[13px] gui-muted">
@@ -362,7 +366,6 @@ export function ResourceForm({
                 </li>
               ))}
             </ol>
-            <ProgressBar value={((step + 1) / 3) * 100} label={t(lang, "Form progress", "تقدم النموذج")} />
           </div>
         )}
 

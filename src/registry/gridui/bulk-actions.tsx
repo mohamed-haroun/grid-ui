@@ -32,6 +32,8 @@ export interface BulkActionsProps extends GuiCommonProps {
   onUndo?: (action: "assign" | "tag" | "export" | "archive" | "delete", payload?: string) => void;
 }
 
+const BTN = "min-h-9! px-2.5! py-0! text-[13px]! font-semibold!";
+
 const PEOPLE = ["أحمد الشاذلي", "سارة محمود", "كريم سامي", "نورهان خالد"];
 const TAGS = ["أولوية عالية", "عميل VIP", "يحتاج متابعة", "شحن سريع"];
 
@@ -91,12 +93,12 @@ export function BulkActions({
 
   if (count === 0) {
     return (
-      <GuiRoot lang={lang} dir={dir} className={className}>
-        <div className="gui-inset flex flex-wrap items-center gap-3 px-4 py-3 text-sm gui-muted">
-          <CheckCheck size={17} aria-hidden style={{ color: "var(--gui-brand)" }} />
+      <GuiRoot lang={lang} dir={dir} className={`min-w-0 max-w-full ${className ?? ""}`}>
+        <div className="gui-inset flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3.5 py-2.5 text-[13px] gui-muted">
+          <CheckCheck size={16} aria-hidden style={{ color: "var(--gui-brand)" }} />
           {t(lang, "Select rows in the table and bulk actions appear here.",
             "حدّد صفوف من الجدول وهتظهر هنا الإجراءات الجماعية.")}
-          <Button size="sm" variant="soft" className="ms-auto" onClick={() => setDemoCount(4)}>
+          <Button size="sm" variant="soft" className={`ms-auto ${BTN}`} onClick={() => setDemoCount(4)}>
             {t(lang, "Try selecting 4", "جرّب تحديد 4")}
           </Button>
         </div>
@@ -126,39 +128,41 @@ export function BulkActions({
           : (i + delta + buttons.length) % buttons.length;
         buttons[next]?.focus();
       }}
-      className={cn("gui-pop flex flex-wrap items-center justify-center gap-2 px-3 py-2.5",
-        variant === "floating" ? "rounded-[1.6rem] sm:rounded-full" : "rounded-[.9rem]")}
+      className={cn("gui-pop scrollbar-none flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto px-2 py-1.5",
+        variant === "floating" ? "rounded-2xl sm:rounded-full" : "rounded-[.8rem]")}
       style={variant === "floating"
         ? { background: "var(--gui-ink)", color: "var(--gui-bg)", boxShadow: "var(--gui-shadow-lg)",
             border: "1px solid color-mix(in srgb,var(--gui-ink) 70%,white)" }
         : { background: "var(--gui-brand-soft)", border: "1.5px solid color-mix(in srgb,var(--gui-brand) 30%,transparent)" }}>
-      <span className="flex items-center gap-2 ps-2 text-sm font-extrabold">
-        <span className="gui-num grid size-8 place-items-center rounded-full text-sm"
+      <span className="flex shrink-0 items-center gap-2 ps-1.5 text-[13px] font-semibold">
+        <span className="gui-num grid size-7 place-items-center rounded-full text-[13px] font-bold"
           style={{ background: "color-mix(in srgb,var(--gui-accent) 76%,black)", color: "var(--gui-accent-ink)" }}>
           {fmtNum(count, lang)}
         </span>
         <span className="grid leading-tight">
           {t(lang, "selected", "محدّد")}
           {shownTotal > 0 && (
-            <span className="gui-num text-xs font-semibold opacity-85">{fmtMoney(shownTotal, lang)}</span>
+            <span className="gui-num text-[11px] font-medium opacity-80">{fmtMoney(shownTotal, lang)}</span>
           )}
         </span>
       </span>
+      <span aria-hidden className="mx-1 h-6 w-px shrink-0" style={{ background: "color-mix(in srgb,currentColor 18%,transparent)" }} />
 
       {busy ? (
-        <span className="flex min-w-44 flex-1 items-center gap-3 px-2">
+        <span className="flex min-w-44 flex-1 items-center gap-2.5 px-1.5">
           <ProgressBar value={progress} label={t(lang, "Working…", "جاري التنفيذ…")} />
-          <span aria-hidden className="gui-num text-sm font-extrabold">{fmtNum(Math.round(progress), lang)}٪</span>
+          <span aria-hidden className="gui-num text-[13px] font-bold">{fmtNum(Math.round(progress), lang)}٪</span>
         </span>
       ) : confirmingDelete ? (
-        <span className="gui-pop flex flex-wrap items-center gap-2 ps-2">
-          <strong className="text-sm">
+        <span className="gui-pop flex shrink-0 items-center gap-1.5 ps-1">
+          <strong className="whitespace-nowrap text-[13px] font-semibold">
             {t(lang, `Delete ${count} orders for good?`, `تحذف ${fmtNum(count, lang)} طلب نهائيًا؟`)}
           </strong>
-          <Button ref={confirmBtnRef} size="sm" variant="danger" onClick={() => run("delete")}>
+          <Button ref={confirmBtnRef} size="sm" variant="danger" className={BTN} onClick={() => run("delete")}>
             <Trash2 size={15} aria-hidden />{t(lang, "Yes, delete", "أيوه، احذف")}
           </Button>
           <Button size="sm" variant={variant === "floating" ? "quiet" : "ghost"}
+            className={`${BTN} ${variant === "floating" ? "hover:bg-white/10! hover:text-inherit!" : ""}`}
             style={variant === "floating" ? { color: "inherit" } : undefined}
             onClick={() => {
               setConfirmingDelete(false);
@@ -171,8 +175,9 @@ export function BulkActions({
         <>
           <Dropdown label={t(lang, "Assign to", "عيّن لـ")} trigger={
             <Button size="sm" variant={variant === "floating" ? "quiet" : "ghost"}
+              className={`${BTN} ${variant === "floating" ? "hover:bg-white/10! hover:text-inherit!" : ""}`}
               style={variant === "floating" ? { color: "inherit" } : undefined}>
-              <UserRoundPlus size={16} aria-hidden />{t(lang, "Assign", "تعيين")}
+              <UserRoundPlus size={15} aria-hidden />{t(lang, "Assign", "تعيين")}
             </Button>
           }>
             {(close) => (
@@ -187,8 +192,9 @@ export function BulkActions({
           </Dropdown>
           <Dropdown label={t(lang, "Add tag", "أضف وسم")} trigger={
             <Button size="sm" variant={variant === "floating" ? "quiet" : "ghost"}
+              className={`${BTN} ${variant === "floating" ? "hover:bg-white/10! hover:text-inherit!" : ""}`}
               style={variant === "floating" ? { color: "inherit" } : undefined}>
-              <Tag size={16} aria-hidden />{t(lang, "Tag", "وسم")}
+              <Tag size={15} aria-hidden />{t(lang, "Tag", "وسم")}
             </Button>
           }>
             {(close) => (
@@ -202,24 +208,26 @@ export function BulkActions({
             )}
           </Dropdown>
           <Button size="sm" variant={variant === "floating" ? "quiet" : "ghost"}
+            className={`${BTN} ${variant === "floating" ? "hover:bg-white/10! hover:text-inherit!" : ""}`}
             style={variant === "floating" ? { color: "inherit" } : undefined}
             onClick={() => run("export")}>
-            <Download size={16} aria-hidden />{t(lang, "Export", "تصدير")}
+            <Download size={15} aria-hidden />{t(lang, "Export", "تصدير")}
           </Button>
           <Button size="sm" variant={variant === "floating" ? "quiet" : "ghost"}
+            className={`${BTN} ${variant === "floating" ? "hover:bg-white/10! hover:text-inherit!" : ""}`}
             style={variant === "floating" ? { color: "inherit" } : undefined}
             onClick={() => run("archive")}>
-            <Archive size={16} aria-hidden />{t(lang, "Archive", "أرشفة")}
+            <Archive size={15} aria-hidden />{t(lang, "Archive", "أرشفة")}
           </Button>
-          <Button ref={deleteBtnRef} size="sm" variant="danger-soft" onClick={() => setConfirmingDelete(true)}>
-            <Trash2 size={16} aria-hidden />{t(lang, "Delete", "حذف")}
+          <Button ref={deleteBtnRef} size="sm" variant="danger-soft" className={BTN} onClick={() => setConfirmingDelete(true)}>
+            <Trash2 size={15} aria-hidden />{t(lang, "Delete", "حذف")}
           </Button>
         </>
       )}
 
       <button type="button" onClick={clear} disabled={!!busy}
         aria-label={t(lang, "Clear selection", "إلغاء التحديد")}
-        className="ms-auto grid size-11 place-items-center rounded-full transition-all hover:rotate-90 disabled:opacity-40"
+        className="ms-1 grid size-9 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40 max-sm:size-10"
         style={{ background: "color-mix(in srgb,currentColor 12%,transparent)" }}>
         <X size={16} aria-hidden />
       </button>
@@ -227,7 +235,7 @@ export function BulkActions({
   );
 
   return (
-    <GuiRoot lang={lang} dir={dir} className={className}>
+    <GuiRoot lang={lang} dir={dir} className={`min-w-0 max-w-full ${className ?? ""}`}>
       {variant === "floating" ? (
         <div className="pointer-events-none fixed inset-x-0 z-[70] flex justify-center px-4"
           style={{ bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>

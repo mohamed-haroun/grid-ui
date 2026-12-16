@@ -60,8 +60,10 @@ function onKey(e: KeyboardEvent) {
   if (e.key === "ArrowDown") { e.preventDefault(); highlight.value = Math.min(highlight.value + 1, filtered.value.length - 1); }
   else if (e.key === "ArrowUp") { e.preventDefault(); highlight.value = Math.max(highlight.value - 1, 0); }
   else if (e.key === "Home") { e.preventDefault(); highlight.value = 0; }
-  else if (e.key === "End") { e.preventDefault(); highlight.value = filtered.value.length - 1; }
-  if (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End")
+  else if (e.key === "End") { e.preventDefault(); highlight.value = Math.max(0, filtered.value.length - 1); }
+  else if (e.key === "PageDown") { e.preventDefault(); highlight.value = Math.min(highlight.value + 5, filtered.value.length - 1); }
+  else if (e.key === "PageUp") { e.preventDefault(); highlight.value = Math.max(highlight.value - 5, 0); }
+  if (e.key.startsWith("Arrow") || ["Home", "End", "PageDown", "PageUp"].includes(e.key))
     nextTick(() => document.getElementById(`gui-cmd-${highlight.value}`)?.scrollIntoView({ block: "nearest" }));
   else if (e.key === "Enter" && filtered.value[highlight.value]) { e.preventDefault(); run(filtered.value[highlight.value]); }
   else if (e.key === "Escape") open.value = false;
@@ -79,7 +81,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onHotkey));
   <GuiRoot :lang="lang" :dir="dir">
     <span @click="open = true">
       <slot name="trigger">
-        <button type="button" class="gui-input flex w-full min-w-0 items-center gap-2 text-start gui-muted" aria-haspopup="dialog">
+        <button type="button" class="gui-input flex min-h-11 w-full min-w-0 items-center gap-2 text-start gui-muted" aria-haspopup="dialog" :aria-expanded="open">
           <Search :size="16" aria-hidden="true" />
           <span class="min-w-0 flex-1 truncate">{{ tr("Search or jump to…", "دوّر أو روح لـ…") }}</span>
           <span class="gui-kbd" dir="ltr">Ctrl K</span>
@@ -92,13 +94,13 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onHotkey));
         ref="panel" tabindex="-1" class="gui-modal gui-scroll w-full" style="max-width: 560px">
         <label class="flex items-center gap-2.5 border-b px-4 py-3.5" style="border-color: var(--gui-line)">
           <Search :size="18" aria-hidden="true" style="color: var(--gui-faint)" />
-          <input ref="input" v-model="query" class="min-w-0 flex-1 bg-transparent font-semibold outline-none"
+          <input ref="input" v-model="query" class="min-h-11 min-w-0 flex-1 bg-transparent font-semibold outline-none" style="font-size: 1rem"
             :placeholder="tr('Type a command or search…', 'اكتب أمر أو دوّر…')"
             :aria-label="tr('Search commands', 'ابحث في الأوامر')" role="combobox" aria-haspopup="listbox" aria-expanded="true" aria-controls="gui-cmd-list" :aria-activedescendant="`gui-cmd-${highlight}`" @keydown="onKey" />
           <span class="gui-kbd">Esc</span>
         </label>
         <div id="gui-cmd-list" class="max-h-[50dvh] overflow-y-auto p-2" role="listbox" :aria-label="tr('Commands', 'أوامر')">
-          <p v-if="!filtered.length" class="px-3 py-8 text-center text-sm gui-muted">
+          <p v-if="!filtered.length" class="break-words px-3 py-8 text-center text-sm font-semibold gui-muted">
             {{ tr(`No commands match “${query}”`, `مفيش أوامر مطابقة لـ«${query}»`) }}
           </p>
           <template v-for="g in groups" :key="g.name">
@@ -108,13 +110,13 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onHotkey));
               :data-highlighted="highlight === index || undefined"
               @mouseenter="highlight = index" @click="run(cmd)">
               <component :is="cmd.icon" v-if="cmd.icon" :size="16" aria-hidden="true" style="color: var(--gui-brand)" />
-              <span class="flex-1">{{ cmd.label }}</span>
-              <span v-if="cmd.hint" class="text-xs gui-faint">{{ cmd.hint }}</span>
+              <span class="min-w-0 flex-1 truncate">{{ cmd.label }}</span>
+              <span v-if="cmd.hint" class="flex-none text-[13px] font-semibold gui-faint">{{ cmd.hint }}</span>
               <CornerDownLeft v-if="highlight === index" :size="14" aria-hidden="true" class="gui-faint rtl:-scale-x-100" />
             </button>
           </template>
         </div>
-        <footer class="flex gap-4 border-t px-4 py-2.5 text-[11px] font-bold gui-muted" style="border-color: var(--gui-line)">
+        <footer class="hidden gap-4 border-t px-4 py-2.5 text-xs font-bold gui-muted sm:flex" style="border-color: var(--gui-line)">
           <span><span class="gui-kbd">↑↓</span> {{ tr("move", "تنقّل") }}</span>
           <span><span class="gui-kbd">Enter</span> {{ tr("run", "نفّذ") }}</span>
           <span><span class="gui-kbd">Esc</span> {{ tr("close", "اقفل") }}</span>

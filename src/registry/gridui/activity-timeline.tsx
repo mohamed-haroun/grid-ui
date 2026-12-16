@@ -152,8 +152,8 @@ export function ActivityTimeline({
               placeholder={t(lang, "Write a note for the team… (Ctrl+Enter to post)",
                 "اكتب ملحوظة للفريق… (Ctrl+Enter للنشر)")}
               aria-label={t(lang, "Add a note", "أضف ملحوظة")} />
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] gui-faint">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="min-w-0 flex-1 text-[13px] gui-faint">
                 {t(lang, "Visible to everyone on this order", "ظاهرة لكل اللي شغالين على الطلب")}
               </span>
               <Button size="sm" className="ms-auto" disabled={!note.trim()} loading={posting} onClick={post}>
@@ -165,14 +165,14 @@ export function ActivityTimeline({
         </div>
       )}
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t(lang, "Filter activity", "فلتر النشاط")}>
-        <button type="button" className="gui-chip" data-active={filter === "all"} aria-pressed={filter === "all"}
+      <div className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible" role="group" aria-label={t(lang, "Filter activity", "فلتر النشاط")}>
+        <button type="button" className="gui-chip flex-none" data-active={filter === "all"} aria-pressed={filter === "all"}
           onClick={() => { setFilter("all"); setShown(pageSize); }}>
           {t(lang, "All activity", "كل النشاط")}
           <span className="gui-count gui-num">{fmtNum(events.length, lang)}</span>
         </button>
         {kinds.map((k) => (
-          <button key={k} type="button" className="gui-chip" data-active={filter === k} aria-pressed={filter === k}
+          <button key={k} type="button" className="gui-chip flex-none" data-active={filter === k} aria-pressed={filter === k}
             onClick={() => { setFilter(filter === k ? "all" : k); setShown(pageSize); }}>
             {t(lang, KIND_META[k].en, KIND_META[k].ar)}
             <span className="gui-count gui-num">{fmtNum(events.filter((e) => e.kind === k).length, lang)}</span>
@@ -195,7 +195,7 @@ export function ActivityTimeline({
                 <p className="gui-eyebrow mb-3">{dayLabel(dayEvents[0].at)}</p>
                 <ol className="relative grid gap-1 ps-0" style={{ listStyle: "none", margin: 0 }}>
                   <span aria-hidden className="absolute bottom-3 top-3 w-px"
-                    style={{ insetInlineStart: 19, background: "linear-gradient(var(--gui-line-strong),var(--gui-line))" }} />
+                    style={{ insetInlineStart: 27, background: "linear-gradient(var(--gui-line-strong),var(--gui-line))" }} />
                   {dayEvents.map((e, i) => {
                     const meta = KIND_META[e.kind];
                     const title = typeof e.title === "string" ? e.title : t(lang, e.title.en, e.title.ar);
@@ -217,18 +217,20 @@ export function ActivityTimeline({
                               </strong>
                             )}
                           </p>
-                          {e.detail && (
-                            <p className="mt-1.5 rounded-[.7rem] px-3 py-2.5 text-sm leading-[1.8]"
+                          {e.detail && (e.kind === "comment" ? (
+                            <p dir="auto" className="mt-1.5 break-words rounded-[.7rem] px-3 py-2.5 text-sm leading-[1.8]"
                               style={{ background: "var(--gui-surface-2)", border: "1px solid var(--gui-line)" }}>
                               {e.detail}
                             </p>
-                          )}
+                          ) : (
+                            <p dir="auto" className="mt-1 break-words text-[13px] leading-relaxed gui-muted">{e.detail}</p>
+                          ))}
                           <time dateTime={e.at} className="mt-1.5 block text-[13px] gui-faint"
                             title={fmtDate(e.at, lang, { dateStyle: "full", timeStyle: "short" })}>
                             {relTime(e.at, lang)}
                           </time>
                         </div>
-                        <Avatar name={e.actor} size={32} />
+                        <span className="mt-1 hidden flex-none sm:block"><Avatar name={e.actor} size={32} /></span>
                       </li>
                     );
                   })}

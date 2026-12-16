@@ -12,13 +12,15 @@ const { lang, tr } = useLang(props);
     <div aria-busy="true" role="status"><span class="sr-only">{{ tr("Loading…", "جاري التحميل…") }}</span><div aria-hidden="true">
       <div v-if="variant === 'lines'" class="grid gap-2.5">
         <div v-for="i in rows" :key="i" class="gui-skeleton"
-          :style="{ height: '14px', width: `${92 - (i - 1) * 13}%` }" />
+          :style="{ height: '14px', width: `${Math.max(92 - (i - 1) * 13, 30)}%` }" />
       </div>
-      <div v-else-if="variant === 'card'" class="gui-card grid gap-3 p-5">
-        <div class="gui-skeleton" style="height: 150px" />
-        <div class="gui-skeleton" style="height: 16px; width: 65%" />
-        <div class="gui-skeleton" style="height: 13px; width: 45%" />
-        <div class="gui-skeleton" style="height: 38px; width: 40%; border-radius: 999px" />
+      <div v-else-if="variant === 'card'" class="gui-card overflow-hidden">
+        <div class="gui-skeleton" style="height: 150px; border-radius: 0" />
+        <div class="grid gap-2.5 p-5">
+          <div class="gui-skeleton" style="height: 16px; width: 65%" />
+          <div class="gui-skeleton" style="height: 13px; width: 45%" />
+          <div class="gui-skeleton" style="height: 38px; width: 40%; border-radius: 999px" />
+        </div>
       </div>
       <div v-else-if="variant === 'stat'" class="gui-card grid gap-2.5 p-5">
         <div class="gui-skeleton" style="height: 13px; width: 45%" />
@@ -29,10 +31,10 @@ const { lang, tr } = useLang(props);
         <div v-for="i in rows" :key="i" class="flex items-center gap-3" :style="{ opacity: 1 - (i - 1) * 0.14 }">
           <div class="gui-skeleton" style="width: 36px; height: 36px; border-radius: 50%" />
           <div class="grid flex-1 gap-1.5">
-            <div class="gui-skeleton" :style="{ height: '13px', width: `${60 - (i - 1) * 6}%` }" />
-            <div class="gui-skeleton" :style="{ height: '11px', width: `${36 - (i - 1) * 4}%` }" />
+            <div class="gui-skeleton" :style="{ height: '13px', width: `${Math.max(60 - (i - 1) * 6, 34)}%` }" />
+            <div class="gui-skeleton" :style="{ height: '11px', width: `${Math.max(36 - (i - 1) * 4, 22)}%` }" />
           </div>
-          <div class="gui-skeleton" style="height: 22px; width: 72px; border-radius: 999px" />
+          <div class="gui-skeleton hidden sm:block" style="height: 22px; width: 72px; border-radius: 999px" />
           <div class="gui-skeleton hidden sm:block" style="height: 14px; width: 64px" />
         </div>
       </div>

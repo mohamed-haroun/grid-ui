@@ -18,19 +18,38 @@ display, and loading / empty / error states where the React block has them.
 - **Not published to npm yet.** This package lives in the repo at
   `grid-ui-v2/vue/` and is consumed from source / a local build for now.
   The package name `@gridui/vue` is a placeholder until publishing is decided.
-- Free blocks only. Pro is listed at the bottom as *coming soon* — no Pro
-  source is included in this folder.
+- Free blocks only. Pro is listed on the demo pricing page as *coming
+  soon* — no Pro source is included in this folder.
 
 ## Quick start (in this repo)
 
 ```bash
 cd vue
 npm install
-npm run dev        # demo catalog: every block, ar/en toggle, 5 themes
+npm run dev        # demo site (below): pages, search, ar/en, 7 themes
 npm test           # vitest + @vue/test-utils (jsdom)
 npm run build      # typecheck + demo production build (dist/)
 npm run build:lib  # library build + .d.ts (dist-lib/)
 ```
+
+## Demo site — split into pages
+
+`npm run dev` serves a hash-routed site (no server rewrites; every page is
+linkable), Arabic RTL by default with an English LTR toggle, desktop and
+mobile navigation, and global search (Ctrl/⌘+K, Arabic or English):
+
+| Route | Page |
+| --- | --- |
+| `#/` | Home — what GridUI Vue is, live stat cards, the three shelves |
+| `#/catalog` | All 55 free components, searchable, filterable by category (`?cat=primitives\|core\|extras&q=…`) |
+| `#/components/<id>` | One page per component (55): live preview, usage code, prev/next, related |
+| `#/themes` | 7 themes + Figma Kit brand/shape modes, applied live |
+| `#/docs` | Setup, language/direction, themes, Vue API notes, honest limits |
+| `#/pricing` | Free tier vs Pro *coming soon* — no Pro price is announced yet |
+
+Legacy section hashes (`#primitives`, `#data`, `#forms`, `#workflow`,
+`#extras`) land on the matching catalog category. Page screenshots live in
+`screenshots/pages/`.
 
 ## Use in your Vue app
 

@@ -17,13 +17,12 @@ export const EMPTY_ORDER_FORM: OrderFormValues = {
 };
 </script>
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { CheckCircle2, RotateCcw } from "lucide-vue-next";
 import GuiRoot from "./primitives/GuiRoot.vue";
 import GuiCard from "./primitives/GuiCard.vue";
 import GuiButton from "./primitives/GuiButton.vue";
 import GuiField from "./primitives/GuiField.vue";
-import GuiProgressBar from "./primitives/GuiProgressBar.vue";
 import GuiSwitch from "./primitives/GuiSwitch.vue";
 import AsyncSelect from "./AsyncSelect.vue";
 import PhoneField from "./PhoneField.vue";
@@ -31,8 +30,17 @@ import MoneyField from "./MoneyField.vue";
 import ErrorSummary, { type FieldError } from "./ErrorSummary.vue";
 import ToastStack from "./primitives/ToastStack.vue";
 import {
-  fmtMoney, fmtNum, isValidEgyptianPhone, useLang, useToasts, type GuiCommonProps,
+  isValidEgyptianPhone, useLang, useToasts, type GuiCommonProps,
 } from "../lib/utils";
+
+/* Numeral policy (matches React): Arabic text, Western digits 0-9. */
+const fmtNum = (v: number, l: string = "ar") =>
+  new Intl.NumberFormat(l === "ar" ? "ar-EG-u-nu-latn" : "en-US").format(v);
+
+const fmtMoney = (v: number, l: string = "ar", currency = "EGP", digits = 0) =>
+  new Intl.NumberFormat(l === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
+    style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits,
+  }).format(v);
 
 const props = withDefaults(
   defineProps<GuiCommonProps & {
@@ -50,6 +58,8 @@ const values = ref<OrderFormValues>({ ...EMPTY_ORDER_FORM, ...props.initialValue
 const errors = ref<FieldError[]>([]);
 const step = ref(0);
 const saving = ref(false);
+const submitError = ref<string | null>(null);
+const submitCount = ref(0);
 const saved = ref(false);
 const { toasts, push, dismiss } = useToasts();
 
@@ -71,7 +81,7 @@ function validate(): FieldError[] {
       tr("Pick a customer or create one", "اختر عميل أو اعمل واحد جديد"), tr("Customer", "بيانات العميل"));
   if (!isValidEgyptianPhone(v.phone))
     add("gui-form-phone", tr("Mobile", "رقم الموبايل"),
-      tr("Enter a valid Egyptian mobile (11 digits)", "ادخل رقم موبايل مصري صحيح (١١ رقم)"), tr("Customer", "بيانات العميل"));
+      tr("Enter a valid Egyptian mobile (11 digits)", "ادخل رقم موبايل مصري صحيح (11 رقم)"), tr("Customer", "بيانات العميل"));
   if (!v.city)
     add("gui-form-city", tr("City", "المدينة"),
       tr("City is required for shipping fees", "المدينة مطلوبة لحساب الشحن"), tr("Delivery", "التوصيل"));
@@ -89,6 +99,7 @@ function validate(): FieldError[] {
 async function submit() {
   const errs = validate();
   errors.value = errs;
+  submitCount.value++;
   if (errs.length) {
     const first = errs[0].section;
     step.value = first === tr("Customer", "بيانات العميل") ? 0
@@ -96,6 +107,7 @@ async function submit() {
     return;
   }
   saving.value = true;
+  submitError.value = null;
   try {
     await props.onSubmit?.(values.value);
     emit("submit", values.value);
@@ -105,10 +117,20 @@ async function submit() {
       hint: values.value.notifyWhatsApp
         ? tr("Confirmation sent on WhatsApp.", "اتأكيد اتبعت على واتساب.") : undefined,
     });
+  } catch {
+    submitError.value = tr(
+      "Saving failed — your entries are still here. Check the connection and try again.",
+      "الحفظ فشل — بياناتك لسه موجودة. اتأكد من الاتصال وحاول تاني.");
   } finally {
     saving.value = false;
   }
 }
+// Clear each error as its field is fixed (don't wait for the next submit).
+watch(values, () => {
+  if (!errors.value.length) return;
+  const still = new Set(validate().map((e) => e.fieldId));
+  errors.value = errors.value.filter((e) => still.has(e.fieldId));
+}, { deep: true });
 function reset() {
   values.value = { ...EMPTY_ORDER_FORM };
   errors.value = [];
@@ -141,7 +163,7 @@ function goStep(i: number) {
         {{ tr("The warehouse sees it now. WhatsApp confirmation is on its way.",
               "المخزن شايفه دلوقتي، وتأكيد الواتساب في الطريق للعميل.") }}
       </p>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap justify-center gap-2">
         <GuiButton variant="ghost" @click="reset">
           <RotateCcw :size="15" aria-hidden="true" />{{ tr("New order", "طلب جديد") }}
         </GuiButton>
@@ -149,8 +171,8 @@ function goStep(i: number) {
       </div>
     </GuiCard>
 
-    <GuiCard v-else class="p-5">
-      <div class="mb-4 flex flex-wrap items-start gap-3">
+    <GuiCard v-else class="p-5 sm:p-6">
+      <div class="mb-6 flex flex-wrap items-start gap-3">
         <div class="flex-1">
           <h3 class="text-lg font-extrabold">{{ title ?? tr("New order", "طلب جديد") }}</h3>
           <p class="text-[13px] gui-muted">{{ tr("Fields marked * are required.", "الحقول اللي عليها * مطلوبة.") }}</p>
@@ -159,43 +181,50 @@ function goStep(i: number) {
           {{ tr(`Step ${step + 1} of 3`, `خطوة ${fmtNum(step + 1, lang)} من ${fmtNum(3, lang)}`) }}
         </span>
       </div>
-      <div v-if="variant === 'steps'" class="mb-5 grid gap-2">
-        <div class="flex gap-2">
-          <button v-for="(s, i) in stepsMeta" :key="s.en" type="button"
-            class="flex min-h-11 items-center gap-2 text-sm font-extrabold"
-            :style="{ color: step === i ? 'var(--gui-brand-strong)' : 'var(--gui-muted)' }"
-            @click="goStep(i)" :aria-current="step === i ? 'step' : undefined">
-            <span class="grid size-7 place-items-center rounded-full text-xs"
-              :style="step >= i
-                ? { background: 'var(--gui-brand)', color: 'var(--gui-brand-ink)' }
-                : { background: 'var(--gui-surface-2)', color: 'var(--gui-muted)' }">{{ i + 1 }}</span>
-            <span class="hidden sm:inline">{{ tr(s.en, s.ar) }}</span>
-          </button>
+      <div v-if="variant === 'steps'" class="mb-6">
+        <div class="flex items-center gap-2">
+          <template v-for="(s, i) in stepsMeta" :key="s.en">
+            <button type="button"
+              class="flex min-h-11 items-center gap-2 text-sm font-extrabold"
+              :style="{ color: step === i ? 'var(--gui-brand-strong)' : 'var(--gui-muted)' }"
+              @click="goStep(i)" :aria-current="step === i ? 'step' : undefined">
+              <span class="grid size-7 place-items-center rounded-full text-xs"
+                :style="step > i
+                  ? { background: 'var(--gui-success)', color: '#fff' }
+                  : step === i
+                    ? { background: 'var(--gui-brand)', color: 'var(--gui-brand-ink)' }
+                    : { background: 'var(--gui-surface-2)', color: 'var(--gui-muted)' }">{{ i + 1 }}</span>
+              <span class="hidden sm:inline">{{ tr(s.en, s.ar) }}</span>
+            </button>
+            <span v-if="i < 2" class="h-0.5 flex-1 rounded-full" aria-hidden="true"
+              :style="{ background: step > i ? 'var(--gui-success)' : 'var(--gui-line)' }" />
+          </template>
         </div>
-        <GuiProgressBar :value="((step + 1) / 3) * 100" :label="tr('Form progress', 'تقدم النموذج')" />
       </div>
 
-      <ErrorSummary v-if="errors.length" :lang="lang" :errors="errors" class="mb-4" />
+      <p v-if="submitError" role="alert" class="mb-5 rounded-[.85rem] px-4 py-3 text-sm font-bold"
+        style="background: var(--gui-danger-soft); color: var(--gui-danger)">{{ submitError }}</p>
+      <ErrorSummary v-if="errors.length" :key="submitCount" :lang="lang" :errors="errors" auto-focus class="mb-5" />
 
       <form class="grid gap-6" novalidate @submit.prevent="submit">
         <section v-if="showSection(0)" class="grid gap-4">
           <h4 v-if="variant !== 'steps'" class="gui-eyebrow">{{ tr("Customer", "بيانات العميل") }}</h4>
           <div :class="['grid gap-4', variant === 'two-column' && 'sm:grid-cols-2']">
-            <div id="gui-form-customer">
-              <AsyncSelect v-model="values.customerId" :lang="lang" allow-create required
+            <div class="min-w-0">
+              <AsyncSelect id="gui-form-customer" v-model="values.customerId" :lang="lang" allow-create required
                 :error="errorFor('gui-form-customer')"
                 :label="tr('Customer', 'العميل')"
                 :hint="tr('Search by name or phone — or type a new name to create.', 'دوّر بالاسم أو الموبايل — أو اكتب اسم جديد عشان تعمله.')" />
             </div>
-            <div id="gui-form-phone">
-              <PhoneField v-model="values.phone" :lang="lang" required
+            <div class="min-w-0">
+              <PhoneField id="gui-form-phone" v-model="values.phone" :lang="lang" required
                 :error="errorFor('gui-form-phone')"
                 :label="tr('Mobile (WhatsApp)', 'رقم الموبايل (واتساب)')" :actions="false" />
             </div>
           </div>
         </section>
 
-        <section v-if="showSection(1)" class="grid gap-4">
+        <section v-if="showSection(1)" :class="['grid gap-4', variant !== 'steps' && 'border-t pt-5']" style="border-color: var(--gui-line)">
           <h4 v-if="variant !== 'steps'" class="gui-eyebrow">{{ tr("Delivery", "التوصيل") }}</h4>
           <div :class="['grid gap-4', variant === 'two-column' && 'sm:grid-cols-2']">
             <GuiField :label="tr('City', 'المدينة')" required html-for="gui-form-city" :error="errorFor('gui-form-city')">
@@ -211,11 +240,11 @@ function goStep(i: number) {
           </div>
         </section>
 
-        <section v-if="showSection(2)" class="grid gap-4">
+        <section v-if="showSection(2)" :class="['grid gap-4', variant !== 'steps' && 'border-t pt-5']" style="border-color: var(--gui-line)">
           <h4 v-if="variant !== 'steps'" class="gui-eyebrow">{{ tr("Payment", "الدفع") }}</h4>
           <div :class="['grid gap-4', variant === 'two-column' && 'sm:grid-cols-2']">
-            <div id="gui-form-amount">
-              <MoneyField v-model="values.amount" :lang="lang" required
+            <div class="min-w-0">
+              <MoneyField id="gui-form-amount" v-model="values.amount" :lang="lang" required
                 :error="errorFor('gui-form-amount')"
                 :label="tr('Order total', 'إجمالي الطلب')" />
             </div>
@@ -227,8 +256,8 @@ function goStep(i: number) {
                 <option value="wallet">{{ tr("Mobile wallet", "محفظة موبايل") }}</option>
               </select>
             </GuiField>
-            <div id="gui-form-deposit">
-              <MoneyField v-model="values.deposit" :lang="lang" :quick-amounts="[]"
+            <div class="min-w-0">
+              <MoneyField id="gui-form-deposit" v-model="values.deposit" :lang="lang" :quick-amounts="[]"
                 :error="errorFor('gui-form-deposit')"
                 :label="tr('Deposit paid now (optional)', 'عربون مدفوع دلوقتي (اختياري)')"
                 :hint="values.amount ? tr(`${fmtMoney(Math.max(remaining, 0), lang)} left on delivery`, `باقي ${fmtMoney(Math.max(remaining, 0), lang)} عند الاستلام`) : undefined" />
@@ -241,22 +270,24 @@ function goStep(i: number) {
           </div>
           <div class="grid gap-3 sm:grid-cols-2">
             <div class="gui-inset px-4 py-2"><GuiSwitch v-model="values.notifyWhatsApp" :label="tr('Send WhatsApp confirmation', 'ابعت تأكيد واتساب للعميل')" /></div>
-            <div class="gui-inset px-4 py-2"><GuiSwitch v-model="values.giftWrap" :label="tr('Gift wrap (+50 EGP)', 'تغليف هدية (+٥٠ ج.م)')" /></div>
+            <div class="gui-inset px-4 py-2"><GuiSwitch v-model="values.giftWrap" :label="tr('Gift wrap (+50 EGP)', 'تغليف هدية (\u2066+50 ج.م\u2069)')" /></div>
           </div>
-          <div class="gui-inset grid gap-2 p-4">
+          <div class="gui-inset grid gap-2.5 p-5">
             <h3 class="font-extrabold">{{ tr("Order summary", "ملخص الطلب") }}</h3>
             <div v-for="[label, value] in [
               [tr('Total', 'الإجمالي'), values.amount != null ? fmtMoney(values.amount, lang) : '—'],
               [tr('Deposit', 'العربون'), values.deposit != null ? fmtMoney(values.deposit, lang) : fmtMoney(0, lang)],
               [tr('Gift wrap', 'تغليف هدية'), values.giftWrap ? fmtMoney(50, lang) : '—'],
-            ]" :key="label" class="flex justify-between text-sm">
-              <span class="gui-muted">{{ label }}</span><span class="gui-num font-bold">{{ value }}</span>
+            ]" :key="label" class="flex items-baseline gap-2 text-sm">
+              <span class="gui-muted">{{ label }}</span>
+              <span aria-hidden="true" class="mx-1 flex-1 border-b border-dotted" style="border-color: var(--gui-line-strong)" />
+              <span class="gui-num font-bold">{{ value }}</span>
             </div>
             <div class="flex justify-between border-t pt-2 font-extrabold" style="border-color: var(--gui-line)">
               <span>{{ tr("Due on delivery", "المطلوب عند الاستلام") }}</span>
               <span class="gui-num">{{ fmtMoney(Math.max(remaining, 0), lang) }}</span>
             </div>
-            <p class="text-xs gui-muted">
+            <p class="text-[13px] leading-relaxed gui-muted">
               {{ tr("Shipping is calculated from the city after saving.", "الشحن بيتحسب من المدينة بعد الحفظ.") }}
             </p>
           </div>
@@ -266,11 +297,11 @@ function goStep(i: number) {
           <GuiButton v-if="variant === 'steps' && step > 0" variant="ghost" @click="step--">
             {{ tr("Back", "رجوع") }}
           </GuiButton>
-          <GuiButton variant="quiet" @click="emit('cancel')">{{ tr("Cancel", "إلغاء") }}</GuiButton>
-          <span v-if="errors.length" class="text-[13px] font-extrabold" style="color: var(--gui-danger)" aria-live="polite">
-            {{ tr(`${errors.length} to fix`, `باقي ${errors.length} يتصلحوا`) }}
-          </span>
-          <span class="ms-auto flex gap-2">
+          <span class="ms-auto flex flex-wrap items-center gap-2">
+            <span v-if="errors.length" class="text-sm font-bold" style="color: var(--gui-danger)" aria-live="polite">
+              {{ tr(`${errors.length} to fix`, `باقي ${errors.length} يتصلحوا`) }}
+            </span>
+            <GuiButton variant="quiet" @click="emit('cancel')">{{ tr("Cancel", "إلغاء") }}</GuiButton>
             <GuiButton v-if="variant === 'steps' && step < 2" @click="goStep(step + 1)">
               {{ tr("Continue", "كمّل") }}
             </GuiButton>

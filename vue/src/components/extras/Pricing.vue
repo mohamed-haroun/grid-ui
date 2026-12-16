@@ -30,10 +30,10 @@ const period = ref<"monthly" | "yearly">("monthly");
       <div class="flex justify-center">
         <SegmentedControl v-model="period" :label="tr('Billing period', 'فترة الدفع')" :options="[
           { value: 'monthly', label: tr('Monthly', 'شهري') },
-          { value: 'yearly', label: tr('Yearly — save ~17%', 'سنوي — وفّر ~١٧٪') },
+          { value: 'yearly', label: tr('Yearly', 'سنوي') },
         ]" />
       </div>
-      <div class="grid items-stretch gap-4 md:grid-cols-3">
+      <div class="grid items-stretch gap-4 pt-3 sm:grid-cols-2 lg:grid-cols-3">
         <article v-for="plan in plans" :key="plan.name"
           :class="['gui-card relative grid h-full content-start gap-4 p-6', plan.featured && 'md:-translate-y-2']"
           :style="plan.featured
@@ -45,10 +45,10 @@ const period = ref<"monthly" | "yearly">("monthly");
           </span>
           <div>
             <h3 class="text-lg font-extrabold">{{ plan.name }}</h3>
-            <p v-if="plan.blurb" class="text-[13px] gui-muted">{{ plan.blurb }}</p>
+            <p v-if="plan.blurb" class="mt-1 break-words text-sm font-semibold leading-snug gui-muted">{{ plan.blurb }}</p>
           </div>
           <p class="flex items-baseline gap-1.5">
-            <strong class="gui-num whitespace-nowrap text-[32px] font-extrabold leading-none">
+            <strong class="gui-num break-words text-[clamp(1.65rem,7vw,2rem)] font-extrabold leading-tight" style="unicode-bidi: isolate">
               {{ fmtMoney(period === 'yearly' ? plan.yearly : plan.monthly, lang, currency) }}
             </strong>
             <span class="text-sm font-bold gui-muted">
@@ -57,13 +57,15 @@ const period = ref<"monthly" | "yearly">("monthly");
           </p>
           <ul class="grid gap-2 text-sm" style="list-style: none; margin: 0; padding: 0">
             <li v-for="f in plan.features" :key="f.label"
-              :class="['flex items-center gap-2', !f.included && 'gui-faint']">
-              <Check v-if="f.included" :size="16" aria-hidden="true" style="color: var(--gui-success)" />
-              <X v-else :size="16" aria-hidden="true" />
-              <span :style="f.included ? undefined : { textDecoration: 'line-through' }">{{ f.label }}</span>
+              class="flex items-start gap-2 leading-relaxed" :style="{ opacity: f.included ? 1 : 0.78 }">
+              <Check v-if="f.included" :size="16" aria-hidden="true" class="mt-1 shrink-0" style="color: var(--gui-success)" />
+              <X v-else :size="16" aria-hidden="true" class="mt-1 shrink-0" />
+              <span class="min-w-0 break-words" :style="f.included ? undefined : { textDecoration: 'line-through' }">
+                <span v-if="!f.included" class="sr-only">{{ tr("Not included: ", "غير مشمول: ") }}</span>{{ f.label }}
+              </span>
             </li>
           </ul>
-          <GuiButton :variant="plan.featured ? 'primary' : 'ghost'" class="mt-auto w-full"
+          <GuiButton :variant="plan.featured ? 'primary' : 'ghost'" class="mt-auto min-h-11 w-full"
             @click="emit('choose', plan, period === 'yearly')">{{ plan.cta }}</GuiButton>
         </article>
       </div>

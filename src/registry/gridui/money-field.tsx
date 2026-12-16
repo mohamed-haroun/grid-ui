@@ -145,14 +145,14 @@ export function MoneyField({
             is overflow-hidden + min-w-0 so it can never spill over the
             neighbouring field in a two-column form. */}
         <div className="gui-input flex min-w-0 items-stretch gap-0 overflow-hidden p-0" dir="ltr"
-          style={{ minHeight: "3rem",
+          style={{ minHeight: "2.875rem", padding: 0,
             borderColor: validationError ? "var(--gui-danger)" : focused ? "var(--gui-brand)" : undefined,
             boxShadow: focused ? "0 0 0 3px color-mix(in srgb,var(--gui-brand) 28%,transparent)" : undefined,
             opacity: disabled ? .55 : 1 }}>
           <button type="button" disabled={disabled || (amount != null && min !== undefined && amount <= min)}
             aria-label={t(lang, `Decrease by ${step}`, `قلّل ${fmtNum(step, lang)}`)}
             onClick={() => bump(-step)}
-            className="grid w-11 flex-none place-items-center self-stretch transition-colors hover:bg-[var(--gui-surface-2)] disabled:opacity-40"
+            className="grid w-10 flex-none place-items-center self-stretch transition-colors hover:bg-[var(--gui-surface-2)] disabled:opacity-40"
             style={{ borderInlineEnd: "1px solid var(--gui-line)", background: "var(--gui-surface-2)", color: "var(--gui-muted)" }}>
             <Minus size={17} aria-hidden />
           </button>
@@ -181,7 +181,7 @@ export function MoneyField({
                 const next = e.target.value as CurrencyCode;
                 setCurrency(next); onCurrencyChange?.(next); onChange?.(amount, next);
               }}
-              className="w-[6.75rem] flex-none cursor-pointer truncate bg-transparent py-2.5 pe-1 ps-2.5 text-sm font-extrabold outline-none"
+              className="w-24 flex-none cursor-pointer truncate bg-transparent py-2.5 pe-1 ps-2 text-sm font-extrabold outline-none"
               style={{ color: "var(--gui-brand-strong)", borderInlineStart: "1px solid var(--gui-line)" }}>
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>{c.symbol} {c.code}</option>
@@ -191,7 +191,7 @@ export function MoneyField({
           <button type="button" disabled={disabled || (amount != null && max !== undefined && amount >= max)}
             aria-label={t(lang, `Increase by ${step}`, `زوّد ${fmtNum(step, lang)}`)}
             onClick={() => bump(step)}
-            className="grid w-11 flex-none place-items-center self-stretch transition-colors hover:bg-[var(--gui-surface-2)] disabled:opacity-40"
+            className="grid w-10 flex-none place-items-center self-stretch transition-colors hover:bg-[var(--gui-surface-2)] disabled:opacity-40"
             style={{ borderInlineStart: "1px solid var(--gui-line)", background: "var(--gui-surface-2)", color: "var(--gui-muted)" }}>
             <Plus size={17} aria-hidden />
           </button>
@@ -201,15 +201,15 @@ export function MoneyField({
       {quickAmounts.length > 0 && !disabled && (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t(lang, "Quick amounts", "مبالغ سريعة")}>
           {quickAmounts.map((q) => (
-            <button key={q} type="button" className="gui-chip" data-active={amount === q} aria-pressed={amount === q}
+            <button key={q} type="button" className="gui-chip flex-1 justify-center px-2" data-active={amount === q} aria-pressed={amount === q}
               onClick={() => { setAmount(q); setTouched(true); }}>
-              <span className="gui-num">{fmtMoney(q, lang, currency)}</span>
+              <span className="gui-num">{fmtNum(q, lang)}</span><span className="text-[11px] font-bold opacity-70">{lang === "ar" ? symbol : currency}</span>
             </button>
           ))}
           {amount != null && amount > 0 && (
             <button type="button" className="gui-chip"
               onClick={() => setAmount(Math.round(amount * 1.14 * 100) / 100)}>
-              {t(lang, "+14% VAT", "+14٪ ضريبة")}
+              {t(lang, "+14% VAT", "\u2066+14٪\u2069 ضريبة")}
             </button>
           )}
         </div>

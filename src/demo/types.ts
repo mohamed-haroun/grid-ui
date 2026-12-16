@@ -138,3 +138,43 @@ export interface Catalog {
    *  extras, so cards != blocks: core blocks + extra components + pages. */
   counts?: { core: number; extras: number; pages: number };
 }
+
+/**
+ * Human labels for variant ids. The id stays the code value (`variant="compact"`);
+ * the demo UI never shows raw English ids inside the Arabic interface.
+ */
+export const VARIANT_LABELS: Record<string, LocalizedText> = {
+  connected: { ar: "متصل", en: "Connected" },
+  compact: { ar: "مضغوط", en: "Compact" },
+  cards: { ar: "بطاقات", en: "Cards" },
+  horizontal: { ar: "أفقي", en: "Horizontal" },
+  chips: { ar: "شرائح", en: "Chips" },
+  sidebar: { ar: "جانبي", en: "Sidebar" },
+  "two-column": { ar: "عمودان", en: "Two columns" },
+  single: { ar: "عمود واحد", en: "Single column" },
+  steps: { ar: "خطوات", en: "Steps" },
+  dialog: { ar: "نافذة", en: "Dialog" },
+  inline: { ar: "داخل الصفحة", en: "Inline" },
+  menu: { ar: "قائمة", en: "Menu" },
+  panel: { ar: "لوحة", en: "Panel" },
+  plain: { ar: "عادي", en: "Plain" },
+  gradient: { ar: "متدرج", en: "Gradient" },
+  bar: { ar: "أعمدة", en: "Bars" },
+  line: { ar: "خطي", en: "Line" },
+  donut: { ar: "دائري", en: "Donut" },
+  inbox: { ar: "بريد فارغ", en: "Inbox" },
+  search: { ar: "لا نتائج", en: "No results" },
+  error: { ar: "خطأ", en: "Error" },
+  success: { ar: "نجاح", en: "Success" },
+  lines: { ar: "سطور", en: "Lines" },
+  card: { ar: "بطاقة", en: "Card" },
+  table: { ar: "جدول", en: "Table" },
+  stat: { ar: "مؤشر", en: "Stat" },
+};
+
+export function variantLabel(locale: Locale, id: string): string {
+  return (
+    VARIANT_LABELS[id]?.[locale] ??
+    id.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase())
+  );
+}

@@ -10,7 +10,7 @@ const color = (tone?: string) =>
 </script>
 <template>
   <GuiRoot :lang="lang">
-    <div class="pointer-events-none fixed bottom-5 inset-inline-end-5 z-[90] grid w-[min(22rem,calc(100vw-2rem))] gap-2" aria-live="polite">
+    <div class="pointer-events-none fixed z-[90] grid w-[min(24rem,calc(100vw-2rem))] gap-2" style="inset-inline-start:1rem;bottom:max(1.25rem,env(safe-area-inset-bottom))" aria-live="polite">
       <div
         v-for="toast in toasts" :key="toast.id"
         class="gui-toast-in pointer-events-auto flex items-start gap-3 rounded-2xl border p-3.5"
@@ -20,14 +20,14 @@ const color = (tone?: string) =>
         <component :is="icon(toast.tone)" :size="19" :style="{ color: color(toast.tone) }" aria-hidden="true" class="mt-0.5 flex-none" />
         <div class="min-w-0 flex-1">
           <p class="text-sm font-extrabold">{{ toast.title }}</p>
-          <p v-if="toast.hint" class="text-xs gui-muted">{{ toast.hint }}</p>
+          <p v-if="toast.hint" class="text-[13px] leading-relaxed gui-muted">{{ toast.hint }}</p>
           <button
-            v-if="toast.action" type="button" class="mt-1 inline-flex min-h-9 items-center text-[13px] font-extrabold"
+            v-if="toast.action" type="button" class="mt-1 inline-flex min-h-10 items-center text-[13px] font-extrabold"
             style="color: var(--gui-brand-strong)"
             @click="toast.action.onClick(); emit('dismiss', toast.id)"
           >{{ toast.action.label }}</button>
         </div>
-        <button type="button" class="gui-icon-btn" style="width: 2.25rem; height: 2.25rem" :aria-label="t(lang, 'Dismiss', 'إغلاق')" @click="emit('dismiss', toast.id)">
+        <button type="button" class="gui-icon-btn" :aria-label="t(lang, 'Dismiss', 'إغلاق')" @click="emit('dismiss', toast.id)">
           <X :size="14" aria-hidden="true" />
         </button>
       </div>

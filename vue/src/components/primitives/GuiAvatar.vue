@@ -9,7 +9,7 @@ const h = computed(() => hueFrom(props.name));
     aria-hidden="true"
     class="gui-avatar"
     :style="{
-      width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.36}px`,
+      width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.32}px`, letterSpacing: 0,
       background: `linear-gradient(135deg,hsl(${h} 52% 36%),hsl(${(h + 45) % 360} 55% 28%))`,
     }"
   >{{ initials(name) }}</span>

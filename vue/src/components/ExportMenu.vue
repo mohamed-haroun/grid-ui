@@ -83,6 +83,19 @@ function runExport(fmt: ExportFormat) {
   };
   requestAnimationFrame(tick);
 }
+function onFormatKey(e: KeyboardEvent) {
+  if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+  const buttons = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+  const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const rtl = (e.currentTarget as HTMLElement).closest("[dir]")?.getAttribute("dir") === "rtl";
+  const delta = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1
+    : e.key === "ArrowRight" ? (rtl ? -1 : 1) : (rtl ? 1 : -1);
+  const next = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1
+    : (i + delta + buttons.length) % buttons.length;
+  buttons[next]?.focus(); buttons[next]?.click();
+}
 function toggleColumn(key: string) {
   const next = new Set(columns.value);
   if (next.has(key)) next.delete(key); else next.add(key);
@@ -90,10 +103,10 @@ function toggleColumn(key: string) {
 }
 </script>
 <template>
-  <GuiRoot :lang="lang" :dir="dir">
+  <GuiRoot :lang="lang" :dir="dir" class="min-w-0 max-w-full">
     <GuiDropdown v-if="variant === 'menu'" :label="tr('Export', 'تصدير')">
       <template #trigger>
-        <GuiButton variant="ghost" :loading="progress !== null">
+        <GuiButton variant="ghost" class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" :loading="progress !== null">
           <Download :size="16" aria-hidden="true" />{{ tr("Export", "تصدير") }}
         </GuiButton>
       </template>
@@ -114,16 +127,16 @@ function toggleColumn(key: string) {
       </template>
     </GuiDropdown>
 
-    <GuiCard v-else class="grid gap-4 p-5">
+    <GuiCard v-else class="grid gap-4 p-4">
       <div>
-        <h3 class="font-extrabold">{{ tr("Export orders", "تصدير الطلبات") }}</h3>
+        <h3 class="text-[15px] font-bold">{{ tr("Export orders", "تصدير الطلبات") }}</h3>
         <p class="text-[13px] gui-muted">
           {{ tr("Arabic headers, UTF-8 — Excel won't mangle the text.", "عناوين عربي بـUTF-8 — Excel مش هيبوّظ النص.") }}
         </p>
       </div>
       <div class="grid gap-2">
         <p class="gui-eyebrow">{{ tr("Scope", "النطاق") }}</p>
-        <SegmentedControl v-model="scope" :label="tr('Export scope', 'نطاق التصدير')" :options="[
+        <SegmentedControl v-model="scope" class="[&>button]:min-h-9! [&>button]:px-2.5! [&>button]:py-1! [&>button]:font-semibold!" :label="tr('Export scope', 'نطاق التصدير')" :options="[
           { value: 'filtered', label: `${tr('Filtered', 'المفلترة')} (${fmtNum(counts.filtered, lang)})` },
           { value: 'selected', label: `${tr('Selected', 'المحددة')} (${fmtNum(counts.selected, lang)})` },
           { value: 'all', label: `${tr('Everything', 'الكل')} (${fmtNum(counts.all, lang)})` },
@@ -131,28 +144,29 @@ function toggleColumn(key: string) {
       </div>
       <div class="grid gap-2">
         <p class="gui-eyebrow">{{ tr("Format", "الصيغة") }}</p>
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" :aria-label="tr('Export format', 'صيغة التصدير')">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" :aria-label="tr('Export format', 'صيغة التصدير')" @keydown="onFormatKey">
           <button v-for="f in formats" :key="f.key" type="button" role="radio" :aria-checked="format === f.key"
-            class="relative grid min-h-20 place-items-center gap-1 rounded-[var(--radius-md)] border px-2 py-3 text-sm font-extrabold transition-all"
+            class="relative grid min-h-[4.5rem] place-items-center content-center gap-0.5 rounded-[.75rem] border px-2 py-2.5 text-[13px] font-semibold transition-colors"
+            :tabindex="format === f.key ? 0 : -1"
             :style="format === f.key
               ? { borderColor: 'var(--gui-brand)', background: 'var(--gui-brand-soft)', color: 'var(--gui-brand-strong)' }
-              : { borderColor: 'var(--gui-line)', color: 'var(--gui-muted)' }"
+              : { borderColor: 'var(--gui-line)', background: 'var(--gui-surface)', color: 'var(--gui-muted)' }"
             @click="format = f.key">
-            <component :is="f.icon" :size="19" aria-hidden="true" />{{ tr(f.en, f.ar) }}
-            <span class="text-[11px] font-semibold opacity-75">{{ tr(f.hintEn, f.hintAr) }}</span>
+            <component :is="f.icon" :size="17" aria-hidden="true" />{{ tr(f.en, f.ar) }}
+            <span class="text-[11px] font-medium leading-snug opacity-80">{{ tr(f.hintEn, f.hintAr) }}</span>
           </button>
         </div>
       </div>
       <div class="grid gap-2">
         <div class="flex items-center gap-2">
           <span class="gui-eyebrow flex-1">{{ tr("Columns", "الأعمدة") }}</span>
-          <button type="button" class="inline-flex min-h-9 items-center text-[13px] font-extrabold" style="color: var(--gui-brand-strong)"
+          <button type="button" class="inline-flex min-h-8 items-center text-[13px] font-semibold underline underline-offset-2" style="color: var(--gui-brand-strong)"
             @click="columns = columns.size === COLUMNS.length ? new Set(['id', 'customer', 'total', 'status']) : new Set(COLUMNS.map((c) => c.key))">
             {{ columns.size === COLUMNS.length ? tr("Essentials only", "الأساسية بس") : tr("Select all", "حدّد الكل") }}
           </button>
         </div>
         <div class="flex flex-wrap gap-1.5">
-          <button v-for="c in COLUMNS" :key="c.key" type="button" class="gui-chip gui-chip-soft"
+          <button v-for="c in COLUMNS" :key="c.key" type="button" class="gui-chip min-h-8! gap-1.5! px-2.5! py-0.5! text-[13px]! font-semibold! max-sm:min-h-9!"
             :data-active="columns.has(c.key)" :aria-pressed="columns.has(c.key)"
             @click="toggleColumn(c.key)">
             <Check v-if="columns.has(c.key)" :size="13" aria-hidden="true" />{{ tr(c.en, c.ar) }}
@@ -163,8 +177,8 @@ function toggleColumn(key: string) {
         <span class="text-[13px] font-bold gui-muted">{{ tr("Preparing your file…", "بنجهّز الملف…") }}</span>
         <GuiProgressBar :value="progress" :label="tr('Export progress', 'تقدم التصدير')" />
       </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <GuiButton :loading="progress !== null" :disabled="!columns.size" @click="runExport(format)">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <GuiButton class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold! min-h-10!" :loading="progress !== null" :disabled="!columns.size" @click="runExport(format)">
           <Download :size="16" aria-hidden="true" />
           {{ tr(`Download ${counts[scope]} rows`, `نزّل ${fmtNum(counts[scope], lang)} صف`) }}
         </GuiButton>

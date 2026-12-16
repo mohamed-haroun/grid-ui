@@ -123,7 +123,7 @@ export function ApprovalCard({
         style={decision ? { opacity: .92 } : request.priority === "urgent"
           ? { borderColor: "color-mix(in srgb,var(--gui-danger) 45%,transparent)" } : undefined}>
         <div className="grid gap-4 p-5">
-          <div className="flex items-start gap-3.5">
+          <div className="flex flex-wrap items-start gap-3.5">
             <Avatar name={request.requester} size={46} />
             <div className="min-w-0 flex-1 leading-tight">
               <p className="flex flex-wrap items-center gap-2">
@@ -138,14 +138,14 @@ export function ApprovalCard({
                   </span>
                 )}
               </p>
-              <h3 className="mt-1 font-extrabold leading-snug">{title}</h3>
+              <h3 className="mt-1 break-words font-extrabold leading-snug">{title}</h3>
               <p className="mt-0.5 text-[13px] gui-faint">
                 <code dir="ltr" className="gui-num">{request.id}</code> ·{" "}
                 <time dateTime={request.requestedAt}>{relTime(request.requestedAt, lang)}</time>
               </p>
             </div>
             {typeof request.amount === "number" && (
-              <span className="grid flex-none text-end leading-tight">
+              <span className="ms-auto grid flex-none text-end leading-tight">
                 <span className="text-xs font-bold gui-faint">{t(lang, "Impact", "التأثير")}</span>
                 <strong className="gui-num text-lg" style={{ color: "var(--gui-warning)" }}>
                   {fmtMoney(-request.amount, lang)}
@@ -166,7 +166,7 @@ export function ApprovalCard({
             <div className="grid gap-1.5">
               {request.changes.map((c) => (
                 <p key={c.field} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="min-w-28 font-bold leading-snug gui-muted">{c.field}</span>
+                  <span className="w-full font-bold leading-snug gui-muted sm:w-28 sm:flex-none">{c.field}</span>
                   <span className="sr-only">{t(lang, "from", "من")}</span>
                   <span className="gui-num rounded-md px-2.5 py-1 line-through opacity-80"
                     style={{ background: "var(--gui-danger-soft)", color: "var(--gui-danger)" }}>{c.from}</span>
@@ -191,7 +191,7 @@ export function ApprovalCard({
                     else push({ title: t(lang, `Opening ${a.name}…`, `بيفتح ${a.name}…`), tone: "info" });
                   }}>
                   <Paperclip size={14} aria-hidden style={{ color: "var(--gui-brand)" }} />
-                  <span className="min-w-0 truncate">{a.name}</span><span className="gui-num flex-none text-[13px] gui-faint">{a.size}</span>
+                  <span dir="auto" className="min-w-0 truncate">{a.name}</span><span className="gui-num flex-none text-[13px] gui-faint">{a.size}</span>
                 </button>
               ))}
             </div>
@@ -239,6 +239,12 @@ export function ApprovalCard({
                     ? t(lang, "What should change?", "إيه اللي محتاج يتغير؟")
                     : t(lang, "Optional note for the requester…", "ملحوظة اختيارية لصاحب الطلب…")}
                 aria-label={t(lang, "Decision comment", "تعليق القرار")} />
+              {mode !== "approved" && comment.trim().length < 3 && (
+                <p className="text-[13px] font-semibold gui-muted">
+                  {t(lang, "Write at least 3 characters so the requester knows what to fix.",
+                    "اكتب 3 حروف على الأقل عشان صاحب الطلب يعرف يصلّح إيه.")}
+                </p>
+              )}
               <div className="flex flex-wrap justify-end gap-2">
                 <Button variant="ghost" disabled={busy} onClick={() => setMode(null)}>
                   {t(lang, "Back", "رجوع")}
@@ -254,14 +260,14 @@ export function ApprovalCard({
               </div>
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              <Button className="min-w-36 flex-1" onClick={() => setMode("approved")}>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              <Button className="col-span-2 sm:min-w-36 sm:flex-1" onClick={() => setMode("approved")}>
                 <ShieldCheck size={17} aria-hidden />{t(lang, "Approve", "موافقة")}
               </Button>
-              <Button variant="ghost" className="min-w-36 flex-1" onClick={() => setMode("changes-requested")}>
+              <Button variant="ghost" className="sm:min-w-36 sm:flex-1" onClick={() => setMode("changes-requested")}>
                 {t(lang, "Request changes", "طلب تعديلات")}
               </Button>
-              <Button variant="danger-soft" className="min-w-36 flex-1" onClick={() => setMode("rejected")}>
+              <Button variant="danger-soft" className="sm:min-w-36 sm:flex-1" onClick={() => setMode("rejected")}>
                 <X size={16} aria-hidden />{t(lang, "Reject", "رفض")}
               </Button>
             </div>

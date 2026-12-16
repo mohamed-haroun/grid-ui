@@ -15,7 +15,7 @@ const props = withDefaults(
 const { lang, tr } = useLang(props);
 const hover = ref<number | null>(null);
 const fmt = (v: number) => props.format?.(v) ?? fmtNum(v, lang.value);
-const max = computed(() => Math.max(...props.data.map((d) => d.value), 1));
+const max = computed(() => Math.max(...props.data.map((d) => Math.max(d.value, 0)), 1));
 const total = computed(() => props.data.reduce((s, d) => s + d.value, 0) || 1);
 const PALETTE = ["var(--gui-brand)", "#0369a1", "#b45309", "#6d28d9", "#be185d", "#15803d"];
 const colorOf = (d: ChartPoint, i: number) => d.color ?? PALETTE[i % PALETTE.length];
@@ -36,9 +36,12 @@ const donut = computed(() => {
 </script>
 <template>
   <GuiRoot :lang="lang" :dir="dir">
-    <div class="grid gap-3">
+    <p v-if="!data.length" class="py-10 text-center text-sm font-semibold gui-muted">
+      {{ tr("No data to chart yet.", "لسه مفيش بيانات للرسم.") }}
+    </p>
+    <div v-else class="grid gap-3">
       <div v-if="type === 'donut'" class="flex flex-1 flex-wrap items-center gap-5">
-        <svg viewBox="0 0 42 42" :style="{ width: `${height}px`, height: `${height}px` }" role="img"
+        <svg viewBox="0 0 42 42" class="h-auto max-w-full shrink-0" :style="{ width: `${height}px` }" role="img"
           :aria-label="data.map((d) => `${d.label}: ${fmt(d.value)}`).join('، ')">
           <circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--gui-line)" stroke-width="5" />
           <circle v-for="s in donut" :key="s.i" cx="21" cy="21" r="15.9" fill="none"
@@ -53,15 +56,15 @@ const donut = computed(() => {
             {{ hover !== null ? fmt(data[hover].value) : fmt(total) }}
           </text>
           <text x="21" y="25.5" text-anchor="middle" font-size="3.4" fill="var(--gui-muted)">
-            {{ hover !== null ? data[hover].label : tr("Total", "الإجمالي") }}
+            {{ hover !== null ? (data[hover].label.length > 16 ? `${data[hover].label.slice(0, 15)}…` : data[hover].label) : tr("Total", "الإجمالي") }}
           </text>
         </svg>
         <ul class="grid min-w-44 flex-1 gap-0.5 text-sm" style="list-style: none; margin: 0; padding: 0">
           <li v-for="(d, i) in data" :key="d.label">
-            <button type="button" class="flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-start"
+            <button type="button" class="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-start transition-colors" :style="{ background: hover === i ? 'var(--gui-surface-2)' : 'transparent' }"
               @mouseenter="hover = i" @mouseleave="hover = null" @focus="hover = i" @blur="hover = null">
             <span class="gui-dot" :style="{ background: colorOf(d, i) }" aria-hidden="true" />
-            <span class="flex-1 font-semibold">{{ d.label }}</span>
+            <span class="min-w-0 flex-1 truncate font-semibold" :title="d.label">{{ d.label }}</span>
             <strong class="gui-num">{{ fmt(d.value) }}</strong>
             <span class="gui-num text-xs gui-muted">{{ fmtPct(Math.round((d.value / total) * 100), lang) }}</span>
             </button>
@@ -90,7 +93,7 @@ const donut = computed(() => {
                 ? { background: 'var(--gui-ink)', color: 'var(--gui-bg)' }
                 : { color: 'var(--gui-muted)' }">{{ fmt(d.value) }}</span>
             <div class="w-full max-w-14 transition-all duration-500"
-              :style="{ height: `${(d.value / max) * 78}%`, minHeight: '4px',
+              :style="{ height: `${(Math.max(d.value, 0) / max) * 78}%`, minHeight: '4px',
                 borderRadius: 'var(--radius-sm) var(--radius-sm) 2px 2px',
                 background: d.color ?? (hover === i ? 'var(--gui-brand-strong)' : 'var(--gui-brand)'),
                 opacity: hover === null || hover === i ? 1 : 0.4 }" />
@@ -99,13 +102,13 @@ const donut = computed(() => {
         <div v-if="type === 'line'" class="pointer-events-none absolute inset-0 flex">
           <div v-for="(d, i) in data" :key="d.label" class="pointer-events-auto relative flex-1 cursor-pointer"
             @mouseenter="hover = i" @mouseleave="hover = null">
-            <span v-if="hover === i" class="gui-num absolute start-1/2 top-0 -translate-x-1/2 rounded-md px-1.5 py-0.5 text-[11px] font-extrabold rtl:translate-x-1/2"
-              style="background: var(--gui-ink); color: var(--gui-bg)">{{ fmt(d.value) }}</span>
+            <span v-if="hover === i" class="gui-num absolute start-1/2 -translate-x-1/2 rounded-md px-1.5 py-0.5 text-[11px] font-extrabold rtl:translate-x-1/2"
+              :style="{ top: `max(0px, calc(${(1 - Math.max(d.value, 0) / max) * 88}% - 1.6rem))`, background: 'var(--gui-ink)', color: 'var(--gui-bg)' }">{{ fmt(d.value) }}</span>
           </div>
         </div>
       </div>
       <div v-if="type !== 'donut'" class="flex gap-2 text-center text-[11px] font-bold gui-muted">
-        <span v-for="d in data" :key="d.label" class="flex-1 truncate">{{ d.label }}</span>
+        <span v-for="d in data" :key="d.label" class="min-w-0 flex-1 truncate" :title="d.label">{{ d.label }}</span>
       </div>
     </div>
   </GuiRoot>

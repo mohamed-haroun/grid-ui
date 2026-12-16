@@ -62,50 +62,65 @@ function run(action: BulkAction, payload?: string) {
   };
   requestAnimationFrame(tick);
 }
+function onToolbarKey(e: KeyboardEvent) {
+  if (e.key === "Escape" && confirmingDelete.value) { confirmingDelete.value = false; return; }
+  if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+  const buttons = Array.from((e.currentTarget as HTMLElement)
+    .querySelectorAll<HTMLButtonElement>(":scope > button:not(:disabled), :scope > div > button:not(:disabled)"));
+  const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const rtl = (e.currentTarget as HTMLElement).closest("[dir]")?.getAttribute("dir") === "rtl";
+  const delta = e.key === "ArrowRight" ? (rtl ? -1 : 1) : e.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+  const next = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1
+    : (i + delta + buttons.length) % buttons.length;
+  buttons[next]?.focus();
+}
 function clear() {
   if (props.count === undefined) demoCount.value = 0;
   emit("clear");
 }
 </script>
 <template>
-  <GuiRoot :lang="lang" :dir="dir">
-    <div v-if="count === 0" class="gui-inset flex flex-wrap items-center gap-3 px-4 py-3 text-sm gui-muted">
-      <CheckCheck :size="17" aria-hidden="true" style="color: var(--gui-brand)" />
+  <GuiRoot :lang="lang" :dir="dir" class="min-w-0 max-w-full">
+    <div v-if="count === 0" class="gui-inset flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3.5 py-2.5 text-[13px] gui-muted">
+      <CheckCheck :size="16" aria-hidden="true" style="color: var(--gui-brand)" />
       {{ tr("Select rows in the table and bulk actions appear here.", "حدّد صفوف من الجدول وهتظهر هنا الإجراءات الجماعية.") }}
-      <GuiButton size="sm" variant="soft" class="ms-auto" @click="demoCount = 4">
+      <GuiButton size="sm" variant="soft" class="ms-auto min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" @click="demoCount = 4">
         {{ tr("Try selecting 4", "جرّب تحديد ٤") }}
       </GuiButton>
     </div>
-    <div v-else role="toolbar" :aria-label="tr('Bulk actions', 'إجراءات جماعية')"
-      :class="['gui-pop flex flex-wrap items-center gap-2 px-3 py-2.5', variant === 'floating' ? 'sticky bottom-4 z-40 mx-auto w-fit max-w-full rounded-full' : 'rounded-[var(--radius-lg)]']"
+    <div v-else role="toolbar" :aria-label="tr('Bulk actions', 'إجراءات جماعية')" :aria-busy="!!busy" @keydown="onToolbarKey"
+      :class="['gui-pop scrollbar-none flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto px-2 py-1.5', variant === 'floating' ? 'sticky bottom-4 z-40 mx-auto w-fit rounded-2xl sm:rounded-full' : 'rounded-[.8rem]']"
       :style="variant === 'floating'
         ? { background: 'var(--gui-ink)', color: 'var(--gui-bg)', boxShadow: 'var(--gui-shadow-lg)', border: '1px solid color-mix(in srgb,var(--gui-ink) 70%,white)' }
         : { background: 'var(--gui-brand-soft)', border: '1.5px solid color-mix(in srgb,var(--gui-brand) 30%,transparent)' }">
-      <span class="flex items-center gap-2 ps-2 text-sm font-extrabold">
-        <span class="gui-num grid size-7 place-items-center rounded-full text-[13px]"
+      <span class="flex shrink-0 items-center gap-2 ps-1.5 text-[13px] font-semibold">
+        <span class="gui-num grid size-7 place-items-center rounded-full text-[13px] font-bold"
           style="background: var(--gui-accent); color: var(--gui-accent-ink)">{{ fmtNum(count, lang) }}</span>
         <span class="grid leading-tight">
           <span>{{ tr("selected", "محدّد") }}</span>
-          <span v-if="totalAmount" class="gui-num text-[11px] font-bold opacity-70">{{ fmtMoney(totalAmount, lang) }}</span>
+          <span v-if="totalAmount" class="gui-num text-[11px] font-medium opacity-80">{{ fmtMoney(totalAmount, lang) }}</span>
         </span>
       </span>
+      <span aria-hidden="true" class="mx-1 h-6 w-px shrink-0" style="background: color-mix(in srgb,currentColor 18%,transparent)" />
       <span v-if="busy" class="min-w-36 flex-1 px-2">
         <GuiProgressBar :value="progress" :label="tr('Working…', 'جاري التنفيذ…')" />
       </span>
       <template v-else-if="confirmingDelete">
-        <span class="text-sm font-extrabold">
+        <span class="whitespace-nowrap text-[13px] font-semibold">
           {{ tr(`Delete ${count} orders for good?`, `تحذف ${fmtNum(count, lang)} طلب نهائيًا؟`) }}
         </span>
-        <GuiButton size="sm" variant="danger" @click="run('delete')">
+        <GuiButton size="sm" variant="danger" class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" @click="run('delete')">
           <Trash2 :size="15" aria-hidden="true" />{{ tr("Yes, delete", "أيوه، احذف") }}
         </GuiButton>
-        <GuiButton size="sm" variant="ghost" @click="confirmingDelete = false">{{ tr("Keep them", "خلّيهم") }}</GuiButton>
+        <GuiButton size="sm" variant="ghost" class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" @click="confirmingDelete = false">{{ tr("Keep them", "خلّيهم") }}</GuiButton>
       </template>
       <template v-else>
         <GuiDropdown align="start" :label="tr('Assign to', 'عيّن لـ')">
           <template #trigger>
-            <GuiButton size="sm" variant="quiet" :style="variant === 'floating' ? { color: 'inherit' } : undefined">
-              <UserRoundPlus :size="16" aria-hidden="true" />{{ tr("Assign", "تعيين") }}
+            <GuiButton size="sm" variant="quiet" class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" :class="variant === 'floating' ? 'hover:bg-white/10! hover:text-inherit!' : undefined" :style="variant === 'floating' ? { color: 'inherit' } : undefined">
+              <UserRoundPlus :size="15" aria-hidden="true" />{{ tr("Assign", "تعيين") }}
             </GuiButton>
           </template>
           <template #default="{ close }">
@@ -115,8 +130,8 @@ function clear() {
         </GuiDropdown>
         <GuiDropdown align="start" :label="tr('Add tag', 'أضف وسم')">
           <template #trigger>
-            <GuiButton size="sm" variant="quiet" :style="variant === 'floating' ? { color: 'inherit' } : undefined">
-              <Tag :size="16" aria-hidden="true" />{{ tr("Tag", "وسم") }}
+            <GuiButton size="sm" variant="quiet" class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" :class="variant === 'floating' ? 'hover:bg-white/10! hover:text-inherit!' : undefined" :style="variant === 'floating' ? { color: 'inherit' } : undefined">
+              <Tag :size="15" aria-hidden="true" />{{ tr("Tag", "وسم") }}
             </GuiButton>
           </template>
           <template #default="{ close }">
@@ -124,17 +139,17 @@ function clear() {
             <GuiMenuItem v-for="tag in TAGS" :key="tag" @click="run('tag', tag); close()">{{ tag }}</GuiMenuItem>
           </template>
         </GuiDropdown>
-        <GuiButton size="sm" variant="quiet" :style="variant === 'floating' ? { color: 'inherit' } : undefined" @click="run('export')">
-          <Download :size="16" aria-hidden="true" />{{ tr("Export", "تصدير") }}
+        <GuiButton size="sm" variant="quiet" class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" :class="variant === 'floating' ? 'hover:bg-white/10! hover:text-inherit!' : undefined" :style="variant === 'floating' ? { color: 'inherit' } : undefined" @click="run('export')">
+          <Download :size="15" aria-hidden="true" />{{ tr("Export", "تصدير") }}
         </GuiButton>
-        <GuiButton size="sm" variant="quiet" :style="variant === 'floating' ? { color: 'inherit' } : undefined" @click="run('archive')">
-          <Archive :size="16" aria-hidden="true" />{{ tr("Archive", "أرشفة") }}
+        <GuiButton size="sm" variant="quiet" class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" :class="variant === 'floating' ? 'hover:bg-white/10! hover:text-inherit!' : undefined" :style="variant === 'floating' ? { color: 'inherit' } : undefined" @click="run('archive')">
+          <Archive :size="15" aria-hidden="true" />{{ tr("Archive", "أرشفة") }}
         </GuiButton>
-        <GuiButton size="sm" variant="danger-soft" @click="confirmingDelete = true">
-          <Trash2 :size="16" aria-hidden="true" />{{ tr("Delete", "حذف") }}
+        <GuiButton size="sm" variant="danger-soft" class="min-h-9! px-2.5! py-0! text-[13px]! font-semibold!" @click="confirmingDelete = true">
+          <Trash2 :size="15" aria-hidden="true" />{{ tr("Delete", "حذف") }}
         </GuiButton>
       </template>
-      <button type="button" class="gui-icon-btn ms-auto" :aria-label="tr('Clear selection', 'إلغاء التحديد')"
+      <button type="button" class="gui-icon-btn ms-1 size-9! shrink-0 max-sm:size-10!" :aria-label="tr('Clear selection', 'إلغاء التحديد')"
         :style="variant === 'floating' ? { color: 'inherit' } : undefined" @click="clear">
         <X :size="16" aria-hidden="true" />
       </button>

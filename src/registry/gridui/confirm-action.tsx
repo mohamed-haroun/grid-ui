@@ -98,19 +98,20 @@ export function ConfirmAction({
   const body = (
     <div className="grid gap-4">
       <div className="flex gap-3.5">
-        <span className="gui-pop grid size-12 flex-none place-items-center rounded-2xl"
+        <span className="gui-pop grid size-11 flex-none place-items-center rounded-xl"
           style={{ background: c.bg, color: c.color }}>
           {tone === "danger" ? <Trash2 size={22} aria-hidden /> : <ShieldAlert size={22} aria-hidden />}
         </span>
         <div>
-          <h3 className="font-extrabold">{title}</h3>
-          <p className="mt-0.5 text-sm gui-muted">{description}</p>
+          <h3 className="text-base font-extrabold leading-snug">{title}</h3>
+          <p className="mt-1 text-sm leading-relaxed gui-muted">{description}</p>
         </div>
       </div>
 
       {items.length > 0 && (
         <ul className="grid gap-2 rounded-[.85rem] px-4 py-3.5 text-sm leading-relaxed"
-          style={{ background: c.bg, color: "var(--gui-ink)" }}>
+          style={{ background: c.bg, color: "var(--gui-ink)",
+            borderInlineStart: `3px solid color-mix(in srgb, ${c.color} 55%, transparent)` }}>
           {items.map((item) => (
             <li key={item} className="flex items-start gap-2">
               <AlertTriangle size={14} aria-hidden className="mt-0.5 flex-none" style={{ color: c.color }} />
@@ -152,12 +153,12 @@ export function ConfirmAction({
             "الإجراء ما اتنفذش — مفيش حاجة اتغيرت. حاول تاني.")}
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" className="min-w-32" disabled={busy} data-autofocus={!typeToConfirm && !requireReason ? true : undefined}
+      <div className="flex flex-wrap justify-end gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
+        <Button variant="ghost" className="min-w-28" disabled={busy} data-autofocus={!typeToConfirm && !requireReason ? true : undefined}
           onClick={() => { onCancel?.(); setOpen(false); }}>
           {cancelLabel}
         </Button>
-        <Button variant={c.btn} className="min-w-32" disabled={!ready || done} loading={busy} onClick={confirm}>
+        <Button variant={c.btn} className="min-w-28" disabled={!ready || done} loading={busy} onClick={confirm}>
           {done ? t(lang, "Done ✓", "تم ✓") : confirmLabel}
         </Button>
       </div>
@@ -192,7 +193,7 @@ export function ConfirmAction({
   if (variant === "inline") {
     return (
       <GuiRoot lang={lang} dir={dir} className={className}>
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
             <div className="me-auto">
               <h3 className="font-extrabold">{t(lang, "Danger zone", "منطقة الخطر")}</h3>
@@ -207,8 +208,8 @@ export function ConfirmAction({
             {...(!open ? { inert: true } as Record<string, unknown> : {})}
             style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0 }}>
             <div className="overflow-hidden">
-              <div className={cn("mt-4 rounded-[.95rem] p-4", open && "gui-shake")}
-                style={{ border: `1.5px solid color-mix(in srgb, ${c.color} 35%, transparent)`, background: "var(--gui-surface-2)" }}>
+              <div className={cn("mt-4 rounded-[.95rem] p-4 sm:p-5", open && "gui-shake")}
+                style={{ border: `1.5px solid color-mix(in srgb, ${c.color} 35%, transparent)`, background: "var(--gui-surface)" }}>
                 {body}
               </div>
             </div>

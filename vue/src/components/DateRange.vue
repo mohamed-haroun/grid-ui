@@ -6,8 +6,8 @@ const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.get
 export const DATE_PRESETS = [
   { key: "today", en: "Today", ar: "النهارده", range: (): DateRangeValue => { const n = new Date(); return { from: iso(n), to: iso(n) }; } },
   { key: "yesterday", en: "Yesterday", ar: "امبارح", range: (): DateRangeValue => { const n = addDays(new Date(), -1); return { from: iso(n), to: iso(n) }; } },
-  { key: "week", en: "Last 7 days", ar: "آخر ٧ أيام", range: (): DateRangeValue => ({ from: iso(addDays(new Date(), -6)), to: iso(new Date()) }) },
-  { key: "month", en: "Last 30 days", ar: "آخر ٣٠ يوم", range: (): DateRangeValue => ({ from: iso(addDays(new Date(), -29)), to: iso(new Date()) }) },
+  { key: "week", en: "Last 7 days", ar: "آخر 7 أيام", range: (): DateRangeValue => ({ from: iso(addDays(new Date(), -6)), to: iso(new Date()) }) },
+  { key: "month", en: "Last 30 days", ar: "آخر 30 يوم", range: (): DateRangeValue => ({ from: iso(addDays(new Date(), -29)), to: iso(new Date()) }) },
   { key: "this-month", en: "This month", ar: "الشهر دا", range: (): DateRangeValue => {
       const n = new Date();
       return { from: iso(new Date(n.getFullYear(), n.getMonth(), 1)), to: iso(n) };
@@ -19,16 +19,24 @@ export const DATE_PRESETS = [
 ] as const;
 </script>
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
 import { CalendarRange, ChevronLeft, ChevronRight, X } from "lucide-vue-next";
 import GuiRoot from "./primitives/GuiRoot.vue";
 import GuiField from "./primitives/GuiField.vue";
 import GuiButton from "./primitives/GuiButton.vue";
-import { fmtDate, fmtNum, popoverOpensUp, useLang, useOutsideClose, type GuiCommonProps } from "../lib/utils";
+import { popoverOpensUp, useLang, useOutsideClose, type GuiCommonProps } from "../lib/utils";
+
+/* Numeral policy (matches React): Arabic text, Western digits 0-9. */
+const fmtNum = (v: number, l: string = "ar") =>
+  new Intl.NumberFormat(l === "ar" ? "ar-EG-u-nu-latn" : "en-US").format(v);
+
+const fmtDate = (d: Date | string, l: string = "ar", opts?: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(l === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+    opts ?? { day: "numeric", month: "short", year: "numeric" }).format(new Date(d));
 
 const props = defineProps<GuiCommonProps & {
   label?: string; maxDate?: string; minDate?: string;
-  error?: string; hint?: string; disabled?: boolean;
+  error?: string; hint?: string; disabled?: boolean; id?: string;
 }>();
 const model = defineModel<DateRangeValue>({ default: () => DATE_PRESETS[2].range() });
 const { lang, tr } = useLang(props);
@@ -43,7 +51,18 @@ const cursor = ref((() => {
 })());
 const wrap = useOutsideClose(open, () => (open.value = false));
 const opensUp = ref(false);
-watch(open, async (o) => { if (o) { await nextTick(); opensUp.value = popoverOpensUp(wrap.value, 430); } });
+const triggerId = props.id ?? useId();
+const focusedDay = ref<string | null>(null);
+watch(open, async (o) => {
+  if (o) {
+    const base = parse(model.value.from) ?? new Date();
+    cursor.value = new Date(base.getFullYear(), base.getMonth(), 1);
+    focusedDay.value = model.value.from ?? iso(new Date());
+    await nextTick(); opensUp.value = popoverOpensUp(wrap.value, 430);
+  } else if (wrap.value?.contains(document.activeElement)) {
+    wrap.value.querySelector<HTMLElement>("button")?.focus();
+  }
+});
 const dayLabel = (d: Date) => fmtDate(d, lang.value, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 function onGridKey(e: KeyboardEvent) {
   const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-day]");
@@ -95,11 +114,11 @@ function monthCells(offset: number): Array<Date | null> {
   ];
 }
 const monthTitle = (offset: number) =>
-  new Intl.DateTimeFormat(lang.value === "ar" ? "ar-EG" : "en-GB", { month: "long", year: "numeric" })
+  new Intl.DateTimeFormat(lang.value === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { month: "long", year: "numeric" })
     .format(new Date(cursor.value.getFullYear(), cursor.value.getMonth() + offset, 1));
 const weekdays = computed(() =>
   Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(lang.value === "ar" ? "ar-EG" : "en-GB", { weekday: "narrow" })
+    new Intl.DateTimeFormat(lang.value === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { weekday: "narrow" })
       .format(new Date(2026, 11, 14 + i))));
 const dayState = (d: Date) => {
   const s = iso(d);
@@ -116,13 +135,16 @@ const activePreset = (r: DateRangeValue) => model.value.from === r.from && model
 </script>
 <template>
   <GuiRoot :lang="lang" :dir="dir">
-    <component :is="label ? GuiField : 'div'" :label="label" :error="error" :hint="hint">
-      <div ref="wrap" class="relative">
-        <button type="button" :disabled="disabled" aria-haspopup="dialog" :aria-expanded="open"
-          class="gui-input flex items-center gap-2.5 pe-12 text-start disabled:opacity-55"
+    <component :is="label ? GuiField : 'div'" :label="label" :error="error" :hint="hint" :html-for="triggerId">
+      <div ref="wrap" class="relative min-w-0">
+        <button :id="triggerId" type="button" :disabled="disabled" aria-haspopup="dialog" :aria-expanded="open"
+          :aria-invalid="!!error"
+          class="gui-input flex min-w-0 items-center gap-2.5 pe-12 text-start disabled:opacity-55"
+          :style="{ borderColor: open ? 'var(--gui-brand)' : error ? 'var(--gui-danger)' : undefined,
+            boxShadow: open ? '0 0 0 3px color-mix(in srgb,var(--gui-brand) 28%,transparent)' : undefined }"
           @click="open = !open">
           <CalendarRange :size="17" aria-hidden="true" style="color: var(--gui-brand)" class="flex-none" />
-          <span :class="['min-w-0 flex-1 truncate font-bold', !from && 'gui-faint']">{{ summary }}</span>
+          <span :class="['min-w-0 flex-1 truncate text-[15px] font-bold', !from && 'gui-faint']">{{ summary }}</span>
           <span v-if="days > 0" class="gui-tag gui-num flex-none">
             {{ fmtNum(days, lang) }} {{ tr(days === 1 ? "day" : "days", "يوم") }}
           </span>
@@ -135,15 +157,16 @@ const activePreset = (r: DateRangeValue) => model.value.from === r.from && model
         </button>
         <div v-if="open" role="dialog" :aria-label="tr('Choose date range', 'اختر نطاق التاريخ')"
           class="gui-menu gui-scroll"
-          :style="{ insetInlineStart: 0, width: 'min(42rem, calc(100vw - 2rem))', padding: '1rem',
+          :style="{ insetInlineStart: 0, width: 'min(42rem, calc(100vw - 1rem))', maxHeight: 'min(34rem, calc(100dvh - 1rem))', padding: '1rem',
             ...(opensUp ? { bottom: 'calc(100% + .45rem)' } : { top: 'calc(100% + .45rem)' }) }">
           <div class="flex flex-col gap-4 md:flex-row">
-            <div class="flex flex-row flex-wrap gap-1.5 md:w-36 md:flex-col md:flex-nowrap">
+            <div class="grid grid-cols-3 gap-1.5 md:flex md:w-36 md:flex-col md:flex-nowrap">
               <button v-for="p in presets" :key="p.key" type="button"
-                class="min-h-11 rounded-[.65rem] px-3 py-2 text-start text-[13px] font-bold transition-all"
+                class="min-h-11 rounded-[.65rem] px-2.5 py-2 text-center text-[13px] font-bold transition-colors md:text-start md:text-sm"
+                :aria-pressed="activePreset(p.range())"
                 :style="activePreset(p.range())
-                  ? { background: 'var(--gui-brand-soft)', color: 'var(--gui-brand-strong)' }
-                  : { color: 'var(--gui-muted)' }"
+                  ? { background: 'var(--gui-brand-soft)', color: 'var(--gui-brand-strong)', boxShadow: 'inset 0 0 0 1.5px var(--gui-brand)' }
+                  : { background: 'var(--gui-surface-2)', color: 'var(--gui-muted)' }"
                 @click="model = p.range(); open = false">{{ tr(p.en, p.ar) }}</button>
             </div>
             <div class="min-w-0 flex-1">
@@ -152,7 +175,7 @@ const activePreset = (r: DateRangeValue) => model.value.from === r.from && model
                   @click="cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1)">
                   <ChevronLeft :size="17" aria-hidden="true" class="rtl:rotate-180" />
                 </button>
-                <span class="text-xs font-bold gui-muted" aria-live="polite">
+                <span class="text-sm font-bold gui-muted" aria-live="polite">
                   {{ pickingEnd ? tr("Now pick the end date", "دلوقتي اختر تاريخ النهاية") : tr("Pick the start date", "اختر تاريخ البداية") }}
                 </span>
                 <button type="button" class="gui-icon-btn" :aria-label="tr('Next month', 'الشهر اللي بعده')"
@@ -160,24 +183,29 @@ const activePreset = (r: DateRangeValue) => model.value.from === r.from && model
                   <ChevronRight :size="17" aria-hidden="true" class="rtl:rotate-180" />
                 </button>
               </div>
-              <div class="flex flex-col gap-5 sm:flex-row" @mouseleave="hover = null" @keydown="onGridKey">
-                <div v-for="offset in [0, 1]" :key="offset" :class="['min-w-60 flex-1', offset === 1 && 'hidden sm:block']">
+              <div class="flex flex-col gap-4 sm:flex-row sm:gap-5" @mouseleave="hover = null" @keydown="onGridKey">
+                <div v-for="offset in [0, 1]" :key="offset" :class="['min-w-56 flex-1', offset === 1 && 'hidden sm:block']">
                   <p class="mb-2 text-center text-sm font-extrabold">{{ monthTitle(offset) }}</p>
-                  <div class="grid grid-cols-7 gap-0.5 text-center" role="grid" :aria-label="monthTitle(offset)">
-                    <span v-for="(w, i) in weekdays" :key="i" class="py-1 text-[11px] font-extrabold gui-faint" aria-hidden="true">{{ w }}</span>
+                  <div class="grid grid-cols-7 text-center" role="group" :aria-label="monthTitle(offset)">
+                    <span v-for="(w, i) in weekdays" :key="i" class="py-1.5 text-[11px] font-extrabold gui-muted" aria-hidden="true">{{ w }}</span>
                     <template v-for="(d, i) in monthCells(offset)" :key="i">
                       <span v-if="!d" />
                       <button v-else type="button" :disabled="dayState(d).disabledDay" :data-day="isoFn(d)"
+                        :tabindex="focusedDay === isoFn(d) && !dayState(d).disabledDay ? 0 : -1"
                         :aria-label="dayLabel(d)" :aria-pressed="dayState(d).isFrom || dayState(d).isTo"
-                        class="gui-num relative grid h-10 place-items-center text-[13px] font-bold transition-all disabled:opacity-30"
+                        :aria-current="dayState(d).isToday ? 'date' : undefined"
+                        class="gui-num gui-day relative grid h-11 place-items-center text-sm font-bold transition-colors disabled:opacity-30"
                         :style="{
-                          background: dayState(d).isFrom || dayState(d).isTo ? 'var(--gui-brand)' : dayState(d).inRange ? 'var(--gui-brand-soft)' : 'transparent',
-                          color: dayState(d).isFrom || dayState(d).isTo ? 'var(--gui-brand-ink)' : 'inherit',
-                          borderRadius: dayState(d).isFrom || dayState(d).isTo ? '.6rem' : dayState(d).inRange ? '0' : '.6rem',
+                          background: dayState(d).isFrom || dayState(d).isTo ? 'var(--gui-brand)' : dayState(d).inRange ? 'var(--gui-brand-soft)' : undefined,
+                          color: dayState(d).isFrom || dayState(d).isTo ? 'var(--gui-brand-ink)' : dayState(d).inRange ? 'var(--gui-brand-strong)' : 'inherit',
+                          borderRadius: dayState(d).isFrom && dayState(d).isTo ? '.6rem'
+                            : dayState(d).isFrom ? (lang === 'ar' ? '0 .6rem .6rem 0' : '.6rem 0 0 .6rem')
+                            : dayState(d).isTo ? (lang === 'ar' ? '.6rem 0 0 .6rem' : '0 .6rem .6rem 0')
+                            : dayState(d).inRange ? '0' : '.6rem',
                         }"
-                        @click="pick(d)" @mouseenter="hover = isoFn(d)">
+                        @click="pick(d)" @mouseenter="hover = isoFn(d)" @focus="focusedDay = isoFn(d); hover = isoFn(d)">
                         {{ fmtNum(d.getDate(), lang) }}
-                        <span v-if="dayState(d).isToday" class="absolute bottom-1 size-1 rounded-full" style="background: var(--gui-accent)" aria-hidden="true" />
+                        <span v-if="dayState(d).isToday && !dayState(d).isFrom && !dayState(d).isTo" class="absolute bottom-1 size-1 rounded-full" style="background: var(--gui-accent)" aria-hidden="true" />
                       </button>
                     </template>
                   </div>

@@ -26,14 +26,14 @@ export interface AsyncOption {
   disabled?: boolean;
 }
 export const DEMO_CUSTOMERS: AsyncOption[] = [
-  { id: "c1", label: "أحمد الشاذلي", hint: "0100 123 4567 · القاهرة · 12 طلب", avatar: true },
-  { id: "c2", label: "سارة محمود", hint: "0111 987 6543 · الجيزة · 7 طلبات", avatar: true },
-  { id: "c3", label: "محمود عبد الرحمن", hint: "0122 555 0184 · الإسكندرية · 21 طلب", avatar: true },
-  { id: "c4", label: "نورهان خالد", hint: "0155 321 7788 · المنصورة · 3 طلبات", avatar: true },
-  { id: "c5", label: "كريم سامي", hint: "0109 876 1122 · طنطا · 9 طلبات", avatar: true },
-  { id: "c6", label: "هبة الله مصطفى", hint: "0114 222 9900 · أسيوط · 5 طلبات", avatar: true },
-  { id: "c7", label: "عمر فاروق", hint: "0127 654 3321 · القاهرة · 15 طلب", avatar: true },
-  { id: "c8", label: "ريم أشرف", hint: "0106 111 4455 · الزقازيق · طلبين", avatar: true },
+  { id: "c1", label: "أحمد الشاذلي", hint: "\u20660100 123 4567\u2069 · القاهرة · 12 طلب", avatar: true },
+  { id: "c2", label: "سارة محمود", hint: "\u20660111 987 6543\u2069 · الجيزة · 7 طلبات", avatar: true },
+  { id: "c3", label: "محمود عبد الرحمن", hint: "\u20660122 555 0184\u2069 · الإسكندرية · 21 طلب", avatar: true },
+  { id: "c4", label: "نورهان خالد", hint: "\u20660155 321 7788\u2069 · المنصورة · 3 طلبات", avatar: true },
+  { id: "c5", label: "كريم سامي", hint: "\u20660109 876 1122\u2069 · طنطا · 9 طلبات", avatar: true },
+  { id: "c6", label: "هبة الله مصطفى", hint: "\u20660114 222 9900\u2069 · أسيوط · 5 طلبات", avatar: true },
+  { id: "c7", label: "عمر فاروق", hint: "\u20660127 654 3321\u2069 · القاهرة · 15 طلب", avatar: true },
+  { id: "c8", label: "ريم أشرف", hint: "\u20660106 111 4455\u2069 · الزقازيق · طلبين", avatar: true },
   { id: "c9", label: "شركة النور للتجارة", hint: "عميل جملة · حد ائتمان 50,000 ج.م", avatar: true },
   { id: "c10", label: "مكتب الأمل للمحاسبة", hint: "عميل جملة · حد ائتمان 30,000 ج.م", avatar: true },
 ];
@@ -200,10 +200,10 @@ export function AsyncSelect({
   };
 
   const control = (
-    <div ref={wrapRef} className="relative">
+    <div ref={wrapRef} className="relative min-w-0">
       <div
         className={cn("gui-input flex min-w-0 flex-wrap items-center gap-1.5", disabled && "opacity-55")}
-        style={{ paddingBlock: ".25rem", minHeight: "3rem", cursor: disabled ? "not-allowed" : "text",
+        style={{ paddingBlock: ".25rem", minHeight: "2.875rem", cursor: disabled ? "not-allowed" : "text",
           borderColor: open ? "var(--gui-brand)" : error ? "var(--gui-danger)" : undefined,
           boxShadow: open ? "0 0 0 3px color-mix(in srgb,var(--gui-brand) 28%,transparent)" : undefined }}
         onClick={() => { if (!disabled) { setOpen(true); inputRef.current?.focus(); } }}>
@@ -212,12 +212,12 @@ export function AsyncSelect({
           const o = known.get(id) ?? { id, label: id };
           
           return multiple ? (
-            <span key={id} className="gui-pop inline-flex items-center gap-1.5 rounded-full py-0.5 pe-0.5 ps-1 text-sm font-bold"
+            <span key={id} className="gui-pop inline-flex max-w-40 items-center gap-1.5 rounded-full py-0.5 pe-0.5 ps-1 text-[13px] font-bold"
               style={{ background: "var(--gui-brand-soft)", color: "var(--gui-brand-strong)" }}>
-              <Avatar name={o.label} size={20} />{o.label}
+              <Avatar name={o.label} size={20} /><span className="truncate">{o.label}</span>
               <button type="button" aria-label={t(lang, `Remove ${o.label}`, `شيل ${o.label}`)}
                 onClick={(e) => { e.stopPropagation(); remove(id); }}
-                className="-my-2 grid size-11 place-items-center rounded-full hover:opacity-70">
+                className="-my-1.5 grid size-9 flex-none place-items-center rounded-full hover:opacity-70">
                 <X size={14} aria-hidden />
               </button>
             </span>
@@ -238,16 +238,23 @@ export function AsyncSelect({
           onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
           onKeyDown={onKeyDown}
           placeholder={selectedIds.length && !multiple ? "" :
-            placeholder ?? t(lang, "Search customers…", "دوّر على عميل…")}
+            selectedIds.length && multiple && !placeholder
+              ? t(lang, "Add…", "ضيف…")
+              : placeholder ?? t(lang, "Search customers…", "دوّر على عميل…")}
           aria-label={label ?? placeholder ?? t(lang, "Search", "بحث")}
-          className="min-h-10 min-w-24 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--gui-faint)]" />
+          className="min-h-10 min-w-10 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--gui-faint)]" />
         {status === "loading" && open
           ? <Spinner size={16} />
-          : selectedIds.length > 0 && !multiple
+          : selectedIds.length > 0
             ? (
               <button type="button" aria-label={t(lang, "Clear selection", "امسح الاختيار")}
-                onClick={(e) => { e.stopPropagation(); remove(selectedIds[0]); }}
-                className="-my-1 grid size-11 flex-none place-items-center rounded-full gui-muted hover:opacity-70">
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (multiple) { setInnerMulti([]); onChange?.([], []); }
+                  else remove(selectedIds[0]);
+                  inputRef.current?.focus();
+                }}
+                className="-my-1 grid size-10 flex-none place-items-center rounded-full gui-muted hover:opacity-70">
                 <X size={16} aria-hidden />
               </button>
             )
@@ -258,7 +265,7 @@ export function AsyncSelect({
       {open && !disabled && (
         <div id={listId} className="gui-menu gui-scroll" role="listbox" aria-label={label}
           aria-multiselectable={multiple || undefined}
-          style={{ top: "calc(100% + .45rem)", insetInlineStart: 0, insetInlineEnd: 0, maxHeight: "19rem" }}>
+          style={{ top: "calc(100% + .45rem)", insetInlineStart: 0, insetInlineEnd: 0, maxHeight: "min(19rem,60dvh)" }}>
           {status === "loading" ? (
             <div className="grid gap-1 p-1" role="status" aria-busy="true" aria-label={t(lang, "Searching…", "جاري البحث…")}>
               {[0, 1, 2].map((i) => (
@@ -276,8 +283,8 @@ export function AsyncSelect({
               <AlertTriangle size={22} aria-hidden style={{ color: "var(--gui-danger)" }} />
               <p className="text-sm font-bold">{t(lang, "Search failed", "البحث فشل")}</p>
               <p className="text-sm gui-muted">{t(lang, "The server didn't answer. Try again.", "السيرفر مردش. حاول تاني.")}</p>
-              <button type="button" className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-extrabold"
-                style={{ color: "var(--gui-brand-strong)" }} onClick={() => setRetryTick((n) => n + 1)}>
+              <button type="button" className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-extrabold"
+                style={{ color: "var(--gui-brand-strong)", background: "var(--gui-brand-soft)" }} onClick={() => setRetryTick((n) => n + 1)}>
                 <RotateCcw size={14} aria-hidden />{t(lang, "Retry", "حاول تاني")}
               </button>
             </div>
@@ -295,8 +302,8 @@ export function AsyncSelect({
                       onClick={() => pick(o)}>
                       {o.avatar && <Avatar name={o.label} size={34} />}
                       <span className="grid min-w-0 flex-1 leading-tight">
-                        <span className="truncate"><Highlight text={o.label} query={debounced} /></span>
-                        {o.hint && <span className="truncate text-[13px] font-medium gui-muted">{o.hint}</span>}
+                        <span className="truncate font-bold"><Highlight text={o.label} query={debounced} /></span>
+                        {o.hint && <span className="gui-bidi truncate text-[13px] font-medium gui-muted">{o.hint}</span>}
                       </span>
                       {isSel && <Check size={17} aria-hidden style={{ color: "var(--gui-brand)" }} />}
                     </button>
@@ -319,7 +326,7 @@ export function AsyncSelect({
                 </button>
               )}
               {options.length > 0 && (
-                <p className="px-3 pb-1.5 pt-2 text-xs gui-faint">
+                <p className="hidden px-3 pb-1.5 pt-2 text-xs gui-faint sm:block">
                   {t(lang, `${options.length} results · ↑↓ to move · Enter to pick`,
                     `${fmtNum(options.length, lang)} نتيجة · الأسهم للتنقل · Enter للاختيار`)}
                 </p>

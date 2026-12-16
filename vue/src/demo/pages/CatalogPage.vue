@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { Search } from "lucide-vue-next";
+import type { Lang } from "../../index";
+import { CATEGORIES, COMPONENTS, byCategory, searchComponents, type CategoryId } from "../catalog";
+import { href } from "../router";
+import ComponentCard from "../ComponentCard.vue";
+
+const props = defineProps<{ lang: Lang; cat: CategoryId | "all"; q: string }>();
+const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
+
+const query = ref(props.q);
+watch(() => props.q, (value) => { query.value = value; });
+
+/* Keep the hash shareable without spamming history on every keystroke. */
+let timer: ReturnType<typeof setTimeout> | undefined;
+watch(query, (value) => {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const next = href.catalog(props.cat, value.trim());
+    if (window.location.hash !== next) {
+      window.history.replaceState(null, "", next);
+    }
+  }, 300);
+});
+
+const results = computed(() => searchComponents(query.value, props.cat));
+const grouped = computed(() =>
+  CATEGORIES
+    .map((cat) => ({ cat, items: results.value.filter((item) => item.category === cat.id) }))
+    .filter((group) => group.items.length > 0));
+</script>
+
+<template>
+  <div class="grid gap-6">
+    <header class="grid gap-2 pt-2">
+      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">
+        {{ tr("Component catalog", "كتالوج المكوّنات") }}
+      </h2>
+      <p class="max-w-2xl text-[15px] leading-relaxed gui-muted">
+        {{ tr(`${COMPONENTS.length} free components, each with its own page and live preview. Search in Arabic or English.`,
+              `${COMPONENTS.length} مكوّن مجاني، كل واحد له صفحة ومعاينة حية. ابحث بالعربي أو الإنجليزي.`) }}
+      </p>
+    </header>
+
+    <label class="flex h-12 w-full items-center gap-2.5 border px-3.5 sm:max-w-xl"
+      style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <Search :size="17" aria-hidden="true" style="color: var(--muted); flex: none" />
+      <input v-model="query" type="search" class="w-full min-w-0 bg-transparent text-[15px] outline-none"
+        :placeholder="tr('Search: table, جدول, موبايل, kanban…', 'ابحث: جدول، موبايل، table، kanban…')"
+        :aria-label="tr('Search components', 'ابحث في المكوّنات')" />
+      <button v-if="query" type="button" class="flex-none text-sm font-semibold"
+        style="color: var(--primary)" @click="query = ''">
+        {{ tr("Clear", "مسح") }}
+      </button>
+    </label>
+
+    <nav class="gui-nav-scroll flex items-center gap-1.5 pb-0.5" :aria-label="tr('Categories', 'التصنيفات')">
+      <a :href="href.catalog('all', query.trim())" class="gui-chip flex-none"
+        :data-active="cat === 'all'" :aria-current="cat === 'all' ? 'page' : undefined">
+        {{ tr("All", "الكل") }} · {{ COMPONENTS.length }}
+      </a>
+      <a v-for="entry in CATEGORIES" :key="entry.id"
+        :href="href.catalog(entry.id, query.trim())" class="gui-chip flex-none"
+        :data-active="cat === entry.id" :aria-current="cat === entry.id ? 'page' : undefined">
+        {{ tr(entry.en, entry.ar) }} · {{ byCategory(entry.id).length }}
+      </a>
+      <span class="ms-auto flex-none text-sm gui-muted" role="status">
+        {{ results.length }} {{ tr("shown", "ظاهر") }}
+      </span>
+    </nav>
+
+    <p v-if="results.length === 0" class="border border-dashed px-4 py-12 text-center text-sm"
+      style="border-color: var(--line); border-radius: var(--radius-lg); color: var(--muted)">
+      {{ tr("No component matches — try another word.", "لا مكوّن مطابق — جرّب كلمة أخرى.") }}
+      <button type="button" class="ms-2 font-semibold" style="color: var(--primary)" @click="query = ''">
+        {{ tr("Clear search", "امسح البحث") }}
+      </button>
+    </p>
+
+    <section v-for="group in grouped" :key="group.cat.id" class="grid gap-3">
+      <div>
+        <h3 class="text-[18px] font-bold">{{ tr(group.cat.en, group.cat.ar) }}</h3>
+        <p class="text-sm gui-muted">{{ tr(group.cat.descEn, group.cat.descAr) }}</p>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
+        <ComponentCard v-for="item in group.items" :key="item.id" :item="item" :lang="lang" />
+      </div>
+    </section>
+  </div>
+</template>

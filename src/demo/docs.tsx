@@ -10,8 +10,9 @@ import {
   Sparkles,
   Terminal,
 } from "lucide-react";
-import type {
-  CatalogCategory,
+import {
+  variantLabel,
+  type CatalogCategory,
   CatalogItem,
   CatalogPropDoc,
   CatalogRenderContext,
@@ -130,7 +131,7 @@ function fallbackProps(
       type: variants.map((v) => `"${v.name}"`).join(" | "),
       default: `"${variants[0].name}"`,
       description: {
-        ar: "شكل العرض — بدّله من قسم الـvariants بالأسفل وشاهد مثال الاستخدام يتحدّث.",
+        ar: "شكل العرض — بدّله من قسم أشكال العرض بالأسفل وشاهد مثال الاستخدام يتحدّث.",
         en: "Presentation variant — switch it below and watch the usage example update.",
       },
     });
@@ -174,13 +175,13 @@ const t = {
     installHint:
       "أمر واحد ينسخ مصدر المكوّن في مشروعك (src/components/gridui) — الكود بعدها ملكك وتعدّله بحرية.",
     proInstallHint:
-      "عنصر Pro: لا يوجد أمر تثبيت في النسخة المجانية، والمصدر لا يُنسخ من هذه المعاينة. يتوفر مع التوزيع المرخص.",
+      "عنصر مدفوع: لا يوجد أمر تثبيت في النسخة المجانية، والمصدر لا يُنسخ من هذه المعاينة. يتوفر مع التوزيع المرخص.",
     usage: "مثال الاستخدام",
-    variants: "الـVariants",
-    variantsHint: "اختر variant ليتحدّث مثال الاستخدام فورًا.",
-    noVariants: "لا variants لهذا العنصر — شكل واحد جاهز كما في المعاينة.",
-    props: "الـProps الأساسية",
-    prop: "الـProp",
+    variants: "أشكال العرض",
+    variantsHint: "اختر شكلًا ليتحدّث مثال الاستخدام فورًا.",
+    noVariants: "لا أشكال بديلة لهذا العنصر — شكل واحد جاهز كما في المعاينة.",
+    props: "الخصائص الأساسية",
+    prop: "الخاصية",
     type: "النوع",
     default: "الافتراضي",
     required: "مطلوب",
@@ -190,15 +191,17 @@ const t = {
     copied: "اتنسخ!",
     freeBadge: "مجاني · MIT",
     proBadge: "Pro · معاينة",
-    freeNote: "مجاني بترخيص MIT: انسخه في أي مشروع، تجاري أو شخصي، من غير مقابل.",
+    freeNote: "مجاني: انسخه في أي مشروع، تجاري أو شخصي، من غير مقابل.",
     proNote:
-      "عنصر Pro: المعاينة هنا مقفولة (وصف ومميزات فقط) والمصدر غير موجود في النسخة المجانية ولا في هذه الصفحة.",
+      "عنصر مدفوع: المعاينة هنا مقفولة (وصف ومميزات فقط) والمصدر غير موجود في النسخة المجانية ولا في هذه الصفحة.",
     generatedNote:
-      "مثال الاستخدام والـprops مولّدة من بيانات الكتالوج كبداية سريعة — المرجع الكامل هو مصدر المكوّن بعد نسخه في مشروعك.",
+      "مثال الاستخدام والخصائص مولّدة من بيانات الكتالوج كبداية سريعة — المرجع الكامل هو مصدر المكوّن بعد نسخه في مشروعك.",
     featured: "مميّز",
     searchDocs: "ابحث وانتقل لعنصر آخر…",
     noResults: "لا عنصر بهذا الاسم.",
     related: "من نفس التصنيف",
+    terminal: "الطرفية",
+    code: "كود الاستخدام",
     prev: "السابق",
     next: "التالي",
   },
@@ -236,6 +239,8 @@ const t = {
     searchDocs: "Search and jump to another item…",
     noResults: "No item with that name.",
     related: "From the same category",
+    terminal: "terminal",
+    code: "tsx",
     prev: "Previous",
     next: "Next",
   },
@@ -303,10 +308,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="mt-10 scroll-mt-24">
-      <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
+    <section id={id} className="mt-8 scroll-mt-20">
+      <h2 className="text-[17px] font-bold tracking-tight">{title}</h2>
       {hint && <p className="mt-1 text-sm leading-relaxed text-muted">{hint}</p>}
-      <div className="mt-3.5">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
@@ -315,7 +320,7 @@ function TierBadge({ tier, copy }: { tier: "free" | "pro"; copy: Copy }) {
   return (
     <span
       className={cn(
-        "r-sm inline-flex shrink-0 items-center gap-1 px-2 py-0.5 text-[11px] font-extrabold leading-5",
+        "r-sm inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold leading-4",
         tier === "pro" ? "bg-ink text-paper" : "bg-primary-soft text-primary",
       )}
     >
@@ -338,6 +343,8 @@ export interface ItemDocsProps {
   dir: "rtl" | "ltr";
   theme: CatalogRenderContext["theme"];
   onBack: () => void;
+  /** Overrides the default "back to catalog" label (e.g. full pages). */
+  backLabel?: string;
   onOpen: (id: string) => void;
 }
 
@@ -349,6 +356,7 @@ export default function ItemDocs({
   dir,
   theme,
   onBack,
+  backLabel,
   onOpen,
 }: ItemDocsProps) {
   const copy = t[locale];
@@ -397,19 +405,19 @@ export default function ItemDocs({
   ];
 
   return (
-    <div className="animate-fade-up mx-auto max-w-[1280px] px-4 pb-20 pt-8 sm:px-6">
+    <div className="animate-fade-up mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6">
       {/* Back + docs search */}
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={onBack}
-          className="r-md inline-flex min-h-10 items-center gap-2 border border-line bg-surface px-3.5 py-2 text-sm font-bold transition-colors hover:border-primary hover:text-primary"
+          className="r-md inline-flex h-9 items-center gap-1.5 border border-line bg-surface px-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
         >
-          <BackIcon size={16} />
-          {copy.back}
+          <BackIcon size={15} />
+          {backLabel ?? copy.back}
         </button>
         <div className="relative ms-auto w-full max-w-sm">
-          <label className="r-md flex h-10 items-center gap-2 border border-line bg-surface px-3.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
+          <label className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
             <Search size={16} className="shrink-0 text-muted" />
             <input
               value={query}
@@ -448,7 +456,7 @@ export default function ItemDocs({
         </div>
       </div>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_210px]">
+      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_190px]">
         <article className="min-w-0">
           {/* Header */}
           <header>
@@ -465,7 +473,7 @@ export default function ItemDocs({
               </span>
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-              <h1 className="text-[30px] font-extrabold leading-tight tracking-tight sm:text-[34px]">
+              <h1 className="text-[24px] font-bold leading-snug tracking-tight sm:text-[28px]">
                 {item.title[locale]}
               </h1>
               <TierBadge tier={item.tier} copy={copy} />
@@ -476,29 +484,22 @@ export default function ItemDocs({
                 </span>
               )}
             </div>
-            <p className="mt-2.5 max-w-3xl text-[17px] leading-relaxed text-muted">{overview}</p>
+            <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-muted">{overview}</p>
             {tags.length > 0 && (
               <ul className="mt-3.5 flex flex-wrap gap-1.5">
                 {tags.map((tag) => (
                   <li
                     key={tag}
-                    className="r-sm bg-surface-2 px-2 py-0.5 font-mono text-[11px] font-medium leading-5 text-muted"
-                    dir="auto"
+                    className="r-sm bg-surface-2 px-1.5 py-0.5 text-[11.5px] font-medium leading-4 text-muted"
+                    title={tag}
                   >
-                    {tag}
+                    {variantLabel(locale, tag)}
                   </li>
                 ))}
               </ul>
             )}
-            <p
-              className={cn(
-                "r-md mt-4 flex items-start gap-2 border px-4 py-3 text-sm leading-relaxed",
-                item.tier === "pro"
-                  ? "border-gold/50 bg-gold-soft/50"
-                  : "border-line bg-primary-soft/50",
-              )}
-            >
-              {item.tier === "pro" && <Lock size={15} className="mt-0.5 shrink-0" aria-hidden />}
+            <p className="mt-3 flex items-start gap-1.5 text-[13px] leading-relaxed text-muted">
+              {item.tier === "pro" && <Lock size={13} className="mt-1 shrink-0" aria-hidden />}
               <span>{item.tier === "pro" ? copy.proNote : copy.freeNote}</span>
             </p>
           </header>
@@ -509,27 +510,30 @@ export default function ItemDocs({
             className="scrollbar-none -mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden"
           >
             {toc.map(([id, label]) => (
-              <a
+              <button
                 key={id}
-                href={`#${id}`}
-                className="r-md shrink-0 border border-line bg-surface px-3 py-2 text-[13px] font-semibold text-muted transition-colors hover:border-primary hover:text-ink"
+                type="button"
+                onClick={() =>
+                  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="r-md flex min-h-9 shrink-0 items-center border border-line bg-surface px-3 text-[13px] font-medium text-muted transition-colors hover:border-primary hover:text-ink"
               >
                 {label}
-              </a>
+              </button>
             ))}
           </nav>
 
           {/* Live preview */}
           <Section id="docs-preview" title={copy.preview}>
-            <div className="shadow-card r-xl overflow-hidden border border-line bg-surface">
-              <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-2 px-4 py-2.5">
+            <div className="r-xl border border-line bg-surface">
+              <div className="flex items-center justify-between gap-3 rounded-t-[inherit] border-b border-line bg-surface-2 px-4 py-2">
                 <span dir="ltr" className="truncate font-mono text-[12px] font-medium text-muted">
                   {componentNameFor(item)}
                 </span>
                 <TierBadge tier={item.tier} copy={copy} />
               </div>
-              <div className="dot-grid bg-paper p-4 sm:p-6">
-                {item.render({ locale, dir, theme })}
+              <div className="dot-grid overflow-x-auto rounded-b-[inherit] bg-paper p-4 sm:p-5">
+                <div className="min-w-0">{item.render({ locale, dir, theme })}</div>
               </div>
             </div>
           </Section>
@@ -541,7 +545,7 @@ export default function ItemDocs({
             hint={isProLocked ? copy.proInstallHint : copy.installHint}
           >
             {!isProLocked && (
-              <CodeBlock code={docs.installCommand} label="terminal" copy={copy} prompt />
+              <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />
             )}
           </Section>
 
@@ -561,17 +565,16 @@ export default function ItemDocs({
                     type="button"
                     role="tab"
                     aria-selected={activeVariant === variant.name}
-                    title={variant.description?.[locale]}
                     onClick={() => setSelectedVariant(variant.name)}
                     className={cn(
-                      "r-md min-h-10 border px-3.5 py-2 font-mono text-[13px] font-semibold transition-colors",
+                      "r-md min-h-9 border px-3 py-1.5 text-[13px] font-semibold transition-colors",
                       activeVariant === variant.name
                         ? "border-primary bg-primary text-primary-ink"
                         : "border-line bg-surface text-muted hover:border-primary hover:text-ink",
                     )}
-                    dir="ltr"
+                    title={variant.name}
                   >
-                    {variant.label?.[locale] ?? variant.name}
+                    {variant.label?.[locale] ?? variantLabel(locale, variant.name)}
                   </button>
                 ))}
               </div>
@@ -585,7 +588,7 @@ export default function ItemDocs({
 
           {/* Usage */}
           <Section id="docs-usage" title={copy.usage}>
-            <CodeBlock code={docs.usage} label="tsx" copy={copy} />
+            <CodeBlock code={docs.usage} label={copy.code} copy={copy} />
             {docs.generated && (
               <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted">
                 <Terminal size={15} className="mt-0.5 shrink-0 text-gold" aria-hidden />
@@ -596,46 +599,45 @@ export default function ItemDocs({
 
           {/* Props */}
           <Section id="docs-props" title={copy.props}>
-            <div className="shadow-card r-xl overflow-x-auto border border-line bg-surface">
-              <table className="w-full min-w-[560px] text-start text-sm">
-                <thead>
-                  <tr className="border-b border-line bg-surface-2 text-muted">
-                    <th className="px-4 py-2.5 text-start font-bold">{copy.prop}</th>
-                    <th className="px-4 py-2.5 text-start font-bold">{copy.type}</th>
-                    <th className="px-4 py-2.5 text-start font-bold">{copy.default}</th>
-                    <th className="px-4 py-2.5 text-start font-bold">{copy.description}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {docs.props.map((prop) => (
-                    <tr key={prop.name} className="align-top transition-colors hover:bg-surface-2/60">
-                      <td className="px-4 py-3">
-                        <code dir="ltr" className="font-mono font-semibold text-primary">
-                          {prop.name}
-                        </code>
-                        {prop.required && (
-                          <span className="r-sm ms-2 bg-gold-soft px-1.5 py-0.5 text-[11px] font-bold text-ink">
-                            {copy.required}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <code dir="ltr" className="font-mono text-[13px] text-muted">{prop.type}</code>
-                      </td>
-                      <td className="px-4 py-3">
-                        {prop.default ? (
-                          <code dir="ltr" className="font-mono text-[13px] text-muted">{prop.default}</code>
-                        ) : (
-                          <span className="text-muted">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 leading-relaxed text-muted">
-                        {prop.description[locale]}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="r-xl overflow-hidden border border-line bg-surface text-sm">
+              <div className="hidden grid-cols-[150px_minmax(0,1.1fr)_110px_minmax(0,1.6fr)] gap-4 border-b border-line bg-surface-2 px-4 py-2 text-[12.5px] font-semibold text-muted md:grid">
+                <span>{copy.prop}</span>
+                <span>{copy.type}</span>
+                <span>{copy.default}</span>
+                <span>{copy.description}</span>
+              </div>
+              <div className="divide-y divide-line">
+                {docs.props.map((prop) => (
+                  <div
+                    key={prop.name}
+                    className="grid gap-1.5 px-4 py-3 transition-colors hover:bg-surface-2/60 md:grid-cols-[150px_minmax(0,1.1fr)_110px_minmax(0,1.6fr)] md:gap-4"
+                  >
+                    <span className="min-w-0">
+                      <code dir="ltr" className="font-mono font-semibold text-primary">
+                        {prop.name}
+                      </code>
+                      {prop.required && (
+                        <span className="r-sm ms-2 bg-gold-soft px-1.5 py-0.5 text-[11px] font-bold text-ink">
+                          {copy.required}
+                        </span>
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="me-1.5 text-[12.5px] font-medium text-muted md:hidden">{copy.type}:</span>
+                      <code dir="ltr" className="break-words font-mono text-[12.5px] text-muted">{prop.type}</code>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="me-1.5 text-[12.5px] font-medium text-muted md:hidden">{copy.default}:</span>
+                      {prop.default ? (
+                        <code dir="ltr" className="font-mono text-[12.5px] text-muted">{prop.default}</code>
+                      ) : (
+                        <span className="text-muted">—</span>
+                      )}
+                    </span>
+                    <span className="leading-relaxed text-muted">{prop.description[locale]}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </Section>
 
@@ -661,9 +663,9 @@ export default function ItemDocs({
                     key={rel.id}
                     type="button"
                     onClick={() => onOpen(rel.id)}
-                    className="card-lift shadow-card r-lg border border-line bg-surface px-4 py-3.5 text-start transition-colors hover:border-primary"
+                    className="r-lg border border-line bg-surface px-3.5 py-3 text-start transition-colors hover:border-primary"
                   >
-                    <span className="flex items-center gap-2 font-bold">
+                    <span className="flex items-center gap-2 text-sm font-semibold">
                       <BookOpen size={15} className="shrink-0 text-primary" aria-hidden />
                       <span className="min-w-0 flex-1 truncate">{rel.title[locale]}</span>
                       <TierBadge tier={rel.tier} copy={copy} />
@@ -678,7 +680,7 @@ export default function ItemDocs({
           )}
 
           {/* Prev / next */}
-          <nav className="mt-12 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
+          <nav className="mt-10 grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
             {prev ? (
               <button
                 type="button"
@@ -712,17 +714,21 @@ export default function ItemDocs({
 
         {/* Desktop TOC */}
         <aside className="hidden lg:block">
-          <nav aria-label={copy.onThisPage} className="sticky top-20">
-            <p className="text-[13px] font-extrabold text-muted">{copy.onThisPage}</p>
+          <nav aria-label={copy.onThisPage} className="sticky top-[68px]">
+            <p className="text-[12.5px] font-semibold text-muted">{copy.onThisPage}</p>
             <ul className="mt-2.5 space-y-0.5 border-s border-line">
               {toc.map(([id, label]) => (
                 <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    className="-ms-px block border-s-2 border-transparent py-1.5 ps-3.5 text-sm font-medium text-muted transition-colors hover:border-primary hover:text-ink"
+                  {/* Buttons, not #anchors: the hash is the router's. */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+                    }
+                    className="-ms-px block w-full border-s-2 border-transparent py-1.5 ps-3.5 text-start text-sm font-medium text-muted transition-colors hover:border-primary hover:text-ink"
                   >
                     {label}
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>

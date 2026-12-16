@@ -83,6 +83,18 @@ function remove(v: SavedView) {
     action: { label: tr("Undo", "تراجع"), onClick: () => commit(before) },
   });
 }
+function onTabsKey(e: KeyboardEvent) {
+  if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+  const buttons = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>("[data-view-tab]"));
+  const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const rtl = (e.currentTarget as HTMLElement).closest("[dir]")?.getAttribute("dir") === "rtl";
+  const delta = e.key === "ArrowRight" ? (rtl ? -1 : 1) : e.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+  const next = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1
+    : (i + delta + buttons.length) % buttons.length;
+  buttons[next]?.focus();
+}
 function create() {
   const name = newName.value.trim();
   if (!name) return;
@@ -98,43 +110,52 @@ function create() {
 }
 </script>
 <template>
-  <GuiRoot :lang="lang" :dir="dir">
-    <div class="grid gap-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="flex-1">
-          <h3 class="font-extrabold">{{ tr("Saved views", "العروض المحفوظة") }}</h3>
-          <p class="text-[13px] gui-muted">{{ tr("One click back to the filters you use daily", "ضغطة واحدة ترجعك للفلاتر اللي بتستخدمها كل يوم") }}</p>
+  <GuiRoot :lang="lang" :dir="dir" class="min-w-0 max-w-full">
+    <div class="grid gap-2.5">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        <div class="min-w-0 flex-1">
+          <h3 class="text-[15px] font-bold">{{ tr("Saved views", "العروض المحفوظة") }}</h3>
+          <p class="hidden truncate text-[13px] gui-muted lg:block">{{ tr("One click back to the filters you use daily", "ضغطة واحدة ترجعك للفلاتر اللي بتستخدمها كل يوم") }}</p>
         </div>
-        <GuiButton size="sm" variant="soft" @click="creating = true">
+        <GuiButton size="sm" variant="soft" class="min-h-9! px-3! py-0! text-[13px]! font-semibold!" @click="creating = true">
           <Plus :size="15" aria-hidden="true" />{{ tr("Save current", "احفظ الحالي") }}
         </GuiButton>
       </div>
-      <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="tr('Saved views', 'العروض المحفوظة')">
-        <span v-for="v in sorted" :key="v.id" class="inline-flex items-center">
-          <span v-if="editingId === v.id" class="inline-flex items-center gap-1">
-            <input v-model="draftName" class="gui-input w-40 py-1.5" :aria-label="tr('View name', 'اسم العرض')"
+      <div class="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5" role="group"
+        :aria-label="tr('Saved views', 'العروض المحفوظة')" @keydown="onTabsKey">
+        <span v-for="v in sorted" :key="v.id" class="flex h-9 flex-none items-center rounded-full pe-1 transition-colors max-sm:h-10"
+          :style="activeId === v.id
+            ? { background: 'var(--gui-brand-soft)', color: 'var(--gui-brand-strong)', border: '1px solid color-mix(in srgb,var(--gui-brand) 45%,transparent)' }
+            : { background: 'var(--gui-surface)', border: '1px solid var(--gui-line)' }">
+          <span v-if="editingId === v.id" class="inline-flex items-center gap-1 ps-2.5">
+            <input v-model="draftName" class="h-8 w-32 bg-transparent text-[13px] font-semibold outline-none"
+              :aria-label="tr('View name', 'اسم العرض')"
               @keydown.enter="rename(v.id)" @keydown.escape="editingId = null" />
-            <GuiIconButton :label="tr('Save name', 'احفظ الاسم')" @click="rename(v.id)"><Check :size="15" aria-hidden="true" /></GuiIconButton>
-            <GuiIconButton :label="tr('Cancel', 'إلغاء')" @click="editingId = null"><X :size="15" aria-hidden="true" /></GuiIconButton>
+            <GuiIconButton :label="tr('Save name', 'احفظ الاسم')" class="size-7!" @click="rename(v.id)"><Check :size="14" aria-hidden="true" /></GuiIconButton>
+            <GuiIconButton :label="tr('Cancel', 'إلغاء')" class="size-7!" @click="editingId = null"><X :size="14" aria-hidden="true" /></GuiIconButton>
           </span>
           <template v-else>
-            <button type="button" :aria-pressed="activeId === v.id" class="gui-chip"
-              :data-active="activeId === v.id" @click="select(v)">
+            <button type="button" data-view-tab :aria-pressed="activeId === v.id"
+              class="flex h-full items-center gap-1.5 whitespace-nowrap rounded-full ps-3 text-[13px] font-semibold"
+              @click="select(v)">
               <component :is="iconOf(v.icon)" v-if="iconOf(v.icon)" :size="15" aria-hidden="true"
                 :style="v.color && activeId !== v.id ? { color: v.color } : undefined" />
-              <span v-else aria-hidden="true">{{ v.icon }}</span>{{ v.name }}
-              <Star v-if="v.isDefault" :size="13" :aria-label="tr('Default view', 'العرض الافتراضي')" />
-              <Pin v-if="v.pinned" :size="12" aria-hidden="true" />
-              <Users v-if="v.shared" :size="12" aria-hidden="true" />
-              <span v-if="v.count !== undefined" class="gui-count gui-num">{{ fmtNum(v.count, lang) }}</span>
+              <span v-else aria-hidden="true" class="text-[13px] leading-none">{{ v.icon }}</span>{{ v.name }}
+              <Star v-if="v.isDefault" :size="12" :aria-label="tr('Default view', 'العرض الافتراضي')" style="fill: currentColor" />
+              <Pin v-if="v.pinned" :size="12" aria-hidden="true" style="opacity: .75" />
+              <Users v-if="v.shared" :size="12" aria-hidden="true" style="opacity: .75" />
+              <span v-if="v.count !== undefined" class="gui-num rounded-full px-1.5 py-px text-[11px] font-bold"
+                :style="activeId === v.id
+                  ? { background: 'color-mix(in srgb,var(--gui-brand) 16%,transparent)' }
+                  : { background: 'var(--gui-surface-2)', color: 'var(--gui-muted)' }">{{ fmtNum(v.count, lang) }}</span>
               <span v-if="dirty && activeId === v.id" class="size-2 rounded-full"
                 style="background: var(--gui-accent)" :title="tr('Unsaved filter changes', 'في تغييرات فلاتر لسه ما اتحفظتش')" aria-hidden="true" />
             </button>
             <GuiDropdown align="start" :label="tr(`Actions for ${v.name}`, `إجراءات ${v.name}`)">
               <template #trigger>
-                <GuiIconButton :label="tr(`Actions for ${v.name}`, `إجراءات ${v.name}`)" style="width: 2.25rem; height: 2.25rem">
+                <span class="grid size-7 cursor-pointer place-items-center rounded-full opacity-60 transition-opacity hover:opacity-100">
                   <MoreHorizontal :size="15" aria-hidden="true" />
-                </GuiIconButton>
+                </span>
               </template>
               <template #default="{ close }">
                 <GuiMenuItem @click="editingId = v.id; draftName = v.name; close()">{{ tr("Rename", "إعادة تسمية") }}</GuiMenuItem>
@@ -146,15 +167,19 @@ function create() {
             </GuiDropdown>
           </template>
         </span>
-        <button type="button" class="gui-chip" @click="creating = true">
+        <button type="button"
+          class="flex h-9 flex-none items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors hover:text-[var(--gui-ink)] max-sm:h-10"
+          style="border: 1px dashed var(--gui-line-strong); color: var(--gui-muted)" @click="creating = true">
           <Plus :size="15" aria-hidden="true" />{{ tr("New view", "عرض جديد") }}
         </button>
       </div>
-      <div v-if="dirty && activeView" class="gui-inset flex flex-wrap items-center gap-3 px-4 py-3 text-sm" aria-live="polite">
-        <span class="flex-1 font-semibold">{{ tr("Filters changed since this view was saved.", "الفلاتر اتغيرت من آخر مرة اتحفظ فيها العرض دا.") }}</span>
-        <GuiButton size="sm" @click="emit('saveCurrent'); push({ title: tr('View updated', 'اتحدّث العرض') })">
+      <div v-if="dirty && activeView" class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[.7rem] px-3 py-1.5 text-[13px]"
+        style="background: var(--gui-accent-soft); color: var(--gui-warning)" aria-live="polite">
+        <span class="min-w-0 flex-1 font-medium">{{ tr("Filters changed since this view was saved.", "الفلاتر اتغيرت من آخر مرة اتحفظ فيها العرض دا.") }}</span>
+        <button type="button" class="min-h-8 px-1 font-semibold underline underline-offset-2"
+          @click="emit('saveCurrent'); push({ title: tr('View updated', 'اتحدّث العرض') })">
           {{ tr("Update view", "حدّث العرض") }}
-        </GuiButton>
+        </button>
       </div>
     </div>
 
@@ -165,19 +190,19 @@ function create() {
       <div class="grid gap-3">
         <div class="flex gap-2" role="radiogroup" :aria-label="tr('Icon', 'الأيقونة')">
           <button v-for="i in ICONS" :key="i" type="button" role="radio" :aria-checked="newIcon === i"
-            class="grid size-11 place-items-center rounded-xl border"
+            class="grid size-10 place-items-center rounded-[.65rem] border transition-colors"
             :style="newIcon === i
               ? { borderColor: 'var(--gui-brand)', background: 'var(--gui-brand-soft)' }
               : { borderColor: 'var(--gui-line)' }"
-            @click="newIcon = i"><component :is="iconOf(i)" :size="18" aria-hidden="true" /></button>
+            @click="newIcon = i"><component :is="iconOf(i)" :size="17" aria-hidden="true" /></button>
         </div>
-        <input v-model="newName" class="gui-input"
+        <input v-model="newName" class="gui-input h-10! min-h-10! py-0! text-sm! leading-normal! max-sm:text-base!"
           :placeholder="tr('e.g. Unpaid Cairo orders', 'مثال: طلبات القاهرة غير المدفوعة')"
           :aria-label="tr('View name', 'اسم العرض')" @keydown.enter="create" />
       </div>
       <template #footer>
-        <GuiButton variant="ghost" @click="creating = false">{{ tr("Cancel", "إلغاء") }}</GuiButton>
-        <GuiButton :disabled="!newName.trim()" @click="create">{{ tr("Save view", "احفظ العرض") }}</GuiButton>
+        <GuiButton variant="ghost" class="min-h-9! px-3! py-0! text-[13px]! font-semibold!" @click="creating = false">{{ tr("Cancel", "إلغاء") }}</GuiButton>
+        <GuiButton class="min-h-9! px-3! py-0! text-[13px]! font-semibold!" :disabled="!newName.trim()" @click="create">{{ tr("Save view", "احفظ العرض") }}</GuiButton>
       </template>
     </GuiModal>
 
@@ -186,8 +211,8 @@ function create() {
       :description="confirmDelete ? tr(`“${confirmDelete.name}” will be removed. Your orders are not affected.`, `«${confirmDelete.name}» هيتشال. طلباتك مش هتتأثر.`) : undefined"
       @close="confirmDelete = null">
       <template #footer>
-        <GuiButton variant="ghost" @click="confirmDelete = null">{{ tr("Keep it", "خلّيه") }}</GuiButton>
-        <GuiButton variant="danger" @click="confirmDelete && remove(confirmDelete)">
+        <GuiButton variant="ghost" class="min-h-9! px-3! py-0! text-[13px]! font-semibold!" @click="confirmDelete = null">{{ tr("Keep it", "خلّيه") }}</GuiButton>
+        <GuiButton variant="danger" class="min-h-9! px-3! py-0! text-[13px]! font-semibold!" @click="confirmDelete && remove(confirmDelete)">
           <Trash2 :size="16" aria-hidden="true" />{{ tr("Delete", "حذف") }}
         </GuiButton>
       </template>

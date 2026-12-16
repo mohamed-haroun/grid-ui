@@ -33,30 +33,38 @@ function onKey(e: KeyboardEvent, i: number) {
     <div>
       <div role="tablist"
         :class="variant === 'pills'
-          ? 'gui-nav-scroll inline-flex max-w-full gap-1 border p-1'
+          ? 'gui-nav-scroll flex max-w-full gap-2 pb-0.5'
           : variant === 'boxed'
-            ? 'inline-flex flex-wrap gap-1 rounded-2xl border p-1.5'
+            ? 'gui-nav-scroll inline-flex max-w-full gap-1 border p-1'
             : 'gui-nav-scroll flex max-w-full gap-1 border-b'"
         :style="variant === 'underline'
           ? { borderColor: 'var(--gui-line)' }
-          : { background: 'var(--gui-surface-2)', borderColor: 'var(--gui-line)', borderRadius: 'calc(var(--chip-radius,999px) + 4px)' }">
+          : variant === 'boxed'
+            ? { background: 'var(--gui-surface-2)', borderColor: 'var(--gui-line)', borderRadius: 'calc(var(--chip-radius,999px) + 4px)' }
+            : undefined">
         <button v-for="(tab, i) in tabs" :id="`${uid}-tab-${tab.id}`" :key="tab.id" ref="buttons" type="button" role="tab"
           :aria-selected="model === tab.id" :aria-controls="`${uid}-panel-${tab.id}`"
           :tabindex="model === tab.id ? 0 : -1"
           :class="[
-            'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-sm font-extrabold transition-all',
+            'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap px-4 py-2 text-sm font-extrabold transition-all',
             variant === 'underline' ? 'border-b-2' : '',
           ]"
           :style="{ borderRadius: variant === 'underline' ? 'var(--radius-sm) var(--radius-sm) 0 0' : 'var(--chip-radius,999px)',
             ...(model === tab.id
             ? variant === 'underline'
               ? { borderColor: 'var(--gui-brand)', color: 'var(--gui-brand-strong)' }
-              : { background: 'var(--gui-surface)', color: 'var(--gui-ink)', boxShadow: 'var(--gui-shadow)' }
-            : { color: 'var(--gui-muted)', borderColor: 'transparent' }) }"
+              : variant === 'pills'
+                ? { background: 'var(--gui-brand)', color: 'var(--gui-brand-ink)', boxShadow: '0 6px 16px -6px color-mix(in srgb, var(--gui-brand) 60%, transparent)' }
+                : { background: 'var(--gui-surface)', color: 'var(--gui-ink)', boxShadow: 'var(--gui-shadow)' }
+            : variant === 'pills'
+              ? { background: 'var(--gui-surface)', color: 'var(--gui-muted)', border: '1px solid var(--gui-line)' }
+              : { color: 'var(--gui-muted)', borderColor: 'transparent' }) }"
           @click="model = tab.id" @keydown="onKey($event, i)">
           {{ tab.label }}
-          <span v-if="tab.badge !== undefined" class="gui-num rounded-full px-1.5 text-[11px]"
-            style="background: var(--gui-accent-soft); color: var(--gui-accent)">{{ fmtNum(tab.badge, lang) }}</span>
+          <span v-if="tab.badge !== undefined" class="gui-num rounded-full px-2 py-0.5 text-xs font-black"
+            :style="model === tab.id && variant === 'pills'
+              ? { background: 'rgb(255 255 255/.25)', color: 'var(--gui-brand-ink)' }
+              : { background: 'var(--gui-accent-soft)', color: 'var(--gui-ink)' }">{{ fmtNum(tab.badge, lang) }}</span>
         </button>
       </div>
       <div v-for="tab in tabs" v-show="model === tab.id" :id="`${uid}-panel-${tab.id}`" :key="tab.id" role="tabpanel" :aria-labelledby="`${uid}-tab-${tab.id}`" class="pt-4">

@@ -78,32 +78,39 @@ export interface ResourceTableProps<Row extends { id: string | number }> extends
   searchText?: (row: Row) => string;
 }
 
+/* Data-surface density: 36px controls, 32px chips, ~52px rows.
+   `!` because gui-* CSS is unlayered and beats Tailwind's layered utilities. */
+const BTN = "min-h-9! px-3! py-0! text-[13px]! font-semibold!";
+const INPUT = "h-9! min-h-9! py-0! text-sm! leading-normal! max-sm:h-10! max-sm:text-base!";
+const CHIP = "min-h-8! gap-1.5! px-2.5! py-0.5! text-[13px]! font-semibold! max-sm:min-h-9!";
+const ICON = "size-8! max-sm:size-9!";
+
 const defaultColumns = (lang: "ar" | "en"): Array<ResourceColumn<OrderRow>> => [
   {
     key: "customer", header: { en: "Customer", ar: "العميل" }, sortable: true, value: (r) => r.customer,
     render: (r) => (
-      <span className="flex min-w-52 items-center gap-3">
-        <Avatar name={r.customer} size={40} />
-        <span className="grid min-w-0 leading-snug">
-          <strong className="truncate">{r.customer}</strong>
-          <span className="gui-ltr gui-num text-[13px] gui-muted"
+      <span className="flex min-w-44 items-center gap-2.5">
+        <Avatar name={r.customer} size={32} />
+        <span className="grid min-w-0 leading-tight">
+          <strong className="truncate text-sm font-semibold">{r.customer}</strong>
+          <span className="gui-ltr gui-num text-xs gui-muted"
             style={{ textAlign: lang === "ar" ? "right" : "left" }}>{r.phone}</span>
         </span>
       </span>
     ),
   },
   { key: "id", header: { en: "Order", ar: "الطلب" }, sortable: true,
-    render: (r) => <code dir="ltr" className="gui-num whitespace-nowrap text-sm font-bold" style={{ color: "var(--gui-brand-strong)" }}>{r.id}</code> },
+    render: (r) => <code dir="ltr" className="gui-num whitespace-nowrap text-[13px] font-semibold" style={{ color: "var(--gui-brand-strong)" }}>{r.id}</code> },
   { key: "city", header: { en: "City", ar: "المدينة" }, sortable: true, hideable: true,
-    render: (r) => <span className="whitespace-nowrap">{r.city}</span> },
+    render: (r) => <span className="whitespace-nowrap text-sm">{r.city}</span> },
   { key: "items", header: { en: "Items", ar: "المنتجات" }, sortable: true, align: "center", hideable: true,
-    render: (r) => <span className="gui-tag gui-num">{fmtNum(r.items, lang)}</span> },
+    render: (r) => <span className="gui-num text-sm gui-muted">{fmtNum(r.items, lang)}</span> },
   { key: "date", header: { en: "Date", ar: "التاريخ" }, sortable: true, hideable: true,
-    render: (r) => <span className="gui-num whitespace-nowrap gui-muted">{fmtDate(r.date, lang)}</span> },
+    render: (r) => <span className="gui-num whitespace-nowrap text-[13px] gui-muted">{fmtDate(r.date, lang)}</span> },
   { key: "status", header: { en: "Status", ar: "الحالة" }, sortable: true,
-    render: (r) => <StatusBadge status={r.status} lang={lang} pulse={r.status === "pending"} /> },
+    render: (r) => <StatusBadge status={r.status} lang={lang} size="sm" className="whitespace-nowrap" pulse={r.status === "pending"} /> },
   { key: "total", header: { en: "Total", ar: "الإجمالي" }, sortable: true, align: "end",
-    render: (r) => <strong className="gui-num whitespace-nowrap text-base">{fmtMoney(r.total, lang)}</strong> },
+    render: (r) => <strong className="gui-num whitespace-nowrap text-sm font-bold">{fmtMoney(r.total, lang)}</strong> },
 ];
 
 export function ResourceTable<Row extends { id: string | number } = OrderRow>(props: ResourceTableProps<Row>) {
@@ -196,84 +203,96 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
   const cell = (c: ResourceColumn<Row>, r: Row) =>
     c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? "—");
 
-  const toolbar = variant !== "compact" && (
-    <div className="flex flex-wrap items-center gap-2.5 px-5 pb-4 pt-5 sm:px-6">
-      <div className="me-auto grid leading-tight">
-        <h3 className="text-lg font-extrabold">{props.title ?? t(lang, "Orders", "الطلبات")}</h3>
-        <p className="text-sm leading-relaxed gui-muted" aria-live="polite">
-          {props.subtitle ?? t(lang,
-            `${filtered.length} of ${alive.length} orders · ${fmtMoney(totalSum, lang)} total`,
-            `${fmtNum(filtered.length, lang)} من ${fmtNum(alive.length, lang)} طلب · الإجمالي ${fmtMoney(totalSum, lang)}`)}
-        </p>
-      </div>
-      {searchable && (
-        <label className="relative min-w-0 flex-1 basis-60 sm:max-w-80">
-          <Search size={17} aria-hidden className="absolute top-1/2 -translate-y-1/2"
-            style={{ insetInlineStart: ".8rem", color: "var(--gui-faint)" }} />
-          <input type="search" className="gui-input" style={{ paddingInlineStart: "2.5rem", paddingInlineEnd: query ? "3rem" : undefined }}
-            value={query} onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Escape" && query) { e.stopPropagation(); setQuery(""); } }}
-            placeholder={t(lang, "Search name, phone, order…", "دوّر بالاسم أو الموبايل…")}
-            aria-label={t(lang, "Search rows", "ابحث في الصفوف")} />
-          {query && (
-            <button type="button" aria-label={t(lang, "Clear search", "امسح البحث")}
-              onClick={(e) => { setQuery(""); e.currentTarget.closest("label")?.querySelector("input")?.focus(); }}
-              className="absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center"
-              style={{ insetInlineEnd: ".1rem", color: "var(--gui-faint)" }}>
-              <X size={16} aria-hidden />
-            </button>
-          )}
-        </label>
+  const searchBox = searchable && (
+    <label className="relative min-w-0 flex-1 basis-full sm:basis-44 sm:max-w-60">
+      <Search size={16} aria-hidden className="absolute top-1/2 -translate-y-1/2"
+        style={{ insetInlineStart: ".65rem", color: "var(--gui-faint)" }} />
+      <input type="search" className={`gui-input ${INPUT}`}
+        style={{ paddingInlineStart: "2.15rem", paddingInlineEnd: query ? "2.4rem" : undefined }}
+        value={query} onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Escape" && query) { e.stopPropagation(); setQuery(""); } }}
+        placeholder={t(lang, "Search name, phone, order…", "دوّر بالاسم أو الموبايل…")}
+        aria-label={t(lang, "Search rows", "ابحث في الصفوف")} />
+      {query && (
+        <button type="button" aria-label={t(lang, "Clear search", "امسح البحث")}
+          onClick={(e) => { setQuery(""); e.currentTarget.closest("label")?.querySelector("input")?.focus(); }}
+          className="absolute top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md"
+          style={{ insetInlineEnd: ".15rem", color: "var(--gui-faint)" }}>
+          <X size={15} aria-hidden />
+        </button>
       )}
-      <Dropdown label={t(lang, "Toggle columns", "إظهار الأعمدة")} trigger={
-        <Button variant="ghost" size="sm"><Columns3 size={16} aria-hidden />{t(lang, "Columns", "الأعمدة")}</Button>
-      }>
-        <MenuLabel>{t(lang, "Visible columns", "الأعمدة الظاهرة")}</MenuLabel>
-        {columns.map((c) => (
-          <MenuItem key={c.key} checked={!hidden.has(c.key)}
-            disabled={!hidden.has(c.key) && (c.hideable === false || visibleColumns.length <= 2)}
-            onClick={() => setHidden((p) => { const n = new Set(p); if (n.has(c.key)) n.delete(c.key); else n.add(c.key); return n; })}>
-            {header(c)}
-          </MenuItem>
-        ))}
-      </Dropdown>
-      <Button variant="ghost" size="sm" onClick={exportCsv}>
-        <Download size={16} aria-hidden />CSV
-      </Button>
-      <Button size="sm" variant="accent" onClick={onAdd}>
-        <Plus size={16} aria-hidden />{t(lang, "New order", "طلب جديد")}
-      </Button>
-    </div>
+    </label>
   );
 
   const chips = variant === "connected" && statusFilters.length > 0 && (
-    <div className="flex flex-wrap items-center gap-2 px-5 pb-4 sm:px-6" role="group" aria-label={t(lang, "Filter by status", "فلتر بالحالة")}>
-      <button type="button" className="gui-chip" data-active={status === "all"} aria-pressed={status === "all"}
+    <div className="scrollbar-none -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5"
+      role="group" aria-label={t(lang, "Filter by status", "فلتر بالحالة")}>
+      <button type="button" className={`gui-chip ${CHIP}`} data-active={status === "all"} aria-pressed={status === "all"}
         onClick={() => setStatus("all")}>
         {t(lang, "All", "الكل")}<span className="gui-count gui-num">{fmtNum(alive.length, lang)}</span>
       </button>
       {statusFilters.map((s) => (
-        <button key={s} type="button" className="gui-chip" data-active={status === s} aria-pressed={status === s}
+        <button key={s} type="button" className={`gui-chip ${CHIP}`} data-active={status === s} aria-pressed={status === s}
           onClick={() => setStatus(status === s ? "all" : s)}>
-          <span className="gui-dot" style={{ width: 7, height: 7, background: "currentColor" }} aria-hidden />
+          <span className="gui-dot" style={{ width: 6, height: 6, background: "currentColor" }} aria-hidden />
           {t(lang, STATUS_META[s].en, STATUS_META[s].ar)}
           <span className="gui-count gui-num">{fmtNum(statusCounts.get(s) ?? 0, lang)}</span>
         </button>
       ))}
-      {selected.size > 0 && (
-        <span className="ms-auto inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--gui-brand-strong)" }}>
-          {t(lang, `${selected.size} selected`, `تم تحديد ${fmtNum(selected.size, lang)}`)}
-          <button type="button" className="min-h-11 px-1 underline" onClick={() => setSelected(new Set())}>
-            {t(lang, "Clear", "إلغاء")}
-          </button>
-        </span>
-      )}
+    </div>
+  );
+
+  /* Header row = title + primary action. Toolbar row = search, status
+     chips (scroll, never wrap into a wall), columns, export. */
+  const toolbar = variant !== "compact" && (
+    <div className="grid min-w-0 gap-3 px-4 pb-3 pt-4 sm:px-5">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="me-auto grid min-w-0 leading-tight">
+          <h3 className="truncate text-base font-bold">{props.title ?? t(lang, "Orders", "الطلبات")}</h3>
+          <p className="truncate text-[13px] leading-relaxed gui-muted" aria-live="polite">
+            {props.subtitle ?? t(lang,
+              `${filtered.length} of ${alive.length} orders · ${fmtMoney(totalSum, lang)} total`,
+              `${fmtNum(filtered.length, lang)} من ${fmtNum(alive.length, lang)} طلب · الإجمالي ${fmtMoney(totalSum, lang)}`)}
+          </p>
+        </div>
+        {selected.size > 0 && (
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold"
+            style={{ color: "var(--gui-brand-strong)" }} aria-live="polite">
+            {t(lang, `${selected.size} selected`, `تم تحديد ${fmtNum(selected.size, lang)}`)}
+            <button type="button" className="min-h-8 px-1 underline underline-offset-2" onClick={() => setSelected(new Set())}>
+              {t(lang, "Clear", "إلغاء")}
+            </button>
+          </span>
+        )}
+        <Button size="sm" variant="accent" className={BTN} onClick={onAdd}>
+          <Plus size={15} aria-hidden />{t(lang, "New order", "طلب جديد")}
+        </Button>
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {searchBox}
+        {chips}
+        <Dropdown label={t(lang, "Toggle columns", "إظهار الأعمدة")} trigger={
+          <Button variant="ghost" size="sm" className={BTN}><Columns3 size={15} aria-hidden />{t(lang, "Columns", "الأعمدة")}</Button>
+        }>
+          <MenuLabel>{t(lang, "Visible columns", "الأعمدة الظاهرة")}</MenuLabel>
+          {columns.map((c) => (
+            <MenuItem key={c.key} checked={!hidden.has(c.key)}
+              disabled={!hidden.has(c.key) && (c.hideable === false || visibleColumns.length <= 2)}
+              onClick={() => setHidden((p) => { const n = new Set(p); if (n.has(c.key)) n.delete(c.key); else n.add(c.key); return n; })}>
+              {header(c)}
+            </MenuItem>
+          ))}
+        </Dropdown>
+        <Button variant="ghost" size="sm" className={BTN} onClick={exportCsv}>
+          <Download size={15} aria-hidden />CSV
+        </Button>
+      </div>
     </div>
   );
 
   const rowActions = (r: Row) => (
     <Dropdown label={t(lang, "Row actions", "إجراءات الصف")} trigger={
-      <IconButton label={t(lang, "Row actions", "إجراءات الصف")}><MoreHorizontal size={18} aria-hidden /></IconButton>
+      <IconButton label={t(lang, "Row actions", "إجراءات الصف")} className={ICON}><MoreHorizontal size={17} aria-hidden /></IconButton>
     }>
       {(close) => (
         <>
@@ -307,7 +326,7 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
   );
 
   const pagination = (
-    <div className="flex flex-wrap items-center gap-3 px-5 py-4 text-sm sm:px-6">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-[13px] sm:px-5">
       <span className="gui-muted">
         {sorted.length === 0 ? t(lang, "No rows", "مفيش صفوف") : t(lang,
           `Showing ${safePage * pageSize + 1}–${Math.min(sorted.length, (safePage + 1) * pageSize)} of ${sorted.length}`,
@@ -315,14 +334,14 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
       </span>
       <label className="ms-auto flex items-center gap-2 gui-muted">
         {t(lang, "Per page", "في الصفحة")}
-        <select className="gui-input" style={{ width: "auto", paddingBlock: ".35rem", paddingInlineStart: ".7rem", paddingInlineEnd: "2rem" }}
+        <select className={`gui-input ${INPUT} h-8! min-h-8! w-auto! text-[13px]!`} style={{ paddingInlineStart: ".6rem", paddingInlineEnd: "1.9rem" }}
           value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}
           aria-label={t(lang, "Rows per page", "عدد الصفوف في الصفحة")}>
           {[4, 6, 10, 20].map((n) => <option key={n} value={n}>{fmtNum(n, lang)}</option>)}
         </select>
       </label>
       <nav className="flex items-center gap-1" aria-label={t(lang, "Pagination", "الصفحات")}>
-        <IconButton label={t(lang, "Previous page", "الصفحة اللي قبلها")} disabled={safePage === 0}
+        <IconButton label={t(lang, "Previous page", "الصفحة اللي قبلها")} className={ICON} disabled={safePage === 0}
           onClick={() => setPage(safePage - 1)}>
           <ChevronLeft size={17} aria-hidden className="rtl:rotate-180" />
         </IconButton>
@@ -335,14 +354,14 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
           <button key={i} type="button" aria-current={i === safePage ? "page" : undefined}
             aria-label={t(lang, `Page ${i + 1}`, `صفحة ${fmtNum(i + 1, lang)}`)}
             onClick={() => setPage(i)}
-            className="gui-page-btn gui-num grid size-11 place-items-center rounded-[.65rem] text-sm font-bold transition-all"
+            className="gui-page-btn gui-num grid size-8 min-w-8! min-h-8! place-items-center rounded-md text-[13px] font-semibold transition-colors hover:bg-[var(--gui-surface-2)] max-sm:size-9 max-sm:min-w-9! max-sm:min-h-9!"
             style={i === safePage
-              ? { background: "var(--gui-brand)", color: "var(--gui-brand-ink)", boxShadow: "0 6px 14px -6px var(--gui-brand)" }
+              ? { background: "var(--gui-brand)", color: "var(--gui-brand-ink)" }
               : { color: "var(--gui-muted)" }}>
             {fmtNum(i + 1, lang)}
           </button>
           ))}
-        <IconButton label={t(lang, "Next page", "الصفحة اللي بعدها")} disabled={safePage >= pages - 1}
+        <IconButton label={t(lang, "Next page", "الصفحة اللي بعدها")} className={ICON} disabled={safePage >= pages - 1}
           onClick={() => setPage(safePage + 1)}>
           <ChevronRight size={17} aria-hidden className="rtl:rotate-180" />
         </IconButton>
@@ -358,7 +377,7 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
       emptyHint={t(lang, "Try a different search, or clear the filters to see everything.",
         "جرّب بحث تاني، أو امسح الفلاتر عشان تشوف الكل.")}
       emptyAction={(query || status !== "all") && (
-        <Button variant="soft" size="sm" onClick={clearFilters}>{t(lang, "Clear filters", "امسح الفلاتر")}</Button>
+        <Button variant="soft" size="sm" className={BTN} onClick={clearFilters}>{t(lang, "Clear filters", "امسح الفلاتر")}</Button>
       )}>
       {null}
     </AsyncBoundary>
@@ -371,18 +390,18 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
     body = empty;
   } else if (variant === "cards") {
     body = (
-      <div className="grid gap-3.5 px-5 pb-2 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 px-4 pb-3 sm:grid-cols-2 sm:px-5 xl:grid-cols-3">
         {view.map((r, i) => {
           const o = r as unknown as OrderRow;
           const isSel = selected.has(r.id);
           return (
-            <article key={r.id} className="gui-inset gui-rise p-4 transition-all hover:-translate-y-0.5"
+            <article key={r.id} className="gui-inset gui-rise p-3.5 transition-colors"
               style={{ animationDelay: `${i * 45}ms`, borderColor: isSel ? "var(--gui-brand)" : undefined,
                 boxShadow: isSel ? "0 0 0 2px color-mix(in srgb,var(--gui-brand) 35%,transparent)" : undefined }}>
               <div className="flex items-start gap-3">
-                <Avatar name={o.customer ?? String(r.id)} size={42} />
+                <Avatar name={o.customer ?? String(r.id)} size={36} />
                 <div className="min-w-0 flex-1 leading-tight">
-                  <strong className="block truncate">{o.customer ?? r.id}</strong>
+                  <strong className="block truncate text-sm font-semibold">{o.customer ?? r.id}</strong>
                   <span className="text-[13px] gui-muted">{o.city} · <span className="gui-num">{fmtDate(o.date, lang)}</span></span>
                 </div>
                 {selectable && (
@@ -390,15 +409,15 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
                     checked={isSel} onChange={() => toggle(r.id)} />
                 )}
               </div>
-              <div className="mt-3.5 flex items-end justify-between gap-2">
+              <div className="mt-3 flex items-end justify-between gap-2">
                 <span className="grid leading-tight">
-                  <span className="text-[13px] font-bold gui-faint"><code dir="ltr" className="gui-num">{o.id}</code> · {fmtNum(o.items, lang)} {t(lang, "items", "منتج")}</span>
-                  <strong className="gui-num text-xl">{fmtMoney(o.total, lang)}</strong>
+                  <span className="text-xs font-semibold gui-faint"><code dir="ltr" className="gui-num">{o.id}</code> · {fmtNum(o.items, lang)} {t(lang, "items", "منتج")}</span>
+                  <strong className="gui-num text-base font-bold">{fmtMoney(o.total, lang)}</strong>
                 </span>
-                {o.status && <StatusBadge status={o.status} lang={lang} />}
+                {o.status && <StatusBadge status={o.status} lang={lang} size="sm" className="whitespace-nowrap" />}
               </div>
-              <div className="mt-3 flex gap-2 border-t pt-3" style={{ borderColor: "var(--gui-line)" }}>
-                <Button variant="soft" size="sm" className="flex-1" onClick={() => onRowClick?.(r)}>
+              <div className="mt-3 flex gap-2 border-t pt-2.5" style={{ borderColor: "var(--gui-line)" }}>
+                <Button variant="soft" size="sm" className={`flex-1 ${BTN}`} onClick={() => onRowClick?.(r)}>
                   <Eye size={15} aria-hidden />{t(lang, "Details", "التفاصيل")}
                 </Button>
                 {rowActions(r)}
@@ -411,8 +430,8 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
   } else {
     const dense = variant === "compact";
     body = (
-      <div className="gui-scroll overflow-x-auto">
-        <table className="gui-table" style={{ minWidth: 900 }}>
+      <div className="gui-scroll max-w-full overflow-x-auto">
+        <table className="gui-table" style={{ minWidth: 820, fontSize: ".875rem" }}>
           <caption className="sr-only">
             {props.title ?? t(lang, "Orders", "الطلبات")} — {t(lang,
               `${sorted.length} rows`, `${fmtNum(sorted.length, lang)} صف`)}
@@ -420,7 +439,7 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
           <thead>
             <tr>
               {selectable && (
-                <th scope="col" style={{ width: 52 }}>
+                <th scope="col" style={{ width: 44, padding: ".35rem .5rem .35rem .85rem" }}>
                   <Checkbox aria-label={t(lang, "Select all on this page", "حدّد كل اللي في الصفحة")}
                     checked={allChecked} indeterminate={someChecked && !allChecked}
                     onChange={(e) => setSelected(e.target.checked
@@ -431,9 +450,9 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
               {visibleColumns.map((c) => (
                 <th key={c.key} scope="col" aria-sort={c.sortable && sort.key === c.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
                   style={{ textAlign: c.align === "end" ? "end" : c.align === "center" ? "center" : "start",
-                    paddingBlock: dense ? ".45rem" : undefined }}>
+                    padding: dense ? ".3rem .75rem" : ".4rem .75rem", fontSize: ".75rem", fontWeight: 600 }}>
                   {c.sortable ? (
-                    <button type="button" className="flex min-h-11 w-full items-center gap-1.5 whitespace-nowrap font-extrabold uppercase"
+                    <button type="button" className="-mx-1 flex h-8 w-[calc(100%+.5rem)] items-center gap-1 whitespace-nowrap rounded-md px-1 text-xs font-semibold normal-case tracking-normal transition-colors hover:text-[var(--gui-ink)]"
                       aria-label={t(lang,
                         `Sort by ${header(c)}${sort.key === c.key ? (sort.dir === 1 ? ", ascending" : ", descending") : ""}`,
                         `رتّب حسب ${header(c)}${sort.key === c.key ? (sort.dir === 1 ? "، تصاعدي" : "، تنازلي") : ""}`)}
@@ -443,12 +462,12 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
                       {header(c)}
                       {sort.key === c.key
                         ? (sort.dir === 1 ? <ArrowUp size={14} aria-hidden /> : <ArrowDown size={14} aria-hidden />)
-                        : <ArrowUpDown size={14} aria-hidden style={{ opacity: .45 }} />}
+                        : <ArrowUpDown size={13} aria-hidden style={{ opacity: .4 }} />}
                     </button>
                   ) : header(c)}
                 </th>
               ))}
-              <th scope="col" style={{ width: 60 }}><span className="sr-only">{t(lang, "Actions", "إجراءات")}</span></th>
+              <th scope="col" style={{ width: 48, padding: ".35rem .5rem" }}><span className="sr-only">{t(lang, "Actions", "إجراءات")}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -457,24 +476,30 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
                 tabIndex={onRowClick ? 0 : undefined}
                 aria-label={onRowClick ? t(lang, `Open row ${r.id}`, `افتح الصف ${r.id}`) : undefined}
                 onKeyDown={(e) => {
-                  if (onRowClick && e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                  if (e.target !== e.currentTarget) return;
+                  if (onRowClick && (e.key === "Enter" || e.key === " ")) {
                     e.preventDefault(); onRowClick(r);
+                  } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    const sib = e.key === "ArrowDown"
+                      ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling;
+                    (sib as HTMLElement | null)?.focus();
                   }
                 }}
                 onClick={() => onRowClick?.(r)} style={{ cursor: onRowClick ? "pointer" : undefined }}>
                 {selectable && (
-                  <td style={{ paddingBlock: dense ? ".45rem" : undefined }} onClick={(e) => e.stopPropagation()}>
+                  <td style={{ padding: dense ? ".4rem .5rem .4rem .85rem" : ".55rem .5rem .55rem .85rem" }} onClick={(e) => e.stopPropagation()}>
                     <Checkbox aria-label={t(lang, `Select row ${r.id}`, `حدّد الصف ${r.id}`)}
                       checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
                   </td>
                 )}
                 {visibleColumns.map((c) => (
                   <td key={c.key} style={{ textAlign: c.align === "end" ? "end" : c.align === "center" ? "center" : "start",
-                    paddingBlock: dense ? ".45rem" : undefined }}>
+                    padding: dense ? ".4rem .75rem" : ".55rem .75rem", lineHeight: 1.45 }}>
                     {cell(c, r)}
                   </td>
                 ))}
-                <td style={{ paddingBlock: dense ? ".45rem" : undefined }} onClick={(e) => e.stopPropagation()}>
+                <td style={{ padding: dense ? ".25rem .5rem" : ".4rem .5rem" }} onClick={(e) => e.stopPropagation()}>
                   {rowActions(r)}
                 </td>
               </tr>
@@ -486,33 +511,23 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
   }
 
   return (
-    <GuiRoot lang={lang} dir={dir} className={className}>
-      <Card className="overflow-hidden">
+    <GuiRoot lang={lang} dir={dir} className={`min-w-0 max-w-full ${className ?? ""}`}>
+      <Card className="min-w-0 overflow-hidden">
         {variant === "compact" ? (
-          <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3 pt-4">
-            <h3 className="me-auto font-extrabold">{props.title ?? t(lang, "Latest orders", "أحدث الطلبات")}</h3>
-            {searchable && (
-              <label className="relative min-w-0 flex-1 basis-44 sm:flex-none">
-                <Search size={16} aria-hidden className="absolute top-1/2 -translate-y-1/2"
-                  style={{ insetInlineStart: ".7rem", color: "var(--gui-faint)" }} />
-                <input type="search" className="gui-input" style={{ paddingInlineStart: "2.2rem", width: "min(13rem, 100%)" }}
-                  value={query} onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Escape" && query) { e.stopPropagation(); setQuery(""); } }}
-                  placeholder={t(lang, "Search…", "ابحث…")} aria-label={t(lang, "Search rows", "ابحث في الصفوف")} />
-              </label>
-            )}
+          <div className="flex flex-wrap items-center gap-2 px-4 pb-2.5 pt-3.5 sm:px-5">
+            <h3 className="me-auto text-[15px] font-bold">{props.title ?? t(lang, "Latest orders", "أحدث الطلبات")}</h3>
+            {searchBox}
           </div>
         ) : toolbar}
-        {chips}
         {body}
         {state === "ready" && sorted.length > 0 && (
           <div className="border-t" style={{ borderColor: "var(--gui-line)" }}>{pagination}</div>
         )}
         {deleted.size > 0 && state === "ready" && (
-          <p className="flex flex-wrap items-center gap-2 px-5 pb-4 text-sm gui-muted sm:px-6" role="status">
+          <p className="flex flex-wrap items-center gap-2 px-4 pb-3 text-[13px] gui-muted sm:px-5" role="status">
             <Inbox size={15} aria-hidden />
             {t(lang, `${deleted.size} row(s) deleted in this demo.`, `اتحذف ${fmtNum(deleted.size, lang)} صف في العرض دا.`)}
-            <button type="button" className="min-h-11 px-1 font-extrabold underline" style={{ color: "var(--gui-brand-strong)" }}
+            <button type="button" className="min-h-8 px-1 font-semibold underline underline-offset-2" style={{ color: "var(--gui-brand-strong)" }}
               onClick={() => setDeleted(new Set())}>{t(lang, "Undo", "تراجع")}</button>
           </p>
         )}

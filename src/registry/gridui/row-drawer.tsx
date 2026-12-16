@@ -31,6 +31,9 @@ export interface RowDrawerProps extends GuiCommonProps {
   onSave?: (row: OrderRow) => void;
 }
 
+const BTN = "min-h-9! px-3! py-0! text-[13px]! font-semibold!";
+const SEG = "flex w-full [&>button]:min-h-9! [&>button]:px-2.5! [&>button]:py-1! [&>button]:text-[13px]! [&>button]:font-semibold!";
+
 const LINE_ITEMS = [
   { name: "سماعات بلوتوث برو", sku: "AUD-220", qty: 1, price: 2450 },
   { name: "جراب حماية جلد طبيعي", sku: "ACC-118", qty: 2, price: 650 },
@@ -91,9 +94,9 @@ export function RowDrawer({
   };
 
   return (
-    <GuiRoot lang={lang} dir={dir} className={className}>
+    <GuiRoot lang={lang} dir={dir} className={`min-w-0 max-w-full ${className ?? ""}`}>
       {openProp === undefined && (
-        <Button variant="soft" onClick={() => setInnerOpen(true)}>
+        <Button variant="soft" className={BTN} onClick={() => setInnerOpen(true)}>
           <Package size={16} aria-hidden />
           {t(lang, `Open ${row.id} details`, `افتح تفاصيل ${row.id}`)}
         </Button>
@@ -102,37 +105,37 @@ export function RowDrawer({
       <Drawer open={open} onClose={requestClose} lang={lang}
         label={t(lang, `Order ${row.id} details`, `تفاصيل الطلب ${row.id}`)}>
         {/* header */}
-        <header className="sticky top-0 z-10 px-6 pb-4 pt-6"
+        <header className="sticky top-0 z-10 px-5 pb-3.5 pt-5"
           style={{ background: "color-mix(in srgb,var(--gui-surface) 92%,transparent)", backdropFilter: "blur(8px)",
             borderBottom: "1px solid var(--gui-line)" }}>
           <div className="flex items-start gap-3">
-            <Avatar name={row.customer} size={48} />
+            <Avatar name={row.customer} size={40} />
             <div className="min-w-0 flex-1 leading-tight">
-              <h2 className="truncate text-lg font-extrabold">{row.customer}</h2>
-              <p className="text-sm gui-muted">
+              <h2 className="truncate text-base font-bold">{row.customer}</h2>
+              <p className="truncate text-[13px] gui-muted">
                 <code dir="ltr" className="gui-num font-bold">{row.id}</code>
                 {" · "}{fmtDate(row.date, lang)}{" · "}{row.channel}
               </p>
             </div>
-            <StatusBadge status={status} lang={lang} pulse={status === "pending"} />
-            <IconButton label={t(lang, "Close", "إغلاق")} onClick={requestClose}><X size={19} aria-hidden /></IconButton>
+            <StatusBadge status={status} lang={lang} size="sm" className="whitespace-nowrap" pulse={status === "pending"} />
+            <IconButton label={t(lang, "Close", "إغلاق")} className="size-9!" onClick={requestClose}><X size={18} aria-hidden /></IconButton>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             <a href={`tel:${row.phone.replace(/[^+\d]/g, "")}`}
-              className="gui-btn gui-btn-soft gui-btn-sm min-w-40 flex-1">
+              className={`gui-btn gui-btn-soft gui-btn-sm min-w-36 flex-1 ${BTN}`}>
               <Phone size={15} aria-hidden /><span dir="ltr" className="gui-num">{row.phone}</span>
             </a>
             <a href={`https://wa.me/20${row.phone.replace(/\D/g, "").replace(/^0/, "")}`}
               target="_blank" rel="noopener noreferrer"
-              className="gui-btn gui-btn-sm min-w-32 flex-1" style={{ background: "#25d366", color: "#07331a" }}>
+              className={`gui-btn gui-btn-sm min-w-28 flex-1 ${BTN}`} style={{ background: "#25d366", color: "#07331a" }}>
               <MessageCircle size={15} aria-hidden />واتساب
             </a>
-            <Button size="sm" variant="ghost" onClick={() => window.print()}>
+            <Button size="sm" variant="ghost" className={BTN} onClick={() => window.print()}>
               <Printer size={15} aria-hidden />{t(lang, "Invoice", "الفاتورة")}
             </Button>
           </div>
-          <div className="mt-4">
-            <SegmentedControl className="flex w-full" value={tab} onChange={setTab} label={t(lang, "Drawer sections", "أقسام الدرج")}
+          <div className="mt-3">
+            <SegmentedControl className={SEG} value={tab} onChange={setTab} label={t(lang, "Drawer sections", "أقسام الدرج")}
               options={[
                 { value: "details", label: t(lang, "Details", "التفاصيل") },
                 { value: "items", label: `${t(lang, "Items", "المنتجات")} (${fmtNum(LINE_ITEMS.length, lang)})` },
@@ -141,38 +144,38 @@ export function RowDrawer({
           </div>
         </header>
 
-        <div className="px-6 py-5">
+        <div className="px-5 py-4">
           {tab === "details" && (
-            <div className="grid gap-5">
-              <section className="grid gap-3">
+            <div className="grid gap-4">
+              <section className="grid gap-2.5">
                 <h3 className="gui-eyebrow">{t(lang, "Status & payment", "الحالة والدفع")}</h3>
-                <div className="gui-inset grid gap-3.5 p-4">
+                <div className="gui-inset grid gap-3 p-3.5">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-bold">{t(lang, "Order status", "حالة الطلب")}</span>
+                    <span className="text-[13px] font-semibold">{t(lang, "Order status", "حالة الطلب")}</span>
                     <StatusSelect lang={lang} value={status}
                       options={["new", "pending", "processing", "shipped", "delivered", "cancelled"]}
                       onChange={(s) => { setStatus(s); onStatusChange?.(s, row); }} />
                   </div>
                   <hr className="gui-divider" />
                   <div className="grid gap-1.5">
-                    <p className="grid grid-cols-[1fr_auto] items-baseline gap-3 text-sm">
+                    <p className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-[13px]">
                       <span className="gui-muted">{t(lang, "Paid so far", "المدفوع لحد دلوقتي")}</span>
-                      <strong className="gui-num">{fmtMoney(paid, lang)} / {fmtMoney(row.total, lang)}</strong>
+                      <strong className="gui-num whitespace-nowrap text-end">{fmtMoney(paid, lang)} / {fmtMoney(row.total, lang)}</strong>
                     </p>
                     <div className="gui-progress" role="progressbar" aria-valuenow={Math.round(paidPct)}
                       aria-valuemin={0} aria-valuemax={100} aria-valuetext={`${Math.round(paidPct)}%`}
                       aria-label={t(lang, "Paid portion", "نسبة المدفوع")}>
                       <i style={{ width: `${paidPct}%` }} />
                     </div>
-                    <p className="grid grid-cols-[1fr_auto] items-baseline gap-3 text-sm">
+                    <p className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-[13px]">
                       <span className="gui-muted">{t(lang, "Remaining on delivery", "الباقي عند الاستلام")}</span>
-                      <strong className="gui-num" style={{ color: remaining > 0 ? "var(--gui-warning)" : "var(--gui-success)" }}>
+                      <strong className="gui-num whitespace-nowrap text-end" style={{ color: remaining > 0 ? "var(--gui-warning)" : "var(--gui-success)" }}>
                         {fmtMoney(remaining, lang)}
                       </strong>
                     </p>
                   </div>
                   {remaining > 0 && (
-                    <Button size="sm" variant="accent" onClick={() => {
+                    <Button size="sm" variant="accent" className={BTN} onClick={() => {
                       const before = paid;
                       setPaid(row.total);
                       push({ title: t(lang, "Marked as fully paid", "اتعلّم كمدفوع بالكامل"),
@@ -185,26 +188,26 @@ export function RowDrawer({
                 </div>
               </section>
 
-              <section className="grid gap-3">
+              <section className="grid gap-2.5">
                 <h3 className="gui-eyebrow">{t(lang, "Delivery", "التوصيل")}</h3>
-                <label className="grid gap-1.5 text-sm font-bold">
+                <label className="grid gap-1 text-[13px] font-semibold">
                   {t(lang, "City", "المدينة")}
-                  <Select value={city} onChange={(e) => setCity(e.target.value)}>
+                  <Select value={city} className="h-9! min-h-9! py-0! text-sm! leading-normal! max-sm:h-10! max-sm:text-base!" onChange={(e) => setCity(e.target.value)}>
                     {["القاهرة", "الجيزة", "الإسكندرية", "المنصورة", "طنطا", "أسيوط"].map((c) =>
                       <option key={c} value={c}>{c}</option>)}
                   </Select>
                 </label>
-                <label className="grid gap-1.5 text-sm font-bold">
+                <label className="grid gap-1 text-[13px] font-semibold">
                   {t(lang, "Address", "العنوان")}
-                  <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+                  <Input value={address} className="h-9! min-h-9! py-0! text-sm! leading-normal! max-sm:h-10! max-sm:text-base!" onChange={(e) => setAddress(e.target.value)} />
                 </label>
-                <p className="flex items-center gap-2 rounded-[.8rem] px-3.5 py-2.5 text-sm font-semibold leading-relaxed"
+                <p className="flex items-center gap-2 rounded-[.7rem] px-3 py-2 text-[13px] font-medium leading-relaxed"
                   style={{ background: "var(--gui-info-soft)", color: "var(--gui-info)" }}>
                   <Truck size={16} aria-hidden />
                   {t(lang, "Courier arrives tomorrow between 12:00 and 15:00.",
                     "المندوب هيوصل بكرة بين 12 و3 العصر.")}
                 </p>
-                <button type="button" className="flex min-h-11 items-center gap-1.5 justify-self-start px-1 text-sm font-extrabold"
+                <button type="button" className="flex min-h-8 items-center gap-1.5 justify-self-start px-1 text-[13px] font-semibold"
                   style={{ color: "var(--gui-brand-strong)" }}
                   onClick={async () => {
                     try {
@@ -219,44 +222,44 @@ export function RowDrawer({
                 </button>
               </section>
 
-              <section className="grid gap-2 text-sm">
+              <section className="grid gap-1.5 text-[13px]">
                 <h3 className="gui-eyebrow">{t(lang, "Summary", "الملخص")}</h3>
                 {[
                   [t(lang, "Subtotal", "المجموع الفرعي"), fmtMoney(subtotal, lang)],
                   [t(lang, "Shipping", "الشحن"), fmtMoney(shipping, lang)],
                   [t(lang, "Discount (10%)", "خصم (10٪)"), `− ${fmtMoney(subtotal + shipping - row.total, lang)}`],
                 ].map(([k, v]) => (
-                  <p key={k} className="grid grid-cols-[1fr_auto] items-baseline gap-3">
-                    <span className="gui-muted">{k}</span><span className="gui-num text-end font-semibold">{v}</span>
+                  <p key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                    <span className="gui-muted">{k}</span><span className="gui-num whitespace-nowrap text-end font-semibold">{v}</span>
                   </p>
                 ))}
                 <hr className="gui-divider" />
-                <p className="grid grid-cols-[1fr_auto] items-baseline gap-3 text-base font-extrabold">
+                <p className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 pt-0.5 text-sm font-bold">
                   <span>{t(lang, "Total", "الإجمالي")}</span>
-                  <span className="gui-num text-end text-lg">{fmtMoney(row.total, lang)}</span>
+                  <span className="gui-num whitespace-nowrap text-end text-base font-bold">{fmtMoney(row.total, lang)}</span>
                 </p>
               </section>
             </div>
           )}
 
           {tab === "items" && (
-            <ul className="grid gap-2.5" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            <ul className="grid gap-2" style={{ listStyle: "none", margin: 0, padding: 0 }}>
               {LINE_ITEMS.map((item) => (
-                <li key={item.sku} className="gui-inset flex items-center gap-3.5 p-3.5">
-                  <span className="grid size-12 flex-none place-items-center rounded-[.8rem]"
+                <li key={item.sku} className="gui-inset flex items-center gap-3 p-3">
+                  <span className="grid size-10 flex-none place-items-center rounded-[.65rem]"
                     style={{ background: "var(--gui-accent-soft)", color: "var(--gui-accent-strong)" }}>
-                    <Package size={21} aria-hidden />
+                    <Package size={18} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">
-                    <strong className="block truncate text-sm">{item.name}</strong>
-                    <span className="text-[13px] gui-muted">
+                    <strong className="block truncate text-sm font-semibold">{item.name}</strong>
+                    <span className="text-xs gui-muted">
                       <code dir="ltr" className="gui-num">{item.sku}</code> · <span className="gui-num">{fmtMoney(item.price, lang)} × {fmtNum(item.qty, lang)}</span>
                     </span>
                   </span>
-                  <strong className="gui-num">{fmtMoney(item.price * item.qty, lang)}</strong>
+                  <strong className="gui-num whitespace-nowrap text-sm font-bold">{fmtMoney(item.price * item.qty, lang)}</strong>
                 </li>
               ))}
-              <li className="grid grid-cols-[1fr_auto] items-baseline gap-3 px-1 pt-1 text-sm">
+              <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 px-1 pt-1 text-[13px]">
                 <span className="gui-muted">{t(lang, "Items subtotal", "مجموع المنتجات")}</span>
                 <strong className="gui-num">{fmtMoney(subtotal, lang)}</strong>
               </li>
@@ -267,25 +270,25 @@ export function RowDrawer({
         </div>
 
         {confirmDiscard && (
-          <p role="alert" className="gui-pop mx-6 mb-3 flex flex-wrap items-center gap-2 rounded-[.8rem] px-3.5 py-2.5 text-sm font-bold leading-relaxed"
+          <p role="alert" className="gui-pop mx-5 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[.7rem] px-3 py-1.5 text-[13px] font-semibold leading-relaxed"
             style={{ background: "var(--gui-danger-soft)", color: "var(--gui-danger)" }}>
             {t(lang, "You have unsaved changes. Close and lose them?",
               "عندك تعديلات لسه ما اتحفظتش. تقفل وتضيع؟")}
-            <button type="button" className="min-h-11 px-1 font-extrabold underline"
+            <button type="button" className="min-h-8 px-1 font-semibold underline underline-offset-2"
               onClick={() => { setConfirmDiscard(false); close(); }}>
               {t(lang, "Discard", "ارميها")}
             </button>
-            <button type="button" className="min-h-11 px-1 font-extrabold underline"
+            <button type="button" className="min-h-8 px-1 font-semibold underline underline-offset-2"
               onClick={() => setConfirmDiscard(false)}>
               {t(lang, "Keep editing", "كمّل تعديل")}
             </button>
           </p>
         )}
-        <footer className="sticky bottom-0 flex gap-2 px-6 py-4"
+        <footer className="sticky bottom-0 flex gap-2 px-5 py-3"
           style={{ background: "color-mix(in srgb,var(--gui-surface) 94%,transparent)", backdropFilter: "blur(8px)",
             borderTop: "1px solid var(--gui-line)" }}>
-          <Button variant="ghost" className="flex-1" onClick={requestClose}>{t(lang, "Close", "إغلاق")}</Button>
-          <Button className="flex-[2]" loading={saving} disabled={!dirty && !saving} onClick={save}>
+          <Button variant="ghost" className={`flex-1 ${BTN} min-h-10!`} onClick={requestClose}>{t(lang, "Close", "إغلاق")}</Button>
+          <Button className={`flex-[2] ${BTN} min-h-10!`} loading={saving} disabled={!dirty && !saving} onClick={save}>
             {dirty ? t(lang, "Save changes", "احفظ التعديلات") : t(lang, "No changes", "مفيش تعديلات")}
           </Button>
         </footer>

@@ -29,7 +29,7 @@ function pick(s: StatusKey, close: () => void) {
   <GuiRoot v-else :lang="lang" :dir="dir" class="inline-block">
     <GuiDropdown align="start" :label="tr('Change status', 'غيّر الحالة')">
       <template #trigger>
-        <button type="button" class="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-full pe-1.5 transition-transform hover:scale-[1.03]"
+        <button type="button" class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full ps-1 pe-2 transition-colors hover:bg-[var(--gui-surface-2)]"
           :aria-label="tr(`Status: ${STATUS_META[current].en}. Change status`, `الحالة: ${STATUS_META[current].ar}. غيّر الحالة`)">
           <StatusBadge :status="current" :lang="lang" :variant="variant" />
           <ChevronDown :size="14" aria-hidden="true" class="gui-muted" />

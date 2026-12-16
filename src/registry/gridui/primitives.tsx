@@ -190,7 +190,10 @@ export const GUI_CSS = `
 }
 .gui-root{min-width:0;max-width:100%;color:var(--gui-ink);font-family:var(--gui-font);font-size:.9375rem;line-height:1.55;-webkit-font-smoothing:antialiased}
 .gui-root *,.gui-root *::before,.gui-root *::after{box-sizing:border-box}
-.gui-root :focus-visible{outline:2px solid var(--gui-accent);outline-offset:2px;box-shadow:var(--gui-ring)}
+.gui-root :focus-visible{outline:2px solid var(--gui-brand);outline-offset:2px}
+.gui-root .gui-input:focus-visible{outline:none}
+.gui-root .gui-input :focus-visible{outline:none;box-shadow:none}
+.gui-bidi{unicode-bidi:plaintext}
 .gui-num{font-variant-numeric:tabular-nums;letter-spacing:-.01em;unicode-bidi:isolate;white-space:nowrap}
 .gui-ltr{direction:ltr;unicode-bidi:isolate}
 .gui-muted{color:var(--gui-muted)} .gui-faint{color:var(--gui-faint)}
@@ -203,9 +206,9 @@ export const GUI_CSS = `
   border-radius:var(--gui-btn-radius,999px);padding:.55rem 1.1rem;font:inherit;font-weight:700;font-size:.875rem;line-height:1.35;
   cursor:pointer;white-space:nowrap;min-height:2.75rem;transition:box-shadow .15s ease,background .15s ease,border-color .15s ease,opacity .15s ease}
 .gui-btn:active:not(:disabled){transform:scale(.98)}
-.gui-btn:disabled{opacity:.5;cursor:not-allowed}
+.gui-btn:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.3);box-shadow:none}
 .gui-btn[data-loading="true"]{opacity:.75;cursor:progress}
-.gui-btn-sm{padding:.45rem .9rem;font-size:.8125rem;min-height:2.75rem} .gui-btn-lg{padding:.8rem 1.6rem;font-size:.95rem;min-height:3.25rem}
+.gui-btn-sm{padding:.4rem .85rem;font-size:.8125rem;min-height:2.5rem} .gui-btn-lg{padding:.8rem 1.6rem;font-size:.95rem;min-height:3.25rem}
 .gui-btn-primary{background:var(--gui-brand);color:var(--gui-brand-ink);
   box-shadow:0 1px 2px rgb(15 23 42/.08),0 6px 16px -8px color-mix(in srgb,var(--gui-brand) 65%,transparent)}
 .gui-btn-primary:hover:not(:disabled){background:var(--gui-brand-strong)}
@@ -226,37 +229,38 @@ export const GUI_CSS = `
 .gui-icon-btn:hover:not(:disabled){background:var(--gui-surface-2);color:var(--gui-ink);border-color:var(--gui-line)}
 .gui-icon-btn:disabled{opacity:.4;cursor:not-allowed}
 .gui-input{width:100%;border:1.5px solid var(--gui-control-line,var(--gui-line-strong));background:var(--gui-surface);color:var(--gui-ink);
-  border-radius:var(--gui-radius-sm);padding:.65rem .9rem;font:inherit;font-size:1rem;line-height:1.45;min-height:2.75rem;transition:border-color .15s ease,box-shadow .15s ease}
+  border-radius:var(--gui-radius-sm);padding:.58rem .9rem;font:inherit;font-size:1rem;line-height:1.45;min-height:2.875rem;max-width:100%;transition:border-color .15s ease,box-shadow .15s ease}
 .gui-input::placeholder{color:var(--gui-faint)}
 .gui-input:hover:not(:disabled):not(:focus){border-color:var(--gui-muted)}
 .gui-input:focus{outline:none;border-color:var(--gui-brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--gui-brand) 28%,transparent)}
 .gui-input:disabled{opacity:.55;cursor:not-allowed;background:var(--gui-surface-2)}
-.gui-input:read-only:not(:disabled){background:var(--gui-surface-2)}
+input.gui-input:read-only:not(:disabled),textarea.gui-input:read-only:not(:disabled){background:var(--gui-surface-2)}
 .gui-input[aria-invalid="true"]{border-color:var(--gui-danger)}
 .gui-input[aria-invalid="true"]:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--gui-danger) 28%,transparent)}
-select.gui-input{appearance:none;padding-inline-end:2.2rem;cursor:pointer;
+.gui-root select.gui-input{appearance:none;padding-inline-end:2.2rem;cursor:pointer;background-color:var(--gui-surface);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7a72' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right .7rem center}
-[dir="rtl"] select.gui-input{background-position:left .7rem center}
+[dir="rtl"] .gui-root select.gui-input{background-position:left .7rem center}
 textarea.gui-input{resize:vertical;min-height:5.5rem}
-.gui-chip{display:inline-flex;align-items:center;gap:.45rem;border-radius:999px;padding:.5rem .95rem;font:inherit;
-  font-size:.875rem;font-weight:700;border:1.5px solid var(--gui-line-strong);background:var(--gui-surface);color:var(--gui-muted);
-  cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease;white-space:nowrap;min-height:2.75rem;line-height:1.4}
+.gui-chip{display:inline-flex;align-items:center;gap:.45rem;border-radius:999px;padding:.42rem .85rem;font:inherit;
+  font-size:.8125rem;font-weight:700;border:1.5px solid var(--gui-line-strong);background:var(--gui-surface);color:var(--gui-muted);
+  cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease;white-space:nowrap;min-height:2.5rem;line-height:1.4}
 .gui-chip:hover{border-color:var(--gui-muted);color:var(--gui-ink)}
 .gui-chip:active{transform:scale(.98)}
 .gui-chip[data-active="true"]{background:var(--gui-brand);border-color:var(--gui-brand);color:var(--gui-brand-ink);
   box-shadow:0 4px 12px -6px color-mix(in srgb,var(--gui-brand) 70%,transparent)}
 .gui-chip .gui-count{background:color-mix(in srgb,currentColor 16%,transparent);border-radius:999px;padding:.05rem .5rem;font-size:.75rem;font-weight:800}
-.gui-tag{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.28rem .7rem;font-size:.8125rem;line-height:1.45;
+.gui-tag{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.22rem .6rem;font-size:.75rem;line-height:1.45;
   font-weight:700;background:var(--gui-surface-2);border:1px solid var(--gui-line);color:var(--gui-muted);white-space:nowrap}
 .gui-check{appearance:none;width:1.375rem;height:1.375rem;flex:none;border:1.5px solid var(--gui-control-line,var(--gui-line-strong));border-radius:.4rem;
   background:var(--gui-surface);cursor:pointer;display:inline-grid;place-items:center;transition:all .15s ease;margin:0}
+.gui-check:hover:not(:disabled){border-color:var(--gui-brand)}
 .gui-check:checked,.gui-check:indeterminate{background:var(--gui-brand);border-color:var(--gui-brand)}
 .gui-check:checked::after{content:"";width:.7rem;height:.7rem;background:var(--gui-brand-ink);
   clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%)}
 .gui-check:indeterminate::after{content:"";width:.6rem;height:.14rem;border-radius:2px;background:var(--gui-brand-ink)}
 .gui-switch{position:relative;display:inline-block;width:3rem;height:1.75rem;flex:none;border-radius:999px;border:0;cursor:pointer;
-  background:color-mix(in srgb,var(--gui-line-strong) 55%,var(--gui-muted));transition:background .2s ease;padding:0}
+  background:color-mix(in srgb,var(--gui-line-strong) 55%,var(--gui-muted));box-shadow:inset 0 1px 3px rgb(0 0 0/.18);transition:background .2s ease;padding:0}
 .gui-switch::after{content:"";position:absolute;top:.2rem;inset-inline-start:.2rem;width:1.15rem;height:1.15rem;border-radius:50%;
   background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25);transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
 .gui-switch::after{width:1.35rem;height:1.35rem}
@@ -268,7 +272,8 @@ textarea.gui-input{resize:vertical;min-height:5.5rem}
 .gui-check:focus-visible{outline:2px solid var(--gui-brand);outline-offset:2px}
 .gui-avatar{display:inline-grid;place-items:center;border-radius:50%;font-weight:800;flex:none;color:#fff;
   box-shadow:inset 0 0 0 2px rgb(255 255 255/.35)}
-.gui-progress{height:.625rem;border-radius:999px;background:color-mix(in srgb,var(--gui-line-strong) 45%,var(--gui-surface-2));overflow:hidden}
+.gui-avatar-stack .gui-avatar{box-shadow:0 0 0 2px var(--gui-surface)}
+.gui-progress{height:.5rem;border-radius:999px;background:color-mix(in srgb,var(--gui-line-strong) 45%,var(--gui-surface-2));overflow:hidden}
 .gui-progress>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gui-brand),color-mix(in srgb,var(--gui-brand) 55%,var(--gui-accent)));
   transition:width .6s cubic-bezier(.22,1,.36,1)}
 .gui-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.9375rem}
@@ -284,10 +289,10 @@ textarea.gui-input{resize:vertical;min-height:5.5rem}
 [dir="rtl"] .gui-table tbody tr[data-selected="true"]{box-shadow:inset -.25rem 0 0 var(--gui-brand)}
 .gui-table tbody tr:last-child td{border-bottom:0}
 .gui-menu{position:absolute;z-index:60;min-width:14rem;max-width:calc(100vw - 2rem);background:var(--gui-surface);border:1px solid var(--gui-line);
-  border-radius:.9rem;box-shadow:var(--gui-shadow-lg);padding:.4rem;animation:gui-pop .18s cubic-bezier(.22,1,.36,1) both}
+  border-radius:var(--gui-radius-sm);box-shadow:var(--gui-shadow-lg);padding:.35rem;animation:gui-pop .18s cubic-bezier(.22,1,.36,1) both}
 .gui-menu-item{display:flex;align-items:center;gap:.6rem;width:100%;text-align:start;border:0;background:transparent;
-  font:inherit;font-size:.9375rem;font-weight:600;color:var(--gui-ink);padding:.6rem .75rem;border-radius:.65rem;cursor:pointer;min-height:2.75rem;line-height:1.45}
-.gui-menu-item:hover:not(:disabled),.gui-menu-item[data-highlighted="true"]{background:var(--gui-surface-2)}
+  font:inherit;font-size:.9375rem;font-weight:600;color:var(--gui-ink);padding:.55rem .7rem;border-radius:.6rem;cursor:pointer;min-height:2.75rem;line-height:1.45}
+.gui-menu-item:hover:not(:disabled),.gui-menu-item[data-highlighted="true"]{background:color-mix(in srgb,var(--gui-brand) 9%,var(--gui-surface))}
 .gui-menu-item:disabled{opacity:.45;cursor:not-allowed}
 .gui-menu-item[data-danger="true"]{color:var(--gui-danger)}
 .gui-menu-item[data-danger="true"]:hover{background:var(--gui-danger-soft)}
@@ -302,7 +307,8 @@ textarea.gui-input{resize:vertical;min-height:5.5rem}
 @keyframes gui-slide-in{from{transform:translateX(2.5rem);opacity:0}to{transform:none;opacity:1}}
 [dir="rtl"] .gui-drawer{animation-name:gui-slide-in-rtl}
 @keyframes gui-slide-in-rtl{from{transform:translateX(-2.5rem);opacity:0}to{transform:none;opacity:1}}
-.gui-skeleton{border-radius:.6rem;background:linear-gradient(100deg,var(--gui-line) 40%,var(--gui-surface-2) 50%,var(--gui-line) 60%);
+.gui-day:hover:not(:disabled){background:var(--gui-surface-2)}
+.gui-skeleton{border-radius:.6rem;background:linear-gradient(100deg,color-mix(in srgb,var(--gui-line) 55%,var(--gui-surface-2)) 40%,var(--gui-surface-2) 50%,color-mix(in srgb,var(--gui-line) 55%,var(--gui-surface-2)) 60%);
   background-size:200% 100%;animation:gui-shimmer 1.35s infinite}
 .gui-kbd{font-family:ui-monospace,monospace;font-size:.75rem;font-weight:700;background:var(--gui-surface-2);
   border:1px solid var(--gui-line);border-bottom-width:2px;border-radius:.35rem;padding:.08rem .38rem;color:var(--gui-muted)}
@@ -322,6 +328,7 @@ textarea.gui-input{resize:vertical;min-height:5.5rem}
 .gui-shake{animation:gui-shake .45s ease both}
 .gui-spin{animation:gui-rotate .8s linear infinite}
 @keyframes gui-rotate{to{transform:rotate(360deg)}}
+@media (max-width:640px){.gui-overlay{place-items:end stretch;padding:0}.gui-modal{border-radius:1.25rem 1.25rem 0 0;max-height:92dvh}}
 @media (pointer:coarse){.gui-btn-sm,.gui-chip,.gui-menu-item{min-height:2.75rem}}
 @media (prefers-reduced-motion:reduce){.gui-root *,.gui-root *::before,.gui-root *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .gui-root *:hover{transform:none!important}}
@@ -582,7 +589,7 @@ export function Field({ label, hint, error, required, htmlFor, className, childr
       })
     : children;
   return (
-    <div className={cn("grid min-w-0 content-start gap-2", className)}>
+    <div className={cn("grid min-w-0 content-start gap-1.5 [&>*]:min-w-0", className)}>
       <label htmlFor={fieldId} className="text-sm font-bold leading-snug">
         {label}{required && <span style={{ color: "var(--gui-danger)" }} aria-hidden> *</span>}
       </label>
@@ -608,7 +615,7 @@ export function Checkbox({ label, indeterminate, className, ...props }:
   const box = <input ref={ref} type="checkbox" className="gui-check" {...props} />;
   if (!label) return box;
   return (
-    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold", props.disabled && "cursor-not-allowed opacity-55", className)}>
+    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[.65rem] px-1.5 text-sm font-semibold transition-colors", props.disabled ? "cursor-not-allowed opacity-55" : "hover:bg-[var(--gui-surface-2)]", className)}>
       {box}<span>{label}</span>
     </label>
   );
@@ -639,7 +646,7 @@ export function Avatar({ name, size = 36, className }: { name: string; size?: nu
   const h = hueFrom(name);
   return (
     <span aria-hidden className={cn("gui-avatar", className)}
-      style={{ width: size, height: size, fontSize: size * 0.36,
+      style={{ width: size, height: size, fontSize: size * 0.32, letterSpacing: 0,
         background: `linear-gradient(135deg,hsl(${h} 58% 33%),hsl(${(h + 45) % 360} 62% 26%))` }}>
       {initials(name)}
     </span>
@@ -648,16 +655,17 @@ export function Avatar({ name, size = 36, className }: { name: string; size?: nu
 export function AvatarStack({ names, size = 30, max = 4 }: { names: string[]; size?: number; max?: number }) {
   const shown = names.slice(0, max), extra = names.length - shown.length;
   return (
-    <span className="inline-flex items-center" role="img" aria-label={names.join("، ")} title={names.join("، ")}>
+    <span className="gui-avatar-stack inline-flex items-center" role="img" aria-label={names.join("، ")} title={names.join("، ")}>
       {shown.map((n, i) => (
         <span key={n + i} style={{ marginInlineStart: i ? -size * 0.32 : 0, zIndex: shown.length - i, position: "relative" }}>
           <Avatar name={n} size={size} />
         </span>
       ))}
       {extra > 0 && (
-        <span aria-hidden className="gui-avatar" style={{ width: size, height: size, fontSize: size * 0.34,
-          marginInlineStart: -size * 0.32, background: "var(--gui-surface-2)", color: "var(--gui-muted)",
-          border: "1.5px solid var(--gui-line)" }}>+{extra}</span>
+        <span aria-hidden className="gui-avatar" style={{ width: size, height: size, fontSize: size * 0.32,
+          marginInlineStart: -size * 0.32, position: "relative", zIndex: 0,
+          background: "var(--gui-surface-2)", color: "var(--gui-muted)",
+          border: "1.5px solid var(--gui-line)" }}><span dir="ltr">+{extra}</span></span>
       )}
     </span>
   );
@@ -687,7 +695,7 @@ export function LoadingState({ lang = "ar", rows = 4, label }: { lang?: Lang; ro
             <div className="gui-skeleton" style={{ height: 13, width: `${62 - i * 7}%` }} />
             <div className="gui-skeleton" style={{ height: 11, width: `${38 - i * 4}%` }} />
           </div>
-          <div className="gui-skeleton" style={{ height: 22, width: 72, borderRadius: 999 }} />
+          <div className="gui-skeleton hidden sm:block" style={{ height: 22, width: 64, borderRadius: 999 }} />
         </div>
       ))}
     </div>
@@ -697,9 +705,9 @@ export function EmptyState({ lang = "ar", title, hint, action, icon }: {
   lang?: Lang; title?: string; hint?: string; action?: ReactNode; icon?: ReactNode;
 }) {
   return (
-    <div className="grid place-items-center gap-2 px-4 py-12 text-center">
+    <div className="grid place-items-center gap-2 px-4 py-9 text-center">
       <span className="gui-pop grid place-items-center rounded-full"
-        style={{ width: 64, height: 64, background: "var(--gui-accent-soft)", color: "var(--gui-accent-strong)" }}>
+        style={{ width: 56, height: 56, background: "var(--gui-accent-soft)", color: "var(--gui-accent-strong)" }}>
         {icon ?? <Inbox size={28} aria-hidden />}
       </span>
       <p className="text-base font-extrabold">{title ?? t(lang, "Nothing here yet", "لسه مفيش حاجة هنا")}</p>
@@ -712,9 +720,9 @@ export function ErrorState({ lang = "ar", title, message, onRetry }: {
   lang?: Lang; title?: string; message?: string; onRetry?: () => void;
 }) {
   return (
-    <div role="alert" className="grid place-items-center gap-2 px-4 py-12 text-center">
+    <div role="alert" className="grid place-items-center gap-2 px-4 py-9 text-center">
       <span className="gui-pop grid place-items-center rounded-full"
-        style={{ width: 64, height: 64, background: "var(--gui-danger-soft)", color: "var(--gui-danger)" }}>
+        style={{ width: 56, height: 56, background: "var(--gui-danger-soft)", color: "var(--gui-danger)" }}>
         <AlertTriangle size={28} aria-hidden />
       </span>
       <p className="text-base font-extrabold">{title ?? t(lang, "Something went wrong", "حصلت مشكلة")}</p>
@@ -892,7 +900,7 @@ export function Modal({ open, onClose, lang = "ar", title, description, width = 
           aria-describedby={description ? descId : undefined}
           className="gui-modal gui-scroll" style={{ maxWidth: width, outline: "none" }}>
           {(title || description) && (
-            <header className="flex items-start gap-3 px-6 pt-6">
+            <header className="flex items-start gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
               <div className="flex-1">
                 {title && <h2 id={id} className="text-lg font-extrabold">{title}</h2>}
                 {description && <p id={descId} className="mt-1 text-sm gui-muted">{description}</p>}
@@ -900,7 +908,7 @@ export function Modal({ open, onClose, lang = "ar", title, description, width = 
               <IconButton label={t(lang, "Close", "إغلاق")} onClick={onClose}><X size={18} aria-hidden /></IconButton>
             </header>
           )}
-          <div className="px-6 py-5">{children}</div>
+          <div className="px-5 py-5 sm:px-6">{children}</div>
         </div>
       </div>
     </GuiRoot>
@@ -929,7 +937,7 @@ export function ToastStack({ toasts, onDismiss, onPause, onResume, lang = "ar" }
 }) {
   if (!toasts.length) return null;
   return (
-    <div className="pointer-events-none fixed bottom-5 z-[90] grid gap-2" style={{ insetInlineStart: "1.25rem", maxWidth: "calc(100vw - 2.5rem)" }}
+    <div className="pointer-events-none fixed z-[90] grid w-[min(24rem,calc(100vw-2rem))] gap-2" style={{ insetInlineStart: "1rem", bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
       role="status" aria-live="polite">
       {toasts.map((toast) => (
         <div key={toast.id} role={toast.tone === "danger" ? "alert" : undefined}
@@ -947,7 +955,7 @@ export function ToastStack({ toasts, onDismiss, onPause, onResume, lang = "ar" }
             {toast.hint && <span className="text-[13px] leading-relaxed gui-muted">{toast.hint}</span>}
           </span>
           {toast.action && (
-            <button type="button" className="min-h-11 px-2 text-sm font-extrabold" style={{ color: "var(--gui-brand)" }}
+            <button type="button" className="min-h-10 px-2 text-sm font-extrabold" style={{ color: "var(--gui-brand)" }}
               onClick={() => { toast.action!.onClick(); onDismiss(toast.id); }}>{toast.action.label}</button>
           )}
           <IconButton label={t(lang, "Dismiss", "إغلاق")} onClick={() => onDismiss(toast.id)}>
@@ -1019,7 +1027,7 @@ export function SegmentedControl<T extends string>({ value, onChange, options, l
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-bold transition-all"
+          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-bold transition-all"
           style={value === o.value
             ? { background: "var(--gui-surface)", color: "var(--gui-ink)", boxShadow: "var(--gui-shadow)" }
             : { color: "var(--gui-muted)" }}>

@@ -12,7 +12,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowDownRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
+  ArrowDownRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
   CircleAlert, CircleCheck, GripVertical, Inbox, Info, Loader2, Minus, Plus, Search, SearchX,
   Send, Sparkles, X, type LucideIcon,
 } from "lucide-react";
@@ -85,7 +85,7 @@ export function StatCard({ locale = "en", label, value, delta, hint, icon: Icon,
         ? { background: "rgb(255 255 255/.22)", color: "#fff" }
         : { background: soft(up ? gui.success : gui.danger), color: up ? gui.success : gui.danger }}>
       <DeltaIcon className="size-3.5 rtl:-scale-x-100" aria-hidden />
-      {fmtNum(Math.abs(delta), locale)}%
+      <span style={{ unicodeBidi: "isolate" }}>{fmtNum(Math.abs(delta), locale)}%</span>
     </span>
   );
   const sparkline = spark && spark.length > 1 && (() => {
@@ -107,8 +107,10 @@ export function StatCard({ locale = "en", label, value, delta, hint, icon: Icon,
         {Icon && <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: soft(gui.brand), color: gui.brand }}><Icon className="size-5" aria-hidden /></span>}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold leading-snug" style={{ color: gui.muted }}>{label}</p>
-          <p className="break-words text-xl font-black leading-tight" style={{ fontVariantNumeric: "tabular-nums" }}>{value}</p>
+          <p className="break-words text-xl font-black leading-tight" style={{ fontVariantNumeric: "tabular-nums", unicodeBidi: "isolate" }}>{value}</p>
+          {hint && <p className="mt-0.5 text-[13px] font-semibold leading-snug" style={{ color: gui.muted }}>{hint}</p>}
         </div>
+        <span className="hidden shrink-0 sm:block">{sparkline}</span>
         {deltaChip}
       </CompactTag>
     );
@@ -128,7 +130,7 @@ export function StatCard({ locale = "en", label, value, delta, hint, icon: Icon,
         <p className="min-w-0 text-sm font-bold leading-snug" style={{ color: gradient ? "rgb(255 255 255/.85)" : gui.muted }}>{label}</p>
         {Icon && <span className="grid size-10 flex-none place-items-center rounded-xl" style={{ background: gradient ? "rgb(255 255 255/.2)" : soft(gui.accent, 16), color: gradient ? "#fff" : gui.accent }}><Icon className="size-4.5" aria-hidden /></span>}
       </div>
-      <p className="relative mt-1 break-words text-2xl font-black tracking-tight xl:text-3xl" style={{ fontVariantNumeric: "tabular-nums", unicodeBidi: "isolate" }}>{value}</p>
+      <p className="relative mt-1 break-words text-2xl font-black xl:text-3xl" style={{ fontVariantNumeric: "tabular-nums", unicodeBidi: "isolate" }}>{value}</p>
       <div className="relative mt-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">{deltaChip}{hint && <span className="text-[13px] font-semibold leading-snug" style={{ color: gradient ? "rgb(255 255 255/.8)" : gui.muted }}>{hint}</span>}</div>
         {sparkline}
@@ -148,7 +150,7 @@ export function Chart({ locale = "en", type = "bar", data, height = 180, format 
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const fmt = format ?? ((v: number) => fmtNum(v, locale));
-  const max = Math.max(...data.map((d) => d.value), 1);
+  const max = Math.max(...data.map((d) => Math.max(d.value, 0)), 1);
   if (!data.length) return <EmptyState locale={locale} variant="search" />;
   if (type === "donut") {
     const total = data.reduce((s, d) => s + d.value, 0) || 1;
@@ -175,7 +177,7 @@ export function Chart({ locale = "en", type = "bar", data, height = 180, format 
             {fmt(hover !== null ? data[hover].value : total)}
           </text>
           <text x="80" y="96" textAnchor="middle" fontSize="12" fontWeight="700" fill={gui.muted}>
-            {hover !== null ? data[hover].label : t(locale, "Total", "الإجمالي")}
+            {hover !== null ? (data[hover].label.length > 16 ? `${data[hover].label.slice(0, 15)}…` : data[hover].label) : t(locale, "Total", "الإجمالي")}
           </text>
         </svg>
         <ul className="grid min-w-36 flex-1 gap-1.5 text-sm">
@@ -185,7 +187,7 @@ export function Chart({ locale = "en", type = "bar", data, height = 180, format 
                 style={{ background: hover === i ? soft(gui.brand, 8) : "transparent" }}
                 onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}>
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.color ?? palette[i % palette.length] }} aria-hidden />
-                <span className="flex-1 truncate">{d.label}</span>
+                <span className="min-w-0 flex-1 truncate" title={d.label}>{d.label}</span>
                 <span style={{ color: gui.muted, fontVariantNumeric: "tabular-nums" }}>{fmtNum(Math.round((d.value / total) * 100), locale)}%</span>
               </button>
             </li>
@@ -209,8 +211,9 @@ export function Chart({ locale = "en", type = "bar", data, height = 180, format 
           {pts.map(([x, y], i) => (
             <g key={data[i].label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} style={{ cursor: "pointer" }}>
               <circle cx={x} cy={y} r={hover === i ? 6 : 4} fill={gui.surface} stroke={gui.brand} strokeWidth="3" style={{ transition: "r .15s ease" }} />
-              {hover === i && <text x={x} y={y - 12} textAnchor="middle" fontSize="13" fontWeight="900" fill={gui.ink}>{fmt(data[i].value)}</text>}
-              <text x={x} y={h - 6} textAnchor="middle" fontSize="12" fontWeight="700" fill={gui.muted}>{data[i].label}</text>
+              {hover === i && <text x={x} y={Math.max(y - 12, 14)} textAnchor="middle" fontSize="13" fontWeight="900" fill={gui.ink}>{fmt(data[i].value)}</text>}
+              {(data.length <= 8 || i % Math.ceil(data.length / 8) === 0 || i === data.length - 1) &&
+                <text x={x} y={h - 6} textAnchor="middle" fontSize="12" fontWeight="700" fill={gui.muted}>{data[i].label}</text>}
             </g>
           ))}
         </svg>
@@ -226,10 +229,10 @@ export function Chart({ locale = "en", type = "bar", data, height = 180, format 
           <span className="text-xs font-extrabold transition-opacity" style={{ opacity: hover === i ? 1 : 0.85, color: hover === i ? gui.ink : gui.muted, fontVariantNumeric: "tabular-nums" }}>{fmt(d.value)}</span>
           <div className="gui-anim w-full max-w-12 rounded-t-xl transition-all duration-500"
             style={{
-              height: `${Math.max((d.value / max) * 72, 3)}%`,
+              height: `${Math.max((Math.max(d.value, 0) / max) * 72, 3)}%`,
               background: d.color ?? (hover === i ? gui.accent : `linear-gradient(180deg, ${gui.brand}, color-mix(in srgb, ${gui.brand} 65%, transparent))`),
             }} />
-          <span className="w-full truncate text-center text-xs font-bold" style={{ color: gui.muted }}>{d.label}</span>
+          <span className="w-full truncate text-center text-xs font-bold" title={d.label} style={{ color: gui.muted }}>{d.label}</span>
         </div>
       ))}
     </div>
@@ -258,21 +261,21 @@ export function Calendar({ locale = "en", value, onChange, events = {}, min, max
     ...Array.from({ length: daysInMonth }, (_, i) => new Date(cursor.getFullYear(), cursor.getMonth(), i + 1)),
   ];
   const weekdays = Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(intl, { weekday: "narrow" }).format(new Date(2024, 0, 1 + i))); // 2024-01-01 = Monday
+    new Intl.DateTimeFormat(intl, { weekday: "short" }).format(new Date(2024, 0, 1 + i))); // 2024-01-01 = Monday
   const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const move = (months: number) => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + months, 1));
   const navBtn = "gui-anim grid size-11 place-items-center rounded-full border transition hover:-translate-y-px";
   return (
     <div className="p-4" style={cardStyle}>
       <div className="mb-3 flex items-center justify-between">
-        <button className={navBtn} style={{ borderColor: gui.line }} onClick={() => move(-1)} aria-label={t(locale, "Previous month", "الشهر اللي فات")}>
+        <button type="button" className={navBtn} style={{ borderColor: gui.line }} onClick={() => move(-1)} aria-label={t(locale, "Previous month", "الشهر اللي فات")}>
           <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
         </button>
         <p className="flex items-center gap-2 font-black">
           <CalendarDays className="size-4" style={{ color: gui.brand }} aria-hidden />
           {new Intl.DateTimeFormat(intl, { month: "long", year: "numeric" }).format(cursor)}
         </p>
-        <button className={navBtn} style={{ borderColor: gui.line }} onClick={() => move(1)} aria-label={t(locale, "Next month", "الشهر الجاي")}>
+        <button type="button" className={navBtn} style={{ borderColor: gui.line }} onClick={() => move(1)} aria-label={t(locale, "Next month", "الشهر الجاي")}>
           <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
         </button>
       </div>
@@ -325,7 +328,7 @@ export function Calendar({ locale = "en", value, onChange, events = {}, min, max
               style={{
                 background: isSelected ? gui.brand : isToday ? soft(gui.accent, 22) : "transparent",
                 color: isSelected ? gui.brandInk : gui.ink,
-                boxShadow: isToday && !isSelected ? `inset 0 0 0 2px ${gui.accent}` : undefined,
+                boxShadow: isToday ? `inset 0 0 0 2px ${isSelected ? gui.brandInk : gui.accent}` : undefined,
               }}>
               {fmtNum(day.getDate(), locale)}
               {count > 0 && (
@@ -372,7 +375,7 @@ export function Tabs({ locale = "en", tabs, variant = "pills", defaultId, onChan
   };
   return (
     <div>
-      <div role="tablist" className={variant === "boxed" ? "mb-4 inline-flex gap-1 rounded-2xl p-1" : "mb-4 flex flex-wrap gap-2"}
+      <div role="tablist" className={variant === "boxed" ? "scrollbar-none mb-4 inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl p-1" : variant === "underline" ? "scrollbar-none mb-4 flex gap-2 overflow-x-auto" : "mb-4 flex flex-wrap gap-2"}
         style={variant === "boxed" ? { background: soft(gui.ink, 6) } : variant === "underline" ? { borderBottom: `1px solid ${gui.line}` } : undefined}>
         {tabs.map((tab, i) => {
           const isActive = active === tab.id;
@@ -386,7 +389,7 @@ export function Tabs({ locale = "en", tabs, variant = "pills", defaultId, onChan
               aria-selected={isActive} aria-controls={`${baseId}-panel-${tab.id}`}
               tabIndex={isActive ? 0 : -1}
               ref={(el) => { refs.current[i] = el; }} onClick={() => select(tab.id)} onKeyDown={(e) => onKey(e, i)}
-              className={`gui-anim inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold transition ${variant === "underline" ? "-mb-px px-3 py-2" : "rounded-full px-4 py-2"}`}
+              className={`gui-anim inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap text-sm font-extrabold transition ${variant === "underline" ? "-mb-px px-3 py-2" : "rounded-full px-4 py-2"}`}
               style={style}>
               {tab.label}
               {tab.badge !== undefined && (
@@ -422,10 +425,10 @@ export function Accordion({ items, multiple = false, defaultOpen = [0] }: {
           <div key={item.title} className="overflow-hidden" style={{ ...cardStyle, borderColor: isOpen ? soft(gui.brand, 45) : gui.line }}>
             <h3 className="m-0 text-base">
               <button type="button" id={`${baseId}-btn-${i}`} aria-controls={`${baseId}-panel-${i}`}
-                className="gui-anim flex min-h-11 w-full items-center gap-3 p-4 text-start font-extrabold leading-snug"
+                className="gui-anim flex min-h-11 w-full items-center gap-3 p-4 text-start font-extrabold leading-snug transition-colors hover:bg-[color-mix(in_srgb,var(--gui-ink,#0f172a)_4%,transparent)]"
                 aria-expanded={isOpen} onClick={() => toggle(i)}>
               {item.icon && <span className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: soft(gui.brand, 10), color: gui.brand }}><item.icon className="size-4" aria-hidden /></span>}
-              <span className="flex-1">{item.title}</span>
+              <span className="min-w-0 flex-1 break-words">{item.title}</span>
               <ChevronDown className="size-4 shrink-0 transition-transform duration-300" style={{ transform: isOpen ? "rotate(180deg)" : undefined, color: gui.muted }} aria-hidden />
               </button>
             </h3>
@@ -446,12 +449,12 @@ export function Accordion({ items, multiple = false, defaultOpen = [0] }: {
 /* AvatarStack + Avatar                                                */
 /* ------------------------------------------------------------------ */
 const avatarColors = ["#0b6e4f", "#1d4ed8", "#b45309", "#be185d", "#6d28d9", "#0e7490", "#c2410c"];
-const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("\u200c").toUpperCase();
 export function Avatar({ name, size = 36, ring = true }: { name: string; size?: number; ring?: boolean }) {
   const color = avatarColors[[...name].reduce((s, ch) => s + ch.charCodeAt(0), 0) % avatarColors.length];
   return (
     <span title={name} role="img" aria-label={name} className="grid shrink-0 place-items-center rounded-full font-extrabold text-white"
-      style={{ width: size, height: size, background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 60%, #000))`, fontSize: size * 0.36, boxShadow: ring ? `0 0 0 2px ${gui.surface}` : undefined }}>
+      style={{ width: size, height: size, background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 60%, #000))`, fontSize: Math.max(size * 0.36, 10), lineHeight: 1, boxShadow: ring ? `0 0 0 2px ${gui.surface}` : undefined }}>
       {initials(name)}
     </span>
   );
@@ -503,13 +506,13 @@ export function ProgressBar({ value, color, label, locale = "en" }: { value: num
     <div>
       {label && (
         <div className="mb-1.5 flex justify-between text-[13px] font-extrabold">
-          <span>{label}</span><span style={{ color: gui.muted }}>{fmtNum(clamped, locale)}%</span>
+          <span>{label}</span><span style={{ color: gui.muted, unicodeBidi: "isolate" }}>{fmtNum(clamped, locale)}%</span>
         </div>
       )}
       <div className="h-2.5 overflow-hidden rounded-full" style={{ background: soft(gui.ink, 8) }}
         role="progressbar" aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`${fmtNum(clamped, locale)}%`} aria-label={label}>
         <div className="gui-anim h-full rounded-full transition-all duration-700"
-          style={{ width: `${clamped}%`, background: `linear-gradient(90deg, ${color ?? gui.brand}, ${gui.accent})` }} />
+          style={{ width: `${clamped}%`, background: color ? `linear-gradient(90deg, ${color}, color-mix(in srgb, ${color} 65%, transparent))` : `linear-gradient(90deg, ${gui.brand}, ${gui.accent})` }} />
       </div>
     </div>
   );
@@ -567,9 +570,9 @@ export function Stepper({ steps, current, orientation = "horizontal", onStep }: 
     );
   }
   return (
-    <ol className="flex items-start">
+    <ol className="scrollbar-none flex items-start overflow-x-auto pb-1">
       {steps.map((step, i) => (
-        <li key={step.label} className={`flex items-start ${i < steps.length - 1 ? "flex-1" : ""}`}>
+        <li key={step.label} className={`flex min-w-20 items-start ${i < steps.length - 1 ? "flex-1" : ""}`}>
           {onStep ? (
             <button type="button" onClick={() => onStep(i)} aria-current={i === current ? "step" : undefined}
               aria-label={stepLabel(step, i)}
@@ -607,7 +610,7 @@ export function ToastViewport({ locale = "en", toasts, onDismiss, onPause, onRes
   onPause?: (id: number) => void; onResume?: (id: number) => void;
 }) {
   return (
-    <div className="pointer-events-none fixed bottom-4 end-4 z-50 grid w-[min(92vw,360px)] gap-2" aria-live="polite">
+    <div className="pointer-events-none fixed end-4 z-50 grid w-[min(92vw,360px)] gap-2" style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }} aria-live="polite">
       <GuiKeyframes />
       {toasts.map((toast) => {
         const Icon = toastIcons[toast.kind];
@@ -627,7 +630,7 @@ export function ToastViewport({ locale = "en", toasts, onDismiss, onPause, onRes
               )}
             </div>
             <button type="button" onClick={() => onDismiss(toast.id)} aria-label={t(locale, "Dismiss", "اقفل")}
-              className="grid size-11 shrink-0 place-items-center rounded-full transition hover:rotate-90" style={{ color: gui.muted }}>
+              className="grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-[color-mix(in_srgb,var(--gui-ink,#0f172a)_6%,transparent)]" style={{ color: gui.muted }}>
               <X className="size-4" aria-hidden />
             </button>
           </div>
@@ -708,12 +711,12 @@ export function Kanban({ locale = "en", initial, onChange }: {
     setDrafts((d) => ({ ...d, [columnId]: "" }));
   };
   return (
-    <div className="flex gap-4 overflow-x-auto pb-2">
+    <div className="flex snap-x gap-4 overflow-x-auto pb-2">
       <GuiKeyframes />
       <p role="status" className="sr-only">{announcement}</p>
       {columns.map((column, colIndex) => (
         <section key={column.id} aria-label={column.title}
-          className="flex w-[19rem] max-w-[86vw] shrink-0 flex-col gap-2.5 rounded-3xl p-3 transition-colors"
+          className="flex w-[19rem] max-w-[86vw] shrink-0 snap-start flex-col gap-2.5 rounded-3xl p-3 transition-colors"
           style={{ background: overCol === column.id ? soft(column.color ?? gui.brand, 12) : soft(gui.ink, 4), outline: overCol === column.id ? `2px dashed ${column.color ?? gui.brand}` : "2px dashed transparent" }}
           onDragOver={(e) => { e.preventDefault(); setOverCol(column.id); }}
           onDragLeave={() => setOverCol(null)}
@@ -733,10 +736,10 @@ export function Kanban({ locale = "en", initial, onChange }: {
               style={{ ...cardStyle, opacity: dragId === card.id ? 0.45 : 1 }}>
               <div className="flex items-start gap-1.5">
                 <GripVertical className="mt-0.5 size-4 shrink-0 opacity-30" aria-hidden />
-                <p className="flex-1 font-bold leading-snug">{card.title}</p>
+                <p dir="auto" className="min-w-0 flex-1 break-words font-bold leading-snug">{card.title}</p>
               </div>
               {(card.tag || card.meta || card.assignees) && (
-                <div className="mt-2.5 flex items-center gap-2 ps-5">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 ps-5">
                   {card.tag && <span className="rounded-full px-2.5 py-1 text-xs font-extrabold" style={{ background: soft(column.color ?? gui.brand, 14), color: column.color ?? gui.brand }}>{card.tag}</span>}
                   {card.meta && <span className="text-[13px] font-semibold" style={{ color: gui.muted }}>{card.meta}</span>}
                   <span className="ms-auto">{card.assignees && <AvatarStack locale={locale} names={card.assignees} max={3} size={24} />}</span>
@@ -820,7 +823,6 @@ export function Chat({ locale = "en", title, subtitle, initial = [], quickReplie
           <p className="truncate font-black">{title}</p>
           {subtitle && <p className="truncate text-[13px] font-semibold" style={{ color: gui.muted }}>{subtitle}</p>}
         </div>
-        <Bell className="size-5" style={{ color: gui.muted }} aria-hidden />
       </header>
       <div ref={scrollRef} role="log" aria-live="polite" aria-relevant="additions"
         aria-label={title}
@@ -836,19 +838,19 @@ export function Chat({ locale = "en", title, subtitle, initial = [], quickReplie
         )}
         {messages.map((msg) => (
           <div key={msg.id} className={`flex ${msg.from === "me" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[80%] px-3.5 py-2.5 ${rise}`}
+            <div className={`max-w-[88%] px-3.5 py-2.5 sm:max-w-[80%] ${rise}`}
               style={msg.from === "me"
-                ? { background: gui.brand, color: gui.brandInk, borderRadius: "1.1rem 1.1rem .3rem 1.1rem" }
-                : { background: gui.surface, color: gui.ink, border: `1px solid ${gui.line}`, borderRadius: "1.1rem 1.1rem 1.1rem .3rem" }}>
+                ? { background: gui.brand, color: gui.brandInk, borderRadius: "1.1rem", borderEndEndRadius: ".3rem" }
+                : { background: gui.surface, color: gui.ink, border: `1px solid ${gui.line}`, borderRadius: "1.1rem", borderEndStartRadius: ".3rem" }}>
               {msg.name && msg.from === "them" && <p className="mb-0.5 text-[13px] font-extrabold" style={{ color: gui.brand }}>{msg.name}</p>}
-              <p dir="auto" className="text-sm leading-[1.75]">{msg.text}</p>
+              <p dir="auto" className="break-words text-sm leading-[1.75]">{msg.text}</p>
               {msg.time && <p className="mt-1 text-end text-xs font-semibold opacity-80" style={{ fontVariantNumeric: "tabular-nums" }}>{msg.time}</p>}
             </div>
           </div>
         ))}
         {typing && (
           <div className="flex justify-start" role="status" aria-label={t(locale, "Typing…", "بيكتب…")}>
-            <div className="flex gap-1 px-4 py-3" style={{ background: gui.surface, border: `1px solid ${gui.line}`, borderRadius: "1.1rem 1.1rem 1.1rem .3rem" }}>
+            <div className="flex gap-1 px-4 py-3" style={{ background: gui.surface, border: `1px solid ${gui.line}`, borderRadius: "1.1rem", borderEndStartRadius: ".3rem" }}>
               {[0, 1, 2].map((i) => (
                 <span key={i} className="gui-anim size-2 rounded-full" style={{ background: gui.muted, animation: `gui-typing 1.1s ${i * 0.18}s infinite` }} />
               ))}
@@ -928,7 +930,7 @@ export function CommandPalette({ locale = "en", commands, open: openProp, onOpen
   const choose = (cmd: CommandItem) => { setOpen(false); cmd.run(); };
   const groups = [...new Set(filtered.map((c) => c.group ?? t(locale, "Actions", "إجراءات")))];
   return (
-    <div className="fixed inset-0 z-50 grid place-items-start justify-center bg-black/45 p-4 pt-[12vh] backdrop-blur-sm"
+    <div className="fixed inset-0 z-50 grid place-items-start justify-center bg-black/45 p-4 pt-[max(1rem,10dvh)] backdrop-blur-sm"
       role="dialog" aria-modal="true" aria-label={t(locale, "Command palette", "لوحة الأوامر")} onClick={() => setOpen(false)}>
       <GuiKeyframes />
       <div className="gui-anim w-full max-w-lg overflow-hidden shadow-2xl [animation:gui-pop_.25s_ease_both]"
@@ -954,7 +956,7 @@ export function CommandPalette({ locale = "en", commands, open: openProp, onOpen
             className="min-h-11 min-w-0 flex-1 bg-transparent py-3.5 text-base font-semibold outline-none" style={{ color: gui.ink }} />
           <kbd className="rounded-md px-1.5 py-0.5 text-xs font-extrabold" style={{ background: soft(gui.ink, 8), color: gui.muted }}>ESC</kbd>
         </div>
-        <div ref={listRef} id={`${baseId}-listbox`} className="max-h-80 overflow-y-auto p-2"
+        <div ref={listRef} id={`${baseId}-listbox`} className="max-h-[min(20rem,55dvh)] overflow-y-auto p-2"
           role="listbox" aria-label={t(locale, "Commands", "الأوامر")}>
           {filtered.length === 0 && <EmptyState locale={locale} variant="search" compact />}
           {groups.map((group) => (
@@ -970,7 +972,7 @@ export function CommandPalette({ locale = "en", commands, open: openProp, onOpen
                     className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start font-bold transition"
                     style={{ background: index === i ? soft(gui.brand, 10) : "transparent", color: gui.ink }}>
                     {Icon && <span className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: soft(gui.brand, 10), color: gui.brand }}><Icon className="size-4" aria-hidden /></span>}
-                    <span className="flex-1 truncate">{cmd.label}</span>
+                    <span className="min-w-0 flex-1 truncate">{cmd.label}</span>
                     {cmd.hint && <span className="text-[13px] font-semibold" style={{ color: gui.muted }}>{cmd.hint}</span>}
                   </button>
                 );
@@ -1008,7 +1010,7 @@ export function Pricing({ locale = "en", plans, currency = "EGP", onChoose }: {
         </div>
         {yearly && <span className="rounded-full px-2.5 py-1 text-[13px] font-black" style={{ background: soft(gui.success, 14), color: gui.success }}>{t(locale, "2 months free", "شهرين هدية")}</span>}
       </div>
-      <div className="grid items-stretch gap-4 md:grid-cols-3">
+      <div className="grid items-stretch gap-4 pt-3 md:grid-cols-3">
         {plans.map((plan) => {
           const price = yearly ? plan.yearly : plan.monthly;
           return (
@@ -1025,14 +1027,14 @@ export function Pricing({ locale = "en", plans, currency = "EGP", onChoose }: {
               <h3 className="text-lg font-black">{plan.name}</h3>
               {plan.blurb && <p className="mt-1 text-sm font-semibold" style={{ color: plan.featured ? "rgb(255 255 255/.8)" : gui.muted }}>{plan.blurb}</p>}
               <p className="mt-4 flex items-baseline gap-1.5">
-                <span className="text-4xl font-black tracking-tight" style={{ fontVariantNumeric: "tabular-nums", unicodeBidi: "isolate" }}>{fmtMoney(price, locale, currency)}</span>
+                <span className="break-words text-4xl font-black" style={{ fontVariantNumeric: "tabular-nums", unicodeBidi: "isolate" }}>{fmtMoney(price, locale, currency)}</span>
                 <span className="text-sm font-bold" style={{ color: plan.featured ? "rgb(255 255 255/.8)" : gui.muted }}>
                   / {yearly ? t(locale, "year", "سنة") : t(locale, "month", "شهر")}
                 </span>
               </p>
               <ul className="mt-5 grid flex-1 content-start gap-2.5 text-sm font-semibold">
                 {plan.features.map((feature) => (
-                  <li key={feature.label} className="flex items-start gap-2 leading-relaxed" style={{ opacity: feature.included ? 1 : 0.62 }}>
+                  <li key={feature.label} className="flex items-start gap-2 leading-relaxed" style={{ opacity: feature.included ? 1 : 0.78 }}>
                     {feature.included
                       ? <Check className="mt-0.5 size-4 shrink-0" style={{ color: plan.featured ? gui.accent : gui.success }} aria-hidden />
                       : <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />}
@@ -1075,7 +1077,7 @@ export function EmptyState({ locale = "en", variant = "inbox", title, hint, acti
   const Icon = preset.icon;
   return (
     <div role={variant === "error" ? "alert" : "status"}
-      className={`grid place-items-center gap-2 text-center ${compact ? "py-6" : "py-12"}`}>
+      className={`grid place-items-center gap-2 px-4 text-center ${compact ? "py-6" : "py-12"}`}>
       <GuiKeyframes />
       <span className="gui-anim grid size-16 place-items-center rounded-full [animation:gui-pop_.4s_ease_both]" style={{ background: soft(preset.color, 14), color: preset.color }}>
         <Icon className="size-7" aria-hidden />
@@ -1105,7 +1107,7 @@ export function Skeleton({ locale = "en", variant = "lines", rows = 4 }: {
       <GuiKeyframes />
       <div aria-hidden>
       {variant === "lines" && (
-        <div className="grid gap-2.5">{Array.from({ length: rows }).map((_, i) => <div key={i}>{bar(`${100 - i * 12}%`)}</div>)}</div>
+        <div className="grid gap-2.5">{Array.from({ length: rows }).map((_, i) => <div key={i}>{bar(`${Math.max(100 - i * 12, 28)}%`)}</div>)}</div>
       )}
       {variant === "stat" && (
         <div className="p-5" style={cardStyle}><div className="grid gap-3">{bar("45%", ".9rem")}{bar("70%", "2rem")}{bar("55%", ".9rem")}</div></div>
@@ -1121,7 +1123,7 @@ export function Skeleton({ locale = "en", variant = "lines", rows = 4 }: {
           {Array.from({ length: rows }).map((_, i) => (
             <div key={i} className="flex items-center gap-3" style={{ opacity: 1 - i * 0.14 }}>
               <div className="gui-anim size-9 shrink-0 rounded-full" style={{ background: gui.line }} />
-              {bar("30%")}{bar("20%")}<span className="ms-auto">{bar("4.5rem", "1.4rem")}</span>
+              {bar("30%")}<span className="hidden min-w-0 flex-1 sm:block">{bar("60%")}</span><span className="ms-auto">{bar("4.5rem", "1.4rem")}</span>
             </div>
           ))}
         </div>

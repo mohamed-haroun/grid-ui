@@ -95,24 +95,24 @@ export function ErrorSummary({
     <GuiRoot lang={lang} dir={dir} className={className}>
       <div key={shakeKey} ref={ref} tabIndex={-1}
         role={isError ? "alert" : "status"} aria-live={isError ? "assertive" : "polite"}
-        className={cn("rounded-[var(--gui-radius)] p-4 outline-none", isError && "gui-shake")}
+        className={cn("rounded-[var(--gui-radius)] p-4 outline-none sm:p-5", isError && "gui-shake")}
         style={{ background: bg, border: `1.5px solid color-mix(in srgb, ${color} 35%, transparent)` }}>
         <div className="flex items-center gap-2.5">
           <span className="gui-pop grid size-9 flex-none place-items-center rounded-full text-white"
             style={{ background: color }}>
             {isError ? <AlertOctagon size={18} aria-hidden /> : <CheckCircle2 size={18} aria-hidden />}
           </span>
-          <h3 className="flex-1 text-base font-extrabold leading-snug" style={{ color }}>{heading}</h3>
+          <h3 className="min-w-0 flex-1 text-[15px] font-extrabold leading-snug" style={{ color }}>{heading}</h3>
           <button type="button" aria-expanded={!collapsed}
             aria-label={collapsed ? t(lang, "Show details", "اعرض التفاصيل") : t(lang, "Hide details", "اخفي التفاصيل")}
-            className="grid size-11 place-items-center rounded-full transition-transform hover:opacity-70"
+            className="-my-1 grid size-10 flex-none place-items-center rounded-full transition-transform hover:bg-[color-mix(in_srgb,var(--gui-surface)_60%,transparent)]"
             style={{ color }} onClick={() => setCollapsed((c) => !c)}>
             <ChevronDown size={17} aria-hidden
               style={{ transition: "transform .2s", transform: collapsed ? undefined : "rotate(180deg)" }} />
           </button>
           {dismissible && (
             <button type="button" aria-label={t(lang, "Dismiss", "إغلاق")}
-              className="grid size-11 place-items-center rounded-full hover:opacity-70" style={{ color }}
+              className="-my-1 grid size-10 flex-none place-items-center rounded-full hover:bg-[color-mix(in_srgb,var(--gui-surface)_60%,transparent)]" style={{ color }}
               onClick={() => { setDismissed(true); onDismiss?.(); }}>
               <X size={17} aria-hidden />
             </button>
@@ -123,7 +123,7 @@ export function ErrorSummary({
           {...(collapsed ? { inert: true } as Record<string, unknown> : {})}
           style={{ gridTemplateRows: collapsed ? "0fr" : "1fr", opacity: collapsed ? 0 : 1 }}>
           <div className="overflow-hidden">
-            <div className="grid gap-3 pt-3">
+            <div className="grid gap-3.5 pt-3.5">
               {sections.map((section) => (
                 <div key={section || "all"}>
                   {section && sections.length > 1 && (
@@ -134,15 +134,16 @@ export function ErrorSummary({
                       <li key={e.fieldId + e.message}>
                         {e.fieldId ? (
                         <button type="button" onClick={() => jump(e)}
-                          className="group flex min-h-11 w-full items-center gap-2 rounded-[.65rem] px-2.5 py-2 text-start text-sm leading-relaxed transition-colors hover:bg-[color-mix(in_srgb,var(--gui-surface)_65%,transparent)]">
+                          className="group flex min-h-11 w-full items-center gap-2 rounded-[.65rem] px-3 py-2 text-start text-sm leading-relaxed transition-colors bg-[color-mix(in_srgb,var(--gui-surface)_55%,transparent)] hover:bg-[color-mix(in_srgb,var(--gui-surface)_88%,transparent)]">
                           <span className="font-extrabold">{e.label}:</span>
-                          <span className="flex-1">{e.message}</span>
-                          <ArrowUpRight size={16} aria-hidden
-                            className="flex-none opacity-60 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100"
-                            style={{ color }} />
+                          <span className="min-w-0 flex-1">{e.message}</span>
+                          <span className="grid size-7 flex-none place-items-center rounded-full transition-transform group-hover:-translate-y-px"
+                            style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}>
+                            <ArrowUpRight size={14} aria-hidden className="rtl:-scale-x-100" />
+                          </span>
                         </button>
                         ) : (
-                        <p className="flex min-h-11 items-center gap-2 px-2.5 py-2 text-sm leading-relaxed">
+                        <p className="flex min-h-11 items-center gap-2 rounded-[.65rem] px-3 py-2 text-sm leading-relaxed bg-[color-mix(in_srgb,var(--gui-surface)_55%,transparent)]">
                           <span className="font-extrabold">{e.label}:</span>
                           <span className="flex-1">{e.message}</span>
                         </p>
@@ -195,13 +196,13 @@ export function ErrorSummaryDemo({ locale, lang = locale ?? "ar", dir, className
           : <ErrorSummary lang={lang} variant="success" dismissible={false}
               errors={[{ fieldId: "", label: t(lang, "Form", "النموذج"),
                 message: t(lang, "Every field passes validation.", "كل الحقول عدّت التحقق.") }]} />}
-        <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           {field("gui-demo-name", t(lang, "Customer name", "اسم العميل"), "name")}
           {field("gui-demo-phone", t(lang, "Mobile", "رقم الموبايل"), "phone", { dir: "ltr" })}
           {field("gui-demo-amount", t(lang, "Amount (EGP)", "المبلغ (ج.م)"), "amount", { dir: "ltr" })}
           {field("gui-demo-date", t(lang, "Delivery date", "تاريخ التوصيل"), "date", { type: "date" })}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" onClick={() => setErrors(DEMO_ERRORS)}>
             {t(lang, "Bring errors back", "رجّع الأخطاء")}
           </Button>
