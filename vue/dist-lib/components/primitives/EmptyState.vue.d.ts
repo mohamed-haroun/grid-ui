@@ -3,6 +3,7 @@ type __VLS_Props = {
     lang?: Lang;
     title?: string;
     hint?: string;
+    compact?: boolean;
 };
 declare var __VLS_1: {}, __VLS_7: {};
 type __VLS_Slots = {} & {

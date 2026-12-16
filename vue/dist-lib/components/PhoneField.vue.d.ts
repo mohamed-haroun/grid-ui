@@ -6,6 +6,7 @@ type __VLS_Props = GuiCommonProps & {
     disabled?: boolean;
     required?: boolean;
     actions?: boolean;
+    id?: string;
 };
 type __VLS_PublicProps = __VLS_Props & {
     /** v-model = local digits (010…); change emits (local, international, valid). */

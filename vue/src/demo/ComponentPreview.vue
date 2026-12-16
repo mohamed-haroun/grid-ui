@@ -19,7 +19,7 @@ import {
   LoadingState, MoneyField, PhoneField, Pricing, ProgressBar, ProgressRing,
   ResourceForm, ResourceTable, RowDrawer, SavedViews, SegmentedControl,
   Skeleton, StatCard, StatusBadge, StatusBadgeShowcase, StatusSelect,
-  Stepper, TableSuite, Tabs, ToastStack,
+  Stepper, TableSuite, AppSuite, Tabs, ToastStack,
   DEMO_ORDERS, useToasts,
   type ChatMessage, type FilterState, type KanbanColumn, type Lang,
   type OrderRow, type SavedView,
@@ -326,6 +326,15 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
     </div>
   </div>
 
+  <AppSuite v-else-if="id === 'form-register'" kind="register" :lang="lang" />
+  <AppSuite v-else-if="id === 'form-login'" kind="login" :lang="lang" />
+  <AppSuite v-else-if="id === 'form-multi-step'" kind="multi-step" :lang="lang" />
+  <AppSuite v-else-if="id === 'form-upload'" kind="upload" :lang="lang" />
+  <AppSuite v-else-if="id === 'form-payment'" kind="payment" :lang="lang" />
+  <AppSuite v-else-if="id === 'form-settings'" kind="settings-form" :lang="lang" />
+  <AppSuite v-else-if="id === 'dashboard-overview'" kind="dashboard" :lang="lang" />
+  <AppSuite v-else-if="id === 'reports-overview'" kind="reports" :lang="lang" />
+  <AppSuite v-else-if="id === 'settings-overview'" kind="settings" :lang="lang" />
   <TableSuite v-else-if="id === 'table-orders'" kind="orders" :lang="lang" />
   <TableSuite v-else-if="id === 'table-employees'" kind="employees" :lang="lang" />
   <TableSuite v-else-if="id === 'table-products'" kind="products" :lang="lang" />

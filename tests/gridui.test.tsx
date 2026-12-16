@@ -232,8 +232,8 @@ describe("registry + metadata", () => {
       .toEqual([...PRO_NAMES].sort());
     const core = index.items.filter((i: { name: string }) =>
       !["extras", "pages", "primitives"].includes(i.name));
-    expect(core).toHaveLength(21);
-    expect(core.filter((i: { tier: string }) => i.tier === "free")).toHaveLength(17);
+    expect(core).toHaveLength(22);
+    expect(core.filter((i: { tier: string }) => i.tier === "free")).toHaveLength(18);
     expect(extras.titleAr).toContain("إضافات");
     expect(extras.dependencies).toContain("lucide-react");
     expect(extras.exports).toEqual(expect.arrayContaining(["StatCard", "Chart", "Kanban", "Chat", "CommandPalette", "Pricing"]));
@@ -271,7 +271,7 @@ describe("cli", () => {
     const { stdout: list } = await runCli(["list"], cwd);
     expect(list).toContain("extras");
     expect(list).toContain("[Pro locked ] pages");
-    expect(list).toContain("19 free (MIT) · 5 Pro locked preview");
+    expect(list).toContain("20 free (MIT) · 5 Pro locked preview");
     expect(list).not.toMatch(/\[Free\s+\] index\s/);
     const { stdout: info } = await runCli(["info", "pages"], cwd);
     expect(info).toContain("Pro — locked preview");
@@ -340,14 +340,14 @@ describe("cli", () => {
     }
     expect(copied).toContain("extras.tsx");
     expect(copied).toContain("resource-table.tsx");
-    expect(copied).toHaveLength(19); // every free block, nothing else
+    expect(copied).toHaveLength(20); // every free block, nothing else
     expect(copied).toContain("table-suite.tsx");
 
     const cwd2 = await mkdtemp(path.join(tmpdir(), "gridui-"));
     const { stdout: allPro } = await runCli(["add", "all", "--pro"], cwd2);
     expect(allPro).toContain("--pro does not unlock Pro");
     const copied2 = await readdir(path.join(cwd2, "src/components/gridui"));
-    expect(copied2).toHaveLength(19);
+    expect(copied2).toHaveLength(20);
     for (const pro of PRO_NAMES.map((n) => `${n}.tsx`)) expect(copied2).not.toContain(pro);
   });
 });
@@ -406,7 +406,7 @@ describe("catalog + pro protection", () => {
       if (item.tier !== "free") expect(item.installCommand).toBeUndefined();
       else expect(item.installCommand ?? "").not.toContain("--pro");
     }
-    expect(catalog.counts).toEqual({ core: 21, extras: 15, pages: 6 });
+    expect(catalog.counts).toEqual({ core: 22, extras: 15, pages: 6 });
     expect(catalog.items.find((i) => i.id === "empty-skeleton")?.title.en).toContain("skeleton");
     expect(catalog.items.filter((i) => i.tier === (localProTestMode ? "test" : "pro"))).toHaveLength(10); // 4 core + 6 pages
     for (const id of ["table-orders", "table-employees", "table-products", "table-finance", "table-editable", "table-tree"]) {
@@ -466,7 +466,7 @@ describe("catalog + pro protection", () => {
     window.history.replaceState(null, "", "/?lang=ar#/");
     const { container } = render(<DemoShell catalog={{
       categories: [{ id: "x", label: { ar: "تصنيف", en: "Cat" } }],
-      counts: { core: 21, extras: 15, pages: 6 },
+      counts: { core: 22, extras: 15, pages: 6 },
       items: [
         { id: "free-one", categoryId: "x", tier: "free", title: { ar: "مجاني", en: "Free one" },
           description: { ar: "وصف", en: "Desc" }, installCommand: "npx gridui add extras",
@@ -477,7 +477,7 @@ describe("catalog + pro protection", () => {
       ],
     }} />);
     // Home page: honest hero count + theme switcher visible on mobile too.
-    expect(screen.getAllByText(/٤٢|42/).length).toBeGreaterThan(0); // honest hero count 21+15+6
+    expect(screen.getAllByText(/٤٣|43/).length).toBeGreaterThan(0); // honest hero count 22+15+6
     const themes = container.querySelector("#themes");
     expect(themes).toBeTruthy();
     expect(themes!.className).not.toContain("hidden");

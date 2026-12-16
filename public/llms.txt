@@ -51,6 +51,15 @@ npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: workflow
 
+### app-suite (Free, MIT)
+App suite — auth, forms, dashboard, reports & settings — مجموعة التطبيق — دخول ونماذج وداشبورد وتقارير وإعدادات
+Nine independent free blocks, each testable on its own with zero props: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview and SettingsOverview. Real local interaction (validation, password strength, wizard steps, drag-and-drop upload with progress, card formatting + Luhn, dirty tracking, period/search/filter, sortable report table with real CSV export, settings sections with danger zone), callbacks for every action, loading/empty/error/success via the state prop plus internal submit states, mobile layouts, full keyboard support, Arabic RTL and English LTR via lang/locale/dir. تسع كتل مجانية مستقلة، كل واحدة تتختبر لوحدها من غير props: تسجيل، دخول، نموذج متعدد الخطوات، رفع ملفات، دفع، إعدادات نموذج، داشبورد، تقارير وإعدادات. تفاعل محلي حقيقي وcallbacks لكل إجراء، وحالات تحميل/فراغ/خطأ/نجاح، وموبايل وكيبورد، وعربي RTL وإنجليزي LTR.
+Install: npx gridui add app-suite
+Exports: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview, SettingsOverview, APP_SUITE_COMPONENTS
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: forms, auth, data, settings
+
 ### approval-card (Free, MIT)
 Approval card — بطاقة موافقة
 Diff view, attachments, live SLA countdown, approve/reject/request-changes with comments. عرض فروقات ومرفقات وعدّاد SLA حي وموافقة/رفض/طلب تعديلات بتعليق.

@@ -25,12 +25,7 @@ export declare function useToast(durationMs?: number): {
         onAction?: (() => void) | undefined;
     }[]>;
     push: (toast: Omit<ToastItem, "id">) => number;
-    dismiss: (id: number) => {
-        id: number;
-        kind: ToastKind;
-        title: string;
-        body?: string | undefined;
-        actionLabel?: string | undefined;
-        onAction?: (() => void) | undefined;
-    }[];
+    dismiss: (id: number) => void;
+    pause: (id: number) => void;
+    resume: (id: number) => void;
 };

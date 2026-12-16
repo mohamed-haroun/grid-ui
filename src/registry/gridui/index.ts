@@ -16,6 +16,7 @@ export * from "./primitives";
 export * from "./status-badge";
 export * from "./resource-table";
 export * from "./table-suite";
+export * from "./app-suite";
 export * from "./filter-bar";
 export * from "./saved-views";
 export * from "./bulk-actions";
@@ -55,6 +56,11 @@ export const GRIDUI_BLOCKS: GridUiBlockMeta[] = [
     variants: ["orders", "employees", "products", "finance", "editable", "tree"],
     description: { en: "Orders (fulfilment + payment + channel), employees (department, attendance, performance, contact), products (art tiles, stock health, margin), finance ledger (debit/credit, running balance, reconciliation, totals), inline-editable price list (validation, dirty tracking, save/undo) and a collapsible tree table (rollups, ancestor-aware search, cascading selection). Tolerant Arabic search, filters, sorting, bulk actions, loading/empty/error, pagination, mobile cards or safe scrolling, keyboard support, RTL/LTR.",
       ar: "طلبات (تنفيذ ودفع وقناة)، موظفون (قسم وحضور وأداء وتواصل)، منتجات (بلاطات فنية وصحة مخزون وهامش)، دفتر مالي (مدين ودائن ورصيد جارٍ وتسوية وإجماليات)، جدول تحرير مباشر (تحقق وتتبع تعديلات وحفظ وتراجع)، وجدول شجري قابل للطي (تجميعات وبحث يفتح الأسلاف وتحديد متسلسل). بحث عربي متسامح وفلاتر وترتيب وإجراءات جماعية وحالات تحميل/فراغ/خطأ وصفحات وبطاقات موبايل أو تمرير آمن ودعم كيبورد وRTL/LTR." } },
+  { name: "app-suite", title: { en: "App suite — forms, dashboard, reports, settings", ar: "مجموعة التطبيق — نماذج وداشبورد وتقارير وإعدادات" },
+    category: "Pages", tier: "free",
+    variants: ["register", "login", "multi-step", "upload", "payment", "settings-form", "dashboard", "reports", "settings"],
+    description: { en: "Register, login, multi-step, upload, payment and settings forms plus dashboard, reports and settings overviews. Arabic RTL/English, keyboard, mobile, loading/empty/error/success.",
+      ar: "نماذج تسجيل ودخول ومتعدد خطوات ورفع ودفع وإعدادات، وداشبورد وتقارير وإعدادات عامة. عربي RTL وإنجليزي وكيبورد وموبايل وحالات كاملة." } },
   { name: "filter-bar", title: { en: "Filter bar", ar: "شريط فلاتر" },
     category: "Data", tier: "free", variants: ["horizontal", "sidebar", "chips"],
     description: { en: "Faceted filters with counts, amount slider, date presets and removable active pills.",

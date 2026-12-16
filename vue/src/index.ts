@@ -37,6 +37,8 @@ export { default as SegmentedControl } from "./components/primitives/SegmentedCo
 export { default as ResourceTable } from "./components/ResourceTable.vue";
 export type { ResourceColumn } from "./components/ResourceTable.vue";
 export { default as TableSuite } from "./components/TableSuite.vue";
+export { default as AppSuite } from "./components/AppSuite.vue";
+export type { AppSuiteKind, AppSuiteState, AppSuitePayload } from "./components/AppSuite.vue";
 export type {
   TableSuiteKind, TableSuiteRow, TableSuiteOrderRow, TableSuiteEmployeeRow,
   TableSuiteProductRow, TableSuiteFinanceRow, TableSuiteEditableRow, TableSuiteTreeRow,
@@ -112,6 +114,7 @@ import GuiCheckbox from "./components/primitives/GuiCheckbox.vue";
 import GuiSwitch from "./components/primitives/GuiSwitch.vue";
 import ResourceTable from "./components/ResourceTable.vue";
 import TableSuite from "./components/TableSuite.vue";
+import AppSuite from "./components/AppSuite.vue";
 import FilterBar from "./components/FilterBar.vue";
 import SavedViews from "./components/SavedViews.vue";
 import BulkActions from "./components/BulkActions.vue";
@@ -147,7 +150,7 @@ import Skeleton from "./components/extras/Skeleton.vue";
 
 const components: Record<string, Component> = {
   GuiRoot, GuiButton, GuiCard, GuiField, GuiInput, GuiCheckbox, GuiSwitch,
-  ResourceTable, TableSuite, FilterBar, SavedViews, BulkActions, RowDrawer, ResourceForm,
+  ResourceTable, TableSuite, AppSuite, FilterBar, SavedViews, BulkActions, RowDrawer, ResourceForm,
   AsyncSelect, DateRange, MoneyField, PhoneField, ErrorSummary, ConfirmAction,
   ApprovalCard, ActivityTimeline, StatusBadge, StatusSelect, ExportMenu,
   StatCard, Chart, Calendar, Tabs, Accordion, Avatar, AvatarStack,

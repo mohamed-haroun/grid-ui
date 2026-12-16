@@ -5,6 +5,7 @@ import {
   AsyncSelect, DateRange, MoneyField, PhoneField, ErrorSummaryDemo, ConfirmAction,
   ApprovalCard, ActivityTimeline, StatusBadgeShowcase, ExportMenu, GRIDUI_BLOCKS,
   OrdersTable, EmployeesTable, ProductsTable, FinanceTable, EditableTable, TreeTable,
+  RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview, SettingsOverview,
 } from "../registry/gridui";
 import * as X from "../registry/gridui/extras";
 
@@ -198,7 +199,19 @@ const tableItems: CatalogItem[] = [
     "TreeTable", ({ locale }) => <TreeTable lang={locale} />),
 ];
 
-const coreItems: CatalogItem[] = GRIDUI_BLOCKS.filter((b) => b.name !== "table-suite").map((b) => ({
+const appItem = (id:string, ar:string,en:string,dAr:string,dEn:string,comp:string,cat:string,render:CatalogItem["render"]):CatalogItem=>({id,categoryId:cat,title:{ar,en},description:{ar:dAr,en:dEn},tags:[id,"free"],span:"full",featured:["form-register","dashboard-overview","reports-overview"].includes(id),tier:"free",installCommand:"npx gridui add app-suite",usage:`import { ${comp} } from "@/components/gridui/app-suite";\n\nexport default function Example(){ return <${comp} lang="ar" />; }`,props:[{name:"lang",type:'"ar" | "en"',default:'"ar"',description:{ar:"لغة الواجهة واتجاهها.",en:"UI language and direction."}},{name:"state",type:'"ready"|"loading"|"empty"|"error"|"success"',default:'"ready"',description:{ar:"حالة العرض.",en:"Display state."}},{name:"onSubmit / callbacks",type:"callbacks",description:{ar:"ربط الإجراءات بالباك إند.",en:"Wire actions to your backend."}}],render});
+const appItems:CatalogItem[]=[
+ appItem("form-register","نموذج تسجيل","Register form","نوع حساب وقوة كلمة سر وموبايل مصري وشروط.","Account type, password strength, Egyptian phone and terms.","RegisterForm","forms",({locale})=><div className="mx-auto max-w-xl"><RegisterForm lang={locale}/></div>),
+ appItem("form-login","نموذج دخول","Login form","بريد أو موبايل وتنبيه Caps Lock وسوشيال.","Email or phone, Caps Lock warning and social.","LoginForm","forms",({locale})=><div className="mx-auto max-w-xl"><LoginForm lang={locale}/></div>),
+ appItem("form-multi-step","نموذج متعدد الخطوات","Multi-step form","أربع خطوات بتحقق ومراجعة وتعديل.","Four steps with validation, review and edit.","MultiStepForm","forms",({locale})=><MultiStepForm lang={locale}/>),
+ appItem("form-upload","نموذج رفع ملفات","Upload form","سحب وإفلات وتحقق وتقدم وإعادة محاولة.","Drag-drop, validation, progress and retry.","UploadForm","forms",({locale})=><UploadForm lang={locale}/>),
+ appItem("form-payment","نموذج دفع","Payment form","بطاقة ومحفظة وكاش وملخص طلب.","Card, wallet, cash and order summary.","PaymentForm","forms",({locale})=><PaymentForm lang={locale}/>),
+ appItem("form-settings","نموذج إعدادات","Settings form","تتبع تعديلات وحفظ وتراجع.","Dirty tracking, save and undo.","SettingsForm","forms",({locale})=><SettingsForm lang={locale}/>),
+ appItem("dashboard-overview","داشبورد","Dashboard overview","مؤشرات ورسم ومهام وأحدث طلبات وتصدير.","KPIs, chart, tasks, latest orders and export.","DashboardOverview","pages",({locale})=><DashboardOverview lang={locale}/>),
+ appItem("reports-overview","تقارير","Reports overview","أنواع تقارير وفترة وترتيب وتصدير CSV.","Report types, range, sorting and CSV export.","ReportsOverview","pages",({locale})=><ReportsOverview lang={locale}/>),
+ appItem("settings-overview","إعدادات عامة","Settings overview","ملف وتنبيهات وأمان وفوترة ومنطقة خطر.","Profile, notifications, security, billing and danger zone.","SettingsOverview","pages",({locale})=><SettingsOverview lang={locale}/>),
+];
+const coreItems: CatalogItem[] = GRIDUI_BLOCKS.filter((b) => b.name !== "table-suite" && b.name !== "app-suite").map((b) => ({
   id: b.name,
   categoryId: catId[b.category] ?? "data",
   title: b.title,
@@ -318,7 +331,7 @@ export const catalog: Catalog = {
     { id: "extras", label: { ar: "إضافات مجانية", en: "Extras · Free" } },
     { id: "pages", label: { ar: localProTestMode ? "صفحات كاملة · مجانية للاختبار" : "صفحات مدفوعة", en: localProTestMode ? "Pages · Free for testing" : "Pages · Pro" } },
   ],
-  items: [...coreItems.map(withLocalTest), ...tableItems, ...extraItems, ...pageItems.map(withLocalTest)],
+  items: [...coreItems.map(withLocalTest), ...tableItems, ...appItems, ...extraItems, ...pageItems.map(withLocalTest)],
   // 21 core blocks (17 free + 4 Pro; table-suite is one block with six
   // table pages) + 15 extra components + 6 pages. Hero shows 42 blocks.
   counts: { core: GRIDUI_BLOCKS.length, extras: 15, pages: pageItems.length },

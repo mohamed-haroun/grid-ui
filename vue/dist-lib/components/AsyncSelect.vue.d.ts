@@ -15,6 +15,7 @@ declare const _default: import("vue").DefineComponent<GuiCommonProps & {
     fetcher?: (query: string) => Promise<AsyncOption[]>;
     multiple?: boolean;
     allowCreate?: boolean;
+    id?: string;
     error?: string;
     hint?: string;
     disabled?: boolean;
@@ -32,6 +33,7 @@ declare const _default: import("vue").DefineComponent<GuiCommonProps & {
     fetcher?: (query: string) => Promise<AsyncOption[]>;
     multiple?: boolean;
     allowCreate?: boolean;
+    id?: string;
     error?: string;
     hint?: string;
     disabled?: boolean;

@@ -1,5 +1,6 @@
 type __VLS_Props = {
     label?: string;
+    hint?: string;
     disabled?: boolean;
 };
 type __VLS_PublicProps = __VLS_Props & {

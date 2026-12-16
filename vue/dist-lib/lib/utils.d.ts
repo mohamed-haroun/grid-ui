@@ -145,3 +145,15 @@ export interface OrderRow {
     channel: string;
 }
 export declare const DEMO_ORDERS: OrderRow[];
+/** Localised percent: ١٢٪ in Arabic, 12% in English. */
+export declare const fmtPct: (v: number, lang?: Lang) => string;
+/**
+ * Modal/drawer/palette behaviour: lock body scroll (counted, so stacked
+ * overlays don't unlock each other), move focus inside, trap Tab, close on
+ * Escape, and restore focus to the opener on close.
+ */
+export declare function useOverlay(open: Ref<boolean> | (() => boolean), close: () => void, root: Ref<HTMLElement | null>, opts?: {
+    initialFocus?: string;
+}): void;
+/** Open a popover upward when there isn't room below (menus, calendars). */
+export declare function popoverOpensUp(el: HTMLElement | null, needed?: number): boolean;

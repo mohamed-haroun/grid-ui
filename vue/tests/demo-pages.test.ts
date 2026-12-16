@@ -46,10 +46,10 @@ describe("hash router", () => {
 
 describe("catalog data", () => {
   it("has one unique page per free component", () => {
-    expect(COMPONENTS).toHaveLength(61);
-    expect(new Set(COMPONENTS.map((item) => item.id)).size).toBe(61);
+    expect(COMPONENTS).toHaveLength(70);
+    expect(new Set(COMPONENTS.map((item) => item.id)).size).toBe(70);
     expect(byCategory("primitives")).toHaveLength(24);
-    expect(byCategory("core")).toHaveLength(22); // 17 blocks, table-suite has six pages
+    expect(byCategory("core")).toHaveLength(31); // 17 blocks, table-suite has six pages
     expect(byCategory("extras")).toHaveLength(15);
     for (const item of COMPONENTS) {
       expect(item.ar.length).toBeGreaterThan(0);
@@ -64,7 +64,7 @@ describe("catalog data", () => {
     expect(searchComponents("موبايل").map((i) => i.id)).toContain("phone-field");
     expect(searchComponents("kanban").map((i) => i.id)).toEqual(["kanban"]);
     expect(searchComponents("kanban", "core")).toHaveLength(0);
-    expect(searchComponents("")).toHaveLength(61);
+    expect(searchComponents("")).toHaveLength(70);
   });
 });
 
@@ -82,7 +82,7 @@ describe("demo pages render + navigate", () => {
 
   it("catalog lists every component and filters by search", async () => {
     const wrapper = await mountAt("#/catalog");
-    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(61);
+    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(70);
     const input = wrapper.find('main input[type="search"]');
     await input.setValue("كانبان");
     expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(1);

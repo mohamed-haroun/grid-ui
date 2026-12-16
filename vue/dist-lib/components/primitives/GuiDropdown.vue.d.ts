@@ -1,3 +1,8 @@
+/**
+ * Menu dropdown: fixed-positioned so it is never clipped by card/table
+ * overflow, flips above the trigger near the viewport bottom, full
+ * keyboard support (arrows/Home/End/Esc/Tab), focus returns to trigger.
+ */
 type __VLS_Props = {
     align?: "start" | "end";
     label?: string;
@@ -5,7 +10,7 @@ type __VLS_Props = {
 declare var __VLS_1: {
     open: boolean;
 }, __VLS_3: {
-    close: () => boolean;
+    close: () => void;
 };
 type __VLS_Slots = {} & {
     trigger?: (props: typeof __VLS_1) => any;

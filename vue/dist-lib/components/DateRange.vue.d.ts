@@ -16,12 +16,12 @@ export declare const DATE_PRESETS: readonly [{
 }, {
     readonly key: "week";
     readonly en: "Last 7 days";
-    readonly ar: "آخر ٧ أيام";
+    readonly ar: "آخر 7 أيام";
     readonly range: () => DateRangeValue;
 }, {
     readonly key: "month";
     readonly en: "Last 30 days";
-    readonly ar: "آخر ٣٠ يوم";
+    readonly ar: "آخر 30 يوم";
     readonly range: () => DateRangeValue;
 }, {
     readonly key: "this-month";
@@ -41,6 +41,7 @@ declare const _default: import("vue").DefineComponent<GuiCommonProps & {
     error?: string;
     hint?: string;
     disabled?: boolean;
+    id?: string;
 } & {
     modelValue?: DateRangeValue;
 }, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
@@ -52,6 +53,7 @@ declare const _default: import("vue").DefineComponent<GuiCommonProps & {
     error?: string;
     hint?: string;
     disabled?: boolean;
+    id?: string;
 } & {
     modelValue?: DateRangeValue;
 }> & Readonly<{

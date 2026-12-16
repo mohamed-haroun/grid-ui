@@ -12,6 +12,7 @@ type __VLS_Props = GuiCommonProps & {
     disabled?: boolean;
     required?: boolean;
     placeholder?: string;
+    id?: string;
 };
 type __VLS_PublicProps = __VLS_Props & {
     modelValue?: number | null;

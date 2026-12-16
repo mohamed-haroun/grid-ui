@@ -1,5 +1,6 @@
 type __VLS_Props = {
     label?: string;
+    hint?: string;
     indeterminate?: boolean;
     disabled?: boolean;
 };

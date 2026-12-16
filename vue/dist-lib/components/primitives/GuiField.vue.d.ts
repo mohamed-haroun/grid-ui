@@ -5,7 +5,10 @@ type __VLS_Props = {
     required?: boolean;
     htmlFor?: string;
 };
-declare var __VLS_1: {};
+declare var __VLS_1: {
+    describedBy: string | undefined;
+    invalid: boolean;
+};
 type __VLS_Slots = {} & {
     default?: (props: typeof __VLS_1) => any;
 };
