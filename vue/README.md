@@ -16,21 +16,21 @@ display, and loading / empty / error states where the block has them.
 > من غير ما تحتاج مكتبة مكونات تانية جنبها.
 
 **Home:** https://github.com/mohamed-haroun/grid-ui (this package lives
-in `vue/`). **Status, honestly:** not published to npm yet and no custom
-domain yet — consume it from a clone, from source or a local build
-(below). The package name `@gridui/vue` is what the local build uses
-until publishing is decided. Roadmap: [../PLAN.md](../PLAN.md).
+in `vue/`). **Status, honestly:** the first npm release as `gridui-vue`
+is prepared and lands after the current page fixes are verified; no
+custom domain yet. Until it lands, consume it from a clone, from source
+or a local build (below). Roadmap: [../PLAN.md](../PLAN.md).
 
 ![GridUI Vue demo — Arabic RTL home](screenshots/pages/home-ar-desktop.png)
 
 ## Use in your Vue app
 
 ```bash
-git clone https://github.com/mohamed-haroun/grid-ui.git
-cd grid-ui/vue && npm install && npm run build:lib   # library + .d.ts in dist-lib/
-cd your-app && npm i ../grid-ui/vue                  # local folder install
-npm i lucide-vue-next                                # icons
+npm i gridui-vue   # Vue 3 library + types; lucide-vue-next comes with it
 ```
+
+From a clone instead: `cd grid-ui/vue && npm install && npm run build:lib`,
+then `npm i ../grid-ui/vue` in your app.
 
 Requirements: Vue 3.5+, Tailwind CSS 4 (blocks use utility classes plus
 the `gui-*` classes in `styles.css`).
@@ -39,7 +39,7 @@ the `gui-*` classes in `styles.css`).
 // main.ts
 import { createApp } from "vue";
 import App from "./App.vue";
-import "@gridui/vue/styles.css"; // theme tokens + component classes
+import "gridui-vue/styles.css"; // theme tokens + component classes
 
 createApp(App).mount("#app");
 ```
@@ -47,7 +47,7 @@ createApp(App).mount("#app");
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { ResourceTable, PhoneField } from "@gridui/vue";
+import { ResourceTable, PhoneField } from "gridui-vue";
 const phone = ref("01001234567");
 const selected = ref<Array<string | number>>([]);
 </script>
@@ -187,9 +187,9 @@ Arabic or English). Screenshots live in `screenshots/pages/`.
 
 ## Honest limits
 
-- **Not published yet.** No npm release, no custom domain, and no
-  CLI/registry for Vue yet (the React `gridui` CLI does not install Vue
-  blocks). Install from a clone as above, or copy from `src/`.
+- **First npm release pending final verification** as `gridui-vue`; no
+  custom domain, and no CLI/registry for Vue yet (the React `gridui` CLI
+  does not install Vue blocks).
 - **React-only for now:** the advanced blocks (`approval-queue`,
   `permission-gate`, `import-wizard`, `settings-billing`) and the six
   complete pages (Dashboard, Orders, Invoice, Login, Settings,

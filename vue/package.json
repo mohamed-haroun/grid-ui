@@ -1,9 +1,12 @@
 {
-  "dependencies": {
-    "lucide-vue-next": "^0.469.0",
-    "vue": "^3.5.13"
+  "author": "Mohamed Haroun (https://mohamedharoun.site)",
+  "bugs": {
+    "url": "https://github.com/mohamed-haroun/grid-ui/issues"
   },
-  "description": "GridUI for Vue 3 — connected back-office blocks, Arabic RTL built in, MIT licensed. Consumed from source / local build; not published to npm yet.",
+  "dependencies": {
+    "lucide-vue-next": "^0.469.0"
+  },
+  "description": "GridUI for Vue 3 — connected back-office blocks and foundation primitives, Arabic RTL built in, MIT licensed.",
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
     "@vitejs/plugin-vue": "^5.2.1",
@@ -13,57 +16,72 @@
     "typescript": "^5.7.0",
     "vite": "^6.0.0",
     "vitest": "^2.1.8",
+    "vue": "^3.5.13",
     "vue-tsc": "^2.2.0"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "exports": {
     ".": {
-      "import": "./dist-lib/gridui-vue.js",
-      "types": "./dist-lib/index.d.ts"
+      "types": "./dist-lib/index.d.ts",
+      "import": "./dist-lib/gridui-vue.js"
     },
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist-lib",
-    "src"
+    "src/styles.css",
+    "README.md",
+    "LICENSE"
   ],
-  "license": "MIT",
-  "main": "./dist-lib/gridui-vue.js",
-  "module": "./dist-lib/gridui-vue.js",
-  "name": "@gridui/vue",
-  "peerDependencies": {
-    "tailwindcss": "^4.0.0",
-    "vue": "^3.5.0"
-  },
-  "private": true,
-  "scripts": {
-    "build": "vue-tsc --noEmit && vite build",
-    "build:lib": "vite build --mode lib && vue-tsc -p tsconfig.lib.json --declaration --emitDeclarationOnly --outDir dist-lib",
-    "dev": "vite",
-    "preview": "vite preview",
-    "test": "vitest run --environment jsdom",
-    "typecheck": "vue-tsc --noEmit"
-  },
-  "type": "module",
-  "types": "./dist-lib/index.d.ts",
-  "version": "0.1.0",
-  "sideEffects": false,
   "homepage": "https://github.com/mohamed-haroun/grid-ui",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/mohamed-haroun/grid-ui.git"
-  },
-  "bugs": {
-    "url": "https://github.com/mohamed-haroun/grid-ui/issues"
-  },
   "keywords": [
     "vue",
+    "vue3",
     "ui",
     "components",
     "arabic",
     "rtl",
     "admin",
     "dashboard",
+    "back-office",
+    "data-table",
+    "forms",
     "tailwind",
     "mit"
-  ]
+  ],
+  "license": "MIT",
+  "main": "./dist-lib/gridui-vue.js",
+  "module": "./dist-lib/gridui-vue.js",
+  "name": "gridui-vue",
+  "peerDependencies": {
+    "tailwindcss": "^4.0.0",
+    "vue": "^3.5.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohamed-haroun/grid-ui.git"
+  },
+  "scripts": {
+    "build": "vue-tsc --noEmit && vite build",
+    "build:lib": "vite build --mode lib && vue-tsc -p tsconfig.lib.json --declaration --emitDeclarationOnly --outDir dist-lib",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "vitest run --environment jsdom",
+    "typecheck": "vue-tsc --noEmit",
+    "prepublishOnly": "npm test && npm run build:lib",
+    "pack:check": "npm pack --dry-run",
+    "prepack": "npm run build:lib"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "types": "./dist-lib/index.d.ts",
+  "version": "0.3.0"
 }

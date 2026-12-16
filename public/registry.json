@@ -8,8 +8,8 @@
   "homepage": "https://github.com/mohamed-haroun/grid-ui",
   "repository": "https://github.com/mohamed-haroun/grid-ui.git",
   "version": "0.3.0",
-  "install": "git clone https://github.com/mohamed-haroun/grid-ui.git && cd grid-ui && node bin/gridui.mjs init",
-  "note": "GridUI registry format v1 (see README.md). Not published to npm and no custom domain yet; install from a clone with the GridUI CLI, or read files[].content / files[].target directly.",
+  "install": "npx gridui init",
+  "note": "GridUI registry format v1 (see README.md). Install with the GridUI CLI (npx gridui), or read files[].content / files[].target directly.",
   "items": [
     {
       "$schema": "gridui-registry-item/1",

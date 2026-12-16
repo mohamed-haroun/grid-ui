@@ -8,20 +8,18 @@
 > Every block and page is under MIT.
 
 Version: 0.3.0. Home: https://github.com/mohamed-haroun/grid-ui
-Not published to npm and no custom domain yet — install from a clone (below).
+npm: npx gridui (React CLI) · npm i gridui-vue (Vue 3). No custom domain yet.
 Registry index: /registry.json — one item per block at /registry/<name>.json
 
 ## Install
 
-From a clone of the repository (the GridUI CLI is plain Node, no install step):
-  git clone https://github.com/mohamed-haroun/grid-ui.git
-  cd your-app
-  node ../grid-ui/bin/gridui.mjs init                 # theme CSS (5 themes) + config + blocks folder
-  node ../grid-ui/bin/gridui.mjs list                 # every block, grouped
-  node ../grid-ui/bin/gridui.mjs info <name>          # details, dependencies, exports
-  node ../grid-ui/bin/gridui.mjs add resource-table   # one block + its dependencies
-  node ../grid-ui/bin/gridui.mjs add all              # everything
-  node ../grid-ui/bin/gridui.mjs add <name> --dir src/ui/gridui --force
+With npx, from your app folder (the GridUI CLI is plain Node, zero runtime dependencies):
+  npx gridui init                 # theme CSS (5 themes) + config + blocks folder
+  npx gridui list                 # every block, grouped
+  npx gridui info <name>          # details, dependencies, exports
+  npx gridui add resource-table   # one block + its dependencies
+  npx gridui add all              # everything
+  npx gridui add <name> --dir src/ui/gridui --force
 
 Blocks land in src/components/gridui/ by default. Existing files are kept
 unless --force. Block dependencies (the foundation files and sibling blocks

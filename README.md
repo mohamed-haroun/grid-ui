@@ -21,9 +21,11 @@ rebrand it with CSS variables. Everything is MIT.
 > وكل حاجة مرخّصة MIT.
 
 **Home:** https://github.com/mohamed-haroun/grid-ui
-**Status, honestly:** not published to npm yet and no custom domain yet.
-Install today from a clone (below) — the CLI is plain Node and copies real
-code now. The roadmap and the order of work live in [PLAN.md](PLAN.md).
+**Status, honestly:** the first npm release (`gridui` + `gridui-vue`) is
+prepared and lands after the current page fixes are verified; no custom
+domain yet. Until it lands, install from a clone (below) — the CLI is
+plain Node and copies real code now. The roadmap and the order of work
+live in [PLAN.md](PLAN.md).
 
 ## Install — React
 
@@ -31,16 +33,18 @@ Requirements: React 18+, Tailwind CSS 4, and `lucide-react` (the one npm
 dependency the blocks use).
 
 ```bash
-git clone https://github.com/mohamed-haroun/grid-ui.git
-cd your-app
-node ../grid-ui/bin/gridui.mjs init            # theme CSS (5 themes) + config + blocks folder
-node ../grid-ui/bin/gridui.mjs list            # the catalog, grouped
-node ../grid-ui/bin/gridui.mjs info pages      # details, dependencies, exports
-node ../grid-ui/bin/gridui.mjs add resource-table filter-bar
-node ../grid-ui/bin/gridui.mjs add table-suite # six specialised tables
-node ../grid-ui/bin/gridui.mjs add all         # everything, MIT
+npx gridui init            # theme CSS (5 themes) + config + blocks folder
+npx gridui list            # the catalog, grouped
+npx gridui info pages      # details, dependencies, exports
+npx gridui add resource-table filter-bar
+npx gridui add table-suite # six specialised tables
+npx gridui add all         # everything, MIT
 npm i lucide-react
 ```
+
+Prefer a pinned CLI? `npm i -D gridui`, then `npx gridui …` uses your
+local copy. From a clone it is the same commands with
+`node ../grid-ui/bin/gridui.mjs` instead of `npx gridui`.
 
 Blocks land in `src/components/gridui/` (override with `--dir <path>`,
 overwrite with `--force`; your existing files are kept by default).
@@ -76,17 +80,15 @@ phone numbers stay bidi-safe LTR inside RTL text.
 ## Install — Vue 3
 
 The Vue port lives in [`vue/`](vue/README.md): same blocks, same themes,
-idiomatic `v-model` + slots. It is consumed from source / a local build
-today (not on npm yet):
+idiomatic `v-model` + slots, published as a normal library package:
 
 ```bash
-cd grid-ui/vue && npm install && npm run build:lib
-cd your-app && npm i ../grid-ui/vue   # local folder install
+npm i gridui-vue
 ```
 
 ```ts
-import "@gridui/vue/styles.css";
-import { ResourceTable, PhoneField } from "@gridui/vue";
+import "gridui-vue/styles.css";
+import { ResourceTable, PhoneField } from "gridui-vue";
 ```
 
 Details, the Vue catalog and its current limits: [vue/README.md](vue/README.md).
@@ -297,9 +299,10 @@ No unlicensed assets are copied. Icons: [Lucide](https://lucide.dev) (ISC).
 
 ## Honest limits
 
-- **Not published yet.** No npm package, no custom domain, trademark not
-  verified. Today: clone https://github.com/mohamed-haroun/grid-ui and run
-  the CLI from there. The CLI, registry and blocks are real and usable now.
+- **First npm release pending final verification.** Packages `gridui`
+  (React CLI) and `gridui-vue` (Vue 3) are prepared; no custom domain and
+  trademark not verified yet. The CLI, registry and blocks are real and
+  usable now from a clone.
 - **Demo data is fictional.** Pages and blocks show invented orders,
   customers and invoices so you can judge the UI; wire your API through
   props and callbacks and never ship the demo data as your own.

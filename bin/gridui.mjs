@@ -13,9 +13,9 @@
  *   gridui add <name> --force              overwrite existing files
  *   gridui --help | --version
  *
- * GridUI is not published to npm yet. Run it from a clone:
- *   git clone https://github.com/mohamed-haroun/grid-ui.git
- *   node ../grid-ui/bin/gridui.mjs init    (from your app's folder)
+ * Run it with npx (no install), from your app's folder:
+ *   npx gridui init
+ *   npx gridui add resource-table
  *
  * Source resolution: src/registry/gridui/*.tsx next to this package —
  * discovery is by file, so a foundation file such as ui-primitives.tsx
@@ -441,8 +441,8 @@ Examples:
   gridui add table-suite
   gridui info pages
 
-Every block and complete page is under MIT. GridUI is not on npm yet —
-run this CLI from a clone: https://github.com/mohamed-haroun/grid-ui
+Every block and complete page is under MIT. Run without installing:
+npx gridui <command>  ·  Vue: npm i gridui-vue  ·  https://github.com/mohamed-haroun/grid-ui
 After adding: npm i lucide-react, import gridui.css once (written by
 gridui init), set dir="rtl" + lang="ar" for Arabic.`);
 }

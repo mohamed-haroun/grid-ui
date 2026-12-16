@@ -1,32 +1,91 @@
 {
-  "dependencies": {
-    "lucide-react": "^0.469.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+  "author": "Mohamed Haroun (https://mohamedharoun.site)",
+  "bin": {
+    "gridui": "./bin/gridui.mjs"
+  },
+  "bugs": {
+    "url": "https://github.com/mohamed-haroun/grid-ui/issues"
   },
   "description": "GridUI — connected back-office UI for React: foundation primitives, workflow blocks, suites and complete pages, Arabic RTL built in. Installs by copying MIT source into your project with the GridUI CLI.",
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "lucide-react": "^0.469.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0",
     "vite": "^6.0.0",
-    "vitest": "^2.1.8",
-    "jsdom": "^25.0.1",
-    "@testing-library/react": "^16.1.0",
-    "@testing-library/jest-dom": "^6.6.3"
+    "vitest": "^2.1.8"
   },
-  "name": "grid-ui-v2",
-  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    "./registry.json": "./public/registry.json",
+    "./package.json": "./package.json"
+  },
   "files": [
     "bin",
-    "public",
+    "public/llms.txt",
+    "public/registry.json",
     "src/registry/gridui",
+    "!src/registry/gridui/index.ts",
     "README.md",
     "LICENSE"
   ],
+  "homepage": "https://github.com/mohamed-haroun/grid-ui",
+  "keywords": [
+    "react",
+    "ui",
+    "components",
+    "cli",
+    "registry",
+    "copy-paste",
+    "arabic",
+    "rtl",
+    "admin",
+    "dashboard",
+    "back-office",
+    "data-table",
+    "forms",
+    "tailwind",
+    "mit"
+  ],
+  "license": "MIT",
+  "name": "gridui",
+  "peerDependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "lucide-react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohamed-haroun/grid-ui.git"
+  },
   "scripts": {
     "build": "tsc -b && vite build",
     "dev": "vite",
@@ -37,31 +96,10 @@
     "test:vue": "npm --prefix vue test",
     "build:vue": "npm --prefix vue run build",
     "cli": "node bin/gridui.mjs",
-    "registry:check": "node scripts/build-registry.mjs --check"
+    "registry:check": "node scripts/build-registry.mjs --check",
+    "prepublishOnly": "npm test && npm run registry:check",
+    "pack:check": "npm pack --dry-run"
   },
   "type": "module",
-  "version": "0.3.0",
-  "bin": {
-    "gridui": "./bin/gridui.mjs"
-  },
-  "license": "MIT",
-  "homepage": "https://github.com/mohamed-haroun/grid-ui",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/mohamed-haroun/grid-ui.git"
-  },
-  "bugs": {
-    "url": "https://github.com/mohamed-haroun/grid-ui/issues"
-  },
-  "keywords": [
-    "react",
-    "ui",
-    "components",
-    "arabic",
-    "rtl",
-    "admin",
-    "dashboard",
-    "tailwind",
-    "mit"
-  ]
+  "version": "0.3.0"
 }

@@ -149,8 +149,8 @@ async function main() {
     $schema: SCHEMA_INDEX, format: FORMAT, formatVersion: FORMAT_VERSION,
     name: "gridui", title: "GridUI", license: "MIT",
     homepage: HOMEPAGE, repository: REPOSITORY, version,
-    install: "git clone https://github.com/mohamed-haroun/grid-ui.git && cd grid-ui && node bin/gridui.mjs init",
-    note: "GridUI registry format v1 (see README.md). Not published to npm and no custom domain yet; install from a clone with the GridUI CLI, or read files[].content / files[].target directly.",
+    install: "npx gridui init",
+    note: "GridUI registry format v1 (see README.md). Install with the GridUI CLI (npx gridui), or read files[].content / files[].target directly.",
     items,
   };
   const outputs = new Map();
@@ -193,20 +193,18 @@ function buildLlms(items, version) {
   lines.push("> Every block and page is under MIT.");
   lines.push("");
   lines.push(`Version: ${version}. Home: ${HOMEPAGE}`);
-  lines.push("Not published to npm and no custom domain yet — install from a clone (below).");
+  lines.push("npm: npx gridui (React CLI) · npm i gridui-vue (Vue 3). No custom domain yet.");
   lines.push("Registry index: /registry.json — one item per block at /registry/<name>.json");
   lines.push("");
   lines.push("## Install");
   lines.push("");
-  lines.push("From a clone of the repository (the GridUI CLI is plain Node, no install step):");
-  lines.push("  git clone https://github.com/mohamed-haroun/grid-ui.git");
-  lines.push("  cd your-app");
-  lines.push("  node ../grid-ui/bin/gridui.mjs init                 # theme CSS (5 themes) + config + blocks folder");
-  lines.push("  node ../grid-ui/bin/gridui.mjs list                 # every block, grouped");
-  lines.push("  node ../grid-ui/bin/gridui.mjs info <name>          # details, dependencies, exports");
-  lines.push("  node ../grid-ui/bin/gridui.mjs add resource-table   # one block + its dependencies");
-  lines.push("  node ../grid-ui/bin/gridui.mjs add all              # everything");
-  lines.push("  node ../grid-ui/bin/gridui.mjs add <name> --dir src/ui/gridui --force");
+  lines.push("With npx, from your app folder (the GridUI CLI is plain Node, zero runtime dependencies):");
+  lines.push("  npx gridui init                 # theme CSS (5 themes) + config + blocks folder");
+  lines.push("  npx gridui list                 # every block, grouped");
+  lines.push("  npx gridui info <name>          # details, dependencies, exports");
+  lines.push("  npx gridui add resource-table   # one block + its dependencies");
+  lines.push("  npx gridui add all              # everything");
+  lines.push("  npx gridui add <name> --dir src/ui/gridui --force");
   lines.push("");
   lines.push("Blocks land in src/components/gridui/ by default. Existing files are kept");
   lines.push("unless --force. Block dependencies (the foundation files and sibling blocks");
