@@ -1,0 +1,471 @@
+@import "tailwindcss";
+
+/* ============================================================
+   GridUI design system
+   Identity: warm paper, deep ink, deep emerald, one orange
+   action, a touch of gold, and a quiet dot grid.
+   Spacing / type / component discipline follows the free,
+   licensed "Design System Free UI Kit" by Husnul Fajri Suhadi
+   (CC BY 4.0) — applied as discipline only; no assets copied.
+   ============================================================ */
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ---------- Themes ----------
+   warm/dark carry an extra `html` so they beat the `:root` figma-kit
+   defaults below (equal specificity + later order used to erase them). */
+html[data-theme="warm"] {
+  --paper: #faf7f2;
+  --surface: #fffdf9;
+  --surface-2: #f3ede2;
+  --ink: #14201c;
+  --muted: #5c6b64;
+  --line: rgb(20 32 28 / 0.1);
+  --primary: #0b5d4e;
+  --primary-ink: #ffffff;
+  --primary-soft: #e1efe8;
+  --action: #c2410c;
+  --action-ink: #ffffff;
+  --gold: #b45309;
+  --gold-soft: #f7ecd4;
+  --dot: rgb(11 93 78 / 0.12);
+  --code-bg: #14201c; --code-ink: #f3ede2;
+  --font-ui: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-ar-ui: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px; --btn-radius: 12px;
+  --glow: rgb(217 164 65 / 0.22);
+  --shadow-card: 0 1px 2px rgb(20 32 28 / 0.05), 0 12px 32px -12px rgb(20 32 28 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(20 32 28 / 0.06), 0 24px 48px -16px rgb(20 32 28 / 0.22);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --paper: #0d1411;
+  --surface: #151f1a;
+  --surface-2: #1c2922;
+  --ink: #edf3ef;
+  --muted: #9db3a8;
+  --line: rgb(237 243 239 / 0.11);
+  --primary: #2fbf9b;
+  --primary-ink: #06231b;
+  --primary-soft: #173a30;
+  --action: #fb923c;
+  --action-ink: #431407;
+  --gold: #e3b45c;
+  --code-bg: #0a0f0d; --code-ink: #edf3ef;
+  --font-ui: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-ar-ui: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px; --btn-radius: 12px;
+  --gold-soft: #33290f;
+  --dot: rgb(47 191 155 / 0.2);
+  --glow: rgb(47 191 155 / 0.16);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+
+/* ---------- Figma designs (CC BY 4.0, credited in README/footer) ----------
+   Structural differentiation lives in the block at the end of this file:
+   1) figma-kit — Husnul Fajri Suhadi: Manrope, border-first flat, 7 brand
+      colours + Rounded/Sharp/Pill shapes (data-brand / data-shape).
+   2) figma-karoon — interfacelogic Studio: Noto Sans Arabic/Inter, RTL-first,
+      deep WCAG-AA blue, compact radius, filled controls, strong borders.
+   3) figma-counter — DjectStudio: warm calm neutrals, ink primary, one
+      orange accent, Mona/Hubot Sans + mono numerals, soft large cards.
+   Figma files do not publish token values publicly; values are faithful
+   reconstructions from published modes/fonts/descriptions/live preview,
+   not copied assets and not claimed as extracted tokens. */
+:root,
+[data-theme="figma-kit"] {
+  --paper:#f8fafc; --surface:#ffffff; --surface-2:#eef2f7; --ink:#0f172a;
+  --muted:#475569; --line:#d7e0ec; --primary:#2563eb; --primary-ink:#fff;
+  --primary-soft:#eff6ff; --action:#2563eb; --action-ink:#fff;
+  --gold:#2563eb; --gold-soft:#eff6ff; --dot:rgb(37 99 235/.14); --glow:transparent;
+  --shadow-card:0 1px 2px rgb(15 23 42/.05); --shadow-lift:0 10px 24px -12px rgb(15 23 42/.18);
+  --font-ui:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"IBM Plex Sans Arabic","Manrope",system-ui,sans-serif;
+  --radius-sm:6px; --radius-md:10px; --radius-lg:12px; --radius-xl:16px; --btn-radius:10px;
+  --code-bg:#0f172a; --code-ink:#e2e8f0;
+  color-scheme:light;
+}
+[data-theme="figma-karoon"] {
+  --paper:#eaf1fb; --surface:#ffffff; --surface-2:#dfeaf9; --ink:#0a1e3c;
+  --muted:#3c5578; --line:#aec6e6; --primary:#1e40af; --primary-ink:#fff;
+  --primary-soft:#dbeafe; --action:#1e40af; --action-ink:#fff;
+  --gold:#92400e; --gold-soft:#fef3c7; --dot:rgb(30 64 175/.12); --glow:transparent;
+  --shadow-card:0 1px 2px rgb(10 30 60/.07); --shadow-lift:0 12px 26px -12px rgb(30 64 175/.35);
+  --font-ui:"Inter","Noto Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"Noto Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:5px; --radius-md:8px; --radius-lg:10px; --radius-xl:14px; --btn-radius:8px;
+  --code-bg:#0a1e3c; --code-ink:#dbeafe;
+  color-scheme:light;
+}
+[data-theme="figma-counter"] {
+  --paper:#f6f2ea; --surface:#fffdf8; --surface-2:#efe8da; --ink:#1c1917;
+  --muted:#57534e; --line:#e2d9c8; --primary:#1c1917; --primary-ink:#fffdf8;
+  --primary-soft:#ece4d4; --action:#1c1917; --action-ink:#fffdf8;
+  --gold:#c2410c; --gold-soft:#fdeadd; --dot:rgb(194 65 12/.10); --glow:rgb(194 65 12/.08);
+  --shadow-card:0 1px 2px rgb(28 25 23/.04),0 16px 36px -20px rgb(87 64 35/.28);
+  --shadow-lift:0 24px 48px -24px rgb(87 64 35/.35);
+  --font-ui:"Mona Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"IBM Plex Sans Arabic","Mona Sans",system-ui,sans-serif;
+  --radius-sm:10px; --radius-md:14px; --radius-lg:20px; --radius-xl:28px; --btn-radius:999px;
+  --code-bg:#1c1917; --code-ink:#f5efe4;
+  color-scheme:light;
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui, "Inter"), var(--font-ar-ui, "IBM Plex Sans Arabic"), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-ar-ui, "IBM Plex Sans Arabic"), var(--font-ui, "Inter"), system-ui, sans-serif;
+}
+
+/* Arabic script must never be letter-spaced. */
+html[dir="rtl"] .tracking-tight,
+html[dir="rtl"] .tracking-wide,
+html[dir="rtl"] .tracking-widest {
+  letter-spacing: 0;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* ---------- Signature surfaces ---------- */
+
+/* The quiet dot grid — GridUI's visual fingerprint. */
+.dot-grid {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dot-grid-fade {
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 75%);
+}
+
+.hero-glow {
+  background:
+    radial-gradient(560px 320px at 85% -10%, var(--glow), transparent 65%),
+    radial-gradient(640px 380px at 8% -20%, var(--primary-soft), transparent 65%);
+}
+
+.shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+.card-lift {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+
+.glass {
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* Consistent radius scale: 10 / 14 / 20 / 28 */
+.r-sm { border-radius: var(--radius-sm,10px); }
+.r-md { border-radius: var(--radius-md,14px); }
+.r-lg { border-radius: var(--radius-lg,20px); }
+.r-xl { border-radius: var(--radius-xl,28px); }
+
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* ---------- Motion ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop {
+  animation: pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .card-lift:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   Figma designs — STRUCTURAL differentiation (not a colour swap)
+   Each design keeps its own geometry, density, borders, type and
+   component treatment. Values are faithful reconstructions from
+   each file's published modes/fonts/description (and Counter's
+   public live preview); Figma token values are not public, so
+   nothing here claims literal token extraction. CC BY 4.0,
+   credited in README/footer.
+   - figma-kit: border-first, flat, Manrope; its signature modes
+     are real: data-brand = blue|indigo|violet|green|teal|orange|
+     rose (7 brands) and data-shape = rounded|sharp|pill.
+   - figma-karoon: RTL-native, Noto Sans Arabic, deep AA blue on a
+     blue-tinted ground, compact radius, strong borders/focus,
+     filled checkbox/radio/pagination/badge, LTR email/phone.
+   - figma-counter: warm calm neutrals, ink primary, ONE orange
+     accent used sparingly, soft large cards, mono numerals.
+   ============================================================ */
+[data-theme="figma-kit"]{--gui-line-strong:#b3c2d6;--gui-brand-strong:#1d4ed8;--gui-faint:#5b6b80;--chip-radius:8px;--gui-ring:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+[data-theme="figma-kit"][data-brand="indigo"]{--primary:#4f46e5;--action:#4f46e5;--gold:#4f46e5;--primary-soft:#eef2ff;--gold-soft:#eef2ff;--gui-brand-strong:#4338ca;--dot:rgb(79 70 229/.14)}
+[data-theme="figma-kit"][data-brand="violet"]{--primary:#7c3aed;--action:#7c3aed;--gold:#7c3aed;--primary-soft:#f5f3ff;--gold-soft:#f5f3ff;--gui-brand-strong:#6d28d9;--dot:rgb(124 58 237/.14)}
+[data-theme="figma-kit"][data-brand="green"]{--primary:#15803d;--action:#15803d;--gold:#15803d;--primary-soft:#f0fdf4;--gold-soft:#f0fdf4;--gui-brand-strong:#166534;--dot:rgb(21 128 61/.14)}
+[data-theme="figma-kit"][data-brand="teal"]{--primary:#0f766e;--action:#0f766e;--gold:#0f766e;--primary-soft:#f0fdfa;--gold-soft:#f0fdfa;--gui-brand-strong:#115e59;--dot:rgb(15 118 110/.14)}
+[data-theme="figma-kit"][data-brand="orange"]{--primary:#c2410c;--action:#c2410c;--gold:#c2410c;--primary-soft:#fff7ed;--gold-soft:#fff7ed;--gui-brand-strong:#9a3412;--dot:rgb(194 65 12/.14)}
+[data-theme="figma-kit"][data-brand="rose"]{--primary:#be123c;--action:#be123c;--gold:#be123c;--primary-soft:#fff1f2;--gold-soft:#fff1f2;--gui-brand-strong:#9f1239;--dot:rgb(190 18 60/.14)}
+[data-theme="figma-kit"][data-shape="sharp"]{--radius-sm:2px;--radius-md:3px;--radius-lg:4px;--radius-xl:6px;--btn-radius:3px;--chip-radius:3px}
+[data-theme="figma-kit"][data-shape="pill"]{--radius-sm:999px;--radius-md:999px;--radius-lg:18px;--radius-xl:24px;--btn-radius:999px;--chip-radius:999px}
+[data-theme="figma-karoon"]{--gui-line-strong:#7ea3d4;--gui-brand-strong:#1e3a8a;--gui-faint:#4a648c;--chip-radius:6px;--gui-ring:0 0 0 3px rgb(30 64 175/.28)}
+[data-theme="figma-counter"]{--gui-line-strong:#cfc2a8;--gui-brand-strong:#292524;--gui-faint:#78716c;--chip-radius:999px;--gui-ring:0 0 0 3px rgb(194 65 12/.22)}
+
+/* Type + density */
+[data-theme="figma-kit"] .gui-root{font-size:.9375rem;line-height:1.55}
+[data-theme="figma-karoon"] .gui-root{font-size:.9rem;line-height:1.65}
+[data-theme="figma-counter"] .gui-root{font-size:.95rem;line-height:1.6}
+html[lang="en"][data-theme="figma-kit"] h1,html[lang="en"][data-theme="figma-kit"] h2{letter-spacing:-.025em}
+html[lang="en"][data-theme="figma-counter"] h1,html[lang="en"][data-theme="figma-counter"] h2{letter-spacing:-.015em}
+[data-theme="figma-counter"] .gui-num,[data-theme="figma-counter"] .gui-stat-value{font-family:"Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* Buttons: kit flat border-first · karoon filled compact · counter ink pill */
+[data-theme="figma-kit"] .gui-btn{box-shadow:none;border-width:1px}
+[data-theme="figma-kit"] .gui-btn-primary,[data-theme="figma-kit"] .gui-btn-accent{background:var(--primary)}
+[data-theme="figma-kit"] .gui-btn-primary:hover:not(:disabled),[data-theme="figma-kit"] .gui-btn-accent:hover:not(:disabled){background:var(--gui-brand-strong)}
+[data-theme="figma-kit"] .gui-btn-ghost{border-color:var(--gui-line-strong)}
+[data-theme="figma-karoon"] .gui-btn{border-width:1.5px;padding:.5rem .95rem;box-shadow:none}
+[data-theme="figma-karoon"] .gui-btn-primary,[data-theme="figma-karoon"] .gui-btn-accent{background:var(--primary);border-color:var(--gui-brand-strong)}
+[data-theme="figma-karoon"] .gui-btn-ghost{border-color:var(--gui-line-strong);color:var(--gui-brand-strong)}
+[data-theme="figma-karoon"] .gui-btn-soft{background:var(--primary-soft);border-color:#b9cfee;color:var(--gui-brand-strong)}
+[data-theme="figma-counter"] .gui-btn{box-shadow:none;padding:.6rem 1.2rem}
+[data-theme="figma-counter"] .gui-btn-primary,[data-theme="figma-counter"] .gui-btn-accent{background:var(--ink);color:#fffdf8}
+[data-theme="figma-counter"] .gui-btn-primary:hover:not(:disabled),[data-theme="figma-counter"] .gui-btn-accent:hover:not(:disabled){background:#292524}
+[data-theme="figma-counter"] .gui-btn-ghost{border-color:var(--gui-line-strong);background:var(--surface)}
+[data-theme="figma-counter"] .gui-btn-soft{background:var(--primary-soft);color:var(--ink)}
+
+/* Cards / insets / menus / modals */
+[data-theme="figma-kit"] .gui-card,[data-theme="figma-kit"] .gui-menu,[data-theme="figma-kit"] .gui-modal{box-shadow:none;border-color:var(--line)}
+[data-theme="figma-kit"] .gui-inset{background:var(--surface);border-color:var(--line)}
+[data-theme="figma-karoon"] .gui-card{border:1.5px solid #c3d5ef;box-shadow:0 1px 2px rgb(10 30 60/.06)}
+[data-theme="figma-karoon"] .gui-inset{background:#f2f7fe;border-color:#c3d5ef}
+[data-theme="figma-karoon"] .gui-menu,[data-theme="figma-karoon"] .gui-modal{border:1.5px solid #c3d5ef;border-radius:12px}
+[data-theme="figma-counter"] .gui-card{border-color:var(--line);border-radius:20px;box-shadow:0 1px 2px rgb(28 25 23/.04),0 18px 38px -24px rgb(87 64 35/.35)}
+[data-theme="figma-counter"] .gui-inset{background:var(--surface-2);border-color:transparent;border-radius:14px}
+[data-theme="figma-counter"] .gui-menu{border-radius:16px}
+[data-theme="figma-counter"] .gui-modal{border-radius:24px}
+
+/* Fields: karoon stronger + denser, email/phone stay LTR inside RTL */
+[data-theme="figma-kit"] .gui-input{border-width:1px;border-color:var(--gui-line-strong);background:var(--surface)}
+[data-theme="figma-karoon"] .gui-input{border-width:1.5px;border-color:#93b2dc;padding:.5rem .8rem;background:#fff}
+[data-theme="figma-karoon"] .gui-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgb(30 64 175/.25)}
+[data-theme="figma-counter"] .gui-input{border-color:var(--gui-line-strong);background:#fffdf8;border-radius:14px;padding:.65rem .95rem}
+[data-theme="figma-counter"] .gui-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgb(194 65 12/.18)}
+[dir="rtl"] input[type="email"],[dir="rtl"] input[type="tel"],[dir="rtl"] input[type="url"]{direction:ltr;text-align:left;unicode-bidi:isolate}
+[data-theme="figma-karoon"] :focus-visible{outline:3px solid rgb(30 64 175/.55);outline-offset:2px}
+[data-theme="figma-counter"] :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Chips / tags / badges: kit squared outline · karoon filled · counter sand pill */
+[data-theme="figma-kit"] .gui-chip{border-radius:var(--chip-radius);border-width:1px;box-shadow:none}
+[data-theme="figma-kit"] .gui-chip[data-active="true"]{background:var(--primary);box-shadow:none}
+[data-theme="figma-kit"] .gui-tag,[data-theme="figma-kit"] .gui-badge{border-radius:var(--chip-radius)}
+[data-theme="figma-karoon"] .gui-chip{border-radius:6px;border-width:1.5px;border-color:#93b2dc;color:var(--gui-brand-strong);background:#fff;padding:.38rem .75rem}
+[data-theme="figma-karoon"] .gui-chip[data-active="true"]{background:var(--primary);border-color:var(--gui-brand-strong);color:#fff;box-shadow:none}
+[data-theme="figma-karoon"] .gui-tag{background:var(--primary-soft);border:1.5px solid #93b2dc;color:var(--gui-brand-strong);border-radius:6px}
+[data-theme="figma-karoon"] .gui-badge{border-radius:6px;box-shadow:inset 0 0 0 1.5px rgb(30 64 175/.35)}
+[data-theme="figma-counter"] .gui-chip{border-radius:999px;border-color:var(--gui-line-strong);background:var(--surface);color:var(--ink)}
+[data-theme="figma-counter"] .gui-chip[data-active="true"]{background:var(--ink);color:#fffdf8;box-shadow:none}
+[data-theme="figma-counter"] .gui-tag{background:var(--surface-2);border-color:transparent;color:var(--ink)}
+[data-theme="figma-counter"] .gui-badge{border-radius:999px}
+
+/* Checkbox / radio / switch: karoon filled and unmistakable */
+[data-theme="figma-kit"] .gui-check{border-radius:min(var(--chip-radius),6px);border-width:1.5px}
+[data-theme="figma-karoon"] .gui-check{width:1.35rem;height:1.35rem;border:2px solid #5b84c4;border-radius:5px;background:#fff}
+[data-theme="figma-karoon"] .gui-check:checked,[data-theme="figma-karoon"] .gui-check:indeterminate{background:var(--primary);border-color:var(--gui-brand-strong)}
+[data-theme="figma-karoon"] .gui-check:checked::after{width:.72rem;height:.72rem}
+[data-theme="figma-counter"] .gui-check{border-radius:6px;border-color:var(--gui-line-strong)}
+[data-theme="figma-counter"] .gui-check:checked{background:var(--ink);border-color:var(--ink)}
+.gui-check[type="radio"]{border-radius:50%}
+.gui-check[type="radio"]:checked::after{clip-path:none;width:.55rem;height:.55rem;border-radius:50%}
+[data-theme="figma-karoon"] .gui-check[type="radio"]:checked{background:#fff;border-color:var(--primary)}
+[data-theme="figma-karoon"] .gui-check[type="radio"]:checked::after{background:var(--primary);width:.65rem;height:.65rem}
+[data-theme="figma-counter"] .gui-switch[aria-checked="true"],[data-theme="figma-counter"] .gui-switch[data-checked="true"]{background:var(--ink)}
+[data-theme="figma-kit"] .gui-progress>i,[data-theme="figma-karoon"] .gui-progress>i{background:var(--primary)}
+[data-theme="figma-counter"] .gui-progress>i{background:var(--gold)}
+
+/* Tables + pagination */
+[data-theme="figma-kit"] .gui-table th{background:var(--surface-2);border-bottom:1px solid var(--gui-line-strong);font-size:.7rem}
+[data-theme="figma-kit"] .gui-table td{padding:.7rem .9rem}
+[data-theme="figma-karoon"] .gui-table th{background:var(--primary-soft);color:var(--gui-brand-strong);border-bottom:2px solid #93b2dc;padding:.55rem .8rem}
+[data-theme="figma-karoon"] .gui-table td{padding:.55rem .8rem;border-bottom-color:#d7e4f5}
+[data-theme="figma-karoon"] .gui-table tbody tr:hover{background:#eef4fd}
+[data-theme="figma-counter"] .gui-table th{background:transparent;color:var(--muted);border-bottom:1px solid var(--gui-line-strong)}
+[data-theme="figma-counter"] .gui-table td{padding:.85rem .95rem}
+[data-theme="figma-counter"] .gui-table tbody tr:hover{background:#faf5ea}
+.gui-page-btn{min-width:2.75rem;min-height:2.75rem}
+[data-theme="figma-kit"] .gui-page-btn{border-radius:var(--chip-radius);border:1px solid var(--line);background:var(--surface)}
+[data-theme="figma-kit"] .gui-page-btn[aria-current="page"]{border-color:var(--primary)}
+[data-theme="figma-karoon"] .gui-page-btn{border-radius:6px;border:1.5px solid #93b2dc;background:#fff;color:var(--gui-brand-strong)}
+[data-theme="figma-karoon"] .gui-page-btn[aria-current="page"]{background:var(--primary);border-color:var(--gui-brand-strong);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px rgb(30 64 175/.45)}
+[data-theme="figma-counter"] .gui-page-btn{border-radius:999px;border:1px solid var(--gui-line-strong);background:var(--surface)}
+[data-theme="figma-counter"] .gui-page-btn[aria-current="page"]{background:var(--ink);color:#fffdf8;border-color:var(--ink)}
+
+/* Demo shell: each design gets its own hero, not a recolour.
+   Selectors carry an extra `html` so they win over the duplicate shell
+   rules registry primitives injects at runtime. */
+html[data-theme="figma-kit"] .gui-shell-header{background:color-mix(in srgb,var(--surface) 92%,transparent);border-bottom:1px solid var(--gui-line-strong);backdrop-filter:none}
+html[data-theme="figma-kit"] .gui-hero{background:radial-gradient(720px 340px at 88% -20%,var(--primary-soft),transparent 65%),var(--paper)}
+html[data-theme="figma-kit"] .gui-hero-badge{border:1.5px solid var(--gui-line-strong);background:var(--surface);color:var(--ink);border-radius:var(--chip-radius)}
+html[data-theme="figma-kit"] .gui-hero-accent{color:var(--primary);box-shadow:inset 0 -.16em 0 var(--primary-soft)}
+html[data-theme="figma-kit"] .gui-hero-cta{box-shadow:none;border-radius:var(--btn-radius)}
+html[data-theme="figma-kit"] .gui-hero-preview{border:1.5px solid var(--gui-line-strong);border-radius:var(--radius-xl);box-shadow:none}
+html[data-theme="figma-kit"] .gui-preview-tile{background:var(--surface);border:1px solid var(--line);border-radius:min(var(--radius-md),16px)}
+html[data-theme="figma-kit"] .gui-catalog-card{border-radius:var(--radius-lg);box-shadow:none}
+html[data-theme="figma-karoon"] .gui-shell-header{background:#fff;border-bottom:2px solid #aec6e6;backdrop-filter:none}
+html[data-theme="figma-karoon"] .gui-hero{background:linear-gradient(180deg,#dce9fa 0%,#eaf1fb 78%)}
+html[data-theme="figma-karoon"] .gui-hero-badge{background:var(--primary);border:1.5px solid var(--gui-brand-strong);color:#fff;border-radius:6px}
+html[data-theme="figma-karoon"] .gui-hero-badge svg{color:#fff}
+html[data-theme="figma-karoon"] .gui-hero-accent{color:var(--primary);box-shadow:inset 0 -.22em 0 #bfd6f6}
+html[data-theme="figma-karoon"] .gui-hero-cta{border-radius:8px;border:1.5px solid var(--gui-brand-strong);box-shadow:0 8px 18px -10px rgb(30 64 175/.65)}
+html[data-theme="figma-karoon"] .gui-hero-preview{border:1.5px solid #93b2dc;border-top:5px solid var(--primary);border-radius:14px;box-shadow:0 14px 30px -18px rgb(30 64 175/.45)}
+html[data-theme="figma-karoon"] .gui-preview-tile{background:#eef4fd;border:1.5px solid #c3d5ef;border-radius:8px}
+html[data-theme="figma-karoon"] .gui-catalog-card{border:1.5px solid #c3d5ef;border-radius:12px;box-shadow:none}
+html[data-theme="figma-counter"] .gui-shell-header{background:color-mix(in srgb,var(--paper) 88%,transparent);border-bottom:1px solid var(--line)}
+html[data-theme="figma-counter"] .gui-hero{background:radial-gradient(720px 360px at 85% -10%,rgb(194 65 12/.09),transparent 65%),var(--paper)}
+html[data-theme="figma-counter"] .gui-hero-badge{background:var(--surface-2);border:1px solid var(--gui-line-strong);color:var(--ink);border-radius:999px}
+html[data-theme="figma-counter"] .gui-hero-badge svg{color:var(--gold)}
+html[data-theme="figma-counter"] .gui-hero-accent{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:.09em;text-underline-offset:.14em}
+html[data-theme="figma-counter"] .gui-hero-cta{background:var(--ink);color:#fffdf8;border-radius:999px;box-shadow:none}
+html[data-theme="figma-counter"] .gui-hero-preview{border:1px solid var(--line);border-radius:28px;box-shadow:0 24px 48px -24px rgb(87 64 35/.35)}
+html[data-theme="figma-counter"] .gui-preview-tile{background:var(--surface-2);border:1px solid transparent;border-radius:16px}
+html[data-theme="figma-counter"] .gui-catalog-card{border-radius:24px}
+html[data-theme^="figma-"] .gui-hero-dots{display:none}
+/* Code surfaces stay dark in every theme (incl. dark, where --ink flips). */
+.gui-code{background:var(--code-bg,#0f172a);color:var(--code-ink,#e2e8f0)}
+/* Catalog preview fade: signals clipped live content below. */
+.preview-fade{background:linear-gradient(180deg,transparent,var(--paper) 88%)}
+
+/* ============================================================
+   Arabic typography & spacing (all themes, React + Vue)
+   Arabic needs taller line boxes than Latin: ascenders,
+   descenders and diacritics clip at Latin leading (1.2-1.55),
+   and letter-spacing breaks joined letterforms.
+   ============================================================ */
+html[lang="ar"] body{line-height:1.8}
+html[dir="rtl"] body,html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,
+html[dir="rtl"] h4,html[dir="rtl"] p,html[dir="rtl"] li,html[dir="rtl"] button,
+html[dir="rtl"] input,html[dir="rtl"] select,html[dir="rtl"] textarea,
+html[dir="rtl"] label,html[dir="rtl"] td,html[dir="rtl"] th,html[dir="rtl"] span,
+html[dir="rtl"] a,html[dir="rtl"] small{letter-spacing:0}
+[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4{line-height:1.42;text-wrap:balance}
+html[lang="ar"] .gui-hero-title{line-height:1.34;padding-block:.06em}
+[dir="rtl"] p,[dir="rtl"] li{text-wrap:pretty}
+[dir="rtl"] .gui-root{line-height:1.78}
+[dir="rtl"] .gui-btn{line-height:1.55;padding-block:.62rem}
+[dir="rtl"] .gui-btn-sm{padding-block:.48rem}
+[dir="rtl"] .gui-btn-lg{padding-block:.8rem}
+[dir="rtl"] .gui-chip{line-height:1.55;padding-block:.5rem}
+[dir="rtl"] .gui-tag,[dir="rtl"] .gui-badge{line-height:1.55;padding-block:.3rem}
+[dir="rtl"] .gui-input{line-height:1.7;padding-block:.68rem}
+[dir="rtl"] textarea.gui-input{line-height:1.85}
+[dir="rtl"] .gui-table th{line-height:1.6;padding:.82rem .95rem}
+[dir="rtl"] .gui-table td{line-height:1.7;padding:.92rem .95rem}
+[dir="rtl"] .gui-menu-item{line-height:1.65;padding-block:.65rem}
+[dir="rtl"] .gui-eyebrow{line-height:1.7}
+[dir="rtl"] label{line-height:1.65}
+[dir="rtl"] .gui-page-btn{line-height:1.55;padding-block:.45rem}
+[dir="rtl"] .gui-stat-value{line-height:1.3}
+@media (max-width:640px){
+  html[lang="ar"] .gui-hero-title{line-height:1.42}
+  [dir="rtl"] .gui-table td{padding:.82rem .8rem}
+}

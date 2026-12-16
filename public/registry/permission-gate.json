@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "permission-gate",
+  "type": "registry:block",
+  "title": "Permission gate",
+  "titleAr": "بوابة صلاحيات",
+  "description": "Role-based gating with blurred lock preview, access requests and a full permission matrix. حجب حسب الدور بمعاينة مقفولة وطلب صلاحية ومصفوفة صلاحيات كاملة.",
+  "tier": "pro",
+  "locked": true,
+  "categories": [
+    "workflow"
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "primitives"
+  ],
+  "files": [],
+  "meta": {
+    "note": "Pro block — locked preview. Source is not included in the free package or registry; it ships only with the licensed Pro distribution."
+  }
+}

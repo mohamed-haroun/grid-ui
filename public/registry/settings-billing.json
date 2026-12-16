@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "settings-billing",
+  "type": "registry:block",
+  "title": "Settings & billing",
+  "titleAr": "إعدادات وفوترة",
+  "description": "Plans with monthly/yearly pricing, seat maths, usage meters, card form and invoices. خطط بأسعار شهرية وسنوية وحساب مقاعد وعدّادات استخدام وبطاقة وفواتير.",
+  "tier": "pro",
+  "locked": true,
+  "categories": [
+    "pages"
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "confirm-action",
+    "primitives"
+  ],
+  "files": [],
+  "meta": {
+    "note": "Pro block — locked preview. Source is not included in the free package or registry; it ships only with the licensed Pro distribution."
+  }
+}

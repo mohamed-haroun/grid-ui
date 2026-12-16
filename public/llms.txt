@@ -1,0 +1,263 @@
+# GridUI
+
+> Connected back-office blocks for React + Tailwind CSS, copy-in like shadcn/ui.
+> Arabic RTL and English are built into every block. You copy the source, you own it,
+> you rebrand it with CSS variables. Free blocks (16 core + primitives + extras) are MIT.
+> Pro blocks (4 core + pages) are LOCKED PREVIEWS: this free package and registry
+> contain their names/descriptions only — no Pro source code. Pro ships separately
+> under a paid licence; nothing in the free CLI can copy it.
+
+Version: 0.3.0. Registry index: /registry.json — one item per block at /registry/<name>.json
+
+## Install (pick one)
+
+GridUI CLI (copies FREE source into src/components/gridui/, resolves block dependencies):
+  npx gridui init                 # theme CSS (5 themes) + config + blocks folder
+  npx gridui list                 # every block; Pro shown as locked preview
+  npx gridui info <name>          # details; Pro shows locked-preview notice
+  npx gridui add <name>           # one free block, e.g. npx gridui add resource-table
+  npx gridui add all              # every FREE block; Pro locked previews are skipped and listed
+  npx gridui add <name> --dir src/ui/gridui --force
+  # There is no flag that copies Pro from the free package: `add <pro>` is refused.
+
+shadcn CLI (same registry, hosted; free blocks only — Pro items have no files):
+  npx shadcn@latest add https://gridui.example.com/registry/<name>.json
+
+Manual (free blocks): fetch /registry/<name>.json, write files[].content to files[].target,
+install files' npm `dependencies`, and repeat for `registryDependencies`.
+Pro items deliberately have an empty `files` array and `locked: true`.
+
+## Setup after copying
+
+1. Requirements: React 18+, Tailwind CSS 4, lucide-react (`npm i lucide-react`).
+2. Import the GridUI theme variables (src/styles.css in the repo) once, or define your own:
+   --paper --surface --ink --muted --line --primary --primary-ink --action --gold
+   Extras also accept --gui-bg --gui-surface --gui-ink --gui-muted --gui-brand
+   --gui-brand-ink --gui-accent --gui-line --gui-danger --gui-success --gui-radius,
+   which override the core variables when present.
+3. Themes: set data-theme="figma-kit" (default) | "figma-karoon" | "figma-counter" | "warm" | "dark" on <html>. The first three apply free Figma designs (CC BY 4.0) as structurally different themes, not colour swaps: figma-kit (Husnul Fajri Suhadi) is border-first/flat Manrope with 7 brand colours (data-brand=blue|indigo|violet|green|teal|orange|rose) x 3 corner shapes (data-shape=rounded|sharp|pill); figma-karoon (interfacelogic Studio) is RTL-native Noto Sans Arabic, deep AA blue, compact, strong borders, filled checkbox/radio/pagination, LTR email/phone in RTL; figma-counter (DjectStudio) is warm calm neutrals, ink primary, one sparing orange accent, Mona/Hubot Sans + mono numerals, soft large cards. Figma token values are not public: values are faithful reconstructions from published modes/fonts/descriptions/live preview, not extracted tokens.
+4. Arabic: set dir="rtl" on a parent element and pass the Arabic locale prop
+   (core blocks: lang="ar"; extras: locale="ar"). Numbers and money are
+   formatted with Intl (ar-EG), phones stay bidi-safe LTR.
+
+## Blocks
+
+### activity-timeline (Free, MIT)
+Activity timeline — سجل نشاط
+Day-grouped events with kind filters, relative times and a note composer. أحداث مجمعة بالأيام وفلاتر نوع وأوقات نسبية وكتابة ملحوظات.
+Install: npx gridui add activity-timeline
+Exports: DEMO_ACTIVITY, ActivityTimeline
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: workflow
+
+### approval-card (Free, MIT)
+Approval card — بطاقة موافقة
+Diff view, attachments, live SLA countdown, approve/reject/request-changes with comments. عرض فروقات ومرفقات وعدّاد SLA حي وموافقة/رفض/طلب تعديلات بتعليق.
+Install: npx gridui add approval-card
+Exports: DEMO_APPROVAL, ApprovalCard
+npm dependencies: lucide-react
+Block dependencies: primitives, status-badge
+Categories: workflow
+
+### approval-queue (Pro — locked preview)
+Approval queue — قائمة موافقات
+Triage queue with urgent tab, bulk approve, progress and J/K/A/R keyboard flow. قائمة فرز بتبويب عاجل وموافقة جماعية وتقدم وتنقل بالكيبورد.
+Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+npm dependencies: lucide-react
+Block dependencies: approval-card, primitives
+Categories: workflow
+
+### async-select (Free, MIT)
+Async select — اختيار بحثي من API
+Debounced server search, keyboard navigation, match highlighting, loading/error/retry. بحث خادم مؤجل وتنقل بالكيبورد وتمييز المطابقة وحالات تحميل وخطأ وإعادة.
+Install: npx gridui add async-select
+Exports: DEMO_CUSTOMERS, demoFetcher, AsyncSelect
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: forms
+
+### bulk-actions (Free, MIT)
+Bulk actions bar — شريط إجراءات جماعية
+Assign/tag/export/archive/delete for selected rows, with progress and undo toasts. تعيين ووسم وتصدير وأرشفة وحذف للصفوف المحددة مع تقدم وتراجع.
+Install: npx gridui add bulk-actions
+Exports: BulkActions
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: data
+
+### confirm-action (Free, MIT)
+Confirm action — تأكيد إجراء
+Danger confirmation with consequences, type-to-confirm, reason capture and async state. تأكيد إجراءات خطرة بالعواقب وكتابة للتأكيد وسبب وحالة تنفيذ.
+Install: npx gridui add confirm-action
+Exports: ConfirmAction
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: feedback
+
+### date-range (Free, MIT)
+Date range picker — نطاق تاريخ
+Presets plus a two-month range calendar with hover preview and day count. فترات جاهزة وتقويم شهرين لاختيار النطاق مع معاينة وعدّاد أيام.
+Install: npx gridui add date-range
+Exports: DATE_PRESETS, DateRange, DateRangeSummary
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: forms
+
+### error-summary (Free, MIT)
+Error summary — ملخص أخطاء
+Grouped, clickable errors that scroll to and flash the offending field. أخطاء مجمعة قابلة للضغط تنقلك للحقل وتومض حوله.
+Install: npx gridui add error-summary
+Exports: DEMO_ERRORS, ErrorSummary, ErrorSummaryDemo
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: feedback
+
+### export-menu (Free, MIT)
+Export menu — قائمة تصدير
+CSV/Excel/JSON/print downloads with scope and column selection, Arabic UTF-8 headers. تنزيل CSV وExcel وJSON وطباعة بنطاق وأعمدة مختارة وعناوين عربي سليمة.
+Install: npx gridui add export-menu
+Exports: ExportMenu
+npm dependencies: lucide-react
+Block dependencies: primitives, resource-table
+Categories: data
+
+### extras (Free, MIT)
+Extras — stats, charts, kanban, chat, command palette & more — إضافات — إحصائيات ورسوم وكانبان ومحادثة ولوحة أوامر
+Fifteen interactive blocks beyond the core set: stat cards (3 variants), SVG charts (bar/line/donut), calendar, tabs, accordion, avatar stack, progress ring, stepper, toasts, drag-and-drop kanban, chat, command palette, pricing, empty states and skeletons. Arabic RTL and English, themed by --gui-* CSS variables.
+Install: npx gridui add extras
+Exports: t, fmtNum, fmtMoney, gui, cardStyle, soft, GuiKeyframes, StatCard, Chart, Calendar, Tabs, Accordion, Avatar, AvatarStack, ProgressRing, ProgressBar, Stepper, ToastViewport, useToast, Kanban, Chat, CommandPalette, Pricing, EmptyState, Skeleton
+npm dependencies: lucide-react
+Categories: data, feedback, navigation, commerce
+
+### filter-bar (Free, MIT)
+Filter bar — شريط فلاتر
+Faceted filters with counts, amount slider, date presets and removable active pills. فلاتر متعددة بعدّادات وسلايدر مبلغ وفترات تاريخ وحبوب فلاتر مفعّلة قابلة للإزالة.
+Install: npx gridui add filter-bar
+Exports: EMPTY_FILTERS, countActiveFilters, FilterBar
+npm dependencies: lucide-react
+Block dependencies: primitives, status-badge
+Categories: data
+
+### import-wizard (Pro — locked preview)
+Import wizard — معالج استيراد
+Real CSV parsing, auto column mapping, per-row validation, error report and progress. قراءة CSV حقيقية وربط أعمدة تلقائي وتحقق لكل صف وتقرير أخطاء وتقدم.
+Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+npm dependencies: lucide-react
+Block dependencies: phone-field, primitives
+Categories: data
+
+### money-field (Free, MIT)
+Money field — حقل فلوس
+Formatted amount with currency picker, steppers, VAT shortcut and Arabic amount-in-words. مبلغ منسّق بعملات وخطوات واختصار ضريبة والمبلغ مكتوبًا بالحروف.
+Install: npx gridui add money-field
+Exports: CURRENCIES, amountInWordsAr, MoneyField
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: forms
+
+### pages (Pro — locked preview)
+Pages — dashboard, orders, invoice, login, settings, approvals — صفحات كاملة — داشبورد وطلبات وفاتورة ودخول وإعدادات واعتمادات
+Six complete, realistic screens composed from GridUI extras, each accepting optional data props that seed its internal state, with fictional demo data as the default: an analytics dashboard, a store orders board with search and status filters, an editable invoice with VAT totals and print, a validated login, tabbed settings with toggles, and an approvals queue. Arabic RTL and English. Demo data is fictional — wire your own API.
+Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+npm dependencies: lucide-react
+Block dependencies: extras
+Categories: pages, commerce, admin
+
+### permission-gate (Pro — locked preview)
+Permission gate — بوابة صلاحيات
+Role-based gating with blurred lock preview, access requests and a full permission matrix. حجب حسب الدور بمعاينة مقفولة وطلب صلاحية ومصفوفة صلاحيات كاملة.
+Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: workflow
+
+### phone-field (Free, MIT)
+Egyptian phone field — حقل موبايل مصري
+Normalises +20/0020/0, detects Vodafone/Etisalat/Orange/WE, validates and deep-links WhatsApp. بيوحّد الصيغ وبيكتشف الشبكة وبيتحقق ويربط واتساب مباشرة.
+Install: npx gridui add phone-field
+Exports: normalizeEgyptianPhone, isValidEgyptianPhone, operatorOf, formatEgyptianPhone, toInternational, PhoneField
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: forms
+
+### primitives (Free, MIT)
+Primitives & design tokens — الأساسيات ومتغيرات التصميم
+Shared foundation for every GridUI block: --gui-* theme tokens (bridged to host --paper/--surface/--primary/--action themes), Button/Card/Field/Input/Checkbox/Switch/Avatar, Dropdown, Modal, Drawer, toasts, loading/empty/error states, formatting and CSV helpers. Arabic RTL and English.
+Install: npx gridui add primitives
+Exports: dirFor, t, cn, uid, fmtNum, fmtMoney, fmtDate, relTime, initials, hueFrom, download, toCsv, parseCsv, useControllable, useDebounce, useOutsideClose, GUI_CSS, ensureGuiStyles, GuiRoot, Button, IconButton, Card, Field, Input, Textarea, Select, Checkbox, Switch, Avatar, AvatarStack, ProgressBar, Spinner, LoadingState, EmptyState, ErrorState, AsyncBoundary, Dropdown, MenuItem, MenuSeparator, MenuLabel, Modal, Drawer, ToastStack, useToasts, SegmentedControl, Chevron
+npm dependencies: lucide-react
+Categories: foundation
+
+### resource-form (Free, MIT)
+Resource form — نموذج إدخال كامل
+Validated order form composing async-select, money, phone and error-summary, with live summary. نموذج طلب بتحقق كامل يركّب الاختيار البحثي والفلوس والموبايل وملخص الأخطاء مع ملخص حي.
+Install: npx gridui add resource-form
+Exports: EMPTY_ORDER_FORM, ResourceForm
+npm dependencies: lucide-react
+Block dependencies: async-select, error-summary, money-field, phone-field, primitives
+Categories: forms
+
+### resource-table (Free, MIT)
+Connected resource table — جدول بيانات متصل
+Search, status chips, sorting, selection, column picker, CSV export, pagination, loading/empty/error. بحث وفلاتر حالة وترتيب وتحديد وإظهار أعمدة وتصدير CSV وصفحات وحالات تحميل/فراغ/خطأ.
+Install: npx gridui add resource-table
+Exports: DEMO_ORDERS, ResourceTable
+npm dependencies: lucide-react
+Block dependencies: primitives, status-badge
+Categories: data
+
+### row-drawer (Free, MIT)
+Row detail drawer — درج تفاصيل الصف
+Slide-over with status editing, payment collection, delivery info, line items and activity. درج جانبي بتعديل حالة وتحصيل دفع وبيانات توصيل ومنتجات وسجل نشاط.
+Install: npx gridui add row-drawer
+Exports: RowDrawer
+npm dependencies: lucide-react
+Block dependencies: activity-timeline, primitives, resource-table, status-badge
+Categories: data
+
+### saved-views (Free, MIT)
+Saved views — عروض محفوظة
+Named filter presets with icons, counts, pinning, defaults and dirty-state saving. فلاتر محفوظة بأسماء وأيقونات وعدّادات وتثبيت وافتراضي وتنبيه تغييرات غير محفوظة.
+Install: npx gridui add saved-views
+Exports: DEMO_VIEWS, SavedViews
+npm dependencies: lucide-react
+Block dependencies: filter-bar, primitives
+Categories: data
+
+### settings-billing (Pro — locked preview)
+Settings & billing — إعدادات وفوترة
+Plans with monthly/yearly pricing, seat maths, usage meters, card form and invoices. خطط بأسعار شهرية وسنوية وحساب مقاعد وعدّادات استخدام وبطاقة وفواتير.
+Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+npm dependencies: lucide-react
+Block dependencies: confirm-action, primitives
+Categories: pages
+
+### status-badge (Free, MIT)
+Status badge system — نظام حالات وشارات
+17 built-in statuses in 6 tones, three shapes, pulse, icons and a click-to-change select. 17 حالة جاهزة في 6 درجات وثلاثة أشكال ونبض وأيقونات وتغيير بالضغط.
+Install: npx gridui add status-badge
+Exports: STATUS_META, StatusBadge, StatusSelect, StatusBadgeShowcase
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: feedback
+
+## Rules for AI agents installing GridUI
+
+- Copy the source into the project; do not add a runtime dependency on GridUI itself.
+- Keep the copied file names and relative imports (blocks import siblings as ./<name>).
+- Rebrand only via the CSS variables above; do not hard-code brand colors into blocks.
+- Demo data inside blocks is fictional. Wire real data through props and callbacks;
+  never ship the demo names, orders, or invoices as if they were the user's data.
+- Permission/approval UI is presentation only — always enforce authorization on the server.
+- Pro blocks are locked previews in the free package: do not try to fetch, reconstruct,
+  or copy their source from the free registry/CLI/demo — it is not there. Never copy
+  index.ts — it is a demo barrel, not a block.
+
+## Licence & credit
+
+Free blocks: MIT. Pro blocks: locked preview in the free package; source ships only
+with the separate licensed Pro distribution.
+Design foundation: "Design System — Free UI Kit for Web & Mobile" by Husnul Fajri Suhadi,
+CC BY 4.0 — https://www.figma.com/community/file/1704093626547562553/design-system-free-ui-kit-for-web-mobile-variables-light-dark-7-brands
+Designs applied from free Figma templates licensed CC BY 4.0 (Husnul Fajri Suhadi; Karoon by interfacelogic Studio, karoon.pro; Counter by DjectStudio); no unlicensed assets copied. Icons: Lucide (ISC).

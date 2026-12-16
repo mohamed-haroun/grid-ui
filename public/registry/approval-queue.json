@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "approval-queue",
+  "type": "registry:block",
+  "title": "Approval queue",
+  "titleAr": "قائمة موافقات",
+  "description": "Triage queue with urgent tab, bulk approve, progress and J/K/A/R keyboard flow. قائمة فرز بتبويب عاجل وموافقة جماعية وتقدم وتنقل بالكيبورد.",
+  "tier": "pro",
+  "locked": true,
+  "categories": [
+    "workflow"
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "approval-card",
+    "primitives"
+  ],
+  "files": [],
+  "meta": {
+    "note": "Pro block — locked preview. Source is not included in the free package or registry; it ships only with the licensed Pro distribution."
+  }
+}

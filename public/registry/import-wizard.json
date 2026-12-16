@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "import-wizard",
+  "type": "registry:block",
+  "title": "Import wizard",
+  "titleAr": "معالج استيراد",
+  "description": "Real CSV parsing, auto column mapping, per-row validation, error report and progress. قراءة CSV حقيقية وربط أعمدة تلقائي وتحقق لكل صف وتقرير أخطاء وتقدم.",
+  "tier": "pro",
+  "locked": true,
+  "categories": [
+    "data"
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "phone-field",
+    "primitives"
+  ],
+  "files": [],
+  "meta": {
+    "note": "Pro block — locked preview. Source is not included in the free package or registry; it ships only with the licensed Pro distribution."
+  }
+}

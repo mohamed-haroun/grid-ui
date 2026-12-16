@@ -1,0 +1,128 @@
+<script lang="ts">
+export interface KanbanCard { id: string; title: string; tag?: string; meta?: string; assignees?: string[] }
+export interface KanbanColumn { id: string; title: string; color?: string; cards: KanbanCard[] }
+</script>
+<script setup lang="ts">
+import { ref } from "vue";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-vue-next";
+import GuiRoot from "../primitives/GuiRoot.vue";
+import GuiAvatarStack from "../primitives/GuiAvatarStack.vue";
+import { fmtNum, uid, useLang, type GuiCommonProps } from "../../lib/utils";
+const props = defineProps<GuiCommonProps>();
+/** v-model = columns (drag, move buttons and inline add all emit updates). */
+const model = defineModel<KanbanColumn[]>({ required: true });
+const emit = defineEmits<{ change: [columns: KanbanColumn[]] }>();
+const { lang, tr } = useLang(props);
+const dragId = ref<string | null>(null);
+const overCol = ref<string | null>(null);
+const addingTo = ref<string | null>(null);
+const draft = ref("");
+
+function commit(cols: KanbanColumn[]) {
+  model.value = cols;
+  emit("change", cols);
+}
+function move(cardId: string, toColId: string, toIndex?: number) {
+  let card: KanbanCard | undefined;
+  const stripped = model.value.map((c) => ({
+    ...c,
+    cards: c.cards.filter((x) => {
+      if (x.id === cardId) { card = x; return false; }
+      return true;
+    }),
+  }));
+  if (!card) return;
+  commit(stripped.map((c) => {
+    if (c.id !== toColId) return c;
+    const cards = [...c.cards];
+    cards.splice(toIndex ?? cards.length, 0, card!);
+    return { ...c, cards };
+  }));
+}
+function moveBy(cardId: string, dir: 1 | -1) {
+  const from = model.value.findIndex((c) => c.cards.some((x) => x.id === cardId));
+  const to = from + dir;
+  if (from < 0 || to < 0 || to >= model.value.length) return;
+  move(cardId, model.value[to].id);
+}
+function addCard(colId: string) {
+  const title = draft.value.trim();
+  if (!title) return;
+  commit(model.value.map((c) =>
+    c.id === colId ? { ...c, cards: [...c.cards, { id: uid(), title }] } : c));
+  draft.value = "";
+  addingTo.value = null;
+}
+function onDrop(colId: string) {
+  if (dragId.value) move(dragId.value, colId);
+  dragId.value = null;
+  overCol.value = null;
+}
+</script>
+<template>
+  <GuiRoot :lang="lang" :dir="dir">
+    <div class="gui-scroll gui-kanban flex items-start gap-3 overflow-x-auto pb-2">
+      <section v-for="(col, ci) in model" :key="col.id"
+        class="flex flex-none flex-col rounded-[var(--gui-radius)] border p-3 transition-colors"
+        :style="{
+          background: overCol === col.id ? 'var(--gui-brand-soft)' : 'var(--gui-surface-2)',
+          borderColor: overCol === col.id ? 'var(--gui-brand)' : 'var(--gui-line)',
+        }"
+        :aria-label="col.title"
+        @dragover.prevent="overCol = col.id" @dragleave="overCol = null" @drop.prevent="onDrop(col.id)">
+        <header class="mb-3 flex items-center gap-2 px-1">
+          <span class="gui-dot" :style="{ background: col.color ?? 'var(--gui-brand)' }" aria-hidden="true" />
+          <h3 class="flex-1 text-sm font-extrabold">{{ col.title }}</h3>
+          <span class="gui-tag gui-num">{{ fmtNum(col.cards.length, lang) }}</span>
+        </header>
+        <div class="grid gap-2">
+          <article v-for="card in col.cards" :key="card.id" draggable="true"
+            class="gui-card cursor-grab p-3.5 transition-shadow hover:shadow-[var(--gui-shadow-lg)] active:cursor-grabbing"
+            :style="{ opacity: dragId === card.id ? 0.45 : 1 }"
+            @dragstart="dragId = card.id" @dragend="dragId = null; overCol = null">
+            <span v-if="card.tag" class="gui-tag mb-2">{{ card.tag }}</span>
+            <p class="text-sm font-bold leading-snug">{{ card.title }}</p>
+            <p v-if="card.meta" class="mt-1 text-xs gui-muted">{{ card.meta }}</p>
+            <div class="mt-2.5 flex items-center gap-1">
+              <GuiAvatarStack v-if="card.assignees?.length" :names="card.assignees" :size="24" :max="3" />
+              <span class="ms-auto flex">
+                <button type="button" class="gui-icon-btn" style="width: 2.25rem; height: 2.25rem"
+                  :disabled="ci === 0" :aria-label="tr(`Move “${card.title}” to previous column`, `انقل «${card.title}» للعمود اللي قبله`)"
+                  @click="moveBy(card.id, -1)">
+                  <ChevronLeft :size="14" aria-hidden="true" class="rtl:rotate-180" />
+                </button>
+                <button type="button" class="gui-icon-btn" style="width: 2.25rem; height: 2.25rem"
+                  :disabled="ci === model.length - 1" :aria-label="tr(`Move “${card.title}” to next column`, `انقل «${card.title}» للعمود اللي بعده`)"
+                  @click="moveBy(card.id, 1)">
+                  <ChevronRight :size="14" aria-hidden="true" class="rtl:rotate-180" />
+                </button>
+              </span>
+            </div>
+          </article>
+          <p v-if="!col.cards.length" class="rounded-xl border border-dashed px-3 py-5 text-center text-xs gui-muted"
+            style="border-color: var(--gui-line-strong)">
+            {{ tr("Drop cards here", "اسحب كروت هنا") }}
+          </p>
+        </div>
+        <div v-if="addingTo === col.id" class="mt-2 grid gap-2">
+          <input v-model="draft" autofocus class="gui-input" :placeholder="tr('Card title…', 'عنوان الكارت…')"
+            :aria-label="tr('New card title', 'عنوان كارت جديد')"
+            @keydown.enter="addCard(col.id)" @keydown.escape="addingTo = null" />
+          <div class="flex gap-2">
+            <button type="button" class="gui-btn gui-btn-primary gui-btn-sm flex-1" :disabled="!draft.trim()" @click="addCard(col.id)">
+              {{ tr("Add", "أضف") }}
+            </button>
+            <button type="button" class="gui-btn gui-btn-ghost gui-btn-sm" @click="addingTo = null">
+              {{ tr("Cancel", "إلغاء") }}
+            </button>
+          </div>
+        </div>
+        <button v-else type="button"
+          class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-extrabold gui-muted transition-colors hover:bg-[var(--gui-surface)]"
+          @click="addingTo = col.id">
+          <Plus :size="15" aria-hidden="true" />{{ tr("Add card", "كارت جديد") }}
+        </button>
+      </section>
+    </div>
+  </GuiRoot>
+</template>

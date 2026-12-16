@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pages",
+  "type": "registry:block",
+  "title": "Pages — dashboard, orders, invoice, login, settings, approvals",
+  "titleAr": "صفحات كاملة — داشبورد وطلبات وفاتورة ودخول وإعدادات واعتمادات",
+  "description": "Six complete, realistic screens composed from GridUI extras, each accepting optional data props that seed its internal state, with fictional demo data as the default: an analytics dashboard, a store orders board with search and status filters, an editable invoice with VAT totals and print, a validated login, tabbed settings with toggles, and an approvals queue. Arabic RTL and English. Demo data is fictional — wire your own API.",
+  "tier": "pro",
+  "locked": true,
+  "categories": [
+    "pages",
+    "commerce",
+    "admin"
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "extras"
+  ],
+  "files": [],
+  "meta": {
+    "note": "Pro block — locked preview. Source is not included in the free package or registry; it ships only with the licensed Pro distribution."
+  }
+}

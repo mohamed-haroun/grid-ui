@@ -1,0 +1,233 @@
+import { useState, type ReactNode } from "react";
+import type { Catalog, CatalogItem } from "./types";
+import {
+  ResourceTable, FilterBar, SavedViews, BulkActions, RowDrawer, ResourceForm,
+  AsyncSelect, DateRange, MoneyField, PhoneField, ErrorSummaryDemo, ConfirmAction,
+  ApprovalCard, ActivityTimeline, StatusBadgeShowcase, ExportMenu, GRIDUI_BLOCKS,
+} from "../registry/gridui";
+import * as X from "../registry/gridui/extras";
+
+/**
+ * Pro blocks are LOCKED PREVIEWS in the free demo: description + feature
+ * list only. Their implementation is never imported here (it lives in the
+ * private pro-src/ folder), so no Pro code enters the demo bundle.
+ */
+type Bilingual = { ar: string; en: string };
+
+function LockedPreview({ locale, features }: { locale: "ar" | "en"; features: Bilingual[] }) {
+  const ar = locale === "ar";
+  return (
+    <div className="r-lg border border-dashed border-line bg-surface p-5">
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </span>
+        <p className="font-extrabold">{ar ? "Pro — معاينة مقفولة" : "Pro — Locked preview"}</p>
+      </div>
+      <p className="mt-2.5 text-sm leading-relaxed text-muted">
+        {ar
+          ? "عنصر Pro: الكود مش موجود في النسخة المجانية ولا في الـdemo دي، وبيتوفر مع التوزيع المرخص."
+          : "A Pro block: its source is not included in the free package or this demo; it ships with the licensed Pro distribution."}
+      </p>
+      <ul className="mt-3 space-y-1.5 text-sm">
+        {features.map((f) => (
+          <li key={f.en} className="flex items-start gap-2">
+            <span aria-hidden="true" className="mt-0.5 font-bold text-gold">✓</span>
+            <span>{ar ? f.ar : f.en}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const PRO_FEATURES: Record<string, Bilingual[]> = {
+  "approval-queue": [
+    { ar: "تبويب عاجل وفرز حسب الأولوية وSLA", en: "Urgent tab, priority + SLA triage" },
+    { ar: "موافقة جماعية مع تقدم", en: "Bulk approve with progress" },
+    { ar: "تنقل واعتماد بالكيبورد J/K/A/R", en: "J/K/A/R keyboard flow" },
+  ],
+  "permission-gate": [
+    { ar: "حجب حسب الدور: قفل أو إخفاء أو رسالة", en: "Role gating: lock, hide, or message" },
+    { ar: "طلب صلاحية من داخل الواجهة", en: "In-UI access requests" },
+    { ar: "مصفوفة صلاحيات كاملة للأدوار", en: "Full role permission matrix" },
+  ],
+  "import-wizard": [
+    { ar: "قراءة CSV حقيقية وربط أعمدة تلقائي", en: "Real CSV parsing, auto column mapping" },
+    { ar: "تحقق لكل صف وتقرير أخطاء", en: "Per-row validation + error report" },
+    { ar: "معاينة قبل الاستيراد وتقدم التنفيذ", en: "Pre-import preview and progress" },
+  ],
+  "settings-billing": [
+    { ar: "خطط شهرية/سنوية وحساب مقاعد", en: "Monthly/yearly plans, seat maths" },
+    { ar: "عدّادات استخدام وفواتير", en: "Usage meters and invoices" },
+    { ar: "نموذج بطاقة ومسار إلغاء", en: "Card form and cancel flow" },
+  ],
+};
+
+function Variants({ options, children }: { options: string[]; children: (v: string) => ReactNode }) {
+  const [v, setV] = useState(options[0]);
+  return (
+    <div>
+      <div className="r-md mb-3 inline-flex max-w-full flex-wrap gap-0.5 border border-line bg-surface p-0.5" role="tablist" aria-label="variants">
+        {options.map((o) => (
+          <button key={o} role="tab" aria-selected={v === o} onClick={() => setV(o)} dir="ltr"
+            className={`r-sm min-h-9 px-3 py-1.5 font-mono text-[12.5px] font-semibold transition-colors ${v === o ? "bg-primary text-primary-ink" : "text-muted hover:text-ink"}`}>
+            {o}
+          </button>
+        ))}
+      </div>
+      {children(v)}
+    </div>
+  );
+}
+
+const coreRender: Record<string, (lang: "ar" | "en") => ReactNode> = {
+  "resource-table": (l) => <Variants options={["connected", "compact", "cards"]}>{(v) => <ResourceTable lang={l} variant={v as never} />}</Variants>,
+  "filter-bar": (l) => <Variants options={["horizontal", "chips", "sidebar"]}>{(v) => <FilterBar lang={l} variant={v as never} />}</Variants>,
+  "saved-views": (l) => <SavedViews lang={l} />,
+  "bulk-actions": (l) => <BulkActions lang={l} variant="inline" />,
+  "row-drawer": (l) => <RowDrawer lang={l} />,
+  "resource-form": (l) => <Variants options={["two-column", "single", "steps"]}>{(v) => <ResourceForm lang={l} variant={v as never} />}</Variants>,
+  "async-select": (l) => <AsyncSelect lang={l} />,
+  "date-range": (l) => <DateRange lang={l} />,
+  "money-field": (l) => <MoneyField lang={l} />,
+  "phone-field": (l) => <PhoneField lang={l} />,
+  "error-summary": (l) => <ErrorSummaryDemo lang={l} />,
+  "confirm-action": (l) => <Variants options={["dialog", "inline"]}>{(v) => <ConfirmAction lang={l} variant={v as never} />}</Variants>,
+  "approval-card": (l) => <ApprovalCard lang={l} />,
+  "activity-timeline": (l) => <ActivityTimeline lang={l} />,
+  "status-badge": (l) => <StatusBadgeShowcase lang={l} />,
+  "export-menu": (l) => <Variants options={["menu", "panel"]}>{(v) => <ExportMenu lang={l} variant={v as never} />}</Variants>,
+};
+
+const catId: Record<string, string> = { Data: "data", Forms: "forms", Workflow: "workflow", Feedback: "feedback", Pages: "pages" };
+
+const coreItems: CatalogItem[] = GRIDUI_BLOCKS.map((b) => ({
+  id: b.name,
+  categoryId: catId[b.category] ?? "data",
+  title: b.title,
+  description: b.description,
+  tags: [b.name, b.tier, ...b.variants],
+  span: b.tier === "pro" ? "half" : ["resource-table", "resource-form", "activity-timeline"].includes(b.name) ? "full" : "half",
+  featured: ["resource-table", "resource-form", "import-wizard"].includes(b.name),
+  tier: b.tier,
+  // Pro cards get no install command: the free CLI cannot copy them.
+  installCommand: b.tier === "pro" ? undefined : `npx gridui add ${b.name}`,
+  render: ({ locale }) => b.tier === "pro"
+    ? <LockedPreview locale={locale} features={PRO_FEATURES[b.name] ?? []} />
+    : coreRender[b.name]?.(locale) ?? null,
+}));
+
+const extra = (id: string, ar: string, en: string, dAr: string, dEn: string, render: CatalogItem["render"], span: CatalogItem["span"] = "half", featured = false): CatalogItem => ({
+  id, categoryId: "extras", title: { ar, en }, description: { ar: dAr, en: dEn },
+  tags: [id, "free"], span, featured, tier: "free", installCommand: "npx gridui add extras", render,
+});
+
+const extraItems: CatalogItem[] = [
+  extra("stat-card", "بطاقة مؤشر", "Stat card", "ثلاث نسخ مع رسم مصغر واتجاه.", "Three variants with sparkline and delta.", ({ locale }) => (
+    <Variants options={["plain", "gradient", "compact"]}>{(v) => <X.StatCard locale={locale} variant={v as never} label={locale === "ar" ? "مبيعات اليوم" : "Today's sales"} value="EGP 48,290" delta={12.4} spark={[4, 6, 5, 8, 7, 10, 12]} />}</Variants>)),
+  extra("chart", "رسوم بيانية", "Charts", "أعمدة وخط ودونات SVG خفيفة.", "Lightweight SVG bar, line and donut charts.", ({ locale }) => (
+    <Variants options={["bar", "line", "donut"]}>{(v) => <X.Chart locale={locale} type={v as never} data={[{ label: "Sat", value: 42 }, { label: "Sun", value: 58 }, { label: "Mon", value: 51 }, { label: "Tue", value: 74 }, { label: "Wed", value: 66 }, { label: "Thu", value: 89 }]} />}</Variants>), "full", true),
+  extra("calendar", "تقويم", "Calendar", "تنقل شهري وأحداث.", "Month navigation with events.", ({ locale }) => <X.Calendar locale={locale} />),
+  extra("tabs-accordion", "تبويبات وأكورديون", "Tabs & accordion", "نسخ متعددة وتنقل كيبورد.", "Multiple variants, keyboard friendly.", ({ locale }) => (
+    <div className="space-y-4">
+      <X.Tabs locale={locale} tabs={[{ id: "a", label: locale === "ar" ? "نظرة عامة" : "Overview", content: <p className="text-sm text-muted">GridUI</p> }, { id: "b", label: locale === "ar" ? "النشاط" : "Activity", content: <p className="text-sm text-muted">Activity</p> }]} />
+      <X.Accordion items={[{ title: locale === "ar" ? "إزاي أثبّت؟" : "How do I install?", body: "npx gridui add resource-table" }, { title: locale === "ar" ? "الكود ملكي؟" : "Do I own the code?", body: locale === "ar" ? "أيوه، بيتنسخ في مشروعك." : "Yes, it is copied into your project." }]} />
+    </div>)),
+  extra("kanban", "كانبان", "Kanban board", "سحب وإفلات وأزرار نقل وإضافة.", "Drag and drop, move buttons, add card.", ({ locale }) => (
+    <X.Kanban locale={locale} initial={[
+      { id: "todo", title: locale === "ar" ? "لسه" : "To do", cards: [{ id: "1", title: locale === "ar" ? "مراجعة طلبات اليوم" : "Review today's orders", tag: "Ops" }, { id: "2", title: locale === "ar" ? "تحديث الأسعار" : "Update prices" }] },
+      { id: "doing", title: locale === "ar" ? "شغال" : "Doing", cards: [{ id: "3", title: locale === "ar" ? "تجهيز شحنة القاهرة" : "Pack Cairo shipment" }] },
+      { id: "done", title: locale === "ar" ? "خلص" : "Done", cards: [{ id: "4", title: locale === "ar" ? "إغلاق فواتير أمس" : "Close yesterday's invoices" }] },
+    ]} />), "full", true),
+  extra("chat", "محادثة دعم", "Support chat", "مؤشر كتابة وردود سريعة.", "Typing indicator and quick replies.", ({ locale }) => (
+    <X.Chat locale={locale} title={locale === "ar" ? "دعم العملاء" : "Customer support"}
+      initial={[{ id: "1", from: "them", text: locale === "ar" ? "طلبى وصل فين؟" : "Where is my order?", name: "Mona" }]}
+      quickReplies={locale === "ar" ? ["في الطريق", "هيوصل النهاردة"] : ["On its way", "Arriving today"]} />)),
+  extra("command-palette", "لوحة أوامر", "Command palette", "بحث ⌘K وتنقل كامل بالكيبورد.", "⌘K search with full keyboard flow.", ({ locale }) => <X.CommandPalette locale={locale} commands={[{ id: "1", label: locale === "ar" ? "طلب جديد" : "New order", run: () => {} }, { id: "2", label: locale === "ar" ? "تصدير" : "Export", run: () => {} }]} />),
+  extra("pricing", "أسعار (معاينة)", "Pricing (preview)", "معاينة تصميم بتبديل شهري وسنوي — الأرقام توضيحية لشكل الكارت، مش أسعار GridUI ولا عرض بيع.", "Design preview with monthly/yearly toggle — numbers illustrate the card only; they are not GridUI prices or an offer.", ({ locale }) => (
+    <div>
+      <p className="r-md mb-3 border border-gold/50 bg-gold-soft/60 px-3.5 py-2.5 text-sm font-bold leading-relaxed">
+        {locale === "ar" ? "معاينة فقط: الأسعار اللي تحت أرقام توضيحية، وGridUI Pro لسه من غير سعر ولا بيع." : "Preview only: the numbers below are illustrative — GridUI Pro has no price and nothing is sold yet."}
+      </p>
+      <X.Pricing locale={locale} plans={[
+      { name: "Free", monthly: 0, yearly: 0, cta: "Start free", features: [{ label: locale === "ar" ? "١٦ بلوك أساسي + الإضافات" : "16 core blocks + extras", included: true }, { label: "MIT", included: true }] },
+      { name: "Pro", monthly: 149, yearly: 1490, featured: true, cta: "Go Pro", features: [{ label: locale === "ar" ? "صفحات كاملة" : "Complete pages", included: true }, { label: locale === "ar" ? "نسخ متقدمة" : "Advanced variants", included: true }] },
+      { name: "Team", monthly: 499, yearly: 4990, cta: "Contact us", features: [{ label: locale === "ar" ? "فريق كامل" : "Whole team", included: true }, { label: locale === "ar" ? "دعم أولوية" : "Priority support", included: true }] },
+      ]} />
+    </div>), "full"),
+  extra("progress-stepper", "تقدم وخطوات", "Progress & stepper", "حلقة تقدم وخطوات وأعضاء.", "Progress ring, stepper and avatars.", ({ locale }) => (
+    <div className="flex flex-wrap items-center gap-6">
+      <X.ProgressRing locale={locale} value={72} label={locale === "ar" ? "اكتمل" : "Done"} />
+      <X.Stepper current={1} steps={[{ label: locale === "ar" ? "البيانات" : "Details" }, { label: locale === "ar" ? "الدفع" : "Payment" }, { label: locale === "ar" ? "تأكيد" : "Confirm" }]} />
+      <X.AvatarStack locale={locale} names={["Mona Adel", "Karim Samy", "Nour ElDin", "Sara Fathy", "Omar Khalil"]} />
+    </div>)),
+  extra("empty-skeleton", "فراغ وتحميل (Skeleton)", "Empty & skeleton", "حالات فراغ وهياكل تحميل Skeleton بأربع نسخ: سطور وكارت وجدول ومؤشر.", "Empty states plus Skeleton placeholders in four variants: lines, card, table and stat.", ({ locale }) => (
+    <div className="space-y-5">
+      <Variants options={["inbox", "search", "error", "success"]}>{(v) => <X.EmptyState locale={locale} variant={v as never} />}</Variants>
+      <div>
+        <p className="mb-2 text-sm font-bold">Skeleton</p>
+        <Variants options={["lines", "card", "table", "stat"]}>{(v) => <X.Skeleton locale={locale} variant={v as never} rows={4} />}</Variants>
+      </div>
+    </div>)),
+];
+
+const page = (id: string, ar: string, en: string, features: Bilingual[]): CatalogItem => ({
+  id, categoryId: "pages", title: { ar, en },
+  description: { ar: "صفحة كاملة مركبة من عناصر GridUI، جاهزة للنسخ والتوصيل ببياناتك.", en: "A complete page composed from GridUI blocks, ready to copy and wire to your data." },
+  tags: [id, "pro", "page"], span: "half", featured: id === "page-dashboard",
+  tier: "pro",
+  render: ({ locale }) => <LockedPreview locale={locale} features={features} />,
+});
+
+const pageItems: CatalogItem[] = [
+  page("page-dashboard", "صفحة داشبورد", "Dashboard page", [
+    { ar: "مؤشرات مبيعات ورسم بياني بفترات", en: "Sales stats + range chart" },
+    { ar: "أحدث الطلبات وحالاتها", en: "Latest orders with statuses" },
+    { ar: "بيانات اختيارية عبر props", en: "Optional data via props" },
+  ]),
+  page("page-orders", "صفحة طلبات", "Orders page", [
+    { ar: "بحث وفلاتر حالة للطلبات", en: "Order search + status filters" },
+    { ar: "شحن الطلبات المدفوعة من القائمة", en: "Ship paid orders from the list" },
+    { ar: "بيانات اختيارية عبر props", en: "Optional data via props" },
+  ]),
+  page("page-invoice", "صفحة فاتورة", "Invoice page", [
+    { ar: "بنود قابلة للتعديل وخصم وضريبة", en: "Editable lines, discount + VAT" },
+    { ar: "إجماليات حية وختم مدفوعة وطباعة", en: "Live totals, paid stamp, print" },
+    { ar: "بيانات اختيارية عبر props", en: "Optional data via props" },
+  ]),
+  page("page-approvals", "صفحة موافقات", "Approvals page", [
+    { ar: "قائمة موافقات بقرارات ورفض بسبب", en: "Approval queue, reject with reason" },
+    { ar: "سجل قرارات وتواصل فوري", en: "Decision log + instant feedback" },
+    { ar: "بيانات اختيارية عبر props", en: "Optional data via props" },
+  ]),
+  page("page-settings", "صفحة إعدادات", "Settings page", [
+    { ar: "تبويبات ملف وإشعارات وفوترة وأمان", en: "Profile, notifications, billing, security tabs" },
+    { ar: "مفاتيح تبديل وحفظ مع تأكيد", en: "Toggles + save confirmation" },
+    { ar: "بيانات اختيارية عبر props", en: "Optional data via props" },
+  ]),
+  page("page-login", "صفحة دخول", "Login page", [
+    { ar: "تحقق بريد وكلمة سر وإظهار/إخفاء", en: "Email/password validation, show/hide" },
+    { ar: "حالة نجاح وربط بـcallback", en: "Success state + login callback" },
+    { ar: "عربي RTL وإنجليزي", en: "Arabic RTL + English" },
+  ]),
+];
+
+export const catalog: Catalog = {
+  categories: [
+    { id: "data", label: { ar: "بيانات وجداول", en: "Data" } },
+    { id: "forms", label: { ar: "نماذج وحقول", en: "Forms" } },
+    { id: "workflow", label: { ar: "سير عمل", en: "Workflow" } },
+    { id: "feedback", label: { ar: "تنبيهات وحالات", en: "Feedback" } },
+    { id: "extras", label: { ar: "إضافية مجانية", en: "Extras · Free" } },
+    { id: "pages", label: { ar: "صفحات Pro", en: "Pages · Pro" } },
+  ],
+  items: [...coreItems, ...extraItems, ...pageItems],
+  // 20 core blocks (16 free + 4 Pro) + 15 extra components (free, combined
+  // into fewer catalog cards) + 6 pages (Pro). Primitives foundation is
+  // not counted as a block. Hero shows 41, not the 36 catalog cards.
+  counts: { core: GRIDUI_BLOCKS.length, extras: 15, pages: pageItems.length },
+};

@@ -1,0 +1,13 @@
+# GridUI Pro source — private, never commit to a public/free repo,
+# never ship in the free ZIP or the npm package (see pro-src/README.md).
+# Keep a separate private backup of pro-src/; git will not track it.
+pro-src/
+
+# Build / dependencies
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local noise
+.DS_Store
+*.log

@@ -1,0 +1,755 @@
+@import "tailwindcss";
+/* GridUI Vue — theme tokens ported from the React package (styles.css themes +
+   primitives GUI_CSS). Set data-theme="warm|kit|violet|ocean|dark" on <html>,
+   or override any --paper/--primary/--gui-* variable to rebrand. */
+
+
+/* ============================================================
+   GridUI design system
+   Identity: warm paper, deep ink, deep emerald, one orange
+   action, a touch of gold, and a quiet dot grid.
+   Spacing / type / component discipline follows the free,
+   licensed "Design System Free UI Kit" by Husnul Fajri Suhadi
+   (CC BY 4.0) — applied as discipline only; no assets copied.
+   ============================================================ */
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Defaults = figma-kit values; named themes below override by source order. */
+:root {
+  --paper:#f8fafc; --surface:#ffffff; --surface-2:#eef2f7; --ink:#0f172a;
+  --muted:#475569; --line:#d7e0ec; --primary:#2563eb; --primary-ink:#fff;
+  --primary-soft:#eff6ff; --action:#2563eb; --action-ink:#fff;
+  --gold:#2563eb; --gold-soft:#eff6ff; --dot:rgb(37 99 235/.14); --glow:transparent;
+  --shadow-card:0 1px 2px rgb(15 23 42/.05); --shadow-lift:0 10px 24px -12px rgb(15 23 42/.18);
+  --font-ui:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"IBM Plex Sans Arabic","Manrope",system-ui,sans-serif;
+  --radius-sm:6px; --radius-md:10px; --radius-lg:12px; --radius-xl:16px; --btn-radius:10px;
+  --chip-radius:8px;
+  color-scheme:light;
+}
+
+/* ---------- Themes ---------- */
+[data-theme="warm"] {
+  --paper: #faf7f2;
+  --surface: #fffdf9;
+  --surface-2: #f3ede2;
+  --ink: #14201c;
+  --muted: #5c6b64;
+  --line: rgb(20 32 28 / 0.1);
+  --primary: #0b5d4e;
+  --primary-ink: #ffffff;
+  --primary-soft: #e1efe8;
+  --action: #c2410c;
+  --action-ink: #ffffff;
+  --gold: #d9a441;
+  --gold-soft: #f7ecd4;
+  --dot: rgb(11 93 78 / 0.16);
+  --glow: rgb(217 164 65 / 0.22);
+  --shadow-card: 0 1px 2px rgb(20 32 28 / 0.05), 0 12px 32px -12px rgb(20 32 28 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(20 32 28 / 0.06), 0 24px 48px -16px rgb(20 32 28 / 0.22);
+    --font-ui:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif; --font-ar-ui:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --btn-radius:999px; --chip-radius:999px;
+  color-scheme: light;
+}
+
+[data-theme="kit"] {
+  --paper: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --ink: #101828;
+  --muted: #5b6675;
+  --line: rgb(16 24 40 / 0.1);
+  --primary: #175cd3;
+  --primary-ink: #ffffff;
+  --primary-soft: #e4edfd;
+  --action: #c2410c;
+  --action-ink: #ffffff;
+  --gold: #d9a441;
+  --gold-soft: #f7ecd4;
+  --dot: rgb(23 92 211 / 0.16);
+  --glow: rgb(23 92 211 / 0.14);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 12px 32px -12px rgb(16 24 40 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(16 24 40 / 0.06), 0 24px 48px -16px rgb(16 24 40 / 0.22);
+    --font-ui:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif; --font-ar-ui:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:6px; --radius-md:10px; --radius-lg:12px; --radius-xl:16px; --btn-radius:10px; --chip-radius:8px;
+  color-scheme: light;
+}
+
+[data-theme="violet"] {
+  --paper: #f7f4ff;
+  --surface: #fffefe;
+  --surface-2: #efe9fb;
+  --ink: #1e1433;
+  --muted: #655a7d;
+  --line: rgb(30 20 51 / 0.1);
+  --primary: #6d28d9;
+  --primary-ink: #ffffff;
+  --primary-soft: #ede4fc;
+  --action: #c2410c;
+  --action-ink: #ffffff;
+  --gold: #d9a441;
+  --gold-soft: #f7ecd4;
+  --dot: rgb(109 40 217 / 0.16);
+  --glow: rgb(217 164 65 / 0.2);
+  --shadow-card: 0 1px 2px rgb(30 20 51 / 0.05), 0 12px 32px -12px rgb(30 20 51 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(30 20 51 / 0.06), 0 24px 48px -16px rgb(30 20 51 / 0.24);
+    --font-ui:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif; --font-ar-ui:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --btn-radius:999px; --chip-radius:999px;
+  color-scheme: light;
+}
+
+[data-theme="ocean"] {
+  --paper: #eff6f6;
+  --surface: #fcffff;
+  --surface-2: #e2efef;
+  --ink: #0c2229;
+  --muted: #51707a;
+  --line: rgb(12 34 41 / 0.1);
+  --primary: #0e7490;
+  --primary-ink: #ffffff;
+  --primary-soft: #dcf0f4;
+  --action: #c2410c;
+  --action-ink: #ffffff;
+  --gold: #d9a441;
+  --gold-soft: #f7ecd4;
+  --dot: rgb(14 116 144 / 0.18);
+  --glow: rgb(217 164 65 / 0.18);
+  --shadow-card: 0 1px 2px rgb(12 34 41 / 0.05), 0 12px 32px -12px rgb(12 34 41 / 0.15);
+  --shadow-lift: 0 2px 4px rgb(12 34 41 / 0.06), 0 24px 48px -16px rgb(12 34 41 / 0.23);
+    --font-ui:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif; --font-ar-ui:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --btn-radius:999px; --chip-radius:999px;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #0d1411;
+  --surface: #151f1a;
+  --surface-2: #1c2922;
+  --ink: #edf3ef;
+  --muted: #9db3a8;
+  --line: rgb(237 243 239 / 0.11);
+  --primary: #2fbf9b;
+  --primary-ink: #06231b;
+  --primary-soft: #173a30;
+  --action: #c2410c;
+  --action-ink: #ffffff;
+  --gold: #e3b45c;
+  --gold-soft: #33290f;
+  --dot: rgb(47 191 155 / 0.2);
+  --glow: rgb(47 191 155 / 0.16);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.6);
+    --font-ui:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif; --font-ar-ui:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --btn-radius:999px; --chip-radius:999px;
+  color-scheme: dark;
+}
+
+
+/* ---------- Figma designs (CC BY 4.0, credited in README/footer) ----------
+   Structural differentiation lives in the block at the end of this file:
+   1) figma-kit — Husnul Fajri Suhadi: Manrope, border-first flat, 7 brand
+      colours + Rounded/Sharp/Pill shapes (data-brand / data-shape).
+   2) figma-karoon — interfacelogic Studio: Noto Sans Arabic/Inter, RTL-first,
+      deep WCAG-AA blue, compact radius, filled controls, strong borders.
+   3) figma-counter — DjectStudio: warm calm neutrals, ink primary, one
+      orange accent, Mona/Hubot Sans + mono numerals, soft large cards.
+   Figma files do not publish token values publicly; values are faithful
+   reconstructions from published modes/fonts/descriptions/live preview,
+   not copied assets and not claimed as extracted tokens. */
+[data-theme="figma-kit"] {
+  --paper:#f8fafc; --surface:#ffffff; --surface-2:#eef2f7; --ink:#0f172a;
+  --muted:#475569; --line:#d7e0ec; --primary:#2563eb; --primary-ink:#fff;
+  --primary-soft:#eff6ff; --action:#2563eb; --action-ink:#fff;
+  --gold:#2563eb; --gold-soft:#eff6ff; --dot:rgb(37 99 235/.14); --glow:transparent;
+  --shadow-card:0 1px 2px rgb(15 23 42/.05); --shadow-lift:0 10px 24px -12px rgb(15 23 42/.18);
+  --font-ui:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"IBM Plex Sans Arabic","Manrope",system-ui,sans-serif;
+  --radius-sm:6px; --radius-md:10px; --radius-lg:12px; --radius-xl:16px; --btn-radius:10px;
+  color-scheme:light;
+}
+[data-theme="figma-karoon"] {
+  --paper:#eaf1fb; --surface:#ffffff; --surface-2:#dfeaf9; --ink:#0a1e3c;
+  --muted:#3c5578; --line:#aec6e6; --primary:#1e40af; --primary-ink:#fff;
+  --primary-soft:#dbeafe; --action:#1e40af; --action-ink:#fff;
+  --gold:#92400e; --gold-soft:#fef3c7; --dot:rgb(30 64 175/.12); --glow:transparent;
+  --shadow-card:0 1px 2px rgb(10 30 60/.07); --shadow-lift:0 12px 26px -12px rgb(30 64 175/.35);
+  --font-ui:"Inter","Noto Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"Noto Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:5px; --radius-md:8px; --radius-lg:10px; --radius-xl:14px; --btn-radius:8px;
+  color-scheme:light;
+}
+[data-theme="figma-counter"] {
+  --paper:#f6f2ea; --surface:#fffdf8; --surface-2:#efe8da; --ink:#1c1917;
+  --muted:#57534e; --line:#e2d9c8; --primary:#1c1917; --primary-ink:#fffdf8;
+  --primary-soft:#ece4d4; --action:#1c1917; --action-ink:#fffdf8;
+  --gold:#c2410c; --gold-soft:#fdeadd; --dot:rgb(194 65 12/.10); --glow:rgb(194 65 12/.08);
+  --shadow-card:0 1px 2px rgb(28 25 23/.04),0 16px 36px -20px rgb(87 64 35/.28);
+  --shadow-lift:0 24px 48px -24px rgb(87 64 35/.35);
+  --font-ui:"Mona Sans","Hubot Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"IBM Plex Sans Arabic","Mona Sans",system-ui,sans-serif;
+  --radius-sm:10px; --radius-md:14px; --radius-lg:20px; --radius-xl:28px; --btn-radius:999px;
+  color-scheme:light;
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui, "Inter"), var(--font-ar-ui, "IBM Plex Sans Arabic"), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-ar-ui, "IBM Plex Sans Arabic"), var(--font-ui, "Inter"), system-ui, sans-serif;
+}
+
+/* Arabic script must never be letter-spaced. */
+html[dir="rtl"] .tracking-tight,
+html[dir="rtl"] .tracking-wide,
+html[dir="rtl"] .tracking-widest {
+  letter-spacing: 0;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+
+/* ---- component tokens/classes (from React primitives GUI_CSS) ---- */
+@layer components {
+
+:where(:root){
+  --gui-bg:var(--paper,#f7f2e7); --gui-surface:var(--surface,#fffdf8); --gui-surface-2:var(--surface-2,#fbf5ea); --gui-ink:var(--ink,#17352c);
+  --gui-muted:var(--muted,#6b7a72); --gui-faint:#9aa79f; --gui-line:var(--line,#e8ddc9); --gui-line-strong:#d9cbae;
+  --gui-brand:var(--primary,#0b6e4f); --gui-brand-strong:#08573e; --gui-brand-ink:var(--primary-ink,#ffffff);
+  --gui-brand-soft:var(--primary-soft,#e2f1e9); --gui-accent:var(--action,#d97706); --gui-accent-soft:var(--gold-soft,#fdf0dc); --gui-accent-ink:var(--action-ink,#3a2403);
+  --gui-danger:#c62828; --gui-danger-soft:#fdecec; --gui-success:#166534; --gui-success-soft:#e4f5e9;
+  --gui-warning:#92400e; --gui-warning-soft:#fdf0dc; --gui-info:#0369a1; --gui-info-soft:#e3f1f9;
+  --gui-radius:var(--radius-lg,1rem); --gui-radius-sm:var(--radius-md,.65rem); --gui-btn-radius:var(--btn-radius,999px);
+  --gui-shadow:var(--shadow-card,0 1px 2px rgb(23 53 44/.05),0 10px 30px -12px rgb(23 53 44/.16));
+  --gui-shadow-lg:var(--shadow-lift,0 24px 60px -16px rgb(23 53 44/.32));
+  --gui-ring:0 0 0 3px color-mix(in srgb,var(--gui-accent) 38%,transparent);
+  --gui-font:inherit;
+}
+:where([data-gui-theme="dark"]){
+  --gui-bg:#101613; --gui-surface:#1a211d; --gui-surface-2:#212a25; --gui-ink:#eef5ef;
+  --gui-muted:#9db3a8; --gui-faint:#71857a; --gui-line:#2b3831; --gui-line-strong:#3a4a41;
+  --gui-brand:#2fbf8f; --gui-brand-strong:#34d399; --gui-brand-ink:#052e20; --gui-brand-soft:#173a2d;
+  --gui-accent:#f5b544; --gui-accent-soft:#3a2c10; --gui-danger:#f87171; --gui-danger-soft:#3d1a1a;
+  --gui-success:#4ade80; --gui-success-soft:#16301f; --gui-warning:#fbbf24; --gui-warning-soft:#3a2c10;
+  --gui-info:#38bdf8; --gui-info-soft:#12303f;
+  --gui-shadow:0 1px 2px rgb(0 0 0/.4),0 12px 32px -12px rgb(0 0 0/.55);
+  --gui-shadow-lg:0 28px 64px -16px rgb(0 0 0/.7);
+}
+:where([data-gui-theme="violet"]){
+  --gui-bg:#f4f1ff; --gui-surface:#ffffff; --gui-surface-2:#f7f4ff; --gui-ink:#2a2145;
+  --gui-muted:#6f6890; --gui-faint:#a49cc4; --gui-line:#e3dcff; --gui-line-strong:#cfc2f7;
+  --gui-brand:#6d28d9; --gui-brand-strong:#5b21b6; --gui-brand-soft:#ede9fe;
+  --gui-accent:#db2777; --gui-accent-soft:#fce7f3;
+}
+:where([data-gui-theme="ocean"]){
+  --gui-bg:#eef7fb; --gui-surface:#ffffff; --gui-surface-2:#f2f9fc; --gui-ink:#0c2d3d;
+  --gui-muted:#5d7c8c; --gui-faint:#93aebc; --gui-line:#d3e7f2; --gui-line-strong:#b3d4e8;
+  --gui-brand:#0369a1; --gui-brand-strong:#075985; --gui-brand-soft:#e0f2fe;
+  --gui-accent:#ea580c; --gui-accent-soft:#ffedd5;
+}
+.gui-root{color:var(--gui-ink);font-family:var(--gui-font);font-size:.9375rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+.gui-root *,.gui-root *::before,.gui-root *::after{box-sizing:border-box}
+.gui-root :focus-visible{outline:none;box-shadow:var(--gui-ring);border-radius:.4rem}
+.gui-num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.gui-muted{color:var(--gui-muted)} .gui-faint{color:var(--gui-faint)}
+.gui-card{background:var(--gui-surface);border:1px solid var(--gui-line);border-radius:var(--gui-radius);box-shadow:var(--gui-shadow)}
+.gui-inset{background:var(--gui-surface-2);border:1px solid var(--gui-line);border-radius:var(--gui-radius-sm)}
+.gui-divider{height:1px;background:var(--gui-line);border:0;margin:0}
+.gui-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gui-muted)}
+[dir="rtl"] .gui-eyebrow{letter-spacing:0}
+.gui-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:1px solid transparent;
+  border-radius:var(--gui-btn-radius,999px);padding:.55rem 1.05rem;font:inherit;font-weight:700;font-size:.875rem;line-height:1.2;
+  cursor:pointer;white-space:nowrap;transition:transform .15s ease,box-shadow .15s ease,background .15s ease,opacity .15s ease}
+.gui-btn:hover:not(:disabled){transform:translateY(-1px)} .gui-btn:active:not(:disabled){transform:scale(.98)}
+.gui-btn:disabled{opacity:.45;cursor:not-allowed}
+.gui-btn-sm{padding:.38rem .8rem;font-size:.8125rem} .gui-btn-lg{padding:.75rem 1.5rem;font-size:.95rem}
+.gui-btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--gui-brand) 88%,white),var(--gui-brand));
+  color:var(--gui-brand-ink);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--gui-brand) 70%,transparent),inset 0 1px 0 rgb(255 255 255/.25)}
+.gui-btn-primary:hover:not(:disabled){background:var(--gui-brand-strong)}
+.gui-btn-accent{background:linear-gradient(180deg,color-mix(in srgb,var(--gui-accent) 85%,white),var(--gui-accent));
+  color:var(--gui-accent-ink);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--gui-accent) 75%,transparent),inset 0 1px 0 rgb(255 255 255/.35)}
+.gui-btn-ghost{background:var(--gui-surface);color:var(--gui-ink);border-color:var(--gui-line)}
+.gui-btn-ghost:hover:not(:disabled){border-color:var(--gui-line-strong);background:var(--gui-surface-2)}
+.gui-btn-soft{background:var(--gui-brand-soft);color:var(--gui-brand-strong)}
+.gui-btn-soft:hover:not(:disabled){background:color-mix(in srgb,var(--gui-brand-soft) 70%,var(--gui-brand) 14%)}
+.gui-btn-danger{background:var(--gui-danger);color:#fff;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--gui-danger) 70%,transparent)}
+.gui-btn-danger-soft{background:var(--gui-danger-soft);color:var(--gui-danger)}
+.gui-btn-quiet{background:transparent;color:var(--gui-muted);padding-inline:.6rem}
+.gui-btn-quiet:hover:not(:disabled){color:var(--gui-ink);background:var(--gui-surface-2)}
+.gui-icon-btn{display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.7rem;border:1px solid transparent;
+  background:transparent;color:var(--gui-muted);cursor:pointer;transition:all .15s ease;flex:none}
+.gui-icon-btn:hover:not(:disabled){background:var(--gui-surface-2);color:var(--gui-ink);border-color:var(--gui-line)}
+.gui-icon-btn:disabled{opacity:.4;cursor:not-allowed}
+.gui-input{width:100%;border:1.5px solid var(--gui-line);background:var(--gui-surface);color:var(--gui-ink);
+  border-radius:var(--gui-input-radius,var(--gui-radius-sm));padding:.6rem .85rem;font:inherit;font-size:.9rem;transition:border-color .15s ease,box-shadow .15s ease}
+.gui-input::placeholder{color:var(--gui-faint)}
+.gui-input:hover:not(:disabled){border-color:var(--gui-line-strong)}
+.gui-input:focus{outline:none;border-color:var(--gui-brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--gui-brand) 18%,transparent)}
+.gui-input:disabled{opacity:.55;cursor:not-allowed;background:var(--gui-surface-2)}
+.gui-input[aria-invalid="true"]{border-color:var(--gui-danger)}
+.gui-input[aria-invalid="true"]:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--gui-danger) 18%,transparent)}
+select.gui-input{appearance:none;padding-inline-end:2.2rem;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7a72' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .7rem center}
+[dir="rtl"] select.gui-input{background-position:left .7rem center}
+textarea.gui-input{resize:vertical;min-height:5.5rem;border-radius:min(var(--gui-input-radius,var(--gui-radius-sm)),1.125rem)}
+.gui-chip{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.42rem .85rem;font:inherit;
+  font-size:.82rem;font-weight:700;border:1.5px solid var(--gui-line);background:var(--gui-surface);color:var(--gui-muted);
+  cursor:pointer;transition:all .15s ease;white-space:nowrap}
+.gui-chip:hover{border-color:var(--gui-line-strong);color:var(--gui-ink);transform:translateY(-1px)}
+.gui-chip[data-active="true"]{background:var(--gui-brand);border-color:transparent;color:var(--gui-brand-ink);
+  box-shadow:0 6px 16px -6px color-mix(in srgb,var(--gui-brand) 70%,transparent)}
+.gui-chip .gui-count{background:color-mix(in srgb,currentColor 16%,transparent);border-radius:999px;padding:0 .42rem;font-size:.72rem}
+.gui-tag{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.16rem .6rem;font-size:.74rem;
+  font-weight:700;background:var(--gui-surface-2);border:1px solid var(--gui-line);color:var(--gui-muted)}
+.gui-check{appearance:none;width:1.15rem;height:1.15rem;flex:none;border:1.5px solid var(--gui-line-strong);border-radius:.35rem;
+  background:var(--gui-surface);cursor:pointer;display:inline-grid;place-items:center;transition:all .15s ease;margin:0}
+.gui-check:checked,.gui-check:indeterminate{background:var(--gui-brand);border-color:var(--gui-brand)}
+.gui-check:checked::after{content:"";width:.62rem;height:.62rem;background:var(--gui-brand-ink);
+  clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%)}
+.gui-check:indeterminate::after{content:"";width:.6rem;height:.14rem;border-radius:2px;background:var(--gui-brand-ink)}
+.gui-switch{position:relative;width:2.75rem;height:1.55rem;flex:none;border-radius:999px;border:0;cursor:pointer;
+  background:var(--gui-line-strong);transition:background .2s ease;padding:0}
+.gui-switch::after{content:"";position:absolute;top:.2rem;inset-inline-start:.2rem;width:1.15rem;height:1.15rem;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25);transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.gui-switch[aria-checked="true"]{background:var(--gui-brand)}
+.gui-switch[aria-checked="true"]::after{transform:translateX(1.2rem)}
+[dir="rtl"] .gui-switch[aria-checked="true"]::after{transform:translateX(-1.2rem)}
+.gui-switch:disabled{opacity:.45;cursor:not-allowed}
+.gui-avatar{display:inline-grid;place-items:center;border-radius:50%;font-weight:800;flex:none;color:#fff;
+  box-shadow:inset 0 0 0 2px rgb(255 255 255/.35)}
+.gui-progress{height:.5rem;border-radius:999px;background:var(--gui-line);overflow:hidden}
+.gui-progress>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gui-brand),color-mix(in srgb,var(--gui-brand) 55%,var(--gui-accent)));
+  transition:width .6s cubic-bezier(.22,1,.36,1)}
+.gui-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem}
+.gui-table th{text-align:start;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--gui-muted);padding:.7rem .9rem;border-bottom:1.5px solid var(--gui-line);background:var(--gui-surface-2);white-space:nowrap}
+[dir="rtl"] .gui-table th{letter-spacing:0}
+.gui-table td{padding:.8rem .9rem;border-bottom:1px solid var(--gui-line);vertical-align:middle}
+.gui-table tbody tr{transition:background .13s ease}
+.gui-table tbody tr:hover{background:color-mix(in srgb,var(--gui-accent) 6%,var(--gui-surface))}
+.gui-table tbody tr[data-selected="true"]{background:var(--gui-brand-soft)}
+.gui-table tbody tr:last-child td{border-bottom:0}
+.gui-menu{position:absolute;z-index:60;min-width:13rem;background:var(--gui-surface);border:1px solid var(--gui-line);
+  border-radius:.9rem;box-shadow:var(--gui-shadow-lg);padding:.4rem;animation:gui-pop .18s cubic-bezier(.22,1,.36,1) both}
+.gui-menu-item{display:flex;align-items:center;gap:.6rem;width:100%;text-align:start;border:0;background:transparent;
+  font:inherit;font-size:.875rem;font-weight:600;color:var(--gui-ink);padding:.55rem .7rem;border-radius:.6rem;cursor:pointer}
+.gui-menu-item:hover:not(:disabled),.gui-menu-item[data-highlighted="true"]{background:var(--gui-surface-2)}
+.gui-menu-item:disabled{opacity:.45;cursor:not-allowed}
+.gui-menu-item[data-danger="true"]{color:var(--gui-danger)}
+.gui-menu-item[data-danger="true"]:hover{background:var(--gui-danger-soft)}
+.gui-overlay{position:fixed;inset:0;z-index:80;background:rgb(18 32 26/.48);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:1rem;animation:gui-fade .2s ease both}
+.gui-modal{background:var(--gui-surface);border:1px solid var(--gui-line);border-radius:1.25rem;box-shadow:var(--gui-shadow-lg);
+  width:100%;max-height:calc(100dvh - 2rem);overflow:auto;animation:gui-rise .32s cubic-bezier(.22,1,.36,1) both}
+.gui-drawer-wrap{position:fixed;inset:0;z-index:80;background:rgb(18 32 26/.48);backdrop-filter:blur(3px);animation:gui-fade .2s ease both}
+.gui-drawer{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(30rem,94vw);background:var(--gui-surface);
+  border-inline-start:1px solid var(--gui-line);box-shadow:var(--gui-shadow-lg);overflow:auto;
+  animation:gui-slide-in .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes gui-slide-in{from{transform:translateX(2.5rem);opacity:0}to{transform:none;opacity:1}}
+[dir="rtl"] .gui-drawer{animation-name:gui-slide-in-rtl}
+@keyframes gui-slide-in-rtl{from{transform:translateX(-2.5rem);opacity:0}to{transform:none;opacity:1}}
+.gui-skeleton{border-radius:.6rem;background:linear-gradient(100deg,var(--gui-line) 40%,var(--gui-surface-2) 50%,var(--gui-line) 60%);
+  background-size:200% 100%;animation:gui-shimmer 1.35s infinite}
+.gui-kbd{font-family:ui-monospace,monospace;font-size:.7rem;font-weight:700;background:var(--gui-surface-2);
+  border:1px solid var(--gui-line);border-bottom-width:2px;border-radius:.35rem;padding:.08rem .38rem;color:var(--gui-muted)}
+.gui-dot{width:.55rem;height:.55rem;border-radius:50%;flex:none}
+.gui-dot-pulse{animation:gui-pulse 1.8s ease-in-out infinite}
+.gui-scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--gui-line-strong) transparent}
+.gui-scroll::-webkit-scrollbar{width:8px;height:8px}
+.gui-scroll::-webkit-scrollbar-thumb{background:var(--gui-line-strong);border-radius:99px}
+@keyframes gui-rise{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes gui-pop{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes gui-fade{from{opacity:0}to{opacity:1}}
+@keyframes gui-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes gui-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 45%,transparent)}55%{box-shadow:0 0 0 6px transparent}}
+@keyframes gui-shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+.gui-rise{animation:gui-rise .45s cubic-bezier(.22,1,.36,1) both}
+.gui-pop{animation:gui-pop .3s cubic-bezier(.22,1,.36,1) both}
+.gui-shake{animation:gui-shake .45s ease both}
+.gui-spin{animation:gui-rotate .8s linear infinite}
+@keyframes gui-rotate{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gui-root *,.gui-root *::before,.gui-root *::after{animation:none!important;transition:none!important}}
+
+.dot-grid{background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px}
+.shadow-card{box-shadow:var(--shadow-card)}
+@keyframes gui-toast-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.gui-toast-in{animation:gui-toast-in .3s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+}
+
+/* ============================================================
+   Figma designs — STRUCTURAL differentiation (not a colour swap)
+   Each design keeps its own geometry, density, borders, type and
+   component treatment. Values are faithful reconstructions from
+   each file's published modes/fonts/description (and Counter's
+   public live preview); Figma token values are not public, so
+   nothing here claims literal token extraction. CC BY 4.0,
+   credited in README/footer.
+   - figma-kit: border-first, flat, Manrope; its signature modes
+     are real: data-brand = blue|indigo|violet|green|teal|orange|
+     rose (7 brands) and data-shape = rounded|sharp|pill.
+   - figma-karoon: RTL-native, Noto Sans Arabic, deep AA blue on a
+     blue-tinted ground, compact radius, strong borders/focus,
+     filled checkbox/radio/pagination/badge, LTR email/phone.
+   - figma-counter: warm calm neutrals, ink primary, ONE orange
+     accent used sparingly, soft large cards, mono numerals.
+   ============================================================ */
+[data-theme="figma-kit"]{--gui-line-strong:#b3c2d6;--gui-brand-strong:#1d4ed8;--gui-faint:#5b6b80;--chip-radius:8px;--gui-ring:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+[data-theme="figma-kit"][data-brand="indigo"]{--primary:#4f46e5;--action:#4f46e5;--gold:#4f46e5;--primary-soft:#eef2ff;--gold-soft:#eef2ff;--gui-brand-strong:#4338ca;--dot:rgb(79 70 229/.14)}
+[data-theme="figma-kit"][data-brand="violet"]{--primary:#7c3aed;--action:#7c3aed;--gold:#7c3aed;--primary-soft:#f5f3ff;--gold-soft:#f5f3ff;--gui-brand-strong:#6d28d9;--dot:rgb(124 58 237/.14)}
+[data-theme="figma-kit"][data-brand="green"]{--primary:#15803d;--action:#15803d;--gold:#15803d;--primary-soft:#f0fdf4;--gold-soft:#f0fdf4;--gui-brand-strong:#166534;--dot:rgb(21 128 61/.14)}
+[data-theme="figma-kit"][data-brand="teal"]{--primary:#0f766e;--action:#0f766e;--gold:#0f766e;--primary-soft:#f0fdfa;--gold-soft:#f0fdfa;--gui-brand-strong:#115e59;--dot:rgb(15 118 110/.14)}
+[data-theme="figma-kit"][data-brand="orange"]{--primary:#c2410c;--action:#c2410c;--gold:#c2410c;--primary-soft:#fff7ed;--gold-soft:#fff7ed;--gui-brand-strong:#9a3412;--dot:rgb(194 65 12/.14)}
+[data-theme="figma-kit"][data-brand="rose"]{--primary:#be123c;--action:#be123c;--gold:#be123c;--primary-soft:#fff1f2;--gold-soft:#fff1f2;--gui-brand-strong:#9f1239;--dot:rgb(190 18 60/.14)}
+[data-theme="figma-kit"][data-shape="sharp"]{--radius-sm:2px;--radius-md:3px;--radius-lg:4px;--radius-xl:6px;--btn-radius:3px;--chip-radius:3px}
+[data-theme="figma-kit"][data-shape="pill"]{--radius-sm:12px;--radius-md:16px;--radius-lg:18px;--radius-xl:24px;--btn-radius:999px;--chip-radius:999px;--gui-input-radius:999px}
+[data-theme="figma-karoon"]{--gui-line-strong:#7ea3d4;--gui-brand-strong:#1e3a8a;--gui-faint:#4a648c;--chip-radius:6px;--gui-ring:0 0 0 3px rgb(30 64 175/.28)}
+[data-theme="figma-counter"]{--gui-line-strong:#cfc2a8;--gui-brand-strong:#292524;--gui-faint:#78716c;--chip-radius:999px;--gui-ring:0 0 0 3px rgb(194 65 12/.22)}
+
+/* Type + density */
+[data-theme="figma-kit"] .gui-root{font-size:.9375rem;line-height:1.55}
+[data-theme="figma-karoon"] .gui-root{font-size:.9rem;line-height:1.65}
+[data-theme="figma-counter"] .gui-root{font-size:.95rem;line-height:1.6}
+html[lang="en"][data-theme="figma-kit"] h1,html[lang="en"][data-theme="figma-kit"] h2{letter-spacing:-.025em}
+html[lang="en"][data-theme="figma-counter"] h1,html[lang="en"][data-theme="figma-counter"] h2{letter-spacing:-.015em}
+[data-theme="figma-counter"] .gui-num,[data-theme="figma-counter"] .gui-stat-value{font-family:"Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* Buttons: kit flat border-first · karoon filled compact · counter ink pill */
+[data-theme="figma-kit"] .gui-btn{box-shadow:none;border-width:1px}
+[data-theme="figma-kit"] .gui-btn-primary,[data-theme="figma-kit"] .gui-btn-accent{background:var(--primary)}
+[data-theme="figma-kit"] .gui-btn-primary:hover:not(:disabled),[data-theme="figma-kit"] .gui-btn-accent:hover:not(:disabled){background:var(--gui-brand-strong)}
+[data-theme="figma-kit"] .gui-btn-ghost{border-color:var(--gui-line-strong)}
+[data-theme="figma-karoon"] .gui-btn{border-width:1.5px;padding:.5rem .95rem;box-shadow:none}
+[data-theme="figma-karoon"] .gui-btn-primary,[data-theme="figma-karoon"] .gui-btn-accent{background:var(--primary);border-color:var(--gui-brand-strong)}
+[data-theme="figma-karoon"] .gui-btn-ghost{border-color:var(--gui-line-strong);color:var(--gui-brand-strong)}
+[data-theme="figma-karoon"] .gui-btn-soft{background:var(--primary-soft);border-color:#b9cfee;color:var(--gui-brand-strong)}
+[data-theme="figma-counter"] .gui-btn{box-shadow:none;padding:.6rem 1.2rem}
+[data-theme="figma-counter"] .gui-btn-primary,[data-theme="figma-counter"] .gui-btn-accent{background:var(--ink);color:#fffdf8}
+[data-theme="figma-counter"] .gui-btn-primary:hover:not(:disabled),[data-theme="figma-counter"] .gui-btn-accent:hover:not(:disabled){background:#292524}
+[data-theme="figma-counter"] .gui-btn-ghost{border-color:var(--gui-line-strong);background:var(--surface)}
+[data-theme="figma-counter"] .gui-btn-soft{background:var(--primary-soft);color:var(--ink)}
+
+/* Cards / insets / menus / modals */
+[data-theme="figma-kit"] .gui-card,[data-theme="figma-kit"] .gui-menu,[data-theme="figma-kit"] .gui-modal{box-shadow:none;border-color:var(--line)}
+[data-theme="figma-kit"] .gui-inset{background:var(--surface);border-color:var(--line)}
+[data-theme="figma-karoon"] .gui-card{border:1.5px solid #c3d5ef;box-shadow:0 1px 2px rgb(10 30 60/.06)}
+[data-theme="figma-karoon"] .gui-inset{background:#f2f7fe;border-color:#c3d5ef}
+[data-theme="figma-karoon"] .gui-menu,[data-theme="figma-karoon"] .gui-modal{border:1.5px solid #c3d5ef;border-radius:12px}
+[data-theme="figma-counter"] .gui-card{border-color:var(--line);border-radius:20px;box-shadow:0 1px 2px rgb(28 25 23/.04),0 18px 38px -24px rgb(87 64 35/.35)}
+[data-theme="figma-counter"] .gui-inset{background:var(--surface-2);border-color:transparent;border-radius:14px}
+[data-theme="figma-counter"] .gui-menu{border-radius:16px}
+[data-theme="figma-counter"] .gui-modal{border-radius:24px}
+
+/* Fields: karoon stronger + denser, email/phone stay LTR inside RTL */
+[data-theme="figma-kit"] .gui-input{border-width:1px;border-color:var(--gui-line-strong);background:var(--surface)}
+[data-theme="figma-karoon"] .gui-input{border-width:1.5px;border-color:#93b2dc;padding:.5rem .8rem;background:#fff}
+[data-theme="figma-karoon"] .gui-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgb(30 64 175/.25)}
+[data-theme="figma-counter"] .gui-input{border-color:var(--gui-line-strong);background:#fffdf8;border-radius:14px;padding:.65rem .95rem}
+[data-theme="figma-counter"] .gui-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgb(194 65 12/.18)}
+[dir="rtl"] input[type="email"],[dir="rtl"] input[type="tel"],[dir="rtl"] input[type="url"]{direction:ltr;text-align:left;unicode-bidi:isolate}
+[data-theme="figma-karoon"] :focus-visible{outline:3px solid rgb(30 64 175/.55);outline-offset:2px}
+[data-theme="figma-counter"] :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Chips / tags / badges: kit squared outline · karoon filled · counter sand pill */
+[data-theme="figma-kit"] .gui-chip{border-radius:var(--chip-radius);border-width:1px;box-shadow:none}
+[data-theme="figma-kit"] .gui-chip[data-active="true"]{background:var(--primary);box-shadow:none}
+[data-theme="figma-kit"] .gui-tag,[data-theme="figma-kit"] .gui-badge{border-radius:var(--chip-radius)}
+[data-theme="figma-karoon"] .gui-chip{border-radius:6px;border-width:1.5px;border-color:#93b2dc;color:var(--gui-brand-strong);background:#fff;padding:.38rem .75rem}
+[data-theme="figma-karoon"] .gui-chip[data-active="true"]{background:var(--primary);border-color:var(--gui-brand-strong);color:#fff;box-shadow:none}
+[data-theme="figma-karoon"] .gui-tag{background:var(--primary-soft);border:1.5px solid #93b2dc;color:var(--gui-brand-strong);border-radius:6px}
+[data-theme="figma-karoon"] .gui-badge{border-radius:6px;box-shadow:inset 0 0 0 1.5px rgb(30 64 175/.35)}
+[data-theme="figma-counter"] .gui-chip{border-radius:999px;border-color:var(--gui-line-strong);background:var(--surface);color:var(--ink)}
+[data-theme="figma-counter"] .gui-chip[data-active="true"]{background:var(--ink);color:#fffdf8;box-shadow:none}
+[data-theme="figma-counter"] .gui-tag{background:var(--surface-2);border-color:transparent;color:var(--ink)}
+[data-theme="figma-counter"] .gui-badge{border-radius:999px}
+
+/* Checkbox / radio / switch: karoon filled and unmistakable */
+[data-theme="figma-kit"] .gui-check{border-radius:min(var(--chip-radius),6px);border-width:1.5px}
+[data-theme="figma-karoon"] .gui-check{width:1.35rem;height:1.35rem;border:2px solid #5b84c4;border-radius:5px;background:#fff}
+[data-theme="figma-karoon"] .gui-check:checked,[data-theme="figma-karoon"] .gui-check:indeterminate{background:var(--primary);border-color:var(--gui-brand-strong)}
+[data-theme="figma-karoon"] .gui-check:checked::after{width:.72rem;height:.72rem}
+[data-theme="figma-counter"] .gui-check{border-radius:6px;border-color:var(--gui-line-strong)}
+[data-theme="figma-counter"] .gui-check:checked{background:var(--ink);border-color:var(--ink)}
+.gui-check[type="radio"]{border-radius:50%}
+.gui-check[type="radio"]:checked::after{clip-path:none;width:.55rem;height:.55rem;border-radius:50%}
+[data-theme="figma-karoon"] .gui-check[type="radio"]:checked{background:#fff;border-color:var(--primary)}
+[data-theme="figma-karoon"] .gui-check[type="radio"]:checked::after{background:var(--primary);width:.65rem;height:.65rem}
+[data-theme="figma-counter"] .gui-switch[aria-checked="true"],[data-theme="figma-counter"] .gui-switch[data-checked="true"]{background:var(--ink)}
+[data-theme="figma-kit"] .gui-progress>i,[data-theme="figma-karoon"] .gui-progress>i{background:var(--primary)}
+[data-theme="figma-counter"] .gui-progress>i{background:var(--gold)}
+
+/* Tables + pagination */
+[data-theme="figma-kit"] .gui-table th{background:var(--surface-2);border-bottom:1px solid var(--gui-line-strong);font-size:.7rem}
+[data-theme="figma-kit"] .gui-table td{padding:.7rem .9rem}
+[data-theme="figma-karoon"] .gui-table th{background:var(--primary-soft);color:var(--gui-brand-strong);border-bottom:2px solid #93b2dc;padding:.55rem .8rem}
+[data-theme="figma-karoon"] .gui-table td{padding:.55rem .8rem;border-bottom-color:#d7e4f5}
+[data-theme="figma-karoon"] .gui-table tbody tr:hover{background:#eef4fd}
+[data-theme="figma-counter"] .gui-table th{background:transparent;color:var(--muted);border-bottom:1px solid var(--gui-line-strong)}
+[data-theme="figma-counter"] .gui-table td{padding:.85rem .95rem}
+[data-theme="figma-counter"] .gui-table tbody tr:hover{background:#faf5ea}
+.gui-page-btn{min-width:2.75rem;min-height:2.75rem}
+[data-theme="figma-kit"] .gui-page-btn{border-radius:var(--chip-radius);border:1px solid var(--line);background:var(--surface)}
+[data-theme="figma-kit"] .gui-page-btn[aria-current="page"]{border-color:var(--primary)}
+[data-theme="figma-karoon"] .gui-page-btn{border-radius:6px;border:1.5px solid #93b2dc;background:#fff;color:var(--gui-brand-strong)}
+[data-theme="figma-karoon"] .gui-page-btn[aria-current="page"]{background:var(--primary);border-color:var(--gui-brand-strong);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px rgb(30 64 175/.45)}
+[data-theme="figma-counter"] .gui-page-btn{border-radius:999px;border:1px solid var(--gui-line-strong);background:var(--surface)}
+[data-theme="figma-counter"] .gui-page-btn[aria-current="page"]{background:var(--ink);color:#fffdf8;border-color:var(--ink)}
+
+/* Demo shell: each design gets its own hero, not a recolour */
+[data-theme="figma-kit"] .gui-shell-header{background:color-mix(in srgb,var(--surface) 92%,transparent);border-bottom:1px solid var(--gui-line-strong);backdrop-filter:none}
+[data-theme="figma-kit"] .gui-hero{background-color:var(--surface);background-image:linear-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px);background-size:56px 56px;border-bottom:1px solid var(--line)}
+[data-theme="figma-kit"] .gui-hero-badge{border:1.5px solid var(--gui-line-strong);background:var(--surface);color:var(--ink);border-radius:var(--chip-radius)}
+[data-theme="figma-kit"] .gui-hero-accent{color:var(--primary);box-shadow:inset 0 -.16em 0 var(--primary-soft)}
+[data-theme="figma-kit"] .gui-hero-cta{box-shadow:none;border-radius:var(--btn-radius)}
+[data-theme="figma-kit"] .gui-hero-preview{border:1.5px solid var(--gui-line-strong);border-radius:var(--radius-xl);box-shadow:none}
+[data-theme="figma-kit"] .gui-preview-tile{background:var(--surface);border:1px solid var(--line);border-radius:min(var(--radius-md),16px)}
+[data-theme="figma-kit"] .gui-catalog-card{border-radius:var(--radius-lg);box-shadow:none}
+[data-theme="figma-karoon"] .gui-shell-header{background:#fff;border-bottom:2px solid #aec6e6;backdrop-filter:none}
+[data-theme="figma-karoon"] .gui-hero{background:linear-gradient(180deg,#cfe1f8 0%,#eaf1fb 72%);border-bottom:2px solid #aec6e6}
+[data-theme="figma-karoon"] .gui-hero-badge{background:var(--primary);border:1.5px solid var(--gui-brand-strong);color:#fff;border-radius:6px}
+[data-theme="figma-karoon"] .gui-hero-badge svg{color:#fff}
+[data-theme="figma-karoon"] .gui-hero-accent{color:var(--primary);box-shadow:inset 0 -.22em 0 #bfd6f6}
+[data-theme="figma-karoon"] .gui-hero-cta{border-radius:8px;border:1.5px solid var(--gui-brand-strong);box-shadow:0 8px 18px -10px rgb(30 64 175/.65)}
+[data-theme="figma-karoon"] .gui-hero-preview{border:1.5px solid #93b2dc;border-top:5px solid var(--primary);border-radius:14px;box-shadow:0 14px 30px -18px rgb(30 64 175/.45)}
+[data-theme="figma-karoon"] .gui-preview-tile{background:#eef4fd;border:1.5px solid #c3d5ef;border-radius:8px}
+[data-theme="figma-karoon"] .gui-catalog-card{border:1.5px solid #c3d5ef;border-radius:12px;box-shadow:none}
+[data-theme="figma-counter"] .gui-shell-header{background:color-mix(in srgb,var(--paper) 88%,transparent);border-bottom:1px solid var(--line)}
+[data-theme="figma-counter"] .gui-hero{background:radial-gradient(720px 360px at 85% -10%,rgb(194 65 12/.09),transparent 65%),var(--paper)}
+[data-theme="figma-counter"] .gui-hero-badge{background:var(--surface-2);border:1px solid var(--gui-line-strong);color:var(--ink);border-radius:999px}
+[data-theme="figma-counter"] .gui-hero-badge svg{color:var(--gold)}
+[data-theme="figma-counter"] .gui-hero-accent{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:.09em;text-underline-offset:.14em}
+[data-theme="figma-counter"] .gui-hero-cta{background:var(--ink);color:#fffdf8;border-radius:999px;box-shadow:none}
+[data-theme="figma-counter"] .gui-hero-preview{border:1px solid var(--line);border-radius:28px;box-shadow:0 24px 48px -24px rgb(87 64 35/.35)}
+[data-theme="figma-counter"] .gui-preview-tile{background:var(--surface-2);border:1px solid transparent;border-radius:16px}
+[data-theme="figma-counter"] .gui-catalog-card{border-radius:24px}
+[data-theme^="figma-"] .gui-hero-dots{display:none}
+.gui-kit-bar{border-bottom:1px solid var(--line);background:var(--surface)}
+.gui-kit-bar button{min-height:2.75rem}
+@media (prefers-reduced-motion:reduce){.gui-kit-bar *{transition:none!important}}
+
+/* ============================================================
+   Arabic typography & spacing (all themes, React + Vue)
+   Arabic needs taller line boxes than Latin: ascenders,
+   descenders and diacritics clip at Latin leading (1.2-1.55),
+   and letter-spacing breaks joined letterforms.
+   ============================================================ */
+html[lang="ar"] body{line-height:1.8}
+html[dir="rtl"] body,html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,
+html[dir="rtl"] h4,html[dir="rtl"] p,html[dir="rtl"] li,html[dir="rtl"] button,
+html[dir="rtl"] input,html[dir="rtl"] select,html[dir="rtl"] textarea,
+html[dir="rtl"] label,html[dir="rtl"] td,html[dir="rtl"] th,html[dir="rtl"] span,
+html[dir="rtl"] a,html[dir="rtl"] small{letter-spacing:0}
+[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4{line-height:1.42;text-wrap:balance}
+html[lang="ar"] .gui-hero-title{line-height:1.34;padding-block:.06em}
+[dir="rtl"] p,[dir="rtl"] li{text-wrap:pretty}
+[dir="rtl"] .gui-root{line-height:1.78}
+[dir="rtl"] .gui-btn{line-height:1.55;padding-block:.62rem}
+[dir="rtl"] .gui-btn-sm{padding-block:.48rem}
+[dir="rtl"] .gui-btn-lg{padding-block:.8rem}
+[dir="rtl"] .gui-chip{line-height:1.55;padding-block:.5rem}
+[dir="rtl"] .gui-tag,[dir="rtl"] .gui-badge{line-height:1.55;padding-block:.3rem}
+[dir="rtl"] .gui-input{line-height:1.7;padding-block:.68rem}
+[dir="rtl"] textarea.gui-input{line-height:1.85}
+[dir="rtl"] .gui-table th{line-height:1.6;padding:.82rem .95rem}
+[dir="rtl"] .gui-table td{line-height:1.7;padding:.92rem .95rem}
+[dir="rtl"] .gui-menu-item{line-height:1.65;padding-block:.65rem}
+[dir="rtl"] .gui-eyebrow{line-height:1.7}
+[dir="rtl"] label{line-height:1.65}
+[dir="rtl"] .gui-page-btn{line-height:1.55;padding-block:.45rem}
+[dir="rtl"] .gui-stat-value{line-height:1.3}
+@media (max-width:640px){
+  html[lang="ar"] .gui-hero-title{line-height:1.42}
+  [dir="rtl"] .gui-table td{padding:.82rem .8rem}
+}
+
+/* ============================================================
+   UI/UX audit pass (2026-12-16) — Vue
+   Discipline: Husnul Design System (CC BY 4.0) spacing/type,
+   Karoon RTL-first filled controls, Counter calm neutrals.
+   Fixes: mobile overflow, touch targets, contrast, focus,
+   dark-theme semantic tokens, theme geometry everywhere.
+   ============================================================ */
+
+/* --- no horizontal page scroll, ever (grid min-content traps) --- */
+html,body{overflow-x:clip}
+.gui-root{min-width:0;max-width:100%}
+.gui-card,.gui-inset{min-width:0}
+img,svg,video{max-width:100%}
+
+/* --- semantic tokens per theme (dark/violet/ocean were light-only) --- */
+:where(:root){--gui-faint:#5d6d63;--gui-line-strong:#c9b995}
+[data-theme="figma-kit"]{--gui-faint:#51637c}
+[data-theme="figma-karoon"]{--gui-faint:#425f8a}
+[data-theme="figma-counter"]{--gui-faint:#6b6257}
+[data-theme="warm"]{--gui-faint:#5d6d63;--gui-line-strong:#cdbb96;--gui-brand-strong:#084c3f;--chip-radius:999px}
+[data-theme="kit"]{--gui-faint:#51637c;--gui-line-strong:#aebdd2;--gui-brand-strong:#1849a9}
+[data-theme="violet"]{--gui-faint:#655a86;--gui-line-strong:#c4b5ec;--gui-brand-strong:#5b21b6;--gui-accent:#be185d;--gui-accent-soft:#fce7f3}
+[data-theme="ocean"]{--gui-faint:#4c6a76;--gui-line-strong:#a9c9d4;--gui-brand-strong:#155e75;--gui-accent:#c2410c;--gui-accent-soft:#ffedd5}
+[data-theme="dark"]{
+  --gui-faint:#93aa9d;--gui-line-strong:#42564a;--gui-brand-strong:#5eead4;
+  --gui-danger:#fca5a5;--gui-danger-soft:#3d1a1a;--gui-success:#6ee7a8;--gui-success-soft:#16301f;
+  --gui-warning:#fcd34d;--gui-warning-soft:#3a2c10;--gui-info:#7dd3fc;--gui-info-soft:#12303f;
+  --gui-accent:#fb923c;--gui-accent-soft:#3a2410;--gui-accent-ink:#431407;
+  --gui-ring:0 0 0 3px color-mix(in srgb,var(--gui-brand) 45%,transparent);
+}
+[data-theme="dark"] .gui-btn-primary,[data-theme="dark"] .gui-chip[data-active="true"]{color:#052e20}
+[data-theme="dark"] select.gui-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239db3a8' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+
+/* --- touch targets & density (44px primary, 40px compact) --- */
+.gui-btn{min-height:2.75rem}
+.gui-btn-sm{min-height:2.5rem;padding:.5rem .95rem}
+.gui-btn-lg{min-height:3.25rem}
+.gui-chip{min-height:2.5rem;border-radius:var(--chip-radius,999px)}
+.gui-icon-btn{width:2.5rem;height:2.5rem;border-radius:min(var(--radius-md,.65rem),.8rem)}
+.gui-menu-item{min-height:2.75rem}
+.gui-input{min-height:2.75rem;border-color:var(--gui-line-strong)}
+.gui-input::placeholder{color:var(--gui-faint);opacity:1}
+textarea.gui-input{min-height:5.5rem}
+.gui-check{width:1.25rem;height:1.25rem;border-color:var(--gui-line-strong)}
+.gui-switch{display:inline-block;width:3rem;height:1.75rem;flex:none}
+.gui-switch::after{width:1.35rem;height:1.35rem}
+.gui-switch[aria-checked="true"]::after{transform:translateX(1.25rem)}
+[dir="rtl"] .gui-switch[aria-checked="true"]::after{transform:translateX(-1.25rem)}
+.gui-tag{border-radius:var(--chip-radius,999px)}
+.gui-badge{border-radius:var(--chip-radius,999px)}
+.gui-menu{border-radius:var(--radius-lg,1rem)}
+.gui-modal{border-radius:var(--radius-xl,1.25rem)}
+.gui-progress{height:.55rem;background:var(--gui-surface-2);box-shadow:inset 0 0 0 1px var(--gui-line)}
+.gui-eyebrow{font-size:.75rem}
+.gui-kbd{border-radius:min(var(--radius-sm,.4rem),.4rem)}
+input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+
+/* soft toggle chip (column pickers etc. — solid blue was overwhelming) */
+.gui-root .gui-chip.gui-chip-soft[data-active="true"]{background:var(--gui-brand-soft);color:var(--gui-brand-strong);
+  border-color:color-mix(in srgb,var(--gui-brand) 45%,transparent);box-shadow:none}
+[data-theme="figma-counter"] .gui-root .gui-chip.gui-chip-soft[data-active="true"]{background:var(--primary-soft);color:var(--ink);border-color:var(--gui-line-strong)}
+[data-theme="dark"] .gui-root .gui-chip.gui-chip-soft[data-active="true"]{color:var(--gui-brand-strong)}
+
+/* segmented control follows theme geometry */
+.gui-segmented{border-radius:calc(var(--chip-radius,999px) + 4px)}
+.gui-segmented>button{border-radius:var(--chip-radius,999px);min-height:2.5rem}
+[data-theme="figma-kit"] .gui-segmented,[data-theme="figma-karoon"] .gui-segmented{border-radius:var(--radius-md)}
+[data-theme="figma-kit"] .gui-segmented>button,[data-theme="figma-karoon"] .gui-segmented>button{border-radius:min(var(--radius-sm),8px)}
+
+/* --- focus: always visible, never clipped by overflow parents --- */
+.gui-root :focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--gui-brand);outline-offset:2px;box-shadow:none}
+[data-theme="figma-karoon"] .gui-root :focus-visible{outline:3px solid rgb(30 64 175/.6)}
+[data-theme="figma-counter"] .gui-root :focus-visible{outline-color:var(--gold)}
+.gui-input:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gui-brand) 22%,transparent)}
+.gui-check:focus-visible{outline:2px solid var(--gui-brand);outline-offset:2px}
+
+/* --- table: readable columns, sticky head, clickable rows --- */
+.gui-table{min-width:44rem}
+.gui-table thead th{position:sticky;top:0;z-index:2}
+.gui-table tbody tr[data-clickable="true"]{cursor:pointer}
+.gui-table tbody tr[data-clickable="true"]:focus-visible{outline:2px solid var(--gui-brand);outline-offset:-2px}
+.gui-table td{font-size:.9rem}
+@media (max-width:640px){.gui-table{min-width:38rem}.gui-table th,.gui-table td{padding-inline:.7rem}}
+
+/* --- range slider: themed track/thumb, 44px hit area, RTL-safe --- */
+input[type="range"].gui-range{-webkit-appearance:none;appearance:none;width:100%;height:2.75rem;background:transparent;cursor:pointer}
+input[type="range"].gui-range::-webkit-slider-runnable-track{height:.45rem;border-radius:999px;
+  background:linear-gradient(to left,var(--gui-brand) var(--fill,100%),var(--gui-line) var(--fill,100%))}
+[dir="ltr"] input[type="range"].gui-range::-webkit-slider-runnable-track{
+  background:linear-gradient(to right,var(--gui-brand) var(--fill,100%),var(--gui-line) var(--fill,100%))}
+input[type="range"].gui-range::-webkit-slider-thumb{-webkit-appearance:none;width:1.5rem;height:1.5rem;margin-top:-.52rem;
+  border-radius:50%;background:var(--gui-surface);border:2.5px solid var(--gui-brand);box-shadow:var(--gui-shadow)}
+input[type="range"].gui-range::-moz-range-track{height:.45rem;border-radius:999px;background:var(--gui-line)}
+input[type="range"].gui-range::-moz-range-progress{height:.45rem;border-radius:999px;background:var(--gui-brand)}
+input[type="range"].gui-range::-moz-range-thumb{width:1.25rem;height:1.25rem;border-radius:50%;
+  background:var(--gui-surface);border:2.5px solid var(--gui-brand);box-shadow:var(--gui-shadow)}
+input[type="range"].gui-range:focus-visible{outline:2px solid var(--gui-brand);outline-offset:4px;border-radius:.5rem}
+
+/* --- overlays sit above sticky demo chrome; safe-area padding --- */
+.gui-overlay,.gui-drawer-wrap{z-index:120}
+.gui-drawer{width:min(30rem,100vw)}
+@media (max-width:640px){.gui-overlay{padding:.75rem;place-items:end center}.gui-modal{max-height:calc(100dvh - 1.5rem)}}
+
+/* --- iOS: no focus zoom; larger tap text --- */
+@media (max-width:640px){
+  .gui-input,select.gui-input,textarea.gui-input{font-size:1rem}
+  .gui-btn{font-size:.9rem}
+}
+
+/* --- hover lift only where hover exists --- */
+@media (hover:none){
+  .gui-btn:hover:not(:disabled),.gui-chip:hover{transform:none}
+}
+
+/* --- stat value never breaks per-word --- */
+.gui-root p.gui-stat-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){.gui-stat-value{font-size:1.35rem!important}}
+
+/* --- chat typing dots stagger --- */
+.gui-typing-dot{animation:gui-pulse 1.2s ease-in-out infinite}
+.gui-typing-dot:nth-child(2){animation-delay:.15s}
+.gui-typing-dot:nth-child(3){animation-delay:.3s}
+
+/* --- timeline connector --- */
+.gui-timeline{position:relative}
+.gui-timeline::before{content:"";position:absolute;top:.5rem;bottom:.5rem;inset-inline-start:1.09rem;
+  width:2px;border-radius:2px;background:var(--gui-line)}
+
+/* --- kanban snap + column cap on phones --- */
+.gui-kanban{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;align-items:start}
+.gui-kanban>section{scroll-snap-align:start;width:min(18rem,86vw);height:fit-content}
+
+/* --- demo shell helpers --- */
+.gui-section{scroll-margin-top:1.25rem;min-width:0}
+.gui-section>*{min-width:0}
+.gui-nav-scroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gui-nav-scroll::-webkit-scrollbar{display:none}
+
+/* composite fields (async select, money, phone, search) highlight as one */
+div.gui-input:focus-within,label.gui-input:focus-within{
+  border-color:var(--gui-brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--gui-brand) 20%,transparent)}
+div.gui-input input:focus-visible,label.gui-input input:focus-visible{outline:none;box-shadow:none}
+.gui-bidi{unicode-bidi:plaintext}
+
+.gui-palette-search:focus-within{box-shadow:inset 0 -2px 0 var(--gui-brand)}
+.gui-palette-search input:focus-visible{outline:none;box-shadow:none}
