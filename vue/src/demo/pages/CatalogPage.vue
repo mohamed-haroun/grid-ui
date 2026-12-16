@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { Search } from "lucide-vue-next";
+import { Search, X } from "lucide-vue-next";
 import type { Lang } from "../../index";
 import { CATEGORIES, COMPONENTS, TOTAL_VARIANTS, byCategory, searchComponents, type CategoryId } from "../catalog";
 import { href } from "../router";
@@ -32,58 +32,61 @@ const grouped = computed(() =>
 </script>
 
 <template>
-  <div class="grid gap-6">
-    <header class="grid gap-1.5">
-      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">
-        {{ tr("Component catalog", "كتالوج المكوّنات") }}
-      </h2>
-      <p class="max-w-3xl text-[15px] leading-relaxed gui-muted">
+  <div class="gui-page">
+    <header class="gui-page-head">
+      <p class="gui-eyebrow">{{ tr("Catalog", "الكتالوج") }}</p>
+      <h2 class="gui-page-title">{{ tr("Component catalog", "كتالوج المكوّنات") }}</h2>
+      <p class="gui-page-desc">
         {{ tr(`${COMPONENTS.length} components and ${TOTAL_VARIANTS} variants — every component in more than one version, each variant with its own link and live preview. Search components or variants, in Arabic or English.`,
               `${COMPONENTS.length} مكوّن و${TOTAL_VARIANTS} نسخة — كل مكوّن منه أكثر من نسخة، وكل نسخة لها رابطها ومعاينتها الحية. ابحث بالمكوّن أو النسخة، بالعربي أو الإنجليزي.`) }}
       </p>
     </header>
 
-    <label class="flex h-12 w-full items-center gap-2.5 border px-4 sm:max-w-xl"
-      style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <Search :size="17" aria-hidden="true" style="color: var(--muted); flex: none" />
-      <input v-model="query" type="search" class="w-full min-w-0 bg-transparent text-base outline-none"
-        :placeholder="tr('Search: table, cards, جدول، بطاقات، kanban…', 'ابحث: جدول، بطاقات، موبايل، table، kanban…')"
-        :aria-label="tr('Search components or variants', 'ابحث في المكوّنات أو النسخ')" />
-      <button v-if="query" type="button" class="flex-none text-sm font-semibold"
-        style="color: var(--primary)" @click="query = ''">
-        {{ tr("Clear", "مسح") }}
-      </button>
-    </label>
+    <div class="grid gap-5">
+      <label class="gui-search w-full sm:max-w-2xl">
+        <Search :size="18" aria-hidden="true" style="color: var(--muted); flex: none" />
+        <input id="catalog-search" v-model="query" type="search"
+          :placeholder="tr('Search: table, cards, جدول، بطاقات، kanban…', 'ابحث: جدول، بطاقات، موبايل، table، kanban…')"
+          :aria-label="tr('Search components or variants', 'ابحث في المكوّنات أو النسخ')" />
+        <button v-if="query" type="button" class="gui-icon-btn flex-none"
+          style="width:2.25rem;height:2.25rem"
+          :aria-label="tr('Clear search', 'امسح البحث')" @click="query = ''">
+          <X :size="16" aria-hidden="true" />
+        </button>
+      </label>
 
-    <nav class="flex flex-wrap items-center gap-2 pb-0.5" :aria-label="tr('Categories', 'التصنيفات')">
-      <a :href="href.catalog('all', query.trim())" class="gui-chip flex-none"
-        :data-active="cat === 'all'" :aria-current="cat === 'all' ? 'page' : undefined">
-        {{ tr("All", "الكل") }} · {{ COMPONENTS.length }}
-      </a>
-      <a v-for="entry in CATEGORIES" :key="entry.id"
-        :href="href.catalog(entry.id, query.trim())" class="gui-chip flex-none"
-        :data-active="cat === entry.id" :aria-current="cat === entry.id ? 'page' : undefined">
-        {{ tr(entry.en, entry.ar) }} · {{ byCategory(entry.id).length }}
-      </a>
-      <span class="ms-auto flex-none text-sm gui-muted" role="status">
-        {{ results.length }} {{ tr("shown", "ظاهر") }}
-      </span>
-    </nav>
+      <nav class="gui-tabs" :aria-label="tr('Categories', 'التصنيفات')">
+        <a :href="href.catalog('all', query.trim())"
+          :data-active="cat === 'all'" :aria-current="cat === 'all' ? 'page' : undefined">
+          {{ tr("All", "الكل") }} <span class="gui-tab-count">{{ COMPONENTS.length }}</span>
+        </a>
+        <a v-for="entry in CATEGORIES" :key="entry.id"
+          :href="href.catalog(entry.id, query.trim())"
+          :data-active="cat === entry.id" :aria-current="cat === entry.id ? 'page' : undefined">
+          {{ tr(entry.en, entry.ar) }} <span class="gui-tab-count">{{ byCategory(entry.id).length }}</span>
+        </a>
+        <span class="ms-auto pb-2.5 text-[14.5px] font-semibold gui-muted" role="status">
+          {{ results.length }} {{ tr("shown", "ظاهر") }}
+        </span>
+      </nav>
+    </div>
 
-    <p v-if="results.length === 0" class="px-4 py-12 text-center text-sm"
-      style="border-radius: var(--radius-lg); background: var(--surface-2); color: var(--muted)">
+    <p v-if="results.length === 0" class="gui-panel px-6 py-14 text-center text-[15.5px] gui-muted">
       {{ tr("No component matches — try another word.", "لا مكوّن مطابق — جرّب كلمة أخرى.") }}
-      <button type="button" class="ms-2 font-semibold" style="color: var(--primary)" @click="query = ''">
+      <button type="button" class="ms-2 font-bold hover:underline" style="color: var(--primary)" @click="query = ''">
         {{ tr("Clear search", "امسح البحث") }}
       </button>
     </p>
 
-    <section v-for="group in grouped" :key="group.cat.id" class="grid gap-4 border-t pt-6" style="border-color: var(--line)">
-      <div>
-        <h3 class="text-[18px] font-bold">{{ tr(group.cat.en, group.cat.ar) }} <span class="text-[13px] font-bold gui-muted">· {{ group.items.length }}</span></h3>
-        <p class="text-[15px] gui-muted">{{ tr(group.cat.descEn, group.cat.descAr) }}</p>
+    <section v-for="group in grouped" :key="group.cat.id" class="grid gap-6">
+      <div class="gui-section-head">
+        <h3 class="gui-section-title">
+          {{ tr(group.cat.en, group.cat.ar) }}
+          <span class="text-[15px] font-bold gui-muted">· {{ group.items.length }}</span>
+        </h3>
+        <p class="gui-section-desc">{{ tr(group.cat.descEn, group.cat.descAr) }}</p>
       </div>
-      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:min-w-0">
+      <div class="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:min-w-0">
         <ComponentCard v-for="item in group.items" :key="item.id" :item="item" :lang="lang" />
       </div>
     </section>

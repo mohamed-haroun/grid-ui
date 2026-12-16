@@ -1,0 +1,86 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
+import App from "../src/demo/App.vue";
+
+window.scrollTo = vi.fn() as typeof window.scrollTo;
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.location.hash = "#/";
+});
+
+async function mountAt(hash: string) {
+  window.location.hash = hash;
+  const wrapper = mount(App, { attachTo: document.body });
+  await nextTick();
+  return wrapper;
+}
+
+describe("redesign shell (2026-12-16)", () => {
+  it("defaults to the unified warm identity", async () => {
+    const wrapper = await mountAt("#/");
+    expect(document.documentElement.dataset.theme).toBe("warm");
+    wrapper.unmount();
+  });
+
+  it("header carries no search, theme picker or badges", async () => {
+    for (const hash of ["#/", "#/catalog", "#/components/gui-button", "#/docs"]) {
+      const wrapper = await mountAt(hash);
+      const header = wrapper.find("header");
+      expect(header.find('input[type="search"]').exists(), hash).toBe(false);
+      expect(header.find("select").exists(), hash).toBe(false);
+      expect(header.find(".gui-tag").exists(), hash).toBe(false);
+      expect(header.find(".gui-chip").exists(), hash).toBe(false);
+      wrapper.unmount();
+    }
+  });
+
+  it("exactly one search per scope: sidebar inside, catalog field on catalog", async () => {
+    const home = await mountAt("#/");
+    expect(home.findAll('input[type="search"]')).toHaveLength(0);
+    home.unmount();
+
+    const catalog = await mountAt("#/catalog");
+    expect(catalog.find("#sidebar-search").exists()).toBe(true);
+    expect(catalog.find("#catalog-search").exists()).toBe(true);
+    catalog.unmount();
+
+    const component = await mountAt("#/components/gui-button");
+    expect(component.findAll('aside input[type="search"]')).toHaveLength(1);
+    expect(component.find("header input").exists()).toBe(false);
+    component.unmount();
+  });
+
+  it("home hero has one orange action and no sidenav", async () => {
+    const wrapper = await mountAt("#/");
+    expect(wrapper.find("aside.gui-sidebar").exists()).toBe(false);
+    const actions = wrapper.findAll("main a.gui-btn-accent");
+    expect(actions).toHaveLength(1);
+    expect(actions[0].attributes("href")).toBe("#/catalog");
+    wrapper.unmount();
+  });
+
+  it("catalog cards share the controlled preview structure", async () => {
+    const wrapper = await mountAt("#/catalog");
+    const cards = wrapper.findAll("main [data-component-card]");
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards.slice(0, 12)) {
+      expect(card.find(".gui-card-preview").exists()).toBe(true);
+      expect(card.find(".gui-card-variants").exists()).toBe(true);
+      expect(card.find(".gui-tag").exists()).toBe(false);
+    }
+    wrapper.unmount();
+  });
+
+  it("component page: variants, framed preview, install, dark code, properties", async () => {
+    const wrapper = await mountAt("#/components/money-field");
+    const text = wrapper.text();
+    expect(text).toContain("التثبيت");
+    expect(text).toContain("الخصائص");
+    expect(wrapper.find(".gui-preview-frame").exists()).toBe(true);
+    expect(wrapper.findAll("[data-codeblock]").length).toBeGreaterThanOrEqual(2);
+    expect(wrapper.find(".gui-facts").exists()).toBe(true);
+    wrapper.unmount();
+  });
+});

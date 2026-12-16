@@ -417,7 +417,7 @@ describe("catalog + MIT release", () => {
     expect(gitignore).not.toMatch(/^src\//m);
   });
 
-  it("shell shows catalog cards, theme switcher (not hidden on mobile) and Skeleton", () => {
+  it("shell shows catalog cards, no theme dots in the header, and Skeleton", () => {
     window.history.replaceState(null, "", "/?lang=ar#/");
     const { container } = render(<DemoShell catalog={{
       categories: [{ id: "x", label: { ar: "تصنيف", en: "Cat" } }],
@@ -431,16 +431,19 @@ describe("catalog + MIT release", () => {
           render: () => <p>open advanced body</p> },
       ],
     }} />);
-    // Home page: honest hero count + theme switcher visible on mobile too.
+    // Home page: honest hero count; theme dots are gone from the
+    // header (themes live on the themes page only).
     expect(screen.getAllByText(/٤٣|43/).length).toBeGreaterThan(0); // honest hero count 22+15+6
-    const themes = container.querySelector("#themes");
-    expect(themes).toBeTruthy();
-    expect(themes!.className).not.toContain("hidden");
-    expect(themes!.querySelectorAll("button")).toHaveLength(5);
-    // Catalog page (#/catalog): cards + Skeleton, no tier filter.
+    expect(container.querySelector("#themes")).toBeNull();
+    expect(container.querySelector("header")!.querySelectorAll("button[aria-pressed]")).toHaveLength(0);
+    // Catalog page (#/catalog): cards + Skeleton, no tier filter,
+    // and exactly one search (the sidebar's) — no catalog filter box.
     window.location.hash = "#/catalog";
     fireEvent(window, new Event("hashchange"));
     expect(screen.getByText("الأول")).toBeTruthy();
+    expect(screen.queryByPlaceholderText("صفِّ بالاسم أو الوسم…")).toBeNull();
+    expect(screen.getByPlaceholderText("صفِّ العناصر والنسخ…")).toBeTruthy();
+    expect(container.querySelector("header")!.querySelector('button[aria-label="ابحث عن مكوّن…"]')).toBeNull();
     expect(screen.queryByRole("group", { name: "النوع" })).toBeNull();
     expect(screen.getByRole("status", { name: "جاري التحميل" })).toBeTruthy(); // Skeleton rendered
     window.history.replaceState(null, "", "/");
@@ -510,16 +513,19 @@ describe("catalog + MIT release", () => {
     const primaryOf = (css: string, theme: string) =>
       css.match(new RegExp(`\\[data-theme="${theme}"\\] \\{[^}]*--primary:(#[0-9a-f]+)`))?.[1];
     expect(primaryOf(reactCss, "figma-kit")).toBe("#2563eb");
-    // figma-kit is the default: :root carries it in React + Vue, warm is opt-in
-    expect(reactCss).toContain(':root,\n[data-theme="figma-kit"]');
-    expect(vueCss).toContain("Defaults = figma-kit values");
-    for (const css of [reactCss, vueCss]) {
-      expect(css).not.toContain(':root,\n[data-theme="warm"]');
+    // The warm identity is the React default: :root carries it,
+    // figma-kit is opt-in from the themes page.
+    expect(reactCss).toContain(':root,\nhtml[data-theme="warm"]');
+    expect(reactCss).not.toContain(':root,\n[data-theme="figma-kit"]');
+    for (const token of ["#FAF7F0", "#FFFDF8", "#1C2A24", "#0B6B4F", "#E86A17", "#E7DDCC"]) {
+      expect(reactCss).toContain(token);
+    }
+    expect(vueCss).toContain("#FAF7F0"); // same unified identity in Vue
+    for (const css of [vueCss]) {
       // Arabic typography layer: tall line boxes, no letter-spacing
       expect(css).toContain('[dir="rtl"] .gui-root{line-height:1.78}');
       expect(css).toContain('html[lang="ar"] .gui-hero-title{line-height:1.34');
     }
-    expect(primitives).toContain("figma-kit is the default");
     expect(primitives).toContain('[dir="rtl"] .gui-btn{line-height:1.55');
     expect(primaryOf(reactCss, "figma-karoon")).toBe("#1e40af");
     expect(primaryOf(reactCss, "figma-counter")).toBe("#1c1917");
@@ -653,8 +659,8 @@ describe("side navigation (internal pages only)", () => {
     window.history.replaceState(null, "", "/?lang=ar#/");
     const { container } = render(<DemoShell catalog={smallCatalog} />);
     expect(screen.queryByLabelText("التنقل الرئيسي")).toBeNull();
-    // No 288px rail (component previews may render their own <aside>).
-    expect(container.querySelector('aside[class*="w-[288px]"]')).toBeNull();
+    // No 300px rail (component previews may render their own <aside>).
+    expect(container.querySelector('aside[class*="w-[300px]"]')).toBeNull();
     for (const href of ["#/", "#/catalog", "#/pages", "#/themes", "#/docs", "#/license"]) {
       expect(container.querySelector(`header a[href="${href}"]`), `topbar ${href}`).toBeTruthy();
     }
@@ -701,7 +707,7 @@ describe("side navigation (internal pages only)", () => {
     for (const item of smallCatalog.items.filter((i) => i.categoryId === "pages")) {
       expect(nav.querySelector(`a[href="#/components/${item.id}"]`), item.id).toBeTruthy();
     }
-    expect(container.querySelector("aside")!.className).toContain("w-[288px]");
+    expect(container.querySelector("aside")!.className).toContain("w-[300px]");
     window.history.replaceState(null, "", "/");
   });
 
@@ -718,6 +724,8 @@ describe("side navigation (internal pages only)", () => {
     expect(nav.querySelector('a[href="#/themes"]')).toBeNull();
     fireEvent.change(input, { target: { value: "zzz-no-match" } });
     expect(nav.textContent).toContain("لا عناصر مطابقة في التنقل.");
+    // The same single search filters the catalog cards too.
+    expect(screen.getByText("لا نتائج مطابقة")).toBeTruthy();
     fireEvent.click(aside.querySelector('button[aria-label="امسح بحث التنقل"]')!);
     expect(nav.querySelector('a[href="#/themes"]')).toBeTruthy();
     window.history.replaceState(null, "", "/");

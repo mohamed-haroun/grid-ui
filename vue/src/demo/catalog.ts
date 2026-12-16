@@ -961,9 +961,14 @@ export interface ThemeDef {
 }
 export const THEMES: ThemeDef[] = [
   {
+    id: "warm", ar: "دافئ — الهوية الموحدة", en: "Warm — the unified identity",
+    descAr: "الثيم الافتراضي: ورق دافئ وزمردي وفعل برتقالي واحد وحدود رملية.",
+    descEn: "The default: warm paper, emerald, one orange action and sand borders.",
+  },
+  {
     id: "figma-kit", ar: "Figma Kit — Husnul", en: "Figma Kit — Husnul",
-    descAr: "الثيم الافتراضي: مسطح بحدود واضحة وخط Manrope، مع ٧ ألوان براند × ٣ أشكال زوايا.",
-    descEn: "The default: border-first flat Manrope, with 7 brand colours × 3 corner shapes.",
+    descAr: "مسطح بحدود واضحة، مع ٧ ألوان براند × ٣ أشكال زوايا.",
+    descEn: "Border-first and flat, with 7 brand colours × 3 corner shapes.",
     credit: "Husnul Fajri Suhadi — Design System (CC BY 4.0)",
   },
   {
@@ -977,11 +982,6 @@ export const THEMES: ThemeDef[] = [
     descAr: "ألوان محايدة دافئة وأساسي حبري ولمسة برتقالية واحدة وأرقام مونو.",
     descEn: "Warm neutrals, ink primary, one sparing orange accent, mono numerals.",
     credit: "DjectStudio — Counter (CC BY 4.0)",
-  },
-  {
-    id: "warm", ar: "دافئ", en: "Warm",
-    descAr: "أخضر غامق وذهبي على ورق دافئ — هوية GridUI الأولى.",
-    descEn: "Deep green and gold on warm paper — GridUI's first identity.",
   },
   {
     id: "violet", ar: "بنفسجي", en: "Violet",

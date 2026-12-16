@@ -126,51 +126,52 @@ const devCode = [
 </script>
 
 <template>
-  <div class="grid gap-6">
-    <header class="grid gap-2.5">
-      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{{ tr("Documentation", "التوثيق") }}</h2>
-      <p class="max-w-3xl text-[15px] leading-relaxed gui-muted">
+  <div class="gui-page">
+    <header class="gui-page-head mx-auto w-full max-w-4xl">
+      <p class="gui-eyebrow">{{ tr("Docs", "التوثيق") }}</p>
+      <h2 class="gui-page-title">{{ tr("Documentation", "التوثيق") }}</h2>
+      <p class="gui-page-desc">
         {{ tr(`GridUI for Vue 3: ${COMPONENTS.length} component pages — ${byCategory("primitives").length} primitives, ${byCategory("core").length} connected block pages, ${byCategory("extras").length} extras — Arabic RTL built in, MIT licensed with source. Requirements: Vue 3.5+, Tailwind CSS 4, lucide-vue-next icons.`,
               `GridUI لـ Vue 3: ${COMPONENTS.length} صفحة مكوّن — ${byCategory("primitives").length} أساسيات و${byCategory("core").length} صفحة بلوكات مترابطة و${byCategory("extras").length} إضافة — والعربي RTL من الأساس، ومرخّصة MIT بالمصدر. المتطلبات: Vue 3.5+ وTailwind CSS 4 وأيقونات lucide-vue-next.`) }}
       </p>
-      <p class="max-w-3xl px-4 py-3 text-[14.5px] leading-relaxed"
-        style="background: var(--surface-2); border-radius: var(--radius-lg)">
+      <p class="max-w-3xl px-5 py-4 text-[15px] leading-loose"
+        style="background: var(--gold-soft); border: 1px solid var(--line); border-radius: 1rem">
         {{ tr("Honest status: not published to npm yet. The package lives in the repo at grid-ui-v2/vue/ and is consumed from source or a local build; @gridui/vue is a placeholder name until publishing is decided.",
               "الحالة بصراحة: لسه مش منشور على npm. الباكدج موجودة في الريبو عند grid-ui-v2/vue/ وبتتستخدم من المصدر أو بناء محلي؛ واسم @gridui/vue مؤقت لحد ما يتقرر النشر.") }}
       </p>
     </header>
-    <div class="grid max-w-4xl gap-5">
+    <div class="mx-auto grid w-full max-w-4xl gap-6">
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("1 · Wire it up", "١ · وصّله") }}</h3>
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("1 · Wire it up", "١ · وصّله") }}</h3>
       <CodeBlock :code="mainCode" :lang="lang" title="main.ts" />
       <CodeBlock :code="appCode" :lang="lang" title="App.vue" />
       <CodeBlock :code="pluginCode" :lang="lang" :title="tr('Optional plugin', 'بلجن اختياري')" />
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("2 · Language & direction", "٢ · اللغة والاتجاه") }}</h3>
-      <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-relaxed gui-muted">
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("2 · Language & direction", "٢ · اللغة والاتجاه") }}</h3>
+      <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-loose gui-muted">
         <li>{{ tr("lang=\"ar\" is the default everywhere; locale is accepted as an alias, and dir can override direction.", "‏lang=\"ar\" هو الافتراضي في كل حتة؛ وlocale مقبول كاسم بديل، وdir يقدر يغيّر الاتجاه.") }}</li>
         <li>{{ tr("Logical CSS properties throughout, so RTL/LTR flips layout without extra code.", "خصائص CSS منطقية في كل حتة، فالاتجاه بيقلب التخطيط من غير كود إضافي.") }}</li>
         <li>{{ tr("Numbers and money use Intl with ar-EG; phone numbers stay bidi-safe.", "الأرقام والفلوس بـIntl وar-EG؛ وأرقام الموبايل آمنة الاتجاه.") }}</li>
       </ul>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("3 · Themes", "٣ · الثيمات") }}</h3>
-      <p class="text-[15.5px] leading-relaxed gui-muted">
-        {{ tr("Figma Kit is the default. Set data-theme on <html> to switch, or override the CSS variables to rebrand.",
-              "Figma Kit هو الافتراضي. حط data-theme على <html> للتبديل، أو عدّل متغيرات CSS لتغيير الهوية.") }}
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("3 · Themes", "٣ · الثيمات") }}</h3>
+      <p class="text-[15.5px] leading-loose gui-muted">
+        {{ tr("Warm is the default. Set data-theme on <html> to switch, or override the CSS variables to rebrand.",
+              "الدافئ هو الافتراضي. حط data-theme على <html> للتبديل، أو عدّل متغيرات CSS لتغيير الهوية.") }}
         <a :href="href.themes" class="font-semibold hover:underline" style="color: var(--primary)">
           {{ tr("Try all seven themes", "جرّب الثيمات السبعة") }}
         </a>
       </p>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("4 · Vue API notes", "٤ · ملحوظات Vue API") }}</h3>
-      <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-relaxed gui-muted">
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("4 · Vue API notes", "٤ · ملحوظات Vue API") }}</h3>
+      <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-loose gui-muted">
         <li>{{ tr("Controlled values use v-model (v-model:selected, v-model:open, v-model:decision…) and emit update:* plus semantic events (@row-click, @decide, @choose…).",
                   "القيم المتحكم فيها بـv-model ‏(v-model:selected وv-model:open وv-model:decision…) وبتطلع update:* وأحداث معنوية (@row-click و@decide و@choose…).") }}</li>
         <li>{{ tr("Render props become slots (#trigger, #tab-<id>, #cell-<key>, #footer).",
@@ -180,7 +181,7 @@ const devCode = [
         <li>{{ tr("Every block renders realistic demo data with zero props and accepts controlled props to wire a real API.",
                   "كل بلوك بيعرض بيانات تجريبية واقعية من غير أي props، وبيقبل props للربط بـAPI حقيقي.") }}</li>
       </ul>
-      <p class="text-[15.5px] leading-relaxed gui-muted">
+      <p class="text-[15.5px] leading-loose gui-muted">
         {{ tr("Each component page shows its import and usage line:",
               "صفحة كل مكوّن فيها سطر الاستيراد والاستخدام:") }}
         <a :href="href.catalog()" class="font-semibold hover:underline" style="color: var(--primary)">
@@ -189,9 +190,9 @@ const devCode = [
       </p>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("5 · Primitives → blocks → pages", "٥ · أساسيات ← بلوكات ← صفحات") }}</h3>
-      <ol class="grid list-decimal gap-2 ps-5 text-[15.5px] leading-relaxed gui-muted">
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("5 · Primitives → blocks → pages", "٥ · أساسيات ← بلوكات ← صفحات") }}</h3>
+      <ol class="grid list-decimal gap-2 ps-5 text-[15.5px] leading-loose gui-muted">
         <li><strong style="color: var(--ink)">{{ tr("Primitives", "الأساسيات") }}</strong> —
           {{ tr("the everyday shelf: badge, alert, label, separator, radio group, slider, toggle, breadcrumb, pagination, tooltip, popover, collapsible, table, aspect ratio, scroll area, input OTP, carousel and the Dialog / Sheet / DropdownMenu aliases. Keyboard, focus, aria, RTL/LTR and reduced motion are handled inside each one.",
                 "الرف اليومي: شارة وتنبيه وتسمية وفاصل ومجموعة راديو ومنزلق وتبديل ومسار تنقل وترقيم وتلميح وبوب أوفر وطي وجدول ونسبة أبعاد ومنطقة تمرير وكود تحقق وكاروسيل وأسماء Dialog وSheet وDropdownMenu. الكيبورد والتركيز وaria والعربي/الإنجليزي وتقليل الحركة محسومين جوه كل واحد.") }}</li>
@@ -202,19 +203,19 @@ const devCode = [
           {{ tr("whole screens (dashboard, orders, invoice, login, settings, approvals) are MIT with full source in the React package today; their Vue port is still pending, and the blocks above already compose equivalent screens.",
                 "الشاشات الكاملة (داشبورد وطلبات وفاتورة ودخول وإعدادات وموافقات) مرخّصة MIT بمصدرها الكامل في باكدج React النهارده؛ ونسخة Vue منها لسه جاية، والبلوكات اللي فوق بتركّب شاشات مكافئة من دلوقتي.") }}</li>
       </ol>
-      <p class="text-[15.5px] leading-relaxed gui-muted">
+      <p class="text-[15.5px] leading-loose gui-muted">
         {{ tr("Why this replaces a second library: the primitives cover the everyday set, Arabic/RTL and ar-EG formatting are defaults rather than patches, and the blocks carry logic primitives alone never will. What is honestly not here yet is listed under limits below.",
               "ليه دي بتغني عن مكتبة تانية: الأساسيات مغطية المجموعة اليومية، والعربي/RTL وتنسيق ar-EG افتراضيين مش ترقيع، والبلوكات شايلة منطق الأساسيات لوحدها عمرها ما هتشيله. واللي مش موجود لسه بصراحة مكتوب في الحدود تحت.") }}
       </p>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("6 · Recipes", "٦ · وصفات") }}</h3>
-      <p class="text-[15.5px] leading-relaxed gui-muted">{{ tr("OTP login — paste fills every box, the complete event fires once:", "دخول بكود تحقق — اللصق بيملأ كل الخانات، وحدث الاكتمال بيطلع مرة:") }}</p>
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("6 · Recipes", "٦ · وصفات") }}</h3>
+      <p class="text-[15.5px] leading-loose gui-muted">{{ tr("OTP login — paste fills every box, the complete event fires once:", "دخول بكود تحقق — اللصق بيملأ كل الخانات، وحدث الاكتمال بيطلع مرة:") }}</p>
       <CodeBlock :code="recipeOtpCode" :lang="lang" title="OtpLogin.vue" />
-      <p class="text-[15.5px] leading-relaxed gui-muted">{{ tr("Orders back office — breadcrumb, table, bulk actions, drawer, export:", "لوحة طلبات — مسار تنقل وجدول وإجراءات جماعية ودرج وتصدير:") }}</p>
+      <p class="text-[15.5px] leading-loose gui-muted">{{ tr("Orders back office — breadcrumb, table, bulk actions, drawer, export:", "لوحة طلبات — مسار تنقل وجدول وإجراءات جماعية ودرج وتصدير:") }}</p>
       <CodeBlock :code="recipeOrdersCode" :lang="lang" title="OrdersPage.vue" />
-      <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-relaxed gui-muted">
+      <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-loose gui-muted">
         <li>{{ tr("Store settings: GuiLabel + GuiRadioGroup (payment) + GuiSlider (budget) + GuiToggleGroup (working days) + GuiSwitch (notifications) + GuiAlert (saved).",
                   "إعدادات متجر: GuiLabel وGuiRadioGroup للدفع وGuiSlider للميزانية وGuiToggleGroup لأيام الشغل وGuiSwitch للإشعارات وGuiAlert لرسالة الحفظ.") }}</li>
         <li>{{ tr("Product gallery: GuiBreadcrumb + GuiCarousel with GuiAspectRatio slides + GuiBadge for stock state + GuiPagination for the listing below.",
@@ -224,9 +225,9 @@ const devCode = [
       </ul>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("7 · Coming from shadcn — migration map", "٧ · جاي من shadcn — خريطة النقل") }}</h3>
-      <p class="text-[15.5px] leading-relaxed gui-muted">
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("7 · Coming from shadcn — migration map", "٧ · جاي من shadcn — خريطة النقل") }}</h3>
+      <p class="text-[15.5px] leading-loose gui-muted">
         {{ tr("Names map one-to-one for the everyday set. Two honest differences: GridUI components take data props and slots instead of compound sub-components (Dialog is :open + @close, not DialogTrigger/DialogContent), and controlled values are v-model. Arabic RTL is the default; pass lang=\"en\" for English.",
               "الأسماء بتقابل بعض واحد لواحد في المجموعة اليومية. وفرقين بصراحة: مكوّنات GridUI بتاخد props بيانات وslots بدل مكوّنات compound فرعية (Dialog بـ:open و@close، مش DialogTrigger وDialogContent)، والقيم المتحكم فيها بـv-model. والعربي RTL هو الافتراضي؛ مرّر lang=\"en\" للإنجليزي.") }}
       </p>
@@ -245,29 +246,29 @@ const devCode = [
           </tbody>
         </table>
       </div>
-      <p class="text-[15.5px] leading-relaxed gui-muted">
+      <p class="text-[15.5px] leading-loose gui-muted">
         {{ tr("Not here yet as standalone primitives: hover card, menubar, navigation menu, resizable panels and a ready-made sidebar. If your screen needs one of those today, that is the gap — everything else on the everyday shelf is covered above.",
               "لسه مش موجودة كأساسيات مستقلة: hover card وmenubar وnavigation menu ولوحات قابلة لتغيير الحجم وسايدبار جاهز. لو شاشتك محتاجة واحدة من دول النهارده، دي الفجوة — وباقي الرف اليومي متغطي فوق.") }}
       </p>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("8 · Install it standalone", "٨ · ركّبها لوحدها") }}</h3>
-      <p class="text-[15.5px] leading-relaxed gui-muted">
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("8 · Install it standalone", "٨ · ركّبها لوحدها") }}</h3>
+      <p class="text-[15.5px] leading-loose gui-muted">
         {{ tr("Everything is MIT licensed with source. Until an npm release is decided, consume it as a local package or copy the primitives you need — no registry, no CLI, no account.",
               "كل حاجة مرخّصة MIT وبالمصدر. ولحد ما يتقرر إصدار npm، استخدمها كباكدج محلية أو انسخ الأساسيات اللي محتاجها — من غير registry ولا CLI ولا حساب.") }}
       </p>
       <CodeBlock :code="standaloneCode" :lang="lang" title="bash" />
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("9 · Develop in this repo", "٩ · التطوير في الريبو") }}</h3>
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("9 · Develop in this repo", "٩ · التطوير في الريبو") }}</h3>
       <CodeBlock :code="devCode" :lang="lang" title="bash" />
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[17px] font-bold">{{ tr("Honest limits", "حدود بصراحة") }}</h3>
-      <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-relaxed gui-muted">
+    <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
+      <h3 class="text-[18px] font-extrabold">{{ tr("Honest limits", "حدود بصراحة") }}</h3>
+      <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-loose gui-muted">
         <li>{{ tr("No npm release and no CLI/registry for Vue yet — copy from src/ or build the library locally.",
                   "مفيش إصدار npm ولا CLI/registry لـVue لسه — انسخ من src/ أو ابني المكتبة محليًا.") }}</li>
         <li>{{ tr("Charts are pure SVG, not a charting library.",

@@ -39,41 +39,50 @@ const usageCode = computed(() => {
     usage,
   ].join("\n");
 });
+const installCode = [
+  "# Not on npm yet — consume the local package (MIT, source included)",
+  "cd grid-ui-v2/vue && npm install && npm run build:lib",
+  "# then in your app:",
+  "npm install file:../grid-ui-v2/vue",
+].join("\n");
 </script>
 
 <template>
-  <div v-if="item" class="grid gap-7">
-    <header class="grid gap-2.5">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="gui-tag">{{ tr(category?.en ?? "", category?.ar ?? "") }}</span>
-        <code dir="ltr" class="text-[12.5px] gui-muted">#/components/{{ item.id }}/{{ selected?.id }}</code>
-      </div>
-      <h2 class="text-[28px] font-extrabold leading-tight sm:text-[34px]">{{ tr(item.en, item.ar) }}</h2>
-      <code dir="ltr" class="justify-self-start text-start text-[15px] font-semibold" style="color: var(--primary)">{{ item.name }}</code>
-      <p class="max-w-3xl text-[15.5px] leading-relaxed gui-muted">{{ tr(item.descEn, item.descAr) }}</p>
-      <p v-if="variantUnknown" class="text-[14px] font-semibold" role="status" style="color: var(--danger, #b91c1c)">
+  <div v-if="item" class="gui-page">
+    <header class="grid gap-3">
+      <p class="gui-eyebrow">{{ tr(category?.en ?? "", category?.ar ?? "") }}</p>
+      <h2 class="gui-page-title">{{ tr(item.en, item.ar) }}</h2>
+      <p class="max-w-3xl text-[16.5px] leading-loose gui-muted">{{ tr(item.descEn, item.descAr) }}</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14.5px] font-semibold gui-muted">
+        <code dir="ltr" style="color: var(--primary)">{{ item.name }}</code>
+        <span aria-hidden="true">·</span>
+        <span>{{ item.variants.length }} {{ tr("variants", "نسخ") }}</span>
+        <span aria-hidden="true">·</span>
+        <code dir="ltr">#/components/{{ item.id }}/{{ selected?.id }}</code>
+      </p>
+      <p v-if="variantUnknown" class="text-[15px] font-semibold" role="status" style="color: var(--danger, #b91c1c)">
         {{ tr(`Variant “${props.variant}” does not exist — showing the first variant instead.`,
               `النسخة «${props.variant}» مش موجودة — بنعرض أول نسخة بدلها.`) }}
       </p>
     </header>
 
     <!-- every variant of this component, each one a shareable link -->
-    <section class="grid min-w-0 gap-3" :aria-label="tr('Variants', 'النسخ')">
-      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h3 class="gui-eyebrow">
-          {{ tr("Variants", "النسخ") }} · {{ item.variants.length }}
+    <section class="grid min-w-0 gap-3.5" :aria-label="tr('Variants', 'النسخ')">
+      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h3 class="text-[16px] font-extrabold">
+          {{ tr("Variants", "النسخ") }} <span class="gui-muted">· {{ item.variants.length }}</span>
         </h3>
-        <p class="text-[13.5px] gui-muted" role="status">
+        <p class="text-[14.5px] gui-muted" role="status">
           {{ tr("Now showing:", "المعروضة دلوقتي:") }}
           <strong style="color: var(--ink)">{{ selected ? tr(selected.en, selected.ar) : "" }}</strong>
-          <code dir="ltr" class="ms-1 text-[12px]">{{ selected?.id }}</code>
+          <code dir="ltr" class="ms-1.5 text-[12.5px]">{{ selected?.id }}</code>
         </p>
       </div>
-      <nav class="flex flex-wrap gap-2"
+      <nav class="gui-variant-row"
         :aria-label="tr(`${item.en} variants`, `نسخ ${item.ar}`)">
         <a v-for="entry in item.variants" :key="entry.id"
           :href="href.component(item.id, entry.id)"
-          class="gui-chip" :data-active="entry.id === selected?.id"
+          class="gui-variant-link" :data-active="entry.id === selected?.id"
           :data-variant-link="entry.id"
           :aria-current="entry.id === selected?.id ? 'page' : undefined">
           {{ tr(entry.en, entry.ar) }}
@@ -81,60 +90,119 @@ const usageCode = computed(() => {
       </nav>
     </section>
 
+    <!-- live preview, proportionally framed -->
     <section class="grid min-w-0 gap-3.5" :aria-label="tr('Live preview', 'معاينة حية')">
-      <h3 class="gui-eyebrow">
+      <h3 class="text-[16px] font-extrabold">
         {{ tr("Live preview — try it", "معاينة حية — جرّبها") }}
-        <span v-if="selected">· {{ tr(selected.en, selected.ar) }}</span>
+        <span v-if="selected" class="font-bold gui-muted">· {{ tr(selected.en, selected.ar) }}</span>
       </h3>
-      <ComponentPreview :id="item.id" :lang="lang" :variant="selected?.id"
-        @notify="(title, kind) => emit('notify', title, kind)" />
+      <div class="gui-preview-frame">
+        <div class="gui-preview-bar">
+          <span>{{ tr(item.en, item.ar) }}</span>
+          <code dir="ltr" class="font-semibold">{{ item.name }}</code>
+          <span class="ms-auto">{{ selected ? tr(selected.en, selected.ar) : "" }}</span>
+        </div>
+        <div class="gui-preview-body">
+          <ComponentPreview :id="item.id" :lang="lang" :variant="selected?.id"
+            @notify="(title, kind) => emit('notify', title, kind)" />
+        </div>
+      </div>
     </section>
 
-    <section class="grid min-w-0 gap-3.5">
-      <h3 class="gui-eyebrow">{{ tr("Usage", "الاستخدام") }}</h3>
-      <CodeBlock :code="usageCode" :lang="lang" :title="tr('Vue usage', 'استخدام Vue')" />
-      <p class="max-w-5xl text-[15px] leading-relaxed gui-muted">
-        {{ tr("Arabic RTL is the default; pass lang=\"en\" for English LTR. Controlled values use v-model, render props become slots.",
-              "العربي RTL هو الافتراضي؛ مرّر lang=\"en\" للإنجليزي LTR. القيم المتحكم فيها بـv-model، والـrender props بقت slots.") }}
-        <a :href="href.docs" class="font-semibold hover:underline" style="color: var(--primary)">
-          {{ tr("Full docs", "التوثيق الكامل") }}
-        </a>
-      </p>
-    </section>
+    <!-- install + usage code beside the facts -->
+    <div class="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] [&>*]:min-w-0">
+      <div class="grid min-w-0 gap-8">
+        <section class="grid min-w-0 gap-3.5">
+          <h3 class="text-[16px] font-extrabold">{{ tr("Install", "التثبيت") }}</h3>
+          <CodeBlock :code="installCode" :lang="lang" title="bash" />
+        </section>
+        <section class="grid min-w-0 gap-3.5">
+          <h3 class="text-[16px] font-extrabold">{{ tr("Usage", "الاستخدام") }}</h3>
+          <CodeBlock :code="usageCode" :lang="lang" :title="tr('Vue usage', 'استخدام Vue')" />
+          <p class="text-[15.5px] leading-loose gui-muted">
+            {{ tr("Arabic RTL is the default; pass lang=\"en\" for English LTR. Controlled values use v-model, render props become slots.",
+                  "العربي RTL هو الافتراضي؛ مرّر lang=\"en\" للإنجليزي LTR. القيم المتحكم فيها بـv-model، والـrender props بقت slots.") }}
+            <a :href="href.docs" class="font-bold hover:underline" style="color: var(--primary)">
+              {{ tr("Full docs", "التوثيق الكامل") }}
+            </a>
+          </p>
+        </section>
+      </div>
 
-    <nav class="grid gap-4 border-t pt-6 sm:grid-cols-2" style="border-color: var(--line)"
+      <aside class="gui-panel grid gap-2 p-6 sm:p-7" :aria-label="tr('Properties', 'الخصائص')">
+        <h3 class="text-[16px] font-extrabold">{{ tr("Properties", "الخصائص") }}</h3>
+        <dl class="gui-facts">
+          <div>
+            <dt>{{ tr("Name", "الاسم") }}</dt>
+            <dd><code dir="ltr" class="font-semibold">{{ item.name }}</code></dd>
+          </div>
+          <div>
+            <dt>{{ tr("Shelf", "الرف") }}</dt>
+            <dd>
+              <a :href="href.catalog(item.category)" class="font-bold hover:underline" style="color: var(--primary)">
+                {{ tr(category?.en ?? "", category?.ar ?? "") }}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>{{ tr("Variants", "النسخ") }}</dt>
+            <dd class="flex flex-wrap gap-x-3.5 gap-y-1">
+              <a v-for="entry in item.variants" :key="entry.id"
+                :href="href.component(item.id, entry.id)"
+                class="font-bold hover:underline"
+                :style="entry.id === selected?.id ? 'color: var(--action)' : 'color: var(--primary)'"
+                :aria-current="entry.id === selected?.id ? 'page' : undefined">
+                {{ tr(entry.en, entry.ar) }}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>{{ tr("Language", "اللغة") }}</dt>
+            <dd><code dir="ltr">lang="ar"</code> {{ tr("(default, RTL) ·", "(الافتراضي، RTL) ·") }} <code dir="ltr">lang="en"</code> {{ tr("(LTR)", "(LTR)") }}</dd>
+          </div>
+          <div>
+            <dt>{{ tr("Direction", "الاتجاه") }}</dt>
+            <dd>{{ tr("Logical CSS — flips with dir, no extra code.", "CSS منطقي — بيقلب مع dir من غير كود إضافي.") }}</dd>
+          </div>
+          <div>
+            <dt>{{ tr("License", "الترخيص") }}</dt>
+            <dd>MIT — <a :href="href.license" class="font-bold hover:underline" style="color: var(--primary)">{{ tr("details", "التفاصيل") }}</a></dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+
+    <nav class="grid gap-5 border-t pt-8 sm:grid-cols-2" style="border-color: var(--line)"
       :aria-label="tr('Previous and next component', 'المكوّن السابق والتالي')">
-      <a v-if="prev" :href="href.component(prev.id)"
-        class="grid gap-1.5 border p-5 xl:p-6" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-        <span class="inline-flex items-center gap-1.5 text-[12.5px] font-bold gui-muted">
-          <component :is="lang === 'ar' ? ArrowRight : ArrowLeft" :size="14" aria-hidden="true" />
+      <a v-if="prev" :href="href.component(prev.id)" class="gui-panel grid gap-1.5 p-6">
+        <span class="inline-flex items-center gap-1.5 text-[13.5px] font-bold gui-muted">
+          <component :is="lang === 'ar' ? ArrowRight : ArrowLeft" :size="15" aria-hidden="true" />
           {{ tr("Previous", "السابق") }}
         </span>
-        <span class="font-bold">{{ tr(prev.en, prev.ar) }}</span>
+        <span class="text-[16.5px] font-extrabold">{{ tr(prev.en, prev.ar) }}</span>
       </a>
       <span v-else />
-      <a v-if="next" :href="href.component(next.id)"
-        class="grid gap-1.5 border p-5 text-end xl:p-6" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-        <span class="inline-flex items-center justify-end gap-1.5 text-[12.5px] font-bold gui-muted">
+      <a v-if="next" :href="href.component(next.id)" class="gui-panel grid gap-1.5 p-6 text-end">
+        <span class="inline-flex items-center justify-end gap-1.5 text-[13.5px] font-bold gui-muted">
           {{ tr("Next", "التالي") }}
-          <component :is="lang === 'ar' ? ArrowLeft : ArrowRight" :size="14" aria-hidden="true" />
+          <component :is="lang === 'ar' ? ArrowLeft : ArrowRight" :size="15" aria-hidden="true" />
         </span>
-        <span class="font-bold">{{ tr(next.en, next.ar) }}</span>
+        <span class="text-[16.5px] font-extrabold">{{ tr(next.en, next.ar) }}</span>
       </a>
     </nav>
 
-    <section v-if="related.length" class="grid gap-4">
-      <h3 class="text-[18px] font-bold">{{ tr("More from this shelf", "من نفس الرف") }}</h3>
-      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+    <section v-if="related.length" class="grid gap-6">
+      <h3 class="gui-section-title">{{ tr("More from this shelf", "من نفس الرف") }}</h3>
+      <div class="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         <ComponentCard v-for="entry in related" :key="entry.id" :item="entry" :lang="lang" />
       </div>
     </section>
   </div>
 
-  <div v-else class="grid justify-items-start gap-3 py-10">
+  <div v-else class="grid justify-items-start gap-3 py-12">
     <p class="gui-eyebrow">404</p>
     <h2 class="text-[26px] font-extrabold">{{ tr("Component not found", "المكوّن مش موجود") }}</h2>
-    <p class="text-[15px] gui-muted">
+    <p class="gui-muted">
       <code dir="ltr">#/components/{{ id }}</code> —
       {{ tr("check the name, or browse the catalog.", "راجع الاسم، أو تصفّح الكتالوج.") }}
     </p>

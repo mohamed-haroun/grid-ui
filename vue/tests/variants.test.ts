@@ -209,15 +209,15 @@ describe("sidebar variant tree", () => {
     wrapper.unmount();
   });
 
-  it("topbar search finds a variant and Enter opens it", async () => {
+  it("sidebar search finds a variant and Enter opens it (no header search)", async () => {
     const wrapper = await mountAt("#/catalog");
-    const input = wrapper.find("header input[type='search']");
+    expect(wrapper.find("header input[type='search']").exists()).toBe(false);
+    const input = wrapper.find("#sidebar-search");
     await input.setValue("بطاقات");
     await nextTick();
-    const results = wrapper.find("#global-search-results");
-    expect(results.exists()).toBe(true);
-    expect(results.text()).toContain("جدول الموارد");
-    expect(results.text()).toContain("بطاقات");
+    const sidebar = wrapper.find("aside.gui-sidebar");
+    expect(sidebar.text()).toContain("جدول الموارد");
+    expect(sidebar.find('a[href="#/components/resource-table/cards"]').exists()).toBe(true);
     await input.trigger("keydown", { key: "Enter" });
     await nextTick();
     expect(window.location.hash).toBe("#/components/resource-table/cards");

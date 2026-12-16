@@ -9,19 +9,20 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
 </script>
 
 <template>
-  <div class="grid gap-7">
-    <header class="grid gap-1.5">
-      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{{ tr("License", "الترخيص") }}</h2>
-      <p class="max-w-3xl text-[15px] leading-relaxed gui-muted">
+  <div class="gui-page">
+    <header class="gui-page-head">
+      <p class="gui-eyebrow">MIT</p>
+      <h2 class="gui-page-title">{{ tr("License", "الترخيص") }}</h2>
+      <p class="gui-page-desc">
         {{ tr("GridUI is MIT licensed — the Vue blocks on this site, and the advanced blocks and complete pages published in React. Copy the code into your project, modify it, and ship it, including in commercial work; keep the MIT copyright and permission notice with the copies you distribute.",
               "GridUI مرخّصة MIT — بلوكات Vue اللي في الموقع ده، والبلوكات المتقدمة والصفحات الكاملة المنشورة في React. انسخ الكود في مشروعك وعدّله وانشره، حتى في شغل تجاري؛ وسيب إشعار حقوق النشر والإذن بتاع MIT مع النسخ اللي بتوزّعها.") }}
       </p>
     </header>
 
-    <div class="grid min-w-0 items-stretch gap-4 xl:grid-cols-2 [&>*]:min-w-0">
+    <div class="grid min-w-0 items-stretch gap-5 xl:grid-cols-2 [&>*]:min-w-0">
       <!-- Vue package -->
       <GuiCard class="grid h-full content-start gap-5 p-6 sm:p-7 xl:p-8"
-        style="box-shadow: 0 0 0 2px var(--primary)">
+        style="border-color: var(--primary); box-shadow: 0 0 0 1.5px var(--primary), var(--shadow-card)">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-[18px] font-extrabold">{{ tr("GridUI Vue", "GridUI Vue") }}</h3>
           <span class="gui-tag">{{ tr("MIT", "MIT") }}</span>

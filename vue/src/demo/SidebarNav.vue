@@ -165,17 +165,14 @@ function clearSearch() {
 <template>
   <div ref="root" class="flex min-h-0 flex-1 flex-col">
     <!-- brand -->
-    <div class="flex items-center gap-2.5 px-4 pb-3 pt-4">
-      <a :href="href.home" class="flex min-w-0 items-center gap-2.5" @click="emit('navigate')">
-        <span class="grid size-9 flex-none place-items-center text-white"
-          style="background: var(--primary); border-radius: var(--radius-md)">
-          <LayoutGrid :size="18" aria-hidden="true" />
-        </span>
+    <div class="flex items-center gap-3 px-5 pb-4 pt-5">
+      <a :href="href.home" class="flex min-w-0 items-center gap-3" @click="emit('navigate')">
+        <span class="gui-brand-mark"><LayoutGrid :size="19" aria-hidden="true" /></span>
         <span class="min-w-0 leading-tight">
-          <span class="block truncate text-[16px] font-extrabold">
+          <span class="block truncate text-[17px] font-extrabold">
             GridUI <span style="color: var(--primary)">Vue</span>
           </span>
-          <span class="block truncate text-[12px] gui-muted">
+          <span class="block truncate text-[13px] gui-muted">
             {{ COMPONENTS.length }} {{ tr("components", "مكوّن") }} · {{ TOTAL_VARIANTS }} {{ tr("variants · MIT", "نسخة · MIT") }}
           </span>
         </span>
@@ -187,12 +184,11 @@ function clearSearch() {
     </div>
 
     <!-- in-sidebar search: filters the items below -->
-    <div class="px-3 pb-2">
-      <label class="flex h-10 items-center gap-2 border px-3"
-        style="border-color: var(--line); border-radius: var(--radius-md); background: var(--surface)">
-        <Search :size="15" aria-hidden="true" style="color: var(--muted); flex: none" />
+    <div class="px-4 pb-3">
+      <label class="gui-search" style="min-height: 2.875rem; border-radius: .75rem; box-shadow: none; padding-inline: .9rem">
+        <Search :size="16" aria-hidden="true" style="color: var(--muted); flex: none" />
         <input id="sidebar-search" v-model="query" type="search"
-          class="w-full min-w-0 bg-transparent text-[14px] outline-none"
+          class="text-[15px]"
           :placeholder="tr('Filter components or variants…', 'فلتر المكوّنات أو النسخ…')"
           :aria-label="tr('Filter side navigation by component or variant', 'فلتر التنقل الجانبي بالمكوّن أو النسخة')"
           @keydown.enter.prevent="onSearchEnter"
@@ -202,12 +198,12 @@ function clearSearch() {
           <X :size="15" aria-hidden="true" style="color: var(--muted)" />
         </button>
       </label>
-      <p v-if="searching" class="px-1 pt-1.5 text-[12px] gui-muted" role="status">
+      <p v-if="searching" class="px-1 pt-2 text-[13px] gui-muted" role="status">
         {{ matchCount }} {{ tr("matching links (components + variants)", "رابط مطابق (مكوّنات + نسخ)") }}
       </p>
     </div>
 
-    <nav class="gui-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-4"
+    <nav class="gui-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-5"
       :aria-label="tr('Side navigation', 'التنقل الجانبي')">
       <!-- start group -->
       <div v-if="filteredStart.length">
@@ -230,21 +226,25 @@ function clearSearch() {
       </div>
 
       <!-- components, grouped by category -->
-      <div class="flex items-center gap-2 px-2 pb-1 pt-4">
-        <span class="text-[12px] font-extrabold uppercase gui-muted">
-          {{ tr("Components", "المكونات") }}
-        </span>
-        <span class="gui-side-count">{{ COMPONENTS.length }} · {{ TOTAL_VARIANTS }}</span>
-        <button type="button" class="ms-auto text-[12.5px] font-bold hover:underline"
-          style="color: var(--primary)" :aria-pressed="allExpanded" @click="toggleAllItems">
-          {{ allExpanded ? tr("Collapse variants", "اقفل النسخ") : tr("Expand variants", "افتح النسخ") }}
-        </button>
-        <a :href="href.catalog()" class="text-[12.5px] font-bold hover:underline"
-          style="color: var(--primary)"
-          :aria-current="catalogActive ? 'page' : undefined"
-          @click="emit('navigate')">
-          {{ tr("Catalog", "الكتالوج") }}
-        </a>
+      <div class="grid gap-1 px-2.5 pb-1.5 pt-5">
+        <div class="flex items-center gap-2">
+          <span class="text-[13px] font-extrabold gui-muted">
+            {{ tr("Components", "المكونات") }}
+          </span>
+          <span class="gui-side-count">{{ COMPONENTS.length }} · {{ TOTAL_VARIANTS }}</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <button type="button" class="text-[13px] font-bold hover:underline"
+            style="color: var(--primary)" :aria-pressed="allExpanded" @click="toggleAllItems">
+            {{ allExpanded ? tr("Collapse variants", "اقفل النسخ") : tr("Expand variants", "افتح النسخ") }}
+          </button>
+          <a :href="href.catalog()" class="text-[13px] font-bold hover:underline"
+            style="color: var(--primary)"
+            :aria-current="catalogActive ? 'page' : undefined"
+            @click="emit('navigate')">
+            {{ tr("Catalog", "الكتالوج") }}
+          </a>
+        </div>
       </div>
 
       <div v-for="group in groups" :key="group.cat.id">
@@ -290,7 +290,6 @@ function clearSearch() {
                   :aria-current="variantActive(entry.item, variantEntry) ? 'page' : undefined"
                   @click="emit('navigate')">
                   <span class="min-w-0 flex-1 truncate">{{ tr(variantEntry.en, variantEntry.ar) }}</span>
-                  <code dir="ltr" class="gui-side-code">{{ variantEntry.id }}</code>
                 </a>
               </li>
             </ul>
@@ -298,7 +297,7 @@ function clearSearch() {
         </ul>
       </div>
 
-      <p v-if="searching && matchCount === 0" class="px-2 py-6 text-center text-[13px] gui-muted">
+      <p v-if="searching && matchCount === 0" class="px-2 py-8 text-center text-[14px] gui-muted">
         {{ tr("Nothing matches this filter.", "مفيش حاجة مطابقة للفلتر ده.") }}
         <button type="button" class="font-bold hover:underline" style="color: var(--primary)"
           @click="clearSearch">
@@ -308,9 +307,9 @@ function clearSearch() {
     </nav>
 
     <!-- footer slot: theme picker on mobile, quiet note on desktop -->
-    <div class="border-t px-4 py-3" style="border-color: var(--line)">
+    <div class="border-t px-5 py-4" style="border-color: var(--line)">
       <slot name="footer">
-        <p class="text-[12px] leading-relaxed gui-muted">
+        <p class="text-[13px] leading-relaxed gui-muted">
           {{ tr("Arabic RTL + English · MIT licensed", "عربي RTL + إنجليزي · مرخّصة MIT") }}
         </p>
       </slot>
@@ -319,16 +318,18 @@ function clearSearch() {
 </template>
 
 <style scoped>
+/* Sidebar type is 15px; hierarchy comes from weight, colour and the
+   orange active bar — not from badges or code labels. */
 .gui-side-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   width: 100%;
-  min-height: 2.5rem;
-  padding: 0.45rem 0.5rem;
-  border-radius: var(--radius-md);
+  min-height: 2.625rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.75rem;
   font: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--muted);
   cursor: pointer;
@@ -350,15 +351,10 @@ function clearSearch() {
 }
 .gui-side-count {
   flex: none;
-  min-width: 1.5rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  background: var(--surface-2);
   color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 800;
-  line-height: 1.5;
-  text-align: center;
+  opacity: 0.8;
+  font-size: 12.5px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .gui-sidebar-scroll ul,
@@ -372,11 +368,11 @@ function clearSearch() {
   scroll-margin-block: 0.5rem;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  min-height: 2.5rem;
-  padding: 0.45rem 0.6rem;
-  border-radius: var(--radius-md);
-  font-size: 14px;
+  gap: 0.6rem;
+  min-height: 2.625rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.75rem;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink);
   text-decoration: none;
@@ -393,23 +389,20 @@ function clearSearch() {
   content: "";
   position: absolute;
   inset-inline-start: 0;
-  top: 20%;
-  bottom: 20%;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--primary);
+  top: 22%;
+  bottom: 22%;
+  width: 3.5px;
+  border-radius: 4px;
+  background: var(--action);
 }
 .gui-side-item {
-  min-height: 2.375rem;
-  padding-inline-start: 1.9rem;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--muted);
+  min-height: 2.5rem;
+  padding-inline-start: 2.15rem;
+  font-size: 15px;
+  font-weight: 550;
+  color: color-mix(in srgb, var(--ink) 82%, var(--muted));
 }
 .gui-side-item:hover,
-.gui-side-item[data-active="true"] {
-  color: var(--ink);
-}
 .gui-side-item[data-active="true"] {
   color: var(--primary);
 }
@@ -428,9 +421,9 @@ function clearSearch() {
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.375rem;
-  min-height: 2.375rem;
-  border-radius: var(--radius-md);
+  width: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: 0.75rem;
   color: var(--muted);
   cursor: pointer;
 }
@@ -441,20 +434,19 @@ function clearSearch() {
 .gui-side-variants {
   display: grid;
   gap: 0.125rem;
-  margin-inline-start: 1.9rem;
-  padding-inline-start: 0.5rem;
+  margin-inline-start: 2.15rem;
+  padding-inline-start: 0.65rem;
   border-inline-start: 1px solid var(--line);
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.35rem;
 }
 .gui-side-variant {
-  min-height: 2.25rem;
-  padding: 0.35rem 0.6rem;
-  font-size: 13px;
-  font-weight: 500;
+  min-height: 2.375rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 14.5px;
+  font-weight: 550;
   color: var(--muted);
 }
-.gui-side-variant:hover,
-.gui-side-variant[data-active="true"] {
+.gui-side-variant:hover {
   color: var(--ink);
 }
 .gui-side-variant[data-active="true"] {
@@ -465,17 +457,6 @@ function clearSearch() {
 .gui-side-toggle:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
-}
-.gui-side-code {
-  flex: none;
-  min-width: 0;
-  max-width: 42%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 10.5px;
-  color: var(--muted);
-  opacity: 0.75;
 }
 .gui-sidebar-scroll {
   overflow-x: hidden;

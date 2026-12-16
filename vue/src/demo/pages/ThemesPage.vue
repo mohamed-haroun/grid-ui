@@ -14,32 +14,44 @@ const emit = defineEmits<{
   "update:kitShape": [id: string];
 }>();
 const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
+/** Paper / primary / action swatches per theme, for the picker cards. */
+const SWATCHES: Record<string, [string, string, string]> = {
+  warm: ["#FAF7F0", "#0B6B4F", "#E86A17"],
+  "figma-kit": ["#F8FAFC", "#2563EB", "#0F172A"],
+  "figma-karoon": ["#EAF1FB", "#1E40AF", "#92400E"],
+  "figma-counter": ["#F6F2EA", "#1C1917", "#C2410C"],
+  violet: ["#F7F4FF", "#6D28D9", "#C2410C"],
+  ocean: ["#EFF6F6", "#0E7490", "#C2410C"],
+  dark: ["#0D1411", "#2FBF9B", "#C2410C"],
+};
 </script>
 
 <template>
-  <div class="grid gap-7">
-    <header class="grid gap-1.5">
-      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{{ tr("Themes", "الثيمات") }}</h2>
-      <p class="max-w-3xl text-[15px] leading-relaxed gui-muted">
-        {{ tr("Seven themes, switched with one attribute on <html>. The first three apply Figma designs as structurally different looks — geometry, density, borders and type, not a colour swap. Pick one and the whole site changes instantly.",
-              "سبعة ثيمات بتتبدل بخاصية واحدة على <html>. أول ثلاثة بيطبقوا تصاميم Figma بأشكال مختلفة بنيويًا — هندسة وكثافة وحدود وخط، مش تبديل ألوان. اختر واحد والموقع كله بيتغير فورًا.") }}
+  <div class="gui-page">
+    <header class="gui-page-head">
+      <p class="gui-eyebrow">{{ tr("Themes", "الثيمات") }}</p>
+      <h2 class="gui-page-title">{{ tr("Themes", "الثيمات") }}</h2>
+      <p class="gui-page-desc">
+        {{ tr("Seven themes, switched with one attribute on <html>. Warm is the unified GridUI identity and the default; three others apply Figma designs as structurally different looks — geometry, density, borders and type, not a colour swap. Pick one and the whole site changes instantly.",
+              "سبعة ثيمات بتتبدل بخاصية واحدة على <html>. الدافئ هو هوية GridUI الموحدة والافتراضي؛ وثلاثة غيره بيطبقوا تصاميم Figma بأشكال مختلفة بنيويًا — هندسة وكثافة وحدود وخط، مش تبديل ألوان. اختر واحد والموقع كله بيتغير فورًا.") }}
       </p>
     </header>
 
-    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:min-w-0"
+    <section class="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:min-w-0"
       :aria-label="tr('Theme picker', 'اختيار الثيم')">
       <button v-for="entry in THEMES" :key="entry.id" type="button"
-        class="grid h-full content-start gap-2 border p-5 text-start"
-        :style="{
-          borderColor: theme === entry.id ? 'var(--primary)' : 'var(--line)',
-          borderRadius: 'var(--radius-lg)', background: 'var(--surface)',
-          boxShadow: theme === entry.id ? '0 0 0 2px var(--primary)' : undefined,
-        }"
+        class="gui-panel grid h-full content-start gap-3 p-5 text-start sm:p-6"
+        :style="theme === entry.id
+          ? { borderColor: 'var(--primary)', boxShadow: '0 0 0 2px var(--primary)' }
+          : undefined"
         :aria-pressed="theme === entry.id" @click="emit('update:theme', entry.id)">
+        <span class="gui-swatch" aria-hidden="true">
+          <span v-for="color in SWATCHES[entry.id]" :key="color" :style="{ background: color }" />
+        </span>
         <span class="flex items-center gap-2">
           <span class="text-base font-bold xl:text-[17px]">{{ tr(entry.en, entry.ar) }}</span>
           <span v-if="theme === entry.id" class="gui-tag ms-auto">{{ tr("Active", "مفعّل") }}</span>
-          <span v-else-if="entry.id === 'figma-kit'" class="gui-tag ms-auto">{{ tr("Default", "الافتراضي") }}</span>
+          <span v-else-if="entry.id === 'warm'" class="gui-tag ms-auto">{{ tr("Default", "الافتراضي") }}</span>
         </span>
         <code dir="ltr" class="justify-self-start text-start text-[12px] gui-muted">data-theme="{{ entry.id }}"</code>
         <span class="text-sm leading-relaxed gui-muted xl:text-[15px]">{{ tr(entry.descEn, entry.descAr) }}</span>
@@ -47,8 +59,7 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
       </button>
     </section>
 
-    <section v-if="theme === 'figma-kit'" class="gui-kit-bar grid gap-4 border px-5 py-5 xl:grid-cols-[auto_1fr_1fr] xl:items-center xl:gap-6"
-      style="border-radius: var(--radius-lg); background: var(--surface); border-color: var(--line)"
+    <section v-if="theme === 'figma-kit'" class="gui-panel grid gap-5 p-6 xl:grid-cols-[auto_1fr_1fr] xl:items-center xl:gap-8"
       :aria-label="tr('Figma Kit modes', 'أوضاع Figma Kit')">
       <h3 class="text-[15px] font-extrabold">{{ tr("Figma Kit modes — 7 brands × 3 shapes", "أوضاع Figma Kit — ٧ براندات × ٣ أشكال") }}</h3>
       <div class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="tr('Brand colour', 'لون البراند')">
@@ -75,8 +86,8 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
       </div>
     </section>
 
-    <section class="grid gap-3">
-      <h3 class="gui-eyebrow">{{ tr("Live preview in the active theme", "معاينة حية بالثيم المفعّل") }}</h3>
+    <section class="grid gap-4">
+      <h3 class="text-[16px] font-extrabold">{{ tr("Live preview in the active theme", "معاينة حية بالثيم المفعّل") }}</h3>
       <div class="grid min-w-0 items-start gap-4 xl:grid-cols-2 [&>*]:min-w-0">
         <GuiCard class="grid content-start gap-5 p-5 sm:p-6 xl:p-7">
           <div class="flex flex-wrap items-center gap-2">
@@ -101,10 +112,10 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
       </div>
     </section>
 
-    <section class="grid gap-3">
-      <h3 class="gui-eyebrow">{{ tr("Use it in your app", "استخدمه في تطبيقك") }}</h3>
+    <section class="grid gap-4">
+      <h3 class="text-[16px] font-extrabold">{{ tr("Use it in your app", "استخدمه في تطبيقك") }}</h3>
       <CodeBlock :lang="lang" :title="tr('Theme attribute', 'خاصية الثيم')" :code="`<html lang=&quot;ar&quot; dir=&quot;rtl&quot; data-theme=&quot;${theme}&quot;${theme === 'figma-kit' ? ` data-brand=&quot;${kitBrand}&quot; data-shape=&quot;${kitShape}&quot;` : ''}>`" />
-      <p class="max-w-5xl text-[15px] leading-relaxed gui-muted">
+      <p class="max-w-5xl text-[15.5px] leading-loose gui-muted">
         {{ tr("Or override the CSS variables (--paper, --surface, --ink, --primary, --action, --gold and the --gui-* tokens) to rebrand without touching component code. Figma token values are not public — these are faithful reconstructions, not extracted tokens, and no design assets are copied.",
               "أو عدّل متغيرات CSS ‏(--paper و--surface و--ink و--primary و--action و--gold ومتغيرات --gui-*) عشان تغيّر الهوية من غير ما تلمس كود المكوّنات. قيم Figma مش منشورة — دي إعادة بناء أمينة مش استخراج قيم، ومفيش أصول منسوخة.") }}
       </p>

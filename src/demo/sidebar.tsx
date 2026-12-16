@@ -29,7 +29,7 @@ import { cn, formatNumber } from "../lib/utils";
 
 /**
  * GridUI demo side navigation — one component, two homes:
- * a fixed 288px rail at inline-start on desktop and the same nav
+ * a fixed 300px rail at inline-start on desktop and the same nav
  * inside a mobile drawer. Detailed three levels: category groups >
  * one link per element > its variants as sub-links that open the
  * element page on that variant (#/components/<id>?variant=<name>).
@@ -40,7 +40,7 @@ import { cn, formatNumber } from "../lib/utils";
 const copy = {
   ar: {
     nav: "التنقل الرئيسي",
-    tagline: "مكوّنات React بالعربي، تُنسخ في مشروعك",
+    tagline: "مكوّنات React بالعربي",
     start: "البداية",
     home: "الرئيسية",
     docs: "التوثيق",
@@ -59,7 +59,7 @@ const copy = {
   },
   en: {
     nav: "Main navigation",
-    tagline: "Copy-in React components, Arabic RTL built in",
+    tagline: "Copy-in React components",
     start: "Getting started",
     home: "Home",
     docs: "Docs",
@@ -96,10 +96,10 @@ export function Logo({ size = 30 }: { size?: number }) {
       className="grid shrink-0 grid-cols-2 gap-[3px]"
       style={{ width: size, height: size }}
     >
-      <span className="bg-primary" style={{ width: cell, height: cell, borderRadius: 4 }} />
-      <span className="bg-gold" style={{ width: cell, height: cell, borderRadius: 4 }} />
-      <span className="bg-action" style={{ width: cell, height: cell, borderRadius: 4 }} />
-      <span className="bg-ink" style={{ width: cell, height: cell, borderRadius: 4 }} />
+      <span style={{ width: cell, height: cell, borderRadius: 4, background: "#0B6B4F" }} />
+      <span style={{ width: cell, height: cell, borderRadius: 4, background: "#E86A17" }} />
+      <span style={{ width: cell, height: cell, borderRadius: 4, background: "#D9C7A5" }} />
+      <span style={{ width: cell, height: cell, borderRadius: 4, background: "#1C2A24" }} />
     </span>
   );
 }
@@ -132,6 +132,10 @@ interface SidebarNavProps {
   idPrefix: string;
   /** Called after any link click (the drawer closes itself). */
   onNavigate?: () => void;
+  /** Lifted search state: the one search on internal pages. It
+   *  filters this nav and (on the catalog page) the cards too. */
+  query?: string;
+  onQueryChange?: (query: string) => void;
   /** Mobile drawer only: renders the close button in the header. */
   onClose?: () => void;
   closeLabel?: string;
@@ -145,11 +149,15 @@ export function SidebarNav({
   catalogLoaded,
   idPrefix,
   onNavigate,
+  query: liftedQuery,
+  onQueryChange,
   onClose,
   closeLabel,
 }: SidebarNavProps) {
   const t = copy[locale];
-  const [query, setQuery] = useState("");
+  const [localQuery, setLocalQuery] = useState("");
+  const query = liftedQuery ?? localQuery;
+  const setQuery = onQueryChange ?? setLocalQuery;
   const searching = query.trim() !== "";
   const currentGroup = activeGroupId(route, items);
 
@@ -247,8 +255,8 @@ export function SidebarNav({
 
   const linkClass = (active: boolean, nested = false) =>
     cn(
-      "r-md relative flex min-h-9 items-center gap-2 px-2.5 py-1.5 text-[13.5px] leading-snug transition-colors",
-      nested && "ms-3 ps-3",
+      "relative flex min-h-10 items-center gap-2.5 rounded-[12px] px-3 py-2 text-[15px] leading-snug transition-colors",
+      nested && "ms-2",
       active
         ? "bg-primary-soft font-bold text-primary"
         : "font-medium text-muted hover:bg-surface-2 hover:text-ink",
@@ -268,14 +276,14 @@ export function SidebarNav({
         aria-controls={`${idPrefix}-group-${groupId.replace(":", "-")}`}
         onClick={() => toggleGroup(groupId)}
         className={cn(
-          "r-md flex min-h-9 w-full items-center gap-2 px-2.5 py-1.5 text-start text-[13.5px] font-bold transition-colors hover:bg-surface-2",
+          "flex min-h-10 w-full items-center gap-2.5 rounded-[12px] px-3 py-2 text-start text-[15px] font-bold transition-colors hover:bg-surface-2",
           options.containsActive ? "text-primary" : "text-ink",
         )}
       >
-        {Icon && <Icon size={15} className="shrink-0 text-primary" aria-hidden />}
+        {Icon && <Icon size={17} className="shrink-0 text-primary" aria-hidden />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {options.count !== undefined && (
-          <span className="r-sm shrink-0 bg-surface-2 px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-muted">
+          <span className="shrink-0 text-[13px] font-medium tabular-nums text-muted">
             {formatNumber(options.count)}
           </span>
         )}
@@ -323,9 +331,6 @@ export function SidebarNav({
               <span aria-hidden className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-primary" />
             )}
             <span className="min-w-0 flex-1 truncate">{item.title[locale]}</span>
-            {item.featured && (
-              <Sparkles size={12} className="shrink-0 text-gold" aria-hidden />
-            )}
           </a>
           {variants.length > 0 && (
             <button
@@ -336,7 +341,7 @@ export function SidebarNav({
               onClick={() =>
                 setItemOverrides((prev) => ({ ...prev, [item.id]: !expanded }))
               }
-              className="r-md flex h-8 shrink-0 items-center gap-0.5 px-1.5 text-[11px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              className="flex h-9 shrink-0 items-center gap-0.5 rounded-[12px] px-2 text-[13px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-ink"
             >
               {formatNumber(variants.length)}
               <ChevronDown
@@ -351,7 +356,7 @@ export function SidebarNav({
           )}
         </div>
         {expanded && shownVariants.length > 0 && (
-          <ul id={variantsId} className="mb-1 ms-6 grid gap-0.5 border-s border-line ps-2">
+          <ul id={variantsId} className="mb-1.5 ms-7 grid gap-0.5 border-s border-line ps-2.5">
             {shownVariants.map((variant) => {
               const variantActive = active && activeVariant === variant.name;
               return (
@@ -362,7 +367,7 @@ export function SidebarNav({
                     onClick={onNavigate}
                     title={variant.name}
                     className={cn(
-                      "r-md flex min-h-8 items-center gap-2 px-2.5 py-1 text-[12.5px] leading-snug transition-colors",
+                      "flex min-h-9 items-center gap-2.5 rounded-[12px] px-3 py-1.5 text-[14px] leading-snug transition-colors",
                       variantActive
                         ? "bg-primary-soft font-bold text-primary"
                         : "font-medium text-muted hover:bg-surface-2 hover:text-ink",
@@ -391,19 +396,19 @@ export function SidebarNav({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Brand */}
-      <div className="flex items-start gap-2.5 px-4 pb-3 pt-4">
+      <div className="flex items-start gap-3 px-5 pb-4 pt-5">
         <a
           href={ROUTES.home}
           onClick={onNavigate}
           className="flex min-w-0 flex-1 items-center gap-2.5"
           aria-label="GridUI"
         >
-          <Logo size={28} />
+          <Logo size={30} />
           <span className="min-w-0">
-            <span className="block text-[17px] font-bold leading-tight tracking-tight" dir="ltr">
+            <span className="block text-[18px] font-bold leading-tight" dir="ltr">
               Grid<span className="text-primary">UI</span>
             </span>
-            <span className="block truncate text-[12px] leading-snug text-muted">
+            <span className="mt-0.5 block truncate text-[13px] leading-snug text-muted">
               {t.tagline}
             </span>
           </span>
@@ -414,7 +419,7 @@ export function SidebarNav({
             autoFocus
             onClick={onClose}
             aria-label={closeLabel}
-            className="r-md flex h-9 w-9 shrink-0 items-center justify-center border border-line bg-surface transition-colors hover:border-primary"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-line bg-surface transition-colors hover:border-primary"
           >
             <X size={17} />
           </button>
@@ -422,15 +427,15 @@ export function SidebarNav({
       </div>
 
       {/* In-sidebar filter */}
-      <div className="px-3 pb-2">
-        <label className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-2.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
-          <Search size={15} className="shrink-0 text-muted" aria-hidden />
+      <div className="px-4 pb-3">
+        <label className="flex h-11 items-center gap-2.5 rounded-[14px] border border-line bg-paper px-3.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+          <Search size={17} className="shrink-0 text-muted" aria-hidden />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.search}
             aria-label={t.search}
-            className="w-full min-w-0 bg-transparent text-[13.5px] outline-none placeholder:text-muted"
+            className="w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted"
           />
           {query && (
             <button
@@ -448,10 +453,10 @@ export function SidebarNav({
       <nav
         ref={navRef}
         aria-label={t.nav}
-        className="min-h-0 flex-1 overflow-y-auto px-3 pb-4"
+        className="min-h-0 flex-1 overflow-y-auto px-4 pb-5"
       >
         {nothingMatches ? (
-          <p className="px-2.5 py-6 text-center text-[13px] text-muted">{t.noResults}</p>
+          <p className="px-3 py-8 text-center text-[15px] text-muted">{t.noResults}</p>
         ) : (
           <>
             {/* Getting started */}
@@ -471,7 +476,7 @@ export function SidebarNav({
                           className={linkClass(link.active)}
                         >
                           <link.icon
-                            size={15}
+                            size={17}
                             aria-hidden
                             className={cn("shrink-0", link.active ? "text-primary" : "text-muted")}
                           />
@@ -486,7 +491,7 @@ export function SidebarNav({
 
             {/* Components, by category */}
             {showComponents && (
-              <div className="mt-4 border-t border-line pt-3">
+              <div className="mt-5 border-t border-line pt-4">
                 {groupHeader("components", t.components, {
                   icon: LayoutGrid,
                   count: catalogLoaded ? componentTotal : undefined,
@@ -502,7 +507,7 @@ export function SidebarNav({
                         className={linkClass(route.name === "catalog")}
                       >
                         <LayoutGrid
-                          size={15}
+                          size={17}
                           aria-hidden
                           className={cn(
                             "shrink-0",
@@ -513,7 +518,7 @@ export function SidebarNav({
                       </a>
                     )}
                     {!catalogLoaded ? (
-                      <p className="px-2.5 py-3 text-[13px] text-muted" role="status">
+                      <p className="px-3 py-3 text-[15px] text-muted" role="status">
                         {t.loading}
                       </p>
                     ) : (
@@ -545,7 +550,7 @@ export function SidebarNav({
 
             {/* Full pages */}
             {showPages && (
-              <div className="mt-4 border-t border-line pt-3">
+              <div className="mt-5 border-t border-line pt-4">
                 {groupHeader("pages", t.pages, {
                   icon: FileStack,
                   count: catalogLoaded ? pageItems.length : undefined,
@@ -561,7 +566,7 @@ export function SidebarNav({
                         className={linkClass(route.name === "pages")}
                       >
                         <FileStack
-                          size={15}
+                          size={17}
                           aria-hidden
                           className={cn(
                             "shrink-0",
@@ -580,7 +585,7 @@ export function SidebarNav({
         )}
       </nav>
 
-      <p className="relative z-10 border-t border-line bg-surface px-4 py-3 text-[12px] font-medium text-muted">
+      <p className="relative z-10 border-t border-line bg-surface px-5 py-3.5 text-[13px] font-medium text-muted">
         {t.footer}
       </p>
     </div>
