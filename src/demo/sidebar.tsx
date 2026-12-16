@@ -1,0 +1,488 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  BookOpen,
+  Boxes,
+  ChevronDown,
+  FileStack,
+  Home,
+  LayoutGrid,
+  Palette,
+  ScrollText,
+  Search,
+  Shapes,
+  Sparkles,
+  Table2,
+  Workflow,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import type { CatalogCategory, CatalogItem, Locale } from "./types";
+import { ROUTES, routeKey, type Route } from "./router";
+import { cn, formatNumber } from "../lib/utils";
+
+/**
+ * GridUI demo side navigation — one component, two homes:
+ * a fixed 288px rail at inline-start on desktop and the same nav
+ * inside a mobile drawer. Groups collapse, the group holding the
+ * current page opens by itself, and the in-sidebar search filters
+ * every link (start pages, components, full pages) in place.
+ */
+
+const copy = {
+  ar: {
+    nav: "التنقل الرئيسي",
+    tagline: "مكوّنات React بالعربي، تُنسخ في مشروعك",
+    start: "البداية",
+    home: "الرئيسية",
+    docs: "التوثيق",
+    themes: "الثيمات",
+    license: "الترخيص",
+    components: "المكوّنات",
+    allComponents: "الكتالوج كله",
+    pages: "الصفحات الكاملة",
+    allPages: "كل الصفحات",
+    search: "صفِّ التنقل…",
+    clearSearch: "امسح بحث التنقل",
+    noResults: "لا عناصر مطابقة في التنقل.",
+    loading: "جاري تحميل المكوّنات…",
+    footer: "ترخيص MIT · React وVue",
+  },
+  en: {
+    nav: "Main navigation",
+    tagline: "Copy-in React components, Arabic RTL built in",
+    start: "Getting started",
+    home: "Home",
+    docs: "Docs",
+    themes: "Themes",
+    license: "License",
+    components: "Components",
+    allComponents: "Full catalog",
+    pages: "Full pages",
+    allPages: "All pages",
+    search: "Filter navigation…",
+    clearSearch: "Clear navigation search",
+    noResults: "No navigation items match.",
+    loading: "Loading components…",
+    footer: "MIT licensed · React & Vue",
+  },
+} as const;
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  primitives: Shapes,
+  data: Table2,
+  forms: BookOpen,
+  workflow: Workflow,
+  feedback: Sparkles,
+  extras: Boxes,
+  pages: FileStack,
+};
+
+export function Logo({ size = 30 }: { size?: number }) {
+  const cell = size / 2 - 1.5;
+  return (
+    <span
+      aria-hidden
+      className="grid shrink-0 grid-cols-2 gap-[3px]"
+      style={{ width: size, height: size }}
+    >
+      <span className="bg-primary" style={{ width: cell, height: cell, borderRadius: 4 }} />
+      <span className="bg-gold" style={{ width: cell, height: cell, borderRadius: 4 }} />
+      <span className="bg-action" style={{ width: cell, height: cell, borderRadius: 4 }} />
+      <span className="bg-ink" style={{ width: cell, height: cell, borderRadius: 4 }} />
+    </span>
+  );
+}
+
+/** Group id that holds the current route, so it can auto-open. */
+export function activeGroupId(route: Route, items: CatalogItem[]): string {
+  switch (route.name) {
+    case "component": {
+      const item = items.find((i) => i.id === route.id);
+      if (!item) return "start";
+      return item.categoryId === "pages" ? "pages" : `cat:${item.categoryId}`;
+    }
+    case "catalog":
+      return "components";
+    case "pages":
+      return "pages";
+    default:
+      return "start";
+  }
+}
+
+interface SidebarNavProps {
+  locale: Locale;
+  route: Route;
+  categories: CatalogCategory[];
+  items: CatalogItem[];
+  /** False while the lazy catalog chunk is still loading. */
+  catalogLoaded: boolean;
+  /** Keeps aria-controls ids unique between desktop rail and drawer. */
+  idPrefix: string;
+  /** Called after any link click (the drawer closes itself). */
+  onNavigate?: () => void;
+  /** Mobile drawer only: renders the close button in the header. */
+  onClose?: () => void;
+  closeLabel?: string;
+}
+
+export function SidebarNav({
+  locale,
+  route,
+  categories,
+  items,
+  catalogLoaded,
+  idPrefix,
+  onNavigate,
+  onClose,
+  closeLabel,
+}: SidebarNavProps) {
+  const t = copy[locale];
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+  const currentGroup = activeGroupId(route, items);
+
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
+    () => new Set(["start", "components", "cat:primitives", currentGroup]),
+  );
+
+  // Navigating opens the group that holds the new page; groups the
+  // user opened or closed by hand are left alone otherwise.
+  const key = routeKey(route);
+  useEffect(() => {
+    setOpenGroups((prev) =>
+      prev.has(currentGroup) ? prev : new Set(prev).add(currentGroup),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  const navRef = useRef<HTMLElement>(null);
+  // Keep the active link visible inside the rail without scrolling
+  // the page itself.
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    const top = active.offsetTop - nav.clientHeight / 2;
+    if (active.offsetTop < nav.scrollTop || active.offsetTop > nav.scrollTop + nav.clientHeight - 48) {
+      nav.scrollTop = Math.max(0, top);
+    }
+  }, [key, catalogLoaded]);
+
+  const needle = query.trim().toLowerCase();
+  const matchesText = (...values: Array<string | undefined>) =>
+    !needle || values.join(" ").toLowerCase().includes(needle);
+  const matchesItem = (item: CatalogItem) =>
+    matchesText(item.id, item.title.ar, item.title.en, ...(item.tags ?? []));
+
+  const startLinks = [
+    { href: ROUTES.home, label: t.home, icon: Home, active: route.name === "home" },
+    { href: ROUTES.docs, label: t.docs, icon: BookOpen, active: route.name === "docs" },
+    { href: ROUTES.themes, label: t.themes, icon: Palette, active: route.name === "themes" },
+    { href: ROUTES.license, label: t.license, icon: ScrollText, active: route.name === "license" },
+  ].filter((link) => matchesText(link.label));
+
+  const componentCategories = useMemo(
+    () =>
+      categories
+        .filter((category) => category.id !== "pages")
+        .map((category) => ({
+          category,
+          all: items.filter((item) => item.categoryId === category.id),
+          visible: items.filter(
+            (item) => item.categoryId === category.id && matchesItem(item),
+          ),
+        }))
+        .filter((group) => !searching || group.visible.length > 0),
+    // matchesItem closes over `needle`; recompute when it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [categories, items, needle],
+  );
+
+  const pageItems = items.filter((item) => item.categoryId === "pages");
+  const visiblePages = pageItems.filter(matchesItem);
+  const componentTotal = items.length - pageItems.length;
+  const showCatalogLink = matchesText(t.allComponents, t.components);
+  const showPagesLink = matchesText(t.allPages, t.pages);
+  const showComponents = showCatalogLink || componentCategories.length > 0;
+  const showPages = showPagesLink || visiblePages.length > 0;
+  const nothingMatches =
+    searching && startLinks.length === 0 && !showComponents && !showPages;
+
+  const toggleGroup = (groupId: string) =>
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+
+  const isOpen = (groupId: string) => searching || openGroups.has(groupId);
+
+  const linkClass = (active: boolean, nested = false) =>
+    cn(
+      "r-md relative flex min-h-9 items-center gap-2 px-2.5 py-1.5 text-[13.5px] leading-snug transition-colors",
+      nested && "ms-3 ps-3",
+      active
+        ? "bg-primary-soft font-bold text-primary"
+        : "font-medium text-muted hover:bg-surface-2 hover:text-ink",
+    );
+
+  const groupHeader = (
+    groupId: string,
+    label: string,
+    options: { icon?: LucideIcon; count?: number; containsActive?: boolean } = {},
+  ) => {
+    const Icon = options.icon;
+    const open = isOpen(groupId);
+    return (
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={`${idPrefix}-group-${groupId.replace(":", "-")}`}
+        onClick={() => toggleGroup(groupId)}
+        className={cn(
+          "r-md flex min-h-9 w-full items-center gap-2 px-2.5 py-1.5 text-start text-[13.5px] font-bold transition-colors hover:bg-surface-2",
+          options.containsActive ? "text-primary" : "text-ink",
+        )}
+      >
+        {Icon && <Icon size={15} className="shrink-0 text-primary" aria-hidden />}
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+        {options.count !== undefined && (
+          <span className="r-sm shrink-0 bg-surface-2 px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-muted">
+            {formatNumber(options.count)}
+          </span>
+        )}
+        <ChevronDown
+          size={15}
+          aria-hidden
+          className={cn(
+            "shrink-0 text-muted transition-transform",
+            !open && "-rotate-90 rtl:rotate-90",
+          )}
+        />
+      </button>
+    );
+  };
+
+  const itemLink = (item: CatalogItem) => {
+    const active = route.name === "component" && route.id === item.id;
+    return (
+      <li key={item.id}>
+        <a
+          href={ROUTES.component(item.id)}
+          aria-current={active ? "page" : undefined}
+          onClick={onNavigate}
+          title={item.title[locale]}
+          className={linkClass(active, true)}
+        >
+          {active && (
+            <span aria-hidden className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-primary" />
+          )}
+          <span className="min-w-0 flex-1 truncate">{item.title[locale]}</span>
+          {item.featured && (
+            <Sparkles size={12} className="shrink-0 text-gold" aria-hidden />
+          )}
+        </a>
+      </li>
+    );
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* Brand */}
+      <div className="flex items-start gap-2.5 px-4 pb-3 pt-4">
+        <a
+          href={ROUTES.home}
+          onClick={onNavigate}
+          className="flex min-w-0 flex-1 items-center gap-2.5"
+          aria-label="GridUI"
+        >
+          <Logo size={28} />
+          <span className="min-w-0">
+            <span className="block text-[17px] font-bold leading-tight tracking-tight" dir="ltr">
+              Grid<span className="text-primary">UI</span>
+            </span>
+            <span className="block truncate text-[12px] leading-snug text-muted">
+              {t.tagline}
+            </span>
+          </span>
+        </a>
+        {onClose && (
+          <button
+            type="button"
+            autoFocus
+            onClick={onClose}
+            aria-label={closeLabel}
+            className="r-md flex h-9 w-9 shrink-0 items-center justify-center border border-line bg-surface transition-colors hover:border-primary"
+          >
+            <X size={17} />
+          </button>
+        )}
+      </div>
+
+      {/* In-sidebar filter */}
+      <div className="px-3 pb-2">
+        <label className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-2.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
+          <Search size={15} className="shrink-0 text-muted" aria-hidden />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.search}
+            aria-label={t.search}
+            className="w-full min-w-0 bg-transparent text-[13.5px] outline-none placeholder:text-muted"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={t.clearSearch}
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </label>
+      </div>
+
+      <nav
+        ref={navRef}
+        aria-label={t.nav}
+        className="min-h-0 flex-1 overflow-y-auto px-3 pb-4"
+      >
+        {nothingMatches ? (
+          <p className="px-2.5 py-6 text-center text-[13px] text-muted">{t.noResults}</p>
+        ) : (
+          <>
+            {/* Getting started */}
+            {startLinks.length > 0 && (
+              <div className="mt-1">
+                {groupHeader("start", t.start, {
+                  containsActive: ["home", "docs", "themes", "license"].includes(route.name),
+                })}
+                {isOpen("start") && (
+                  <ul id={`${idPrefix}-group-start`} className="mt-0.5 grid gap-0.5">
+                    {startLinks.map((link) => (
+                      <li key={link.href}>
+                        <a
+                          href={link.href}
+                          aria-current={link.active ? "page" : undefined}
+                          onClick={onNavigate}
+                          className={linkClass(link.active)}
+                        >
+                          <link.icon
+                            size={15}
+                            aria-hidden
+                            className={cn("shrink-0", link.active ? "text-primary" : "text-muted")}
+                          />
+                          <span className="min-w-0 flex-1 truncate">{link.label}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {/* Components, by category */}
+            {showComponents && (
+              <div className="mt-4 border-t border-line pt-3">
+                {groupHeader("components", t.components, {
+                  icon: LayoutGrid,
+                  count: catalogLoaded ? componentTotal : undefined,
+                  containsActive: route.name === "catalog" || currentGroup.startsWith("cat:"),
+                })}
+                {isOpen("components") && (
+                  <div id={`${idPrefix}-group-components`} className="mt-0.5">
+                    {showCatalogLink && (
+                      <a
+                        href={ROUTES.catalog}
+                        aria-current={route.name === "catalog" ? "page" : undefined}
+                        onClick={onNavigate}
+                        className={linkClass(route.name === "catalog")}
+                      >
+                        <LayoutGrid
+                          size={15}
+                          aria-hidden
+                          className={cn(
+                            "shrink-0",
+                            route.name === "catalog" ? "text-primary" : "text-muted",
+                          )}
+                        />
+                        <span className="min-w-0 flex-1 truncate">{t.allComponents}</span>
+                      </a>
+                    )}
+                    {!catalogLoaded ? (
+                      <p className="px-2.5 py-3 text-[13px] text-muted" role="status">
+                        {t.loading}
+                      </p>
+                    ) : (
+                      componentCategories.map(({ category, all, visible }) => {
+                        const groupId = `cat:${category.id}`;
+                        return (
+                          <div key={category.id} className="mt-1">
+                            {groupHeader(groupId, category.label[locale], {
+                              icon: CATEGORY_ICONS[category.id] ?? Boxes,
+                              count: all.length,
+                              containsActive: currentGroup === groupId,
+                            })}
+                            {isOpen(groupId) && (
+                              <ul
+                                id={`${idPrefix}-group-cat-${category.id}`}
+                                className="mt-0.5 grid gap-0.5"
+                              >
+                                {visible.map(itemLink)}
+                              </ul>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Full pages */}
+            {showPages && (
+              <div className="mt-4 border-t border-line pt-3">
+                {groupHeader("pages", t.pages, {
+                  icon: FileStack,
+                  count: catalogLoaded ? pageItems.length : undefined,
+                  containsActive: currentGroup === "pages",
+                })}
+                {isOpen("pages") && (
+                  <div id={`${idPrefix}-group-pages`} className="mt-0.5">
+                    {showPagesLink && (
+                      <a
+                        href={ROUTES.pages}
+                        aria-current={route.name === "pages" ? "page" : undefined}
+                        onClick={onNavigate}
+                        className={linkClass(route.name === "pages")}
+                      >
+                        <FileStack
+                          size={15}
+                          aria-hidden
+                          className={cn(
+                            "shrink-0",
+                            route.name === "pages" ? "text-primary" : "text-muted",
+                          )}
+                        />
+                        <span className="min-w-0 flex-1 truncate">{t.allPages}</span>
+                      </a>
+                    )}
+                    <ul className="mt-0.5 grid gap-0.5">{visiblePages.map(itemLink)}</ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </nav>
+
+      <p className="relative z-10 border-t border-line bg-surface px-4 py-3 text-[12px] font-medium text-muted">
+        {t.footer}
+      </p>
+    </div>
+  );
+}

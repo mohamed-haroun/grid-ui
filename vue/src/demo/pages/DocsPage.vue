@@ -126,30 +126,30 @@ const devCode = [
 </script>
 
 <template>
-  <div class="grid gap-6 xl:gap-8">
-    <header class="grid gap-3 pt-2">
-      <h2 class="text-[30px] font-extrabold leading-tight sm:text-[38px] xl:text-[44px]">{{ tr("Documentation", "التوثيق") }}</h2>
-      <p class="max-w-5xl text-base leading-relaxed gui-muted xl:text-[17px]">
+  <div class="grid gap-6">
+    <header class="grid gap-2.5">
+      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{{ tr("Documentation", "التوثيق") }}</h2>
+      <p class="max-w-3xl text-[15px] leading-relaxed gui-muted">
         {{ tr(`GridUI for Vue 3: ${COMPONENTS.length} component pages — ${byCategory("primitives").length} primitives, ${byCategory("core").length} connected block pages, ${byCategory("extras").length} extras — Arabic RTL built in, MIT licensed with source. Requirements: Vue 3.5+, Tailwind CSS 4, lucide-vue-next icons.`,
               `GridUI لـ Vue 3: ${COMPONENTS.length} صفحة مكوّن — ${byCategory("primitives").length} أساسيات و${byCategory("core").length} صفحة بلوكات مترابطة و${byCategory("extras").length} إضافة — والعربي RTL من الأساس، ومرخّصة MIT بالمصدر. المتطلبات: Vue 3.5+ وTailwind CSS 4 وأيقونات lucide-vue-next.`) }}
       </p>
-      <p class="max-w-5xl border border-dashed px-4 py-3 text-[15px] leading-relaxed"
-        style="border-color: var(--line); border-radius: var(--radius-lg)">
+      <p class="max-w-3xl px-4 py-3 text-[14.5px] leading-relaxed"
+        style="background: var(--surface-2); border-radius: var(--radius-lg)">
         {{ tr("Honest status: not published to npm yet. The package lives in the repo at grid-ui-v2/vue/ and is consumed from source or a local build; @gridui/vue is a placeholder name until publishing is decided.",
               "الحالة بصراحة: لسه مش منشور على npm. الباكدج موجودة في الريبو عند grid-ui-v2/vue/ وبتتستخدم من المصدر أو بناء محلي؛ واسم @gridui/vue مؤقت لحد ما يتقرر النشر.") }}
       </p>
     </header>
-    <div class="grid gap-5 xl:block xl:columns-2 xl:gap-6">
+    <div class="grid max-w-4xl gap-5">
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("1 · Wire it up", "١ · وصّله") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("1 · Wire it up", "١ · وصّله") }}</h3>
       <CodeBlock :code="mainCode" :lang="lang" title="main.ts" />
       <CodeBlock :code="appCode" :lang="lang" title="App.vue" />
       <CodeBlock :code="pluginCode" :lang="lang" :title="tr('Optional plugin', 'بلجن اختياري')" />
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("2 · Language & direction", "٢ · اللغة والاتجاه") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("2 · Language & direction", "٢ · اللغة والاتجاه") }}</h3>
       <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-relaxed gui-muted">
         <li>{{ tr("lang=\"ar\" is the default everywhere; locale is accepted as an alias, and dir can override direction.", "‏lang=\"ar\" هو الافتراضي في كل حتة؛ وlocale مقبول كاسم بديل، وdir يقدر يغيّر الاتجاه.") }}</li>
         <li>{{ tr("Logical CSS properties throughout, so RTL/LTR flips layout without extra code.", "خصائص CSS منطقية في كل حتة، فالاتجاه بيقلب التخطيط من غير كود إضافي.") }}</li>
@@ -157,8 +157,8 @@ const devCode = [
       </ul>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("3 · Themes", "٣ · الثيمات") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("3 · Themes", "٣ · الثيمات") }}</h3>
       <p class="text-[15.5px] leading-relaxed gui-muted">
         {{ tr("Figma Kit is the default. Set data-theme on <html> to switch, or override the CSS variables to rebrand.",
               "Figma Kit هو الافتراضي. حط data-theme على <html> للتبديل، أو عدّل متغيرات CSS لتغيير الهوية.") }}
@@ -168,8 +168,8 @@ const devCode = [
       </p>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("4 · Vue API notes", "٤ · ملحوظات Vue API") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("4 · Vue API notes", "٤ · ملحوظات Vue API") }}</h3>
       <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-relaxed gui-muted">
         <li>{{ tr("Controlled values use v-model (v-model:selected, v-model:open, v-model:decision…) and emit update:* plus semantic events (@row-click, @decide, @choose…).",
                   "القيم المتحكم فيها بـv-model ‏(v-model:selected وv-model:open وv-model:decision…) وبتطلع update:* وأحداث معنوية (@row-click و@decide و@choose…).") }}</li>
@@ -189,8 +189,8 @@ const devCode = [
       </p>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("5 · Primitives → blocks → pages", "٥ · أساسيات ← بلوكات ← صفحات") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("5 · Primitives → blocks → pages", "٥ · أساسيات ← بلوكات ← صفحات") }}</h3>
       <ol class="grid list-decimal gap-2 ps-5 text-[15.5px] leading-relaxed gui-muted">
         <li><strong style="color: var(--ink)">{{ tr("Primitives", "الأساسيات") }}</strong> —
           {{ tr("the everyday shelf: badge, alert, label, separator, radio group, slider, toggle, breadcrumb, pagination, tooltip, popover, collapsible, table, aspect ratio, scroll area, input OTP, carousel and the Dialog / Sheet / DropdownMenu aliases. Keyboard, focus, aria, RTL/LTR and reduced motion are handled inside each one.",
@@ -208,8 +208,8 @@ const devCode = [
       </p>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("6 · Recipes", "٦ · وصفات") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("6 · Recipes", "٦ · وصفات") }}</h3>
       <p class="text-[15.5px] leading-relaxed gui-muted">{{ tr("OTP login — paste fills every box, the complete event fires once:", "دخول بكود تحقق — اللصق بيملأ كل الخانات، وحدث الاكتمال بيطلع مرة:") }}</p>
       <CodeBlock :code="recipeOtpCode" :lang="lang" title="OtpLogin.vue" />
       <p class="text-[15.5px] leading-relaxed gui-muted">{{ tr("Orders back office — breadcrumb, table, bulk actions, drawer, export:", "لوحة طلبات — مسار تنقل وجدول وإجراءات جماعية ودرج وتصدير:") }}</p>
@@ -224,8 +224,8 @@ const devCode = [
       </ul>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("7 · Coming from shadcn — migration map", "٧ · جاي من shadcn — خريطة النقل") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("7 · Coming from shadcn — migration map", "٧ · جاي من shadcn — خريطة النقل") }}</h3>
       <p class="text-[15.5px] leading-relaxed gui-muted">
         {{ tr("Names map one-to-one for the everyday set. Two honest differences: GridUI components take data props and slots instead of compound sub-components (Dialog is :open + @close, not DialogTrigger/DialogContent), and controlled values are v-model. Arabic RTL is the default; pass lang=\"en\" for English.",
               "الأسماء بتقابل بعض واحد لواحد في المجموعة اليومية. وفرقين بصراحة: مكوّنات GridUI بتاخد props بيانات وslots بدل مكوّنات compound فرعية (Dialog بـ:open و@close، مش DialogTrigger وDialogContent)، والقيم المتحكم فيها بـv-model. والعربي RTL هو الافتراضي؛ مرّر lang=\"en\" للإنجليزي.") }}
@@ -251,8 +251,8 @@ const devCode = [
       </p>
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("8 · Install it standalone", "٨ · ركّبها لوحدها") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("8 · Install it standalone", "٨ · ركّبها لوحدها") }}</h3>
       <p class="text-[15.5px] leading-relaxed gui-muted">
         {{ tr("Everything is MIT licensed with source. Until an npm release is decided, consume it as a local package or copy the primitives you need — no registry, no CLI, no account.",
               "كل حاجة مرخّصة MIT وبالمصدر. ولحد ما يتقرر إصدار npm، استخدمها كباكدج محلية أو انسخ الأساسيات اللي محتاجها — من غير registry ولا CLI ولا حساب.") }}
@@ -260,13 +260,13 @@ const devCode = [
       <CodeBlock :code="standaloneCode" :lang="lang" title="bash" />
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("9 · Develop in this repo", "٩ · التطوير في الريبو") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("9 · Develop in this repo", "٩ · التطوير في الريبو") }}</h3>
       <CodeBlock :code="devCode" :lang="lang" title="bash" />
     </section>
 
-    <section class="grid content-start gap-3.5 border p-5 sm:p-6 xl:mb-6 xl:break-inside-avoid xl:p-7" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("Honest limits", "حدود بصراحة") }}</h3>
+    <section class="grid content-start gap-3.5 border p-5 " style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+      <h3 class="text-[17px] font-bold">{{ tr("Honest limits", "حدود بصراحة") }}</h3>
       <ul class="grid list-disc gap-1.5 ps-5 text-[15.5px] leading-relaxed gui-muted">
         <li>{{ tr("No npm release and no CLI/registry for Vue yet — copy from src/ or build the library locally.",
                   "مفيش إصدار npm ولا CLI/registry لـVue لسه — انسخ من src/ أو ابني المكتبة محليًا.") }}</li>

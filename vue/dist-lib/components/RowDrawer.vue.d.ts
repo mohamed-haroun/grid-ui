@@ -12,14 +12,14 @@ type __VLS_Slots = {} & {
 };
 declare const __VLS_component: import("vue").DefineComponent<__VLS_PublicProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     close: () => any;
-    statusChange: (status: StatusKey, row: OrderRow) => any;
-    save: (row: OrderRow) => any;
     "update:open": (value: boolean) => any;
+    save: (row: OrderRow) => any;
+    statusChange: (status: StatusKey, row: OrderRow) => any;
 }, string, import("vue").PublicProps, Readonly<__VLS_PublicProps> & Readonly<{
     onClose?: (() => any) | undefined;
-    onStatusChange?: ((status: StatusKey, row: OrderRow) => any) | undefined;
-    onSave?: ((row: OrderRow) => any) | undefined;
     "onUpdate:open"?: ((value: boolean) => any) | undefined;
+    onSave?: ((row: OrderRow) => any) | undefined;
+    onStatusChange?: ((status: StatusKey, row: OrderRow) => any) | undefined;
 }>, {
     row: OrderRow;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;

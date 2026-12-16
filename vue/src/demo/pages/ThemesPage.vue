@@ -17,19 +17,19 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
 </script>
 
 <template>
-  <div class="grid gap-8 xl:gap-10">
-    <header class="grid gap-2 pt-2">
-      <h2 class="text-[30px] font-extrabold leading-tight sm:text-[38px] xl:text-[44px]">{{ tr("Themes", "الثيمات") }}</h2>
-      <p class="max-w-4xl text-base leading-relaxed gui-muted xl:text-[17px]">
+  <div class="grid gap-7">
+    <header class="grid gap-1.5">
+      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{{ tr("Themes", "الثيمات") }}</h2>
+      <p class="max-w-3xl text-[15px] leading-relaxed gui-muted">
         {{ tr("Seven themes, switched with one attribute on <html>. The first three apply Figma designs as structurally different looks — geometry, density, borders and type, not a colour swap. Pick one and the whole site changes instantly.",
               "سبعة ثيمات بتتبدل بخاصية واحدة على <html>. أول ثلاثة بيطبقوا تصاميم Figma بأشكال مختلفة بنيويًا — هندسة وكثافة وحدود وخط، مش تبديل ألوان. اختر واحد والموقع كله بيتغير فورًا.") }}
       </p>
     </header>
 
-    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5 [&>*]:min-w-0"
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:min-w-0"
       :aria-label="tr('Theme picker', 'اختيار الثيم')">
       <button v-for="entry in THEMES" :key="entry.id" type="button"
-        class="grid h-full content-start gap-2.5 border p-5 text-start transition-transform hover:-translate-y-0.5 xl:p-6 xl:last:col-span-2"
+        class="grid h-full content-start gap-2 border p-5 text-start"
         :style="{
           borderColor: theme === entry.id ? 'var(--primary)' : 'var(--line)',
           borderRadius: 'var(--radius-lg)', background: 'var(--surface)',
@@ -77,7 +77,7 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
 
     <section class="grid gap-3">
       <h3 class="gui-eyebrow">{{ tr("Live preview in the active theme", "معاينة حية بالثيم المفعّل") }}</h3>
-      <div class="grid min-w-0 items-start gap-4 lg:grid-cols-2 xl:gap-6 [&>*]:min-w-0">
+      <div class="grid min-w-0 items-start gap-4 xl:grid-cols-2 [&>*]:min-w-0">
         <GuiCard class="grid content-start gap-5 p-5 sm:p-6 xl:p-7">
           <div class="flex flex-wrap items-center gap-2">
             <GuiButton>{{ tr("Primary", "أساسي") }}</GuiButton>

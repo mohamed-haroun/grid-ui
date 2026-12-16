@@ -85,10 +85,10 @@ describe("demo pages render + navigate", () => {
 
   it("catalog lists every component and filters by search", async () => {
     const wrapper = await mountAt("#/catalog");
-    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(COMPONENTS.length);
+    expect(wrapper.findAll('main a[href^="#/components/"]')).toHaveLength(COMPONENTS.length);
     const input = wrapper.find('main input[type="search"]');
     await input.setValue("كانبان");
-    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(1);
+    expect(wrapper.findAll('main a[href^="#/components/"]')).toHaveLength(1);
     expect(wrapper.find('a[href="#/components/kanban"]').exists()).toBe(true);
     await input.setValue("zzz-no-match");
     expect(wrapper.text()).toContain("لا مكوّن مطابق");

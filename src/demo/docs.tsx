@@ -387,7 +387,7 @@ export default function ItemDocs({
   ];
 
   return (
-    <div className="animate-fade-up w-full px-4 pb-16 pt-6 sm:px-6 lg:px-10">
+    <div className="animate-fade-up w-full px-4 pb-12 pt-6 sm:px-6 lg:px-8">
       {/* Back + docs search */}
       <div className="flex flex-wrap items-center gap-3">
         <button
@@ -437,7 +437,7 @@ export default function ItemDocs({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_200px] xl:gap-12 2xl:grid-cols-[minmax(0,1fr)_232px]">
+      <div className="mt-5 grid gap-8 xl:grid-cols-[minmax(0,1fr)_200px] xl:gap-10 2xl:grid-cols-[minmax(0,1fr)_232px]">
         <article className="min-w-0">
           {/* Header */}
           <header>
@@ -454,7 +454,7 @@ export default function ItemDocs({
               </span>
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-              <h1 className="text-[24px] font-bold leading-snug tracking-tight sm:text-[28px]">
+              <h1 className="text-[22px] font-bold leading-snug tracking-tight sm:text-[25px]">
                 {item.title[locale]}
               </h1>
               {item.featured && (
@@ -487,7 +487,7 @@ export default function ItemDocs({
           {/* Mobile TOC */}
           <nav
             aria-label={copy.onThisPage}
-            className="scrollbar-none -mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden"
+            className="scrollbar-none -mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-1 xl:hidden"
           >
             {toc.map(([id, label]) => (
               <button
@@ -511,7 +511,7 @@ export default function ItemDocs({
                   {componentNameFor(item)}
                 </span>
               </div>
-              <div className="dot-grid min-w-0 rounded-b-[inherit] bg-paper p-4 sm:p-5 lg:p-6">
+              <div className="min-w-0 rounded-b-[inherit] bg-paper p-4 sm:p-5 lg:p-6">
                 <div className="min-w-0">{item.render({ locale, dir, theme })}</div>
               </div>
             </div>
@@ -689,7 +689,7 @@ export default function ItemDocs({
         </article>
 
         {/* Desktop TOC */}
-        <aside className="hidden lg:block">
+        <aside className="hidden xl:block">
           <nav aria-label={copy.onThisPage} className="sticky top-[68px]">
             <p className="text-[12.5px] font-semibold text-muted">{copy.onThisPage}</p>
             <ul className="mt-2.5 space-y-0.5 border-s border-line">

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ArrowLeft, ArrowRight, Banknote, Blocks, Palette, PackageCheck, ShoppingBag, Users } from "lucide-vue-next";
+import { ArrowLeft, ArrowRight, Banknote, Palette, PackageCheck, ShoppingBag, Users } from "lucide-vue-next";
 import { GuiButton, StatCard, type Lang } from "../../index";
-import { CATEGORIES, COMPONENTS, byCategory, byId } from "../catalog";
+import { COMPONENTS, byCategory, byId } from "../catalog";
 import { href } from "../router";
 import ComponentCard from "../ComponentCard.vue";
 
@@ -20,15 +20,15 @@ const counts = computed(() => ({
 </script>
 
 <template>
-  <div class="grid gap-12 xl:gap-16">
+  <div class="grid gap-10 xl:gap-12">
     <!-- hero -->
-    <section class="grid gap-6 pt-5 sm:pt-10 xl:pt-14">
+    <section class="grid gap-5 pt-2 sm:pt-6 xl:pt-8">
       <p class="gui-eyebrow">{{ tr("GridUI for Vue 3", "مكتبة مكوّنات Vue 3") }}</p>
-      <h2 class="max-w-5xl text-[34px] font-extrabold leading-tight sm:text-[48px] xl:text-[60px] 2xl:text-[68px]">
+      <h2 class="max-w-4xl text-[30px] font-extrabold leading-tight sm:text-[40px] xl:text-[48px]">
         {{ tr("Everything you'd reach for shadcn for — plus connected blocks on top, Arabic RTL built in.",
               "كل اللي هتدور عليه في shadcn — وفوقه بلوكات مترابطة جاهزة، والعربي RTL من الأساس.") }}
       </h2>
-      <p class="max-w-4xl text-[17px] leading-relaxed gui-muted xl:text-lg">
+      <p class="max-w-3xl text-[16px] leading-relaxed gui-muted">
         {{ tr(`${counts.total} component pages: ${counts.primitives} primitives (badge to carousel to OTP), ${counts.core} connected block pages and ${counts.extras} extras. Start with a primitive, compose a block, ship a page — Arabic and English, logical CSS, ar-EG formatting and loading / empty / error states throughout. MIT licensed, source included.`,
               `${counts.total} صفحة مكوّن: ${counts.primitives} أساسيات (من الشارة للكاروسيل لكود التحقق) و${counts.core} صفحة بلوكات مترابطة و${counts.extras} إضافة. ابدأ بأساس، ركّب بلوك، واطلع بصفحة — بالعربي والإنجليزي، وCSS منطقي، وتنسيق ar-EG، وحالات تحميل وفراغ وخطأ في كل حتة. مرخّصة MIT والمصدر معاها.`) }}
       </p>
@@ -60,22 +60,22 @@ const counts = computed(() => ({
     </section>
 
     <!-- primitives -> blocks -> pages -->
-    <section class="grid gap-5">
-      <h3 class="text-[22px] font-bold xl:text-2xl">{{ tr("Primitives → blocks → pages", "أساسيات ← بلوكات ← صفحات") }}</h3>
-      <div class="grid gap-4 md:grid-cols-3 xl:gap-5 [&>*]:min-w-0">
-        <a :href="href.catalog('primitives')" class="grid content-start gap-2.5 border p-6 transition-transform hover:-translate-y-0.5 xl:p-7"
+    <section class="grid gap-4">
+      <h3 class="text-[20px] font-bold">{{ tr("Primitives → blocks → pages", "أساسيات ← بلوكات ← صفحات") }}</h3>
+      <div class="grid gap-4 md:grid-cols-3 [&>*]:min-w-0">
+        <a :href="href.catalog('primitives')" class="grid content-start gap-2.5 border p-6 xl:p-6"
           style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
           <span class="gui-eyebrow">1 · {{ tr("Primitives", "الأساسيات") }} · {{ counts.primitives }}</span>
           <span class="text-[17px] font-bold">{{ tr("The shadcn shelf, Arabic-first", "رف shadcn، بالعربي أولًا") }}</span>
           <span class="text-[15px] leading-relaxed gui-muted">{{ tr("Button, badge, alert, radio, slider, toggle, breadcrumb, pagination, tooltip, popover, collapsible, table, aspect ratio, scroll area, OTP and carousel — keyboard, focus and aria done, RTL and LTR both.", "زرار وشارة وتنبيه وراديو ومنزلق وتبديل ومسار تنقل وترقيم وتلميح وبوب أوفر وطي وجدول ونسبة أبعاد وتمرير وكود تحقق وكاروسيل — كيبورد وتركيز وaria جاهزين، عربي وإنجليزي.") }}</span>
         </a>
-        <a :href="href.catalog('core')" class="grid content-start gap-2.5 border p-6 transition-transform hover:-translate-y-0.5 xl:p-7"
+        <a :href="href.catalog('core')" class="grid content-start gap-2.5 border p-6 xl:p-6"
           style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
           <span class="gui-eyebrow">2 · {{ tr("Blocks", "البلوكات") }} · {{ counts.core }}</span>
           <span class="text-[17px] font-bold">{{ tr("Connected, not just styled", "مترابطة، مش مجرد شكل") }}</span>
           <span class="text-[15px] leading-relaxed gui-muted">{{ tr("Resource table with drawer and bulk actions, specialised tables, forms with money/phone/OTP logic, filters, approvals with SLA, export that downloads real files.", "جدول موارد بدرج وإجراءات جماعية، وجداول متخصصة، ونماذج بمنطق فلوس وموبايل وكود تحقق، وفلاتر، وموافقات بـSLA، وتصدير بينزّل ملفات حقيقية.") }}</span>
         </a>
-        <a :href="href.license" class="grid content-start gap-2.5 border p-6 transition-transform hover:-translate-y-0.5 xl:p-7"
+        <a :href="href.license" class="grid content-start gap-2.5 border p-6 xl:p-6"
           style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
           <span class="gui-eyebrow">3 · {{ tr("Pages", "الصفحات") }}</span>
           <span class="text-[17px] font-bold">{{ tr("Whole screens, honestly labelled", "شاشات كاملة، بمسمّيات صريحة") }}</span>
@@ -85,13 +85,13 @@ const counts = computed(() => ({
     </section>
 
     <!-- why not shadcn alone -->
-    <section class="grid gap-5 border p-6 sm:p-7 xl:p-8"
+    <section class="grid gap-5 border-t pt-8"
       style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
       <div class="grid gap-2">
         <p class="gui-eyebrow">{{ tr("Why you don't need shadcn next to it", "ليه مش محتاج shadcn جنبها") }}</p>
-        <h3 class="text-[22px] font-bold xl:text-2xl">{{ tr("One shelf instead of two", "رف واحد بدل رفين") }}</h3>
+        <h3 class="text-[20px] font-bold">{{ tr("One shelf instead of two", "رف واحد بدل رفين") }}</h3>
       </div>
-      <div class="grid gap-4 md:grid-cols-3 xl:gap-6 [&>*]:min-w-0">
+      <div class="grid gap-5 md:grid-cols-3 [&>*]:min-w-0">
         <div class="grid content-start gap-1.5">
           <span class="font-bold">{{ tr("The primitives are here", "الأساسيات موجودة هنا") }}</span>
           <span class="text-[15px] leading-relaxed gui-muted">{{ tr("The everyday set — badge, alert, label, separator, radio group, slider, toggle and toggle group, breadcrumb, pagination, tooltip, popover, collapsible, table, aspect ratio, scroll area, input OTP, carousel, plus Dialog / Sheet / DropdownMenu aliases — so a second component library has nothing left to add.", "المجموعة اليومية — شارة وتنبيه وتسمية وفاصل ومجموعة راديو ومنزلق وتبديل ومجموعته ومسار تنقل وترقيم وتلميح وبوب أوفر وطي وجدول ونسبة أبعاد ومنطقة تمرير وكود تحقق وكاروسيل، وفوقهم أسماء Dialog وSheet وDropdownMenu — فمفيش حاجة تانية مكتبة مكوّنات تانية هتضيفها.") }}</span>
@@ -113,25 +113,25 @@ const counts = computed(() => ({
     </section>
 
     <!-- recipes -->
-    <section class="grid gap-5">
-      <h3 class="text-[22px] font-bold xl:text-2xl">{{ tr("Recipes people actually ship", "وصفات بتطلع للناس فعلًا") }}</h3>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:gap-5 [&>*]:min-w-0">
-        <a :href="href.component('gui-input-otp')" class="grid content-start gap-2 border p-5 transition-transform hover:-translate-y-0.5 xl:p-6"
+    <section class="grid gap-4">
+      <h3 class="text-[20px] font-bold">{{ tr("Recipes people actually ship", "وصفات بتطلع للناس فعلًا") }}</h3>
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
+        <a :href="href.component('gui-input-otp')" class="grid content-start gap-2 border p-5"
           style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
           <span class="font-bold">{{ tr("OTP login", "دخول بكود تحقق") }}</span>
           <span class="text-sm leading-relaxed gui-muted">GuiInputOtp + GuiAlert + GuiButton — {{ tr("paste the code, get the complete event, verify.", "الصق الكود، خد حدث الاكتمال، وتحقّق.") }}</span>
         </a>
-        <a :href="href.component('resource-table')" class="grid content-start gap-2 border p-5 transition-transform hover:-translate-y-0.5 xl:p-6"
+        <a :href="href.component('resource-table')" class="grid content-start gap-2 border p-5"
           style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
           <span class="font-bold">{{ tr("Orders back office", "لوحة طلبات") }}</span>
           <span class="text-sm leading-relaxed gui-muted">ResourceTable + RowDrawer + BulkActions + ExportMenu</span>
         </a>
-        <a :href="href.component('form-settings')" class="grid content-start gap-2 border p-5 transition-transform hover:-translate-y-0.5 xl:p-6"
+        <a :href="href.component('form-settings')" class="grid content-start gap-2 border p-5"
           style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
           <span class="font-bold">{{ tr("Store settings", "إعدادات متجر") }}</span>
           <span class="text-sm leading-relaxed gui-muted">GuiLabel + GuiRadioGroup + GuiSlider + GuiToggleGroup + GuiSwitch</span>
         </a>
-        <a :href="href.component('gui-carousel')" class="grid content-start gap-2 border p-5 transition-transform hover:-translate-y-0.5 xl:p-6"
+        <a :href="href.component('gui-carousel')" class="grid content-start gap-2 border p-5"
           style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
           <span class="font-bold">{{ tr("Product gallery", "معرض منتج") }}</span>
           <span class="text-sm leading-relaxed gui-muted">GuiCarousel + GuiAspectRatio + GuiBadge + GuiBreadcrumb</span>
@@ -139,41 +139,18 @@ const counts = computed(() => ({
       </div>
     </section>
 
-    <!-- categories -->
-    <section class="grid gap-5">
-      <div class="flex flex-wrap items-end gap-2">
-        <h3 class="text-[22px] font-bold xl:text-2xl">{{ tr("Three shelves", "ثلاثة رفوف") }}</h3>
-        <a :href="href.catalog()" class="ms-auto text-sm font-semibold" style="color: var(--primary)">
-          {{ tr("All components", "كل المكوّنات") }}
-        </a>
-      </div>
-      <div class="grid gap-4 md:grid-cols-3 xl:gap-5 [&>*]:min-w-0">
-        <a v-for="cat in CATEGORIES" :key="cat.id" :href="href.catalog(cat.id)"
-          class="grid content-start gap-2.5 border p-6 transition-transform hover:-translate-y-0.5 xl:p-7"
-          style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
-          <Blocks :size="20" aria-hidden="true" style="color: var(--primary)" />
-          <span class="text-[17px] font-bold xl:text-lg">
-            {{ tr(cat.en, cat.ar) }}
-            <span class="gui-tag ms-1">{{ byCategory(cat.id).length }}</span>
-          </span>
-          <span class="text-[15px] leading-relaxed gui-muted">{{ tr(cat.descEn, cat.descAr) }}</span>
-        </a>
-      </div>
-    </section>
-
     <!-- featured -->
-    <section class="grid gap-5">
-      <h3 class="text-[22px] font-bold xl:text-2xl">{{ tr("Start with these", "ابدأ بدول") }}</h3>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-5 2xl:grid-cols-6 [&>*]:min-w-0">
+    <section class="grid gap-4">
+      <h3 class="text-[20px] font-bold">{{ tr("Start with these", "ابدأ بدول") }}</h3>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
         <ComponentCard v-for="item in featured" :key="item.id" :item="item" :lang="lang" />
       </div>
     </section>
 
     <!-- advanced teaser -->
-    <section class="grid gap-3 border border-dashed p-6 sm:p-7 xl:p-8"
-      style="border-color: var(--line); border-radius: var(--radius-lg)">
+    <section class="grid gap-3 border-t pt-8" style="border-color: var(--line)">
       <p class="gui-eyebrow">Advanced + pages</p>
-      <h3 class="text-[19px] font-bold xl:text-xl">{{ tr("Advanced + pages: MIT in React; Vue port pending", "المتقدم والصفحات: MIT في React؛ نسخة Vue لسه") }}</h3>
+      <h3 class="text-[18px] font-bold">{{ tr("Advanced + pages: MIT in React; Vue port pending", "المتقدم والصفحات: MIT في React؛ نسخة Vue لسه") }}</h3>
       <p class="max-w-4xl text-[15px] leading-relaxed gui-muted">
         {{ tr("GridUI is MIT licensed. Advanced blocks/pages are open in the React demo and published with full source on public GitHub; they are not ported to Vue yet.",
               "GridUI مرخّصة MIT. البلوكات المتقدمة والصفحات مفتوحة في عرض React ومنشورة بمصدرها الكامل على GitHub العام؛ لسه ما اتنقلتش لـVue.") }}

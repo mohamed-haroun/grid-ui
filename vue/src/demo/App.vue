@@ -2,13 +2,19 @@
 /**
  * GridUI Vue demo site shell — hash-routed pages:
  * #/ home · #/catalog · #/components/<id> · #/themes · #/docs · #/license
+ * The home page has NO side navigation — a light topbar only. Internal
+ * pages get the detailed sidebar (fixed 288px at inline-start on desktop,
+ * a drawer with backdrop on mobile) plus the same light topbar.
  * Arabic RTL default, English LTR, theme + language persist.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { LayoutGrid, Menu, Search, X } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, LayoutGrid, Menu, Search, X } from "lucide-vue-next";
 import { ToastViewport, useToast, type Lang } from "../index";
-import { KIT_BRANDS, KIT_SHAPES, THEMES, byId, searchComponents } from "./catalog";
+import {
+  CATEGORIES, KIT_BRANDS, KIT_SHAPES, THEMES, byId, searchComponents,
+} from "./catalog";
 import { href, navigate, parseRoute, type Route } from "./router";
+import SidebarNav from "./SidebarNav.vue";
 import HomePage from "./pages/HomePage.vue";
 import CatalogPage from "./pages/CatalogPage.vue";
 import ComponentPage from "./pages/ComponentPage.vue";
@@ -32,7 +38,9 @@ const kitShape = ref(stored("gridui-kit-shape", KIT_SHAPES.map((s) => s.id), "ro
 const tr = (en: string, ar: string) => (lang.value === "ar" ? ar : en);
 
 const route = ref<Route>(parseRoute(window.location.hash));
-const menuOpen = ref(false);
+/** Home is topbar-only; every internal page carries the side navigation. */
+const showSidebar = computed(() => route.value.name !== "home");
+const drawerOpen = ref(false);
 const { toasts, push, dismiss } = useToast();
 const notify = (title: string) => push({ kind: "success", title });
 
@@ -49,6 +57,34 @@ const pageTitle = computed(() => {
     case "docs": return `${tr("Documentation", "التوثيق")} · ${base}`;
     case "license": return `${tr("License", "الترخيص")} · ${base}`;
     default: return `${tr("Not found", "مش موجود")} · ${base}`;
+  }
+});
+
+/** Light topbar path: Home / shelf / current page. */
+const crumbs = computed<Array<{ label: string; to?: string }>>(() => {
+  const home = { label: tr("Home", "الرئيسية"), to: href.home };
+  switch (route.value.name) {
+    case "home": return [{ label: tr("Home", "الرئيسية") }];
+    case "catalog": {
+      const cat = CATEGORIES.find((entry) => entry.id === (route.value as { cat: string }).cat);
+      return cat
+        ? [home, { label: tr("Catalog", "الكتالوج"), to: href.catalog() },
+           { label: tr(cat.en, cat.ar) }]
+        : [home, { label: tr("Catalog", "الكتالوج") }];
+    }
+    case "component": {
+      const item = byId(route.value.id);
+      if (!item) return [home, { label: tr("Catalog", "الكتالوج"), to: href.catalog() },
+        { label: tr("Not found", "مش موجود") }];
+      const cat = CATEGORIES.find((entry) => entry.id === item.category);
+      return [home,
+        { label: tr(cat?.en ?? "Catalog", cat?.ar ?? "الكتالوج"), to: href.catalog(item.category) },
+        { label: tr(item.en, item.ar) }];
+    }
+    case "themes": return [home, { label: tr("Themes", "الثيمات") }];
+    case "docs": return [home, { label: tr("Documentation", "التوثيق") }];
+    case "license": return [home, { label: tr("License", "الترخيص") }];
+    default: return [home, { label: tr("Not found", "مش موجود") }];
   }
 });
 
@@ -72,18 +108,42 @@ function onHashChange() {
   const samePage = next.name === route.value.name
     && (next.name !== "component" || (route.value.name === "component" && next.id === route.value.id));
   route.value = next;
-  menuOpen.value = false;
+  drawerOpen.value = false;
   closeSearch();
+  mobileSearchOpen.value = false;
   if (!samePage) {
     nextTick(() => window.scrollTo({ top: 0 }));
   }
 }
 
-/* ---------- global search ---------- */
+/* ---------- mobile drawer ---------- */
+const menuButton = ref<HTMLButtonElement | null>(null);
+const isDesktop = ref(false);
+let desktopQuery: MediaQueryList | undefined;
+function onDesktopChange(event: MediaQueryListEvent) {
+  isDesktop.value = event.matches;
+  if (event.matches) drawerOpen.value = false;
+}
+watch(drawerOpen, (open) => {
+  document.body.style.overflow = open && !isDesktop.value ? "hidden" : "";
+});
+function openDrawer() {
+  drawerOpen.value = true;
+  nextTick(() => document.getElementById("sidebar-search")?.focus());
+}
+function closeDrawer(restoreFocus = true) {
+  if (!drawerOpen.value) return;
+  drawerOpen.value = false;
+  if (restoreFocus) nextTick(() => menuButton.value?.focus());
+}
+
+/* ---------- global search (topbar) ---------- */
 const searchQuery = ref("");
 const searchOpen = ref(false);
+const mobileSearchOpen = ref(false);
 const searchIndex = ref(0);
 const searchInput = ref<HTMLInputElement | null>(null);
+const mobileSearchInput = ref<HTMLInputElement | null>(null);
 const searchResults = computed(() =>
   searchQuery.value.trim() ? searchComponents(searchQuery.value).slice(0, 8) : []);
 function onSearchBlur() {
@@ -99,6 +159,7 @@ function closeSearch() {
 function openResult(id: string) {
   searchQuery.value = "";
   closeSearch();
+  mobileSearchOpen.value = false;
   navigate(href.component(id));
 }
 function submitSearch() {
@@ -109,6 +170,7 @@ function submitSearch() {
     const q = searchQuery.value.trim();
     searchQuery.value = "";
     closeSearch();
+    mobileSearchOpen.value = false;
     navigate(href.catalog("all", q));
   }
 }
@@ -125,24 +187,43 @@ function onSearchKey(event: KeyboardEvent) {
     submitSearch();
   } else if (event.key === "Escape") {
     closeSearch();
+    mobileSearchOpen.value = false;
+  }
+}
+function toggleMobileSearch() {
+  mobileSearchOpen.value = !mobileSearchOpen.value;
+  if (mobileSearchOpen.value) {
+    nextTick(() => mobileSearchInput.value?.focus());
   }
 }
 function onGlobalKey(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
-    menuOpen.value = true;
-    nextTick(() => searchInput.value?.focus());
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      searchInput.value?.focus();
+    } else {
+      mobileSearchOpen.value = true;
+      nextTick(() => mobileSearchInput.value?.focus());
+    }
+  } else if (event.key === "Escape" && drawerOpen.value) {
+    closeDrawer();
   }
 }
 onMounted(() => {
   window.addEventListener("hashchange", onHashChange);
   window.addEventListener("keydown", onGlobalKey);
+  desktopQuery = window.matchMedia("(min-width: 1024px)");
+  isDesktop.value = desktopQuery.matches;
+  desktopQuery.addEventListener?.("change", onDesktopChange);
 });
 onBeforeUnmount(() => {
   window.removeEventListener("hashchange", onHashChange);
   window.removeEventListener("keydown", onGlobalKey);
+  desktopQuery?.removeEventListener?.("change", onDesktopChange);
+  document.body.style.overflow = "";
 });
 
+/** Home topbar navigation (home has no sidebar to carry these). */
 const NAV = computed(() => [
   { key: "home", to: href.home, label: tr("Home", "الرئيسية") },
   { key: "catalog", to: href.catalog(), label: tr("Catalog", "الكتالوج") },
@@ -150,8 +231,6 @@ const NAV = computed(() => [
   { key: "docs", to: href.docs, label: tr("Docs", "التوثيق") },
   { key: "license", to: href.license, label: tr("License", "الترخيص") },
 ]);
-const navActive = (key: string) =>
-  route.value.name === key || (key === "catalog" && route.value.name === "component");
 </script>
 
 <template>
@@ -159,35 +238,84 @@ const navActive = (key: string) =>
     @click="skipToContent">
     {{ tr("Skip to content", "تخطَّ للمحتوى") }}
   </button>
-  <div class="gui-demo w-full px-4 pb-12 sm:px-6 lg:px-8 xl:px-10 2xl:px-12">
-    <header class="gui-shell-header sticky top-0 z-40 -mx-4 border-b px-4 pb-3 pt-3.5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10 2xl:-mx-12 2xl:px-12"
-      style="background: color-mix(in srgb, var(--paper) 92%, transparent); border-color: var(--line); backdrop-filter: blur(12px)">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-        <a :href="href.home" class="flex min-w-0 items-center gap-2.5">
-          <span class="grid size-10 flex-none place-items-center text-white xl:size-11"
-            style="background: var(--primary); border-radius: var(--radius-md)">
-            <LayoutGrid :size="20" aria-hidden="true" />
-          </span>
-          <span class="min-w-0">
-            <span class="block text-lg font-bold leading-tight xl:text-xl">GridUI <span style="color: var(--primary)">Vue</span></span>
-          </span>
-        </a>
 
-        <nav class="ms-3 hidden items-center gap-1.5 lg:flex" :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
-          <a v-for="entry in NAV" :key="entry.key" :href="entry.to" class="gui-chip xl:min-h-11 xl:px-4 xl:text-sm"
-            :data-active="navActive(entry.key)"
-            :aria-current="navActive(entry.key) ? 'page' : undefined">
-            {{ entry.label }}
+  <!-- mobile drawer backdrop (internal pages only) -->
+  <div v-if="showSidebar && drawerOpen" class="fixed inset-0 z-40 bg-black/45 lg:hidden"
+    aria-hidden="true" @click="closeDrawer()" />
+
+  <!-- detailed side navigation: internal pages only, never home -->
+  <aside v-if="showSidebar" class="gui-sidebar" :data-open="drawerOpen"
+    :aria-hidden="!isDesktop && !drawerOpen ? 'true' : undefined">
+    <SidebarNav :lang="lang" :route="route"
+      @close="closeDrawer()" @navigate="closeDrawer(false)">
+      <template #footer>
+        <label class="grid gap-1.5 text-[12.5px] font-bold gui-muted lg:hidden">
+          {{ tr("Theme", "الثيم") }}
+          <select v-model="theme" class="gui-input h-10 w-full text-sm"
+            :aria-label="tr('Theme', 'الثيم')">
+            <option v-for="entry in THEMES" :key="entry.id" :value="entry.id">{{ tr(entry.en, entry.ar) }}</option>
+          </select>
+        </label>
+        <p class="hidden text-[12px] leading-relaxed gui-muted lg:block">
+          {{ tr("Arabic RTL + English · MIT licensed", "عربي RTL + إنجليزي · مرخّصة MIT") }}
+        </p>
+      </template>
+    </SidebarNav>
+  </aside>
+
+  <div class="gui-demo min-h-dvh" :class="showSidebar ? 'lg:ms-[288px]' : ''">
+    <!-- light topbar: brand/nav on home, path on internal pages -->
+    <header class="gui-shell-header sticky top-0 z-30 border-b px-4 sm:px-6 lg:px-8"
+      style="background: color-mix(in srgb, var(--paper) 92%, transparent); border-color: var(--line); backdrop-filter: blur(12px)">
+      <div class="flex h-14 items-center gap-2 sm:gap-3">
+        <button v-if="showSidebar" ref="menuButton" type="button" class="gui-icon-btn flex-none lg:hidden"
+          :aria-label="tr('Open menu', 'افتح القائمة')"
+          :aria-expanded="drawerOpen" @click="openDrawer">
+          <Menu :size="19" aria-hidden="true" />
+        </button>
+
+        <!-- home: brand + main links (no sidebar here) -->
+        <template v-if="!showSidebar">
+          <a :href="href.home" class="flex min-w-0 items-center gap-2.5">
+            <span class="grid size-9 flex-none place-items-center text-white"
+              style="background: var(--primary); border-radius: var(--radius-md)">
+              <LayoutGrid :size="18" aria-hidden="true" />
+            </span>
+            <span class="truncate text-[17px] font-extrabold">
+              GridUI <span style="color: var(--primary)">Vue</span>
+            </span>
           </a>
+          <nav class="ms-2 hidden items-center gap-1 lg:flex"
+            :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
+            <a v-for="entry in NAV" :key="entry.key" :href="entry.to"
+              class="gui-top-link" :data-active="entry.key === 'home'"
+              :aria-current="entry.key === 'home' ? 'page' : undefined">
+              {{ entry.label }}
+            </a>
+          </nav>
+        </template>
+
+        <!-- internal: breadcrumb path -->
+        <nav v-else class="flex min-w-0 flex-1 items-center gap-1 text-[13.5px] gui-muted"
+          :aria-label="tr('Breadcrumb', 'مسار التنقل')">
+          <template v-for="(crumb, i) in crumbs" :key="i">
+            <component :is="lang === 'ar' ? ChevronLeft : ChevronRight" v-if="i > 0"
+              :size="14" aria-hidden="true" class="flex-none max-sm:hidden" />
+            <a v-if="crumb.to" :href="crumb.to"
+              class="flex-none font-semibold hover:underline max-sm:hidden">{{ crumb.label }}</a>
+            <span v-else aria-current="page"
+              class="min-w-0 truncate font-extrabold" style="color: var(--ink)">{{ crumb.label }}</span>
+          </template>
         </nav>
 
-        <div class="ms-auto flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
-          <div class="relative hidden min-w-0 md:block md:w-52 xl:w-72 2xl:w-80">
-            <label class="flex h-10 items-center gap-2 border px-3.5"
+        <div class="ms-auto flex flex-none items-center gap-2">
+          <!-- topbar search -->
+          <div class="relative hidden md:block md:w-52 xl:w-72">
+            <label class="flex h-10 items-center gap-2 border px-3"
               style="border-color: var(--line); border-radius: var(--radius-md); background: var(--surface)">
               <Search :size="15" aria-hidden="true" style="color: var(--muted); flex: none" />
               <input ref="searchInput" v-model="searchQuery" type="search"
-                class="w-full min-w-0 bg-transparent text-[15px] outline-none"
+                class="w-full min-w-0 bg-transparent text-[14px] outline-none"
                 :placeholder="tr('Search… (Ctrl+K)', 'ابحث… (Ctrl+K)')"
                 :aria-label="tr('Search components', 'ابحث في المكوّنات')"
                 role="combobox" :aria-expanded="searchOpen && searchResults.length > 0"
@@ -204,7 +332,7 @@ const navActive = (key: string) =>
               <li v-for="(item, i) in searchResults" :key="item.id" role="option"
                 :aria-selected="i === searchIndex">
                 <button type="button" class="grid w-full gap-0.5 px-3 py-2 text-start"
-                  :style="i === searchIndex ? { background: 'var(--surface-2, var(--paper))', borderRadius: 'var(--radius-md)' } : {}"
+                  :style="i === searchIndex ? { background: 'var(--surface-2)', borderRadius: 'var(--radius-md)' } : {}"
                   @mousedown.prevent="openResult(item.id)" @mouseenter="searchIndex = i">
                   <span class="text-sm font-bold">{{ tr(item.en, item.ar) }}
                     <code dir="ltr" class="ms-1.5 text-[11.5px] font-normal gui-muted">{{ item.name }}</code>
@@ -214,52 +342,67 @@ const navActive = (key: string) =>
               </li>
             </ul>
           </div>
+          <button type="button" class="gui-icon-btn flex-none md:hidden"
+            :aria-label="tr('Search components', 'ابحث في المكوّنات')"
+            :aria-expanded="mobileSearchOpen" @click="toggleMobileSearch">
+            <X v-if="mobileSearchOpen" :size="18" aria-hidden="true" />
+            <Search v-else :size="18" aria-hidden="true" />
+          </button>
 
-          <div class="flex overflow-hidden border" role="group" :aria-label="tr('Language', 'اللغة')"
+          <!-- language -->
+          <div class="hidden overflow-hidden border sm:flex" role="group"
+            :aria-label="tr('Language', 'اللغة')"
             style="border-color: var(--line); border-radius: var(--radius-md)">
-            <button type="button" class="min-h-10 px-3.5 text-sm font-semibold" :aria-pressed="lang === 'ar'"
+            <button type="button" class="min-h-10 px-3 text-[13.5px] font-bold" :aria-pressed="lang === 'ar'"
               :style="lang === 'ar' ? { background: 'var(--primary)', color: 'var(--primary-ink)' } : { color: 'var(--muted)' }"
               @click="lang = 'ar'">العربي</button>
-            <button type="button" class="min-h-10 px-3.5 text-sm font-semibold" :aria-pressed="lang === 'en'"
+            <button type="button" class="min-h-10 px-3 text-[13.5px] font-bold" :aria-pressed="lang === 'en'"
               :style="lang === 'en' ? { background: 'var(--primary)', color: 'var(--primary-ink)' } : { color: 'var(--muted)' }"
               @click="lang = 'en'">English</button>
           </div>
-          <select v-model="theme" class="gui-input hidden h-10 w-40 min-w-0 py-0 text-sm sm:block xl:w-56"
+          <button type="button" class="min-h-10 flex-none px-2 text-[13.5px] font-bold sm:hidden"
+            style="color: var(--primary)"
+            :aria-label="tr('Switch to Arabic', 'بدّل للإنجليزي')"
+            @click="lang = lang === 'ar' ? 'en' : 'ar'">
+            {{ lang === "ar" ? "English" : "العربي" }}
+          </button>
+
+          <!-- theme -->
+          <select v-model="theme" class="gui-input hidden h-10 w-36 min-w-0 py-0 text-sm md:block xl:w-48"
             :aria-label="tr('Theme', 'الثيم')">
             <option v-for="entry in THEMES" :key="entry.id" :value="entry.id">{{ tr(entry.en, entry.ar) }}</option>
           </select>
-          <button type="button" class="gui-icon-btn lg:hidden"
-            :aria-label="menuOpen ? tr('Close menu', 'اقفل القائمة') : tr('Open menu', 'افتح القائمة')"
-            :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
-            <X v-if="menuOpen" :size="19" aria-hidden="true" />
-            <Menu v-else :size="19" aria-hidden="true" />
-          </button>
         </div>
       </div>
 
-      <!-- mobile / tablet menu -->
-      <div v-if="menuOpen" class="mt-3 grid gap-3 lg:hidden">
-        <nav class="flex flex-wrap items-center gap-1.5" :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
-          <a v-for="entry in NAV" :key="entry.key" :href="entry.to" class="gui-chip min-h-10"
-            :data-active="navActive(entry.key)"
-            :aria-current="navActive(entry.key) ? 'page' : undefined">
-            {{ entry.label }}
-          </a>
-        </nav>
-        <label class="flex h-11 items-center gap-2 border px-3 md:hidden"
+      <!-- home mobile: main links row (still no side navigation) -->
+      <nav v-if="!showSidebar" class="gui-nav-scroll -mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-2.5 lg:hidden"
+        :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
+        <a v-for="entry in NAV" :key="entry.key" :href="entry.to"
+          class="gui-top-link flex-none" :data-active="entry.key === 'home'"
+          :aria-current="entry.key === 'home' ? 'page' : undefined">
+          {{ entry.label }}
+        </a>
+      </nav>
+
+      <!-- mobile search row -->
+      <div v-if="mobileSearchOpen" class="grid gap-2 pb-3 md:hidden">
+        <label class="flex h-11 items-center gap-2 border px-3"
           style="border-color: var(--line); border-radius: var(--radius-md); background: var(--surface)">
           <Search :size="16" aria-hidden="true" style="color: var(--muted); flex: none" />
-          <input v-model="searchQuery" type="search" class="w-full min-w-0 bg-transparent text-[15px] outline-none"
+          <input ref="mobileSearchInput" v-model="searchQuery" type="search"
+            class="w-full min-w-0 bg-transparent text-[15px] outline-none"
             :placeholder="tr('Search components…', 'ابحث في المكوّنات…')"
             :aria-label="tr('Search components', 'ابحث في المكوّنات')"
-            @keydown.enter.prevent="submitSearch" />
-          <button v-if="searchQuery" type="button" class="flex-none text-sm font-semibold"
-            style="color: var(--primary)" @click="submitSearch">
-            {{ tr("Search", "ابحث") }}
-          </button>
+            @input="searchOpen = true; searchIndex = 0"
+            @keydown="onSearchKey" />
         </label>
-        <ul v-if="searchQuery.trim() && searchResults.length" class="grid gap-1 md:hidden">
-          <li v-for="item in searchResults" :key="item.id">
+        <ul v-if="searchQuery.trim()" class="grid gap-1" role="listbox"
+          :aria-label="tr('Search results', 'نتائج البحث')">
+          <li v-if="searchResults.length === 0" class="px-2 py-2 text-sm gui-muted">
+            {{ tr("No component matches.", "لا مكوّن مطابق.") }}
+          </li>
+          <li v-for="item in searchResults" :key="item.id" role="option" aria-selected="false">
             <button type="button" class="grid w-full gap-0.5 border px-3 py-2.5 text-start"
               style="border-color: var(--line); border-radius: var(--radius-md); background: var(--surface)"
               @click="openResult(item.id)">
@@ -269,16 +412,10 @@ const navActive = (key: string) =>
             </button>
           </li>
         </ul>
-        <label class="grid gap-1.5 text-sm font-semibold sm:hidden">
-          {{ tr("Theme", "الثيم") }}
-          <select v-model="theme" class="gui-input h-11 w-full text-sm" :aria-label="tr('Theme', 'الثيم')">
-            <option v-for="entry in THEMES" :key="entry.id" :value="entry.id">{{ tr(entry.en, entry.ar) }}</option>
-          </select>
-        </label>
       </div>
     </header>
 
-    <main id="main" class="pt-6 xl:pt-8">
+    <main id="main" class="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
       <HomePage v-if="route.name === 'home'" :lang="lang" />
       <CatalogPage v-else-if="route.name === 'catalog'" :lang="lang" :cat="route.cat" :q="route.q" />
       <ComponentPage v-else-if="route.name === 'component'" :key="route.id"
@@ -291,7 +428,7 @@ const navActive = (key: string) =>
       <LicensePage v-else-if="route.name === 'license'" :lang="lang" />
       <div v-else class="grid justify-items-start gap-3 py-10">
         <p class="gui-eyebrow">404</p>
-        <h2 class="text-[30px] font-extrabold xl:text-4xl">{{ tr("Page not found", "الصفحة مش موجودة") }}</h2>
+        <h2 class="text-[28px] font-extrabold">{{ tr("Page not found", "الصفحة مش موجودة") }}</h2>
         <p class="text-[15px] gui-muted">
           <code dir="ltr">{{ route.path }}</code> —
           {{ tr("check the link, or start from home.", "راجع الرابط، أو ابدأ من الرئيسية.") }}
@@ -303,19 +440,95 @@ const navActive = (key: string) =>
       </div>
     </main>
 
-    <footer class="mt-14 grid gap-4 border-t pb-6 pt-7 xl:grid-cols-2 xl:gap-x-12" style="border-color: var(--line)">
-      <nav class="flex flex-wrap items-center gap-1.5 xl:col-span-2" :aria-label="tr('Footer navigation', 'تنقل أسفل الصفحة')">
-        <a v-for="entry in NAV" :key="entry.key" :href="entry.to" class="gui-chip">{{ entry.label }}</a>
-        <span class="gui-tag ms-auto">{{ tr("Advanced + pages: MIT in React", "المتقدم والصفحات: MIT في React") }}</span>
-      </nav>
-      <p class="text-[15px] leading-relaxed gui-muted">
-        GridUI Vue — {{ tr("MIT licensed; advanced blocks/pages are published in React, Vue port pending.", "مرخّصة MIT؛ البلوكات المتقدمة والصفحات منشورة في React، ونسخة Vue لسه.") }}
-      </p>
-      <p class="text-[13px] leading-relaxed gui-muted">
-        {{ tr("Design discipline adapted from the Figma kits by Husnul Fajri Suhadi (Design System), interfacelogic Studio (Karoon RTL) and DjectStudio (Counter), CC BY 4.0 — reconstructed values, no assets copied.",
-              "انضباط التصميم مقتبس من كيتات Figma: Husnul Fajri Suhadi (Design System) وinterfacelogic Studio (Karoon RTL) وDjectStudio (Counter)، برخصة CC BY 4.0 — قيم مُعاد بناؤها، من غير نسخ أصول.") }}
-      </p>
+    <footer class="mx-auto w-full max-w-[1440px] px-4 pb-8 sm:px-6 lg:px-8 xl:px-10">
+      <div class="grid gap-3 border-t pt-6" style="border-color: var(--line)">
+        <nav class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px] font-semibold"
+          :aria-label="tr('Footer navigation', 'تنقل أسفل الصفحة')">
+          <a v-for="entry in NAV" :key="entry.key" :href="entry.to" class="hover:underline">{{ entry.label }}</a>
+          <span class="ms-auto text-[12.5px] font-normal gui-muted">
+            {{ tr("Advanced + pages: MIT in React", "المتقدم والصفحات: MIT في React") }}
+          </span>
+        </nav>
+        <p class="max-w-4xl text-[13px] leading-relaxed gui-muted">
+          GridUI Vue — {{ tr("MIT licensed; advanced blocks/pages are published in React, Vue port pending.", "مرخّصة MIT؛ البلوكات المتقدمة والصفحات منشورة في React، ونسخة Vue لسه.") }}
+          {{ tr("Design discipline adapted from the Figma kits by Husnul Fajri Suhadi (Design System), interfacelogic Studio (Karoon RTL) and DjectStudio (Counter), CC BY 4.0 — reconstructed values, no assets copied.",
+                "انضباط التصميم مقتبس من كيتات Figma: Husnul Fajri Suhadi (Design System) وinterfacelogic Studio (Karoon RTL) وDjectStudio (Counter)، برخصة CC BY 4.0 — قيم مُعاد بناؤها، من غير نسخ أصول.") }}
+        </p>
+      </div>
     </footer>
     <ToastViewport :lang="lang" :toasts="toasts" @dismiss="dismiss" />
   </div>
 </template>
+
+<style scoped>
+/* styles.css gives .gui-demo width:100%; with the sidebar margin that
+   overflows by exactly the sidebar width — the column must size itself. */
+.gui-demo {
+  width: auto;
+}
+/* Fixed 288px sidebar at inline-start on desktop; off-canvas drawer below lg. */
+.gui-sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 288px;
+  max-width: 86vw;
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface);
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform 0.24s ease, visibility 0s linear 0.24s;
+}
+[dir="rtl"] .gui-sidebar {
+  transform: translateX(105%);
+}
+.gui-sidebar[data-open="true"] {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.24s ease;
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 1024px) {
+  .gui-sidebar,
+  [dir="rtl"] .gui-sidebar {
+    transform: none;
+    visibility: visible;
+    transition: none;
+    box-shadow: none;
+  }
+}
+.gui-top-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gui-top-link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.gui-top-link[data-active="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+@media (max-width: 640px) {
+  .gui-top-link {
+    padding: 0.4rem 0.55rem;
+    font-size: 13.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gui-sidebar {
+    transition: none;
+  }
+}
+</style>

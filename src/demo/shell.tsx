@@ -13,6 +13,7 @@ import {
   Blocks,
   BookOpen,
   Check,
+  ChevronRight,
   Copy,
   CornerDownLeft,
   FileStack,
@@ -32,6 +33,7 @@ import {
   type Catalog, type CatalogItem, type KitBrand, type KitShape, type Locale, type ThemeName,
 } from "./types";
 import { ROUTES, canonicalHash, parseRoute, routeKey, type Route } from "./router";
+import { Logo, SidebarNav } from "./sidebar";
 
 /** Per-item interactive docs — its own chunk, loaded on first open. */
 const ItemDocs = lazy(() => import("./docs"));
@@ -52,6 +54,7 @@ const t = {
     navDocs: "التوثيق",
     navLicense: "الترخيص",
     navSetup: "البدء",
+    crumb: "مسار التنقل",
     openMenu: "افتح القائمة",
     closeMenu: "اقفل القائمة",
     menu: "القائمة",
@@ -250,6 +253,7 @@ const t = {
     navDocs: "Docs",
     navLicense: "License",
     navSetup: "Get started",
+    crumb: "Breadcrumb",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     menu: "Menu",
@@ -461,22 +465,6 @@ const KIT_BRAND_SWATCH: Record<KitBrand, string> = {
 /* ------------------------------------------------------------------ */
 /* Small pieces                                                        */
 /* ------------------------------------------------------------------ */
-
-function Logo({ size = 30 }: { size?: number }) {
-  const cell = size / 2 - 1.5;
-  return (
-    <span
-      aria-hidden
-      className="grid shrink-0 grid-cols-2 gap-[3px]"
-      style={{ width: size, height: size }}
-    >
-      <span className="bg-primary" style={{ width: cell, height: cell, borderRadius: 4 }} />
-      <span className="bg-gold" style={{ width: cell, height: cell, borderRadius: 4 }} />
-      <span className="bg-action" style={{ width: cell, height: cell, borderRadius: 4 }} />
-      <span className="bg-ink" style={{ width: cell, height: cell, borderRadius: 4 }} />
-    </span>
-  );
-}
 
 function CopyButton({
   text,
@@ -832,7 +820,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         key={item.id}
         id={`catalog-${item.id}`}
         className={cn(
-          "gui-catalog-card r-xl min-w-0 scroll-mt-20 border border-line bg-surface",
+          "gui-catalog-card r-xl min-w-0 scroll-mt-20 overflow-hidden border border-line bg-surface transition-colors hover:border-primary/40",
           layout === "wide" && item.span === "full" && "md:col-span-2",
         )}
       >
@@ -867,7 +855,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </p>
           {tags.length > 0 && (
             <ul className="mt-2 flex flex-wrap items-center gap-1">
-              {tags.slice(0, 4).map((tag) => (
+              {tags.slice(0, 3).map((tag) => (
                 <li
                   key={tag}
                   className="r-sm bg-surface-2 px-1.5 py-0.5 text-[11.5px] font-medium leading-4 text-muted"
@@ -876,9 +864,9 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   {variantLabel(locale, tag)}
                 </li>
               ))}
-              {tags.length > 4 && (
+              {tags.length > 3 && (
                 <li className="px-1 text-[11.5px] font-medium text-muted">
-                  +{formatNumber(tags.length - 4)}
+                  +{formatNumber(tags.length - 3)}
                 </li>
               )}
             </ul>
@@ -889,7 +877,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             or faded out. Wide internals scroll sideways, not clip. */}
         <div
           aria-label={`${copy.livePreview}: ${item.title[locale]}`}
-          className="dot-grid min-w-0 border-t border-line bg-paper px-4 py-4 sm:px-5"
+          className="min-w-0 border-t border-line bg-paper px-4 py-4 sm:px-5"
         >
           <div className="min-w-0">{item.render({ locale, dir, theme })}</div>
         </div>
@@ -920,145 +908,243 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     );
   };
 
+
+  /** Detailed side navigation lives on internal pages only — the home
+   *  page keeps a light topbar with plain links, no sidebar at all. */
+  const showSidebar = ["catalog", "component", "pages", "themes", "docs", "license"].includes(route.name);
+  const isHome = route.name === "home";
+
+  // Mobile drawer (internal pages): Esc closes, page scroll locks.
+  useEffect(() => {
+    if (!menuOpen || !showSidebar) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen, showSidebar]);
+
+  const componentCategory = componentItem
+    ? categories.find((c) => c.id === componentItem.categoryId)
+    : undefined;
+  const crumbs: Array<{ label: string; href?: string }> =
+    route.name === "component"
+      ? [
+          componentItem?.categoryId === "pages"
+            ? { label: copy.navPages, href: ROUTES.pages }
+            : { label: copy.navComponents, href: ROUTES.catalog },
+          ...(componentCategory && componentItem?.categoryId !== "pages"
+            ? [{ label: componentCategory.label[locale] }]
+            : []),
+          { label: componentItem?.title[locale] ?? route.id },
+        ]
+      : route.name === "catalog"
+        ? [{ label: copy.navHome, href: ROUTES.home }, { label: copy.navComponents }]
+        : route.name === "pages"
+          ? [{ label: copy.navHome, href: ROUTES.home }, { label: copy.navPages }]
+          : route.name === "themes"
+            ? [{ label: copy.navHome, href: ROUTES.home }, { label: copy.navThemes }]
+            : route.name === "docs"
+              ? [{ label: copy.navHome, href: ROUTES.home }, { label: copy.navDocs }]
+              : route.name === "license"
+                ? [{ label: copy.navHome, href: ROUTES.home }, { label: copy.navLicense }]
+                : [{ label: copy.navHome, href: ROUTES.home }, { label: copy.notFoundTitle }];
+
   return (
     <div className="gui-demo min-h-screen bg-paper text-ink">
-      {/* ---------- Header ---------- */}
-      <header className="gui-shell-header glass sticky top-0 z-40 border-b border-line">
-        <div className="flex h-[52px] w-full items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10">
-          <a href={ROUTES.home} className="flex shrink-0 items-center gap-2" aria-label="GridUI">
-            <Logo size={24} />
-            <span className="hidden text-[16px] font-bold tracking-tight min-[430px]:inline" dir="ltr">
-              Grid<span className="text-primary">UI</span>
-            </span>
-          </a>
+      <div className="flex min-h-screen w-full items-stretch">
+        {showSidebar && (
+          <aside className="sticky top-0 hidden h-dvh w-[288px] shrink-0 flex-col border-e border-line bg-surface lg:flex">
+            <SidebarNav
+              locale={locale}
+              route={route}
+              categories={categories}
+              items={items}
+              catalogLoaded={catalog !== null}
+              idPrefix="side"
+            />
+          </aside>
+        )}
 
-          <nav
-            aria-label={copy.menu}
-            className="ms-1 hidden items-center gap-0.5 text-sm font-medium text-muted xl:flex"
-          >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                aria-current={link.active ? "page" : undefined}
-                className={cn(
-                  "r-sm whitespace-nowrap px-2.5 py-1.5 transition-colors hover:bg-surface-2 hover:text-ink",
-                  link.active && "bg-primary-soft font-bold text-primary hover:bg-primary-soft hover:text-primary",
-                )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* ---------- Topbar: light everywhere; links only on home,
+              breadcrumb on internal pages (sidebar carries the nav) ---------- */}
+          <header className="gui-shell-header glass sticky top-0 z-40 border-b border-line">
+            <div className="flex h-[52px] w-full items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-expanded={menuOpen}
+                aria-controls={showSidebar ? "mobile-drawer" : "mobile-nav"}
+                aria-label={menuOpen ? copy.closeMenu : copy.openMenu}
+                className="r-md flex h-9 w-9 shrink-0 items-center justify-center border border-line bg-surface transition-colors hover:border-primary lg:hidden"
               >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+                {menuOpen && !showSidebar ? <X size={17} /> : <Menu size={17} />}
+              </button>
 
-          <div className="ms-auto flex items-center gap-1.5 sm:gap-2.5">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              aria-label={menuOpen ? copy.closeMenu : copy.openMenu}
-              className="r-md flex h-9 w-9 items-center justify-center border border-line bg-surface transition-colors hover:border-primary xl:hidden"
-            >
-              {menuOpen ? <X size={17} /> : <Menu size={17} />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              aria-label={copy.search}
-              className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-2.5 text-sm text-muted transition-colors hover:border-primary hover:text-ink sm:w-56 sm:px-3 xl:w-72 2xl:w-80"
-            >
-              <Search size={16} className="shrink-0" />
-              <span className="hidden flex-1 truncate text-start sm:inline">{copy.search}</span>
-              <kbd
-                dir="ltr"
-                className="r-sm hidden shrink-0 border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted md:inline"
-              >
-                ⌘K
-              </kbd>
-            </button>
+              {!showSidebar && (
+                <a href={ROUTES.home} className="flex shrink-0 items-center gap-2" aria-label="GridUI">
+                  <Logo size={24} />
+                  <span className="hidden text-[16px] font-bold tracking-tight min-[430px]:inline" dir="ltr">
+                    Grid<span className="text-primary">UI</span>
+                  </span>
+                </a>
+              )}
 
-            <div
-              id="themes"
-              role="group"
-              aria-label={copy.navThemes}
-              className="r-md flex items-center gap-0.5 border border-line bg-surface p-0.5"
-            >
-              {THEMES.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  title={`${copy.themeNames[name]} — ${copy.themeDesc[name]}`}
-                  aria-label={copy.themeNames[name]}
-                  aria-pressed={theme === name}
-                  onClick={() => setTheme(name)}
-                  className={cn(
-                    "flex h-8 w-7 items-center justify-center rounded-full transition-transform hover:scale-110",
-                    theme === name && "ring-2 ring-primary ring-offset-1 ring-offset-surface",
-                  )}
+              {isHome ? (
+                <nav
+                  aria-label={copy.menu}
+                  className="ms-1 hidden items-center gap-0.5 text-sm font-medium text-muted lg:flex"
                 >
-                  <span
-                    aria-hidden
-                    className="rounded-full border border-line"
-                    style={{
-                      background: `linear-gradient(135deg, ${THEME_SWATCH[name][0]} 50%, ${THEME_SWATCH[name][1]} 50%)`,
-                      width: 15,
-                      height: 15,
-                    }}
-                  />
+                  {navLinks.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      aria-current={link.active ? "page" : undefined}
+                      className={cn(
+                        "r-sm whitespace-nowrap px-2.5 py-1.5 transition-colors hover:bg-surface-2 hover:text-ink",
+                        link.active && "bg-primary-soft font-bold text-primary hover:bg-primary-soft hover:text-primary",
+                      )}
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </nav>
+              ) : (
+                <nav aria-label={copy.crumb} className="min-w-0">
+                  <ol className="flex min-w-0 items-center gap-1.5 text-sm">
+                    {crumbs.map((crumb, i) => {
+                      const last = i === crumbs.length - 1;
+                      return (
+                        <li
+                          key={`${crumb.label}-${i}`}
+                          className={cn("min-w-0 items-center gap-1.5", last ? "flex" : "hidden sm:flex")}
+                        >
+                          {i > 0 && (
+                            <ChevronRight size={14} aria-hidden className="shrink-0 text-muted rtl:rotate-180" />
+                          )}
+                          {crumb.href && !last ? (
+                            <a href={crumb.href} className="shrink-0 font-medium text-muted transition-colors hover:text-primary">
+                              {crumb.label}
+                            </a>
+                          ) : (
+                            <span
+                              aria-current={last ? "page" : undefined}
+                              className={cn("truncate", last ? "font-bold" : "font-medium text-muted")}
+                            >
+                              {crumb.label}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </nav>
+              )}
+
+              <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setPaletteOpen(true)}
+                  aria-label={copy.search}
+                  className="r-md flex h-9 items-center gap-2 border border-line bg-surface px-2.5 text-sm text-muted transition-colors hover:border-primary hover:text-ink sm:w-52 sm:px-3 xl:w-64"
+                >
+                  <Search size={16} className="shrink-0" />
+                  <span className="hidden flex-1 truncate text-start sm:inline">{copy.search}</span>
+                  <kbd
+                    dir="ltr"
+                    className="r-sm hidden shrink-0 border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted md:inline"
+                  >
+                    ⌘K
+                  </kbd>
                 </button>
-              ))}
+
+                <div
+                  id="themes"
+                  role="group"
+                  aria-label={copy.navThemes}
+                  className="r-md flex items-center gap-0.5 border border-line bg-surface p-0.5"
+                >
+                  {THEMES.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      title={`${copy.themeNames[name]} — ${copy.themeDesc[name]}`}
+                      aria-label={copy.themeNames[name]}
+                      aria-pressed={theme === name}
+                      onClick={() => setTheme(name)}
+                      className={cn(
+                        "flex h-8 w-7 items-center justify-center rounded-full transition-transform hover:scale-110",
+                        theme === name && "ring-2 ring-primary ring-offset-1 ring-offset-surface",
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className="rounded-full border border-line"
+                        style={{
+                          background: `linear-gradient(135deg, ${THEME_SWATCH[name][0]} 50%, ${THEME_SWATCH[name][1]} 50%)`,
+                          width: 15,
+                          height: 15,
+                        }}
+                      />
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
+                  className="r-md flex h-9 items-center gap-1.5 border border-line bg-surface px-2.5 text-sm font-semibold transition-colors hover:border-primary sm:px-3"
+                  aria-label={locale === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+                >
+                  <Languages size={16} className="text-primary" />
+                  {locale === "ar" ? "EN" : "عربي"}
+                </button>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
-              className="r-md flex h-9 items-center gap-1.5 border border-line bg-surface px-2.5 text-sm font-semibold transition-colors hover:border-primary sm:px-3"
-              aria-label={locale === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-            >
-              <Languages size={16} className="text-primary" />
-              {locale === "ar" ? "EN" : "عربي"}
-            </button>
-          </div>
-        </div>
+            {/* Home / not-found mobile menu: plain page links, no sidebar */}
+            {!showSidebar && menuOpen && (
+              <nav
+                id="mobile-nav"
+                aria-label={copy.menu}
+                className="border-t border-line bg-surface px-4 py-2 sm:px-6 lg:hidden"
+              >
+                <ul className="grid grid-cols-2 gap-1">
+                  {navLinks.map((link) => (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        aria-current={link.active ? "page" : undefined}
+                        onClick={() => setMenuOpen(false)}
+                        className={cn(
+                          "r-md flex min-h-11 items-center gap-2 px-3 text-sm font-semibold transition-colors",
+                          link.active
+                            ? "bg-primary-soft text-primary"
+                            : "text-muted hover:bg-surface-2 hover:text-ink",
+                        )}
+                      >
+                        <link.icon size={16} className="shrink-0" aria-hidden />
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </header>
 
-        {/* Mobile navigation */}
-        {menuOpen && (
-          <nav
-            id="mobile-nav"
-            aria-label={copy.menu}
-            className="border-t border-line bg-surface px-4 py-2 sm:px-6 xl:hidden"
-          >
-            <ul className="grid grid-cols-2 gap-1">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    aria-current={link.active ? "page" : undefined}
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "r-md flex min-h-11 items-center gap-2 px-3 text-sm font-semibold transition-colors",
-                      link.active
-                        ? "bg-primary-soft text-primary"
-                        : "text-muted hover:bg-surface-2 hover:text-ink",
-                    )}
-                  >
-                    <link.icon size={16} className="shrink-0" aria-hidden />
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </header>
-
-      <main id="top">
+          <main id="top" className="min-w-0 flex-1">
         {route.name === "component" ? (
           componentItem ? (
             <Suspense
               fallback={
-                <p className="w-full px-4 py-16 text-center text-sm text-muted sm:px-6 lg:px-10">
+                <p className="w-full px-4 py-16 text-center text-sm text-muted sm:px-6 lg:px-8">
                   {copy.docsLoading}
                 </p>
               }
@@ -1080,16 +1166,16 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </Suspense>
           ) : catalog === null ? (
             <p
-              className="w-full px-4 py-16 text-center text-sm text-muted sm:px-6 lg:px-10"
+              className="w-full px-4 py-16 text-center text-sm text-muted sm:px-6 lg:px-8"
               role="status"
             >
               {copy.loadingPage}
             </p>
           ) : (
             <>            {/* ---------- Not found ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 py-16 text-center">
+            <section className="w-full px-4 sm:px-6 lg:px-8 py-16 text-center">
               <SearchX size={36} className="mx-auto text-muted" aria-hidden />
-              <h1 className="mt-4 text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.notFoundTitle}</h1>
+              <h1 className="mt-4 text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.notFoundTitle}</h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
                 {copy.componentNotFound}
               </p>
@@ -1115,14 +1201,14 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           <>
             {/* ---------- Home hero ---------- */}
             <section className="gui-hero hero-glow border-b border-line">
-              <div className="w-full px-4 sm:px-6 lg:px-10 pb-6 pt-7 sm:pt-9">
+              <div className="w-full px-4 sm:px-6 lg:px-8 pb-6 pt-7 sm:pt-9">
                 <div className="grid items-center gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(430px,580px)] xl:gap-x-16">
                   <div className="min-w-0 max-w-3xl">
                     <p className="gui-hero-badge r-md inline-flex max-w-full items-center gap-1.5 border border-line bg-surface px-2.5 py-1 text-[12.5px] font-semibold">
                       <Sparkles size={13} className="shrink-0 text-gold" />
                       <span className="min-w-0 truncate">{copy.heroBadge}</span>
                     </p>
-                    <h1 className="gui-hero-title mt-3 text-[25px] font-bold leading-[1.35] tracking-tight sm:text-[32px] lg:text-[40px] 2xl:text-[44px]">
+                    <h1 className="gui-hero-title mt-3 text-[24px] font-bold leading-[1.35] tracking-tight sm:text-[30px] lg:text-[36px] 2xl:text-[40px]">
                       {copy.heroTitleA}{" "}
                       <span className="gui-hero-accent">{copy.heroTitleB}</span>
                     </h1>
@@ -1180,22 +1266,12 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   ))}
                 </dl>
 
-                <div className="mt-4">
-                  <CustomizeStrip
-                    copy={copy}
-                    theme={theme}
-                    kitBrand={kitBrand}
-                    setKitBrand={setKitBrand}
-                    kitShape={kitShape}
-                    setKitShape={setKitShape}
-                  />
-                </div>
               </div>
             </section>
 
             {/* ---------- Home: three layers story ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-2 pt-8">
-              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.storyTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-2 pt-7">
+              <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.storyTitle}</h2>
               <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.storySub}</p>
               <div className="mt-4 grid gap-3 md:grid-cols-3">
                 {copy.storyLayers.map(([title, body], i) => (
@@ -1213,10 +1289,10 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </section>
 
             {/* ---------- Home: featured + explore ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-8">
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-4 pt-7">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.featuredTitle}</h2>
+                  <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.featuredTitle}</h2>
                   <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.featuredSub}</p>
                 </div>
                 <a
@@ -1239,8 +1315,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </section>
 
             {/* ---------- Home: why no shadcn + recipes ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-2 pt-8">
-              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.whyTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-2 pt-7">
+              <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.whyTitle}</h2>
               <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.whySub}</p>
               <div className="r-xl mt-4 overflow-x-auto border border-line bg-surface">
                 <table className="w-full min-w-[640px] border-collapse text-start text-sm">
@@ -1265,8 +1341,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{copy.compareNote}</p>
             </section>
 
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-2 pt-8">
-              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.recipesTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-2 pt-7">
+              <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.recipesTitle}</h2>
               <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.recipesSub}</p>
               <div className="mt-4 grid gap-3 md:grid-cols-3">
                 {copy.recipes.map(([title, body, parts]) => (
@@ -1279,8 +1355,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </section>
 
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-14 pt-6">
-              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.exploreTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-14 pt-6">
+              <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.exploreTitle}</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
                 {[ROUTES.catalog, ROUTES.pages, ROUTES.themes, ROUTES.docs, ROUTES.license].map(
                   (href, i) => (
@@ -1307,21 +1383,11 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </>
         ) : route.name === "catalog" ? (
           <>
-            <div className="w-full px-4 sm:px-6 lg:px-10 pt-6">
-              <CustomizeStrip
-                copy={copy}
-                theme={theme}
-                kitBrand={kitBrand}
-                setKitBrand={setKitBrand}
-                kitShape={kitShape}
-                setKitShape={setKitShape}
-              />
-            </div>
             {/* ---------- Catalog ---------- */}
-            <section id="catalog" className="w-full px-4 sm:px-6 lg:px-10 scroll-mt-14 pb-16 pt-8">
+            <section id="catalog" className="w-full px-4 sm:px-6 lg:px-8 scroll-mt-14 pb-12 pt-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.catalogTitle}</h1>
+                  <h1 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.catalogTitle}</h1>
                   <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.catalogSub}</p>
                 </div>
                 <label className="r-md flex h-10 w-full items-center gap-2 border border-line bg-surface px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 sm:w-80 xl:w-96">
@@ -1346,41 +1412,34 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 </label>
               </div>
 
-              <div className="mt-5 grid gap-6 lg:grid-cols-[208px_minmax(0,1fr)] xl:gap-8 2xl:grid-cols-[232px_minmax(0,1fr)]">
-                {/* Filters: sidebar on desktop, chip row on mobile */}
-                <aside className="min-w-0 lg:sticky lg:top-[68px] lg:self-start">
-                  <p className="mb-2 hidden text-[12.5px] font-semibold text-muted lg:block">
-                    {copy.categories}
-                  </p>
-                  <nav
-                    aria-label={copy.categories}
-                    className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0"
+              <nav
+                aria-label={copy.categories}
+                className="scrollbar-none -mx-4 mt-5 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+              >
+                {[{ id: "all", label: copy.all, count: items.length },
+                  ...categories.map((c) => ({ id: c.id, label: c.label[locale], count: countFor(c.id) })),
+                ].map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={activeCategory === cat.id}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={cn(
+                      "r-md flex min-h-9 shrink-0 items-center gap-2 border px-3 py-1.5 text-sm transition-colors",
+                      activeCategory === cat.id
+                        ? "border-primary bg-primary-soft font-semibold text-primary"
+                        : "border-line bg-surface text-muted hover:border-primary/50 hover:text-ink",
+                    )}
                   >
-                    {[{ id: "all", label: copy.all, count: items.length },
-                      ...categories.map((c) => ({ id: c.id, label: c.label[locale], count: countFor(c.id) })),
-                    ].map((cat) => (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        aria-pressed={activeCategory === cat.id}
-                        onClick={() => setActiveCategory(cat.id)}
-                        className={cn(
-                          "r-md flex min-h-9 shrink-0 items-center gap-2 border px-3 py-1.5 text-sm transition-colors lg:w-full lg:border-transparent lg:px-2.5",
-                          activeCategory === cat.id
-                            ? "border-primary bg-primary-soft font-semibold text-primary"
-                            : "border-line bg-surface text-muted hover:text-ink lg:bg-transparent lg:hover:bg-surface-2",
-                        )}
-                      >
-                        <span className="min-w-0 flex-1 truncate text-start">{cat.label}</span>
-                        <span className="text-[12px] font-medium text-muted">
-                          {formatNumber(cat.count)}
-                        </span>
-                      </button>
-                    ))}
-                  </nav>
+                    <span className="whitespace-nowrap">{cat.label}</span>
+                    <span className="text-[12px] font-medium text-muted">
+                      {formatNumber(cat.count)}
+                    </span>
+                  </button>
+                ))}
+              </nav>
 
-                </aside>
-
+              <div className="mt-3">
                 <div className="min-w-0">
                   <div className="flex min-h-8 flex-wrap items-center gap-3">
                     {catalog && (
@@ -1441,10 +1500,10 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </>
         ) : route.name === "pages" ? (
           <>            {/* ---------- Full pages ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-8">
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-12 pt-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.pagesTitle}</h1>
+                  <h1 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.pagesTitle}</h1>
                   <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pagesSub}</p>
                 </div>
                 <a
@@ -1469,8 +1528,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         ) : route.name === "themes" ? (
           <>            {/* ---------- Themes gallery + credit ---------- */}
             <section className="border-b border-line bg-surface">
-              <div className="w-full px-4 sm:px-6 lg:px-10 py-10">
-                <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.themesTitle}</h1>
+              <div className="w-full px-4 sm:px-6 lg:px-8 py-10">
+                <h1 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.themesTitle}</h1>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.themesSub}</p>
                 <div className="mt-4">
                   <CustomizeStrip
@@ -1558,8 +1617,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         ) : route.name === "docs" ? (
           <>            {/* ---------- Docs ---------- */}
             <section className="border-b border-line bg-surface">
-              <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
-                <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.docsTitle}</h1>
+              <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
+                <h1 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.docsTitle}</h1>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.docsSub}</p>
                 <div dir="ltr" className="gui-code r-md mt-4 flex h-10 w-full max-w-4xl items-center gap-2 overflow-hidden px-3">
                   <span className="font-mono text-sm font-semibold text-gold">$</span>
@@ -1576,8 +1635,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </section>
             {/* ---------- Setup steps ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 py-10">
-              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.setupTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-8 py-10">
+              <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.setupTitle}</h2>
               <ol className="mt-5 grid gap-3 md:grid-cols-3">
                 {copy.setupSteps.map(([title, body], i) => (
                   <li key={title} className="r-xl border border-line bg-surface p-4">
@@ -1607,8 +1666,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 <ForwardIcon size={15} />
               </a>
             </section>
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4">
-              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.cliTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-4">
+              <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.cliTitle}</h2>
               <div className="r-xl mt-4 divide-y divide-line overflow-hidden border border-line bg-surface">
                 {copy.cliRows.map(([command, description]) => (
                   <div key={command} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
@@ -1628,8 +1687,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </section>
 
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-6">
-              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.migrationTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-4 pt-6">
+              <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.migrationTitle}</h2>
               <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.migrationSub}</p>
               <div className="r-xl mt-4 overflow-x-auto border border-line bg-surface">
                 <table className="w-full min-w-[640px] border-collapse text-start text-sm">
@@ -1656,8 +1715,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </p>
             </section>
 
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-6">
-              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.docsIndexTitle}</h2>
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-12 pt-6">
+              <h2 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.docsIndexTitle}</h2>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.docsIndexSub}</p>
               {catalog === null ? (
                 <p className="py-10 text-center text-sm text-muted" role="status">
@@ -1691,8 +1750,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </>
         ) : route.name === "license" ? (
           <>            {/* ---------- License: MIT ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-8">
-              <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.licenseTitle}</h1>
+            <section className="w-full px-4 sm:px-6 lg:px-8 pb-12 pt-6">
+              <h1 className="text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.licenseTitle}</h1>
               <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.licenseSub}</p>
 
               <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
@@ -1773,9 +1832,9 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </>
         ) : (
           <>            {/* ---------- Not found ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 py-16 text-center">
+            <section className="w-full px-4 sm:px-6 lg:px-8 py-16 text-center">
               <SearchX size={36} className="mx-auto text-muted" aria-hidden />
-              <h1 className="mt-4 text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.notFoundTitle}</h1>
+              <h1 className="mt-4 text-[20px] font-bold tracking-tight lg:text-[23px]">{copy.notFoundTitle}</h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
                 {copy.notFoundSub}
               </p>
@@ -1799,58 +1858,57 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         )}
       </main>
 
-      {/* ---------- Footer ---------- */}
-      <footer className="border-t border-line bg-surface">
-        <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
-          <div className="flex flex-wrap items-start justify-between gap-8">
-            <div className="max-w-md">
+          {/* ---------- Footer ---------- */}
+          <footer className="border-t border-line bg-surface">
+            <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 sm:px-6 lg:px-8">
               <div className="flex items-center gap-2.5">
-                <Logo size={24} />
-                <span className="text-[16px] font-bold tracking-tight" dir="ltr">
+                <Logo size={22} />
+                <span className="text-[15px] font-bold tracking-tight" dir="ltr">
                   Grid<span className="text-primary">UI</span>
                 </span>
+                <span className="text-[13px] text-muted">{copy.footerTagline}</span>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">{copy.footerTagline}</p>
+              <p className="text-[13px] text-muted">
+                © {new Date().getFullYear()} {copy.footerRights}
+              </p>
             </div>
-            <nav className="flex gap-12 text-sm font-medium text-muted lg:mx-auto xl:gap-20" aria-label="GridUI">
-              <div className="flex flex-col gap-2">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    aria-current={link.active ? "page" : undefined}
-                    className={cn(
-                      "py-0.5 transition-colors hover:text-ink",
-                      link.active && "font-bold text-primary",
-                    )}
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-              <div className="flex flex-col gap-2">
-                {THEMES.map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => setTheme(name)}
-                    aria-pressed={theme === name}
-                    className={cn(
-                      "py-0.5 text-start transition-colors hover:text-ink",
-                      theme === name && "font-bold text-primary",
-                    )}
-                  >
-                    {copy.themeNames[name]}
-                  </button>
-                ))}
-              </div>
-            </nav>
-          </div>
-          <div className="mt-6 border-t border-line pt-4 text-[13px] text-muted">
-            <p>© {new Date().getFullYear()} {copy.footerRights}</p>
+          </footer>
+        </div>
+      </div>
+
+      {/* ---------- Mobile drawer: same detailed nav, internal pages only ---------- */}
+      {showSidebar && menuOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={copy.menu}
+        >
+          <button
+            type="button"
+            aria-hidden="true"
+            tabIndex={-1}
+            onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 h-full w-full cursor-default bg-black/45 backdrop-blur-[2px]"
+          />
+          <div
+            id="mobile-drawer"
+            className="gui-drawer absolute inset-y-0 start-0 flex w-[min(320px,88vw)] flex-col border-e border-line bg-surface shadow-card"
+          >
+            <SidebarNav
+              locale={locale}
+              route={route}
+              categories={categories}
+              items={items}
+              catalogLoaded={catalog !== null}
+              idPrefix="drawer"
+              onNavigate={() => setMenuOpen(false)}
+              onClose={() => setMenuOpen(false)}
+              closeLabel={copy.closeMenu}
+            />
           </div>
         </div>
-      </footer>
+      )}
 
       {/* ---------- ⌘K palette ---------- */}
       {paletteOpen && catalog && (

@@ -176,11 +176,24 @@ html[dir="rtl"] .tracking-widest {
 
 /* ---------- Signature surfaces ---------- */
 
-/* The quiet dot grid — GridUI's visual fingerprint. */
+/* Very faint dot texture — kept only where a surface asks for it;
+   catalog/docs previews sit on plain paper so content stays calm. */
 .dot-grid {
-  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(color-mix(in srgb, var(--dot) 40%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
+
+/* Mobile navigation drawer slides in from inline-start. */
+@keyframes gui-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+[dir="rtl"] .gui-drawer { animation-name: gui-drawer-in-rtl; }
+@keyframes gui-drawer-in-rtl {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.gui-drawer { animation: gui-drawer-in 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 
 .dot-grid-fade {
   -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 75%);

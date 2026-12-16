@@ -410,7 +410,7 @@ describe("catalog + MIT release", () => {
   it("package.json is MIT and .gitignore does not hide advanced source", async () => {
     const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
     expect(pkg.license).toBe("MIT");
-    expect(pkg.files).toEqual(expect.arrayContaining(["bin", "public", "src/registry/gridui"]));
+    expect(pkg.files).toEqual(expect.arrayContaining(["bin", "public/llms.txt", "public/registry.json", "src/registry/gridui"]));
     const gitignore = await readFile(path.join(root, ".gitignore"), "utf8");
     expect(gitignore).not.toMatch(/^src\//m);
   });
@@ -464,7 +464,7 @@ describe("catalog + MIT release", () => {
 
   it("figma-kit exposes its 7 brands x 3 shapes as a working, persisted switcher", () => {
     window.localStorage.clear();
-    window.history.replaceState(null, "", "/?theme=figma-kit");
+    window.history.replaceState(null, "", "/?theme=figma-kit#/themes");
     render(<DemoShell catalog={null} />);
     const bar = screen.getByRole("group", { name: "أوضاع Figma Kit" });
     const brands = within(bar).getAllByRole("button", { name: /لون البراند:/ });
@@ -580,11 +580,17 @@ describe("hash routing (multi-page demo)", () => {
     for (const href of ["#/", "#/catalog", "#/pages", "#/themes", "#/docs", "#/license"]) {
       expect(container.querySelector(`a[href="${href}"]`), `nav link ${href}`).toBeTruthy();
     }
-    // Mobile menu opens and carries the same page links.
+    // Internal pages: the mobile menu opens the detailed drawer nav.
     fireEvent.click(screen.getByRole("button", { name: "افتح القائمة" }));
-    const mobileNav = container.querySelector("#mobile-nav");
-    expect(mobileNav).toBeTruthy();
-    expect(mobileNav!.querySelectorAll("a")).toHaveLength(6);
+    const drawer = screen.getByRole("dialog", { name: "القائمة" });
+    expect(drawer.querySelector('a[href="#/themes"]')).toBeTruthy();
+    const pagesHeader = Array.from(drawer.querySelectorAll("button[aria-expanded]")).find(
+      (b) => b.textContent?.includes("الصفحات الكاملة"),
+    )!;
+    fireEvent.click(pagesHeader);
+    expect(drawer.querySelector('a[href="#/components/page-dashboard"]')).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "القائمة" })).toBeNull();
     expect(screen.getAllByText(/ترخيص MIT/).length).toBeGreaterThan(0);
     expect(container.textContent).toContain("إشعار حقوق النشر");
     expect(container.textContent).toContain("«كما هو»");
@@ -608,7 +614,7 @@ describe("hash routing (multi-page demo)", () => {
     fireEvent.click(result!);
     expect(window.location.hash).toBe("#/components/resource-table");
     // The component page (lazy docs chunk) renders with a back link.
-    expect(await screen.findByText("رجوع للكتالوج")).toBeTruthy();
+    expect(await screen.findByText("رجوع للكتالوج", undefined, { timeout: 8000 })).toBeTruthy();
     window.history.replaceState(null, "", "/");
   });
 
@@ -618,6 +624,143 @@ describe("hash routing (multi-page demo)", () => {
     render(<DemoShell catalog={catalog} />);
     expect(screen.getByText("This page does not exist")).toBeTruthy();
     expect(screen.getByText(/No component with that name/)).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
+});
+
+describe("side navigation (internal pages only)", () => {
+  const smallCatalog = {
+    categories: catalog.categories,
+    items: catalog.categories.flatMap((c) =>
+      catalog.items.filter((i) => i.categoryId === c.id).slice(0, c.id === "pages" ? 99 : 2),
+    ),
+  };
+  // resource-table must be present for the search/active tests
+  if (!smallCatalog.items.some((i) => i.id === "resource-table")) {
+    smallCatalog.items.push(smallCatalog.items.find((i) => i.id === "resource-table")!);
+  }
+  it("home has no sidebar — light topbar links + plain mobile menu", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/");
+    const { container } = render(<DemoShell catalog={smallCatalog} />);
+    expect(screen.queryByLabelText("التنقل الرئيسي")).toBeNull();
+    // No 288px rail (component previews may render their own <aside>).
+    expect(container.querySelector('aside[class*="w-[288px]"]')).toBeNull();
+    for (const href of ["#/", "#/catalog", "#/pages", "#/themes", "#/docs", "#/license"]) {
+      expect(container.querySelector(`header a[href="${href}"]`), `topbar ${href}`).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "افتح القائمة" }));
+    const mobileNav = container.querySelector("#mobile-nav");
+    expect(mobileNav).toBeTruthy();
+    expect(mobileNav!.querySelectorAll("a")).toHaveLength(6);
+    expect(screen.queryByRole("dialog", { name: "القائمة" })).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("catalog sidebar: start links, categories with counts, item + page links, collapse works", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/catalog");
+    const { container } = render(<DemoShell catalog={smallCatalog} />);
+    const nav = screen.getByLabelText("التنقل الرئيسي");
+    const groupHeader = (label: string) =>
+      Array.from(nav.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")).find(
+        (b) => b.textContent?.includes(label),
+      )!;
+    for (const href of ["#/", "#/docs", "#/themes", "#/license", "#/catalog"]) {
+      expect(nav.querySelector(`a[href="${href}"]`), `sidebar ${href}`).toBeTruthy();
+    }
+    // Catalog link is the active page in the sidebar.
+    expect(nav.querySelector('a[href="#/catalog"]')!.getAttribute("aria-current")).toBe("page");
+    // Every non-page category is a collapsible group carrying its count.
+    for (const category of smallCatalog.categories.filter((c) => c.id !== "pages")) {
+      const header = groupHeader(category.label.ar);
+      expect(header, category.id).toBeTruthy();
+      const count = smallCatalog.items.filter((i) => i.categoryId === category.id).length;
+      expect(header.textContent).toContain(String(count));
+    }
+    // Primitives start open; collapsing hides its item links.
+    const primitives = groupHeader("العناصر الأساسية");
+    expect(primitives.getAttribute("aria-expanded")).toBe("true");
+    const primItem = smallCatalog.items.find((i) => i.categoryId === "primitives")!;
+    expect(nav.querySelector(`a[href="#/components/${primItem.id}"]`)).toBeTruthy();
+    fireEvent.click(primitives);
+    expect(primitives.getAttribute("aria-expanded")).toBe("false");
+    expect(nav.querySelector(`a[href="#/components/${primItem.id}"]`)).toBeNull();
+    // Full-pages group lists the all-pages link + every page item once opened.
+    fireEvent.click(groupHeader("الصفحات الكاملة"));
+    expect(nav.querySelector('a[href="#/pages"]')).toBeTruthy();
+    for (const item of smallCatalog.items.filter((i) => i.categoryId === "pages")) {
+      expect(nav.querySelector(`a[href="#/components/${item.id}"]`), item.id).toBeTruthy();
+    }
+    expect(container.querySelector("aside")!.className).toContain("w-[288px]");
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("sidebar search filters items and start links, with an empty state", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/catalog");
+    const { container } = render(<DemoShell catalog={smallCatalog} />);
+    const aside = container.querySelector("aside")!;
+    const nav = screen.getByLabelText("التنقل الرئيسي");
+    const input = aside.querySelector("input")!;
+    fireEvent.change(input, { target: { value: "resource-table" } });
+    expect(nav.querySelector('a[href="#/components/resource-table"]')).toBeTruthy();
+    expect(nav.querySelector('a[href="#/components/prim-actions"]')).toBeNull();
+    expect(nav.querySelector('a[href="#/themes"]')).toBeNull();
+    fireEvent.change(input, { target: { value: "zzz-no-match" } });
+    expect(nav.textContent).toContain("لا عناصر مطابقة في التنقل.");
+    fireEvent.click(aside.querySelector('button[aria-label="امسح بحث التنقل"]')!);
+    expect(nav.querySelector('a[href="#/themes"]')).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("component page: active link marked, its group auto-open, breadcrumb shown", async () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/components/resource-table");
+    render(<DemoShell catalog={smallCatalog} />);
+    const nav = screen.getByLabelText("التنقل الرئيسي");
+    const active = nav.querySelector('a[href="#/components/resource-table"]');
+    expect(active).toBeTruthy();
+    expect(active!.getAttribute("aria-current")).toBe("page");
+    const item = smallCatalog.items.find((i) => i.id === "resource-table")!;
+    const category = smallCatalog.categories.find((c) => c.id === item.categoryId)!;
+    const header = within(nav).getByRole("button", { name: new RegExp(category.label.ar) });
+    expect(header.getAttribute("aria-expanded")).toBe("true");
+    const crumb = screen.getByLabelText("مسار التنقل");
+    expect(crumb.textContent).toContain("الكتالوج");
+    expect(crumb.textContent).toContain(item.title.ar);
+    expect(await screen.findByText("رجوع للكتالوج", undefined, { timeout: 8000 })).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("mobile drawer closes on navigation and on backdrop click", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/docs");
+    render(<DemoShell catalog={smallCatalog} />);
+    fireEvent.click(screen.getByRole("button", { name: "افتح القائمة" }));
+    const drawer = screen.getByRole("dialog", { name: "القائمة" });
+    const themesLink = within(drawer).getByRole("link", { name: /الثيمات/ });
+    expect(themesLink.getAttribute("href")).toBe("#/themes");
+    fireEvent.click(themesLink);
+    expect(screen.queryByRole("dialog", { name: "القائمة" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "افتح القائمة" }));
+    const reopened = screen.getByRole("dialog", { name: "القائمة" });
+    fireEvent.click(within(reopened).getByRole("button", { name: "اقفل القائمة" }));
+    expect(screen.queryByRole("dialog", { name: "القائمة" })).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("sidebar present on pages/themes/docs/license, absent on not-found", () => {
+    window.localStorage.clear();
+    for (const hash of ["#/pages", "#/themes", "#/docs", "#/license"]) {
+      window.history.replaceState(null, "", `/?lang=en${hash}`);
+      const { unmount } = render(<DemoShell catalog={smallCatalog} />);
+      expect(screen.getByLabelText("Main navigation"), hash).toBeTruthy();
+      unmount();
+    }
+    window.history.replaceState(null, "", "/?lang=en#/nope");
+    render(<DemoShell catalog={smallCatalog} />);
+    expect(screen.queryByLabelText("Main navigation")).toBeNull();
     window.history.replaceState(null, "", "/");
   });
 });

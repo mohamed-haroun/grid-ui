@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-vue-next";
+import { ArrowLeft, ArrowRight } from "lucide-vue-next";
 import type { Lang } from "../../index";
 import { CATEGORIES, COMPONENTS, byCategory, byId } from "../catalog";
 import { href } from "../router";
@@ -36,26 +36,15 @@ const usageCode = computed(() => {
 </script>
 
 <template>
-  <div v-if="item" class="grid gap-8 xl:gap-10">
-    <nav class="flex flex-wrap items-center gap-1.5 text-sm gui-muted"
-      :aria-label="tr('Breadcrumb', 'مسار التنقل')">
-      <a :href="href.home" class="font-semibold hover:underline">{{ tr("Home", "الرئيسية") }}</a>
-      <component :is="lang === 'ar' ? ChevronLeft : ChevronRight" :size="14" aria-hidden="true" />
-      <a :href="href.catalog(item.category)" class="font-semibold hover:underline">
-        {{ tr(category?.en ?? "", category?.ar ?? "") }}
-      </a>
-      <component :is="lang === 'ar' ? ChevronLeft : ChevronRight" :size="14" aria-hidden="true" />
-      <span aria-current="page" class="font-bold" style="color: var(--ink)">{{ tr(item.en, item.ar) }}</span>
-    </nav>
-
+  <div v-if="item" class="grid gap-7">
     <header class="grid gap-2.5">
       <div class="flex flex-wrap items-center gap-2">
         <span class="gui-tag">{{ tr(category?.en ?? "", category?.ar ?? "") }}</span>
         <code dir="ltr" class="text-[12.5px] gui-muted">#/components/{{ item.id }}</code>
       </div>
-      <h2 class="text-[32px] font-extrabold leading-tight sm:text-[40px] xl:text-[46px]">{{ tr(item.en, item.ar) }}</h2>
+      <h2 class="text-[28px] font-extrabold leading-tight sm:text-[34px]">{{ tr(item.en, item.ar) }}</h2>
       <code dir="ltr" class="justify-self-start text-start text-[15px] font-semibold" style="color: var(--primary)">{{ item.name }}</code>
-      <p class="max-w-4xl text-base leading-relaxed gui-muted xl:text-[17px]">{{ tr(item.descEn, item.descAr) }}</p>
+      <p class="max-w-3xl text-[15.5px] leading-relaxed gui-muted">{{ tr(item.descEn, item.descAr) }}</p>
       <p v-if="item.variants" class="text-[15px] gui-muted">
         {{ tr("Variants:", "الأشكال:") }} <span dir="ltr" class="font-semibold">{{ item.variants }}</span>
       </p>
@@ -78,7 +67,7 @@ const usageCode = computed(() => {
       </p>
     </section>
 
-    <nav class="grid gap-4 border-t pt-6 sm:grid-cols-2 xl:gap-5" style="border-color: var(--line)"
+    <nav class="grid gap-4 border-t pt-6 sm:grid-cols-2" style="border-color: var(--line)"
       :aria-label="tr('Previous and next component', 'المكوّن السابق والتالي')">
       <a v-if="prev" :href="href.component(prev.id)"
         class="grid gap-1.5 border p-5 xl:p-6" style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
@@ -100,8 +89,8 @@ const usageCode = computed(() => {
     </nav>
 
     <section v-if="related.length" class="grid gap-4">
-      <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr("More from this shelf", "من نفس الرف") }}</h3>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-5 [&>*]:min-w-0">
+      <h3 class="text-[18px] font-bold">{{ tr("More from this shelf", "من نفس الرف") }}</h3>
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         <ComponentCard v-for="entry in related" :key="entry.id" :item="entry" :lang="lang" />
       </div>
     </section>
@@ -109,7 +98,7 @@ const usageCode = computed(() => {
 
   <div v-else class="grid justify-items-start gap-3 py-10">
     <p class="gui-eyebrow">404</p>
-    <h2 class="text-[30px] font-extrabold xl:text-4xl">{{ tr("Component not found", "المكوّن مش موجود") }}</h2>
+    <h2 class="text-[26px] font-extrabold">{{ tr("Component not found", "المكوّن مش موجود") }}</h2>
     <p class="text-[15px] gui-muted">
       <code dir="ltr">#/components/{{ id }}</code> —
       {{ tr("check the name, or browse the catalog.", "راجع الاسم، أو تصفّح الكتالوج.") }}

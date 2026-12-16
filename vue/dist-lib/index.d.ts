@@ -1,7 +1,8 @@
 /**
- * GridUI for Vue 3 — free blocks ported from GridUI React.
- * 16 free core blocks + primitives + 15 free extras.
- * Pro blocks/pages are NOT included (see README: "Pro — coming soon").
+ * GridUI for Vue 3 — blocks ported from GridUI React, MIT licensed.
+ * Primitives (the shadcn-style foundation, Arabic-first) + connected
+ * back-office blocks + extras. Everything here is MIT licensed.
+ * Advanced blocks/pages are not in this Vue package yet (see README).
  * Arabic-first (lang="ar" default, RTL), English via lang="en" / locale="en",
  * themed through --gui-* / --paper/--primary CSS variables (src/styles.css).
  */
@@ -30,8 +31,45 @@ export { default as GuiModal } from "./components/primitives/GuiModal.vue";
 export { default as GuiDrawer } from "./components/primitives/GuiDrawer.vue";
 export { default as ToastStack } from "./components/primitives/ToastStack.vue";
 export { default as SegmentedControl } from "./components/primitives/SegmentedControl.vue";
+export { default as GuiBadge } from "./components/primitives/GuiBadge.vue";
+export type { GuiBadgeVariant } from "./components/primitives/GuiBadge.vue";
+export { default as GuiAlert } from "./components/primitives/GuiAlert.vue";
+export type { GuiAlertVariant } from "./components/primitives/GuiAlert.vue";
+export { default as GuiLabel } from "./components/primitives/GuiLabel.vue";
+export { default as GuiSeparator } from "./components/primitives/GuiSeparator.vue";
+export { default as GuiRadioGroup } from "./components/primitives/GuiRadioGroup.vue";
+export type { GuiRadioOption } from "./components/primitives/GuiRadioGroup.vue";
+export { default as GuiSlider } from "./components/primitives/GuiSlider.vue";
+export { default as GuiToggle } from "./components/primitives/GuiToggle.vue";
+export { default as GuiToggleGroup } from "./components/primitives/GuiToggleGroup.vue";
+export type { GuiToggleOption } from "./components/primitives/GuiToggleGroup.vue";
+export { default as GuiBreadcrumb } from "./components/primitives/GuiBreadcrumb.vue";
+export type { GuiCrumb } from "./components/primitives/GuiBreadcrumb.vue";
+export { default as GuiPagination } from "./components/primitives/GuiPagination.vue";
+export { default as GuiTooltip } from "./components/primitives/GuiTooltip.vue";
+export { default as GuiPopover } from "./components/primitives/GuiPopover.vue";
+export { default as GuiCollapsible } from "./components/primitives/GuiCollapsible.vue";
+export { default as GuiTable } from "./components/primitives/GuiTable.vue";
+export { default as GuiTableHeader } from "./components/primitives/GuiTableHeader.vue";
+export { default as GuiTableBody } from "./components/primitives/GuiTableBody.vue";
+export { default as GuiTableFooter } from "./components/primitives/GuiTableFooter.vue";
+export { default as GuiTableRow } from "./components/primitives/GuiTableRow.vue";
+export { default as GuiTableHead } from "./components/primitives/GuiTableHead.vue";
+export { default as GuiTableCell } from "./components/primitives/GuiTableCell.vue";
+export { default as GuiTableCaption } from "./components/primitives/GuiTableCaption.vue";
+export { default as GuiAspectRatio } from "./components/primitives/GuiAspectRatio.vue";
+export { default as GuiScrollArea } from "./components/primitives/GuiScrollArea.vue";
+export { default as GuiInputOtp } from "./components/primitives/GuiInputOtp.vue";
+export { default as GuiCarousel } from "./components/primitives/GuiCarousel.vue";
+export { default as Dialog } from "./components/primitives/GuiModal.vue";
+export { default as Sheet } from "./components/primitives/GuiDrawer.vue";
+export { default as DropdownMenu } from "./components/primitives/GuiDropdown.vue";
 export { default as ResourceTable } from "./components/ResourceTable.vue";
 export type { ResourceColumn } from "./components/ResourceTable.vue";
+export { default as TableSuite } from "./components/TableSuite.vue";
+export { default as AppSuite } from "./components/AppSuite.vue";
+export type { AppSuiteKind, AppSuiteState, AppSuitePayload } from "./components/AppSuite.vue";
+export type { TableSuiteKind, TableSuiteRow, TableSuiteOrderRow, TableSuiteEmployeeRow, TableSuiteProductRow, TableSuiteFinanceRow, TableSuiteEditableRow, TableSuiteTreeRow, } from "./components/TableSuite.vue";
 export { default as FilterBar, EMPTY_FILTERS, countActiveFilters } from "./components/FilterBar.vue";
 export type { FilterState } from "./components/FilterBar.vue";
 export { default as SavedViews, DEMO_VIEWS } from "./components/SavedViews.vue";
@@ -89,7 +127,7 @@ export type { PricingPlan } from "./components/extras/Pricing.vue";
 export { default as ExtrasEmptyState } from "./components/extras/EmptyState.vue";
 export { default as Skeleton } from "./components/extras/Skeleton.vue";
 export * from "./lib/utils";
-/** Optional plugin: `app.use(GridUiVue)` registers the main blocks globally. */
+/** Optional plugin: `app.use(GridUiVue)` registers every component globally (primitives, blocks, extras, aliases). */
 export declare const GridUiVue: {
     install(app: App): void;
 };

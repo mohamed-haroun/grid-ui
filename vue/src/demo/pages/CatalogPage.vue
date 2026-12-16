@@ -32,18 +32,18 @@ const grouped = computed(() =>
 </script>
 
 <template>
-  <div class="grid gap-7 xl:gap-8">
-    <header class="grid gap-2 pt-2">
-      <h2 class="text-[30px] font-extrabold leading-tight sm:text-[38px] xl:text-[44px]">
+  <div class="grid gap-6">
+    <header class="grid gap-1.5">
+      <h2 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">
         {{ tr("Component catalog", "كتالوج المكوّنات") }}
       </h2>
-      <p class="max-w-4xl text-base leading-relaxed gui-muted xl:text-[17px]">
+      <p class="max-w-3xl text-[15px] leading-relaxed gui-muted">
         {{ tr(`${COMPONENTS.length} components, each with its own page and live preview. Search in Arabic or English.`,
               `${COMPONENTS.length} مكوّن، كل واحد له صفحة ومعاينة حية. ابحث بالعربي أو الإنجليزي.`) }}
       </p>
     </header>
 
-    <label class="flex h-[52px] w-full items-center gap-2.5 border px-4 sm:max-w-2xl xl:max-w-none"
+    <label class="flex h-12 w-full items-center gap-2.5 border px-4 sm:max-w-xl"
       style="border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface)">
       <Search :size="17" aria-hidden="true" style="color: var(--muted); flex: none" />
       <input v-model="query" type="search" class="w-full min-w-0 bg-transparent text-base outline-none"
@@ -70,20 +70,20 @@ const grouped = computed(() =>
       </span>
     </nav>
 
-    <p v-if="results.length === 0" class="border border-dashed px-4 py-12 text-center text-sm"
-      style="border-color: var(--line); border-radius: var(--radius-lg); color: var(--muted)">
+    <p v-if="results.length === 0" class="px-4 py-12 text-center text-sm"
+      style="border-radius: var(--radius-lg); background: var(--surface-2); color: var(--muted)">
       {{ tr("No component matches — try another word.", "لا مكوّن مطابق — جرّب كلمة أخرى.") }}
       <button type="button" class="ms-2 font-semibold" style="color: var(--primary)" @click="query = ''">
         {{ tr("Clear search", "امسح البحث") }}
       </button>
     </p>
 
-    <section v-for="group in grouped" :key="group.cat.id" class="grid gap-4">
+    <section v-for="group in grouped" :key="group.cat.id" class="grid gap-4 border-t pt-6" style="border-color: var(--line)">
       <div>
-        <h3 class="text-[20px] font-bold xl:text-[22px]">{{ tr(group.cat.en, group.cat.ar) }}</h3>
+        <h3 class="text-[18px] font-bold">{{ tr(group.cat.en, group.cat.ar) }} <span class="text-[13px] font-bold gui-muted">· {{ group.items.length }}</span></h3>
         <p class="text-[15px] gui-muted">{{ tr(group.cat.descEn, group.cat.descAr) }}</p>
       </div>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5 2xl:grid-cols-5 [&>*]:min-w-0">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:min-w-0">
         <ComponentCard v-for="item in group.items" :key="item.id" :item="item" :lang="lang" />
       </div>
     </section>

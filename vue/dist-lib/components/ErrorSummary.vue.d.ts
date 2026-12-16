@@ -27,7 +27,7 @@ declare const _default: import("vue").DefineComponent<GuiCommonProps & {
     onJump?: ((error: FieldError) => any) | undefined;
 }>, {
     variant: "error" | "success";
-    errors: FieldError[];
     dismissible: boolean;
+    errors: FieldError[];
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 export default _default;
