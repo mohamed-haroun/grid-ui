@@ -1,188 +1,211 @@
 # GridUI
 
-**Connected back-office blocks for React — copy-in like shadcn/ui, Arabic RTL built in.**
+**The back-office UI system that starts where your product actually lives:
+Arabic RTL, real workflows, code you own.**
 
-Most admin UI kits treat Arabic as an afterthought: flipped icons, broken
-numbers, phone fields that scramble in RTL. GridUI is Arabic-first and
-English-complete. Every block ships with both languages, logical CSS
-properties, `Intl` number/money formatting (`ar-EG`), and bidi-safe phone
-display — and because you copy the source into your project, you own it,
-restyle it, and never wait on a library release.
+Most component kits give you a button and wish you luck. GridUI gives you
+the connected pieces a back office is really made of — a data table wired
+to filters, saved views, bulk actions and a row drawer; an approval queue
+with undo; an import wizard that maps columns and reports bad rows;
+complete dashboard, orders, invoice, login, settings and approvals
+screens — every piece in Arabic (RTL) and English (LTR), installed by
+copying its source into your project with GridUI's own CLI. No runtime
+package to keep updated, no other tool's registry or CLI in the loop, no
+waiting on a library release to fix a label. You copy it, you own it, you
+rebrand it with CSS variables. Everything is MIT.
 
-> بلوكات لوحات تحكم جاهزة لـ React، بتتنسخ في مشروعك زي shadcn، والعربي
-> RTL مدمج فيها من الأساس — مش ترجمة على السطح. انسخ الكود، امتلكه،
-> وغيّر هويته بمتغيرات CSS.
+> GridUI نظام واجهات لوحات تحكم بيبدأ من اللي منتجك محتاجه فعلًا: عربي
+> RTL من الأساس، وبلوكات شغل حقيقية متوصلة ببعض — جدول بفلاتر وإجراءات
+> جماعية ودرج تفاصيل، قائمة اعتمادات بتراجع، معالج استيراد، وصفحات
+> كاملة. الكود بيتنسخ في مشروعك بأداة GridUI نفسها ويبقى بتاعك،
+> وكل حاجة مرخّصة MIT.
 
-## Quick start — one command
+**Home:** https://github.com/mohamed-haroun/grid-ui
+**Status, honestly:** not published to npm yet and no custom domain yet.
+Install today from a clone (below) — the CLI is plain Node and copies real
+code now. The roadmap and the order of work live in [PLAN.md](PLAN.md).
+
+## Install — React
+
+Requirements: React 18+, Tailwind CSS 4, and `lucide-react` (the one npm
+dependency the blocks use).
 
 ```bash
-npx gridui init                 # theme CSS (5 themes) + config + blocks folder
-npx gridui add resource-table   # one block (+ its dependencies)
-npx gridui add table-suite      # six specialised tables: orders/employees/products/finance/editable/tree
-npx gridui add all              # every block — MIT
-npx gridui add pages            # six complete pages — MIT, full source
-npx gridui list                 # see the catalog
-npx gridui info pages           # details before you copy
+git clone https://github.com/mohamed-haroun/grid-ui.git
+cd your-app
+node ../grid-ui/bin/gridui.mjs init            # theme CSS (5 themes) + config + blocks folder
+node ../grid-ui/bin/gridui.mjs list            # the catalog, grouped
+node ../grid-ui/bin/gridui.mjs info pages      # details, dependencies, exports
+node ../grid-ui/bin/gridui.mjs add resource-table filter-bar
+node ../grid-ui/bin/gridui.mjs add table-suite # six specialised tables
+node ../grid-ui/bin/gridui.mjs add all         # everything, MIT
+npm i lucide-react
 ```
 
 Blocks land in `src/components/gridui/` (override with `--dir <path>`,
-overwrite with `--force`). Then:
+overwrite with `--force`; your existing files are kept by default).
+Dependencies are resolved for you: add `approval-queue` and its
+`approval-card`, `status-badge` and foundation files arrive with it, in
+order. Then import the theme once and set direction:
 
-```bash
-npm i lucide-react              # the only runtime dependency
+```tsx
+import "./components/gridui/gridui.css"; // written by gridui init
+// <html data-theme="figma-kit" dir="rtl" lang="ar">
 ```
 
-`gridui init` writes the theme variables to `gridui.css` in the blocks
-folder (plus `gridui.config.json`); import that file once, set
-`dir="rtl"` for Arabic, and pass the locale prop — `lang="ar"` on core
-blocks, `locale="ar"` on extras/pages. That's the whole setup; there is no
-GridUI runtime package to keep updated.
+```tsx
+import { ResourceTable } from "./components/gridui/resource-table";
+import { Button } from "./components/gridui/primitives";
 
-Prefer the shadcn CLI? The registry is shadcn-compatible:
-
-```bash
-npx shadcn@latest add https://gridui.example.com/registry/resource-table.json
+export function Orders() {
+  return (
+    <section dir="rtl">
+      <ResourceTable lang="ar" title="الطلبات" rows={orders} columns={columns}
+        onRowClick={(row) => openDrawer(row)} />
+      <Button variant="primary">طلب جديد</Button>
+    </section>
+  );
+}
 ```
 
-(`gridui.example.com` is a placeholder until the public domain is
-registered — see *Honest limits*.)
+Core blocks take `lang="ar" | "en"`; extras and pages take
+`locale="ar" | "en"`. Numbers and money go through
+`Intl.NumberFormat("ar-EG")`, dates through `Intl.DateTimeFormat`, and
+phone numbers stay bidi-safe LTR inside RTL text.
 
-## Catalog
+## Install — Vue 3
 
-`npx gridui list` is always the source of truth; `public/registry.json` and
-`public/llms.txt` are generated from the same source.
+The Vue port lives in [`vue/`](vue/README.md): same blocks, same themes,
+idiomatic `v-model` + slots. It is consumed from source / a local build
+today (not on npm yet):
 
-### Core blocks — MIT
+```bash
+cd grid-ui/vue && npm install && npm run build:lib
+cd your-app && npm i ../grid-ui/vue   # local folder install
+```
 
-Plus `primitives`, the shared foundation every core block depends on
-(MIT, copied automatically as a dependency — not counted as a block).
-Every card in the demo catalog, every `gridui list` line and every registry
-item is MIT with full source and an install command.
+```ts
+import "@gridui/vue/styles.css";
+import { ResourceTable, PhoneField } from "@gridui/vue";
+```
+
+Details, the Vue catalog and its current limits: [vue/README.md](vue/README.md).
+
+## What's inside
+
+`gridui list` is always the source of truth; the demo catalog, the
+registry and this README are generated from the same block files.
+
+### Foundation — الأساسيات
+
+The layer everything else stands on, copied automatically as a dependency
+whenever a block needs it:
+
+| Item | What it is |
+| --- | --- |
+| `primitives` | Design tokens (`--gui-*` bridged to the theme variables), Button/IconButton, Card, Field/Input/Textarea/Select, Checkbox, Switch, Avatar/AvatarStack, ProgressBar, Spinner, Dropdown/Menu, Modal, Drawer, ToastStack + `useToasts()`, SegmentedControl, loading/empty/error states, `Intl` formatting, CSV and Egyptian-phone helpers |
+| `ui-primitives` | The everyday building blocks: Badge, Alert, Label, Separator, RadioGroup, Slider, Toggle/ToggleGroup, Breadcrumb, Pagination, Tooltip, Popover, Collapsible, Table primitives, AspectRatio, ScrollArea, InputOTP, Carousel. Keyboard, focus and ARIA handled, controlled and uncontrolled where it matters. The CLI and registry discover it from its file automatically and pull it in as a dependency of every block that imports it |
+
+### Blocks — البلوكات
+
+Connected workflow pieces, each usable on its own with demo data at zero
+props and wireable to your API through props and callbacks:
 
 | Block | What it does |
 | --- | --- |
-| `primitives` | Buttons, cards, fields, loading/empty/error states, formatting helpers |
-| `resource-table` | Connected sortable/selectable data table wired for real rows |
-| `table-suite` | Six distinct tables, one demo page each: orders, employees, products with generated image tiles, finance ledger, inline-editable price list, and collapsible tree — each with tolerant Arabic search, filters, sorting, selection/bulk actions, loading/empty/error states, keyboard support, Arabic RTL/English LTR and mobile cards or safe scrolling |
-| `filter-bar` | Search + filter chips that compose with the table |
-| `saved-views` | Named filter/sort presets per user |
-| `bulk-actions` | Selection toolbar with confirm-before-destroy |
-| `row-drawer` | Detail/edit drawer that opens from a table row |
-| `resource-form` | Create/edit form with sections and inline errors |
-| `async-select` | Search-as-you-type select over your API |
-| `date-range` | RTL-safe date-range picker with presets |
-| `money-field` | Currency input with locale formatting |
-| `phone-field` | Egyptian phone input, bidi-safe display |
-| `error-summary` | Form-level error list that jumps to fields |
-| `confirm-action` | Destructive-action confirmation with typed guard |
-| `status-badge` | Order/approval status pills in both languages |
-| `approval-card` | One decision: approve, reject with reason, undo |
-| `activity-timeline` | Who did what, when — audit-friendly |
-| `export-menu` | Export current view to CSV/Excel |
+| `resource-table` | Sortable/selectable data table: search, status chips with counts, column picker, CSV export, pagination, row actions, `connected`/`compact`/`cards`, loading/empty/error |
+| `filter-bar` | Faceted filters with counts, amount slider, date presets, removable active pills |
+| `saved-views` | Named filter/sort presets: create, rename, duplicate, pin, delete with undo |
+| `bulk-actions` | Selection toolbar: assign/tag/export/archive/delete with progress, confirm-before-delete, undo toasts |
+| `row-drawer` | Detail/edit drawer from a table row: status, payment, delivery, line items, activity |
+| `resource-form` | Create/edit form (`single`/`two-column`/`steps`) composing async select, money, phone and error summary, with a live summary |
+| `async-select` | Debounced server search over your fetcher, keyboard navigation, match highlighting, multi-select, create-new |
+| `date-range` | Presets plus a two-month range calendar with hover preview, day count, min/max |
+| `money-field` | Currency picker (EGP/SAR/AED/KWD/USD), steppers, quick amounts, VAT shortcut, amount in Arabic words |
+| `phone-field` | Egyptian phone input: normalises +20/0020/0 and Arabic-Indic digits, detects the carrier, validates, WhatsApp/call/copy actions |
+| `error-summary` | Grouped, clickable form errors that scroll to, focus and flash the field |
+| `confirm-action` | Destructive-action confirmation: consequences, type-to-confirm, reason capture, async state |
+| `status-badge` | Status pills in both languages, tones, dot/soft/solid, click-to-change select |
+| `approval-card` | One decision: diff view, attachments, live SLA countdown, approve / reject with reason / request changes, undo |
+| `approval-queue` | The queue those cards live in, with J/K/A/R keyboard flow |
+| `permission-gate` | Hide/disable UI by role (your server still enforces) |
+| `import-wizard` | CSV/Excel import: real parsing, auto column mapping, per-row validation, error report, progress |
+| `settings-billing` | Plan, invoices and payment-method settings |
+| `activity-timeline` | Who did what, when — day-grouped audit trail with kind filters and a note composer |
+| `export-menu` | CSV/Excel/JSON/print downloads with scope and column selection, Arabic UTF-8 headers |
 
-The 4 advanced core blocks (open in the public demo, full source in the package):
+### Suites & pages — مجموعات وصفحات كاملة
 
-| Block | What it does |
+| Item | What it is |
 | --- | --- |
-| `approval-queue` | The queue those cards live in |
-| `permission-gate` | Hide/disable UI by role (server still enforces) |
-| `import-wizard` | CSV/Excel import with column mapping and preview |
-| `settings-billing` | Plan, invoices and payment method settings |
+| `table-suite` | Six specialised tables, each its own component: orders, employees, products with generated image tiles, finance ledger, inline-editable price list, collapsible tree — tolerant Arabic search, filters, sorting, selection/bulk actions, states, keyboard support, mobile cards or safe scrolling |
+| `app-suite` | Nine independent app blocks: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview, SettingsOverview — real local interaction (validation, password strength, wizard steps, drag-and-drop upload, card formatting + Luhn, dirty tracking, period/search/filter, sortable report table with real CSV export, danger zone) |
+| `extras` | Fifteen interactive components: StatCard (plain/gradient/compact, sparkline), Chart (bar/line/donut, pure SVG), Calendar, Tabs, Accordion, Avatar/AvatarStack, ProgressRing/ProgressBar, Stepper, Toasts (`useToast()` + viewport, undo action), Kanban (drag & drop and move buttons), Chat, CommandPalette (Ctrl/⌘+K), Pricing (monthly/yearly toggle for your own plans), EmptyState presets, Skeleton placeholders |
+| `pages` | Six complete screens composed from the blocks: DashboardPage, OrdersPage, InvoicePage (editable lines, discount, 14% VAT, print, paid stamp), LoginPage, SettingsPage, ApprovalsPage. Each accepts optional data props that seed its state; fetching, auth and persistence stay yours |
 
-### Extras — MIT
+## Recipes — start from a job, not a component
 
-Fifteen interactive blocks in one file (`npx gridui add extras`), each with
-variants where variants matter:
+- **Orders back office:** `gridui add resource-table filter-bar saved-views bulk-actions row-drawer export-menu`
+  — search, filter, select, ship in bulk, open a row, export the view.
+- **Approvals inbox:** `gridui add approval-queue` — queue, cards, status
+  badges and foundation arrive together; wire `onDecision` to your API.
+- **Bring a spreadsheet in:** `gridui add import-wizard` — mapping,
+  validation and an error report instead of a support ticket.
+- **A whole app shell today:** `gridui add pages app-suite` — dashboard,
+  orders, invoice, login, settings, approvals, auth and settings forms,
+  then replace the fictional demo data through props.
+- **Dashboard widgets:** `gridui add extras` — stat cards, SVG charts,
+  kanban, chat and a command palette, themed by the same variables.
 
-- **StatCard** — `plain` / `gradient` / `compact`, delta chip, sparkline
-- **Chart** — `bar` / `line` / `donut`, pure SVG, hover values, no chart lib
-- **Calendar** — month grid, event dots, today jump, min/max
-- **Tabs** — `pills` / `underline` / `boxed`, arrow-key navigation, badges
-- **Accordion** — single or multi-open, smooth height
-- **Avatar / AvatarStack** — deterministic colors, `+N` overflow
-- **ProgressRing / ProgressBar** — animated, screen-reader values
-- **Stepper** — horizontal or vertical, done/current/todo
-- **Toasts** — `useToast()` hook + viewport, action button (undo!), auto-dismiss
-- **Kanban** — drag & drop **and** move buttons for touch/keyboard, inline add
-- **Chat** — bubbles, typing indicator, quick replies
-- **CommandPalette** — Ctrl/⌘+K, grouped, full keyboard control
-- **Pricing** — monthly/yearly toggle, featured plan
-- **EmptyState** — `inbox` / `search` / `error` / `success` presets
-- **Skeleton** — `lines` / `card` / `table` / `stat` shimmer placeholders
+## Coming from another component kit
 
-### Pages — MIT
+GridUI is a replacement, not an add-on: the foundation layer covers the
+everyday controls, and the blocks cover the workflows those controls get
+assembled into. A practical mapping (props differ — check `gridui info
+<name>` and the demo page for each piece before swapping):
 
-Six complete, realistic screens composed from the blocks above
-(open in the public demo; full source is in the package). Demo data
-is fictional Egyptian commerce. Each page accepts optional data props that
-seed its internal state — `DashboardPage` (`stats`, `latestOrders`,
-`topProducts`), `OrdersPage` (`initialOrders`, `onStatusChange`),
-`InvoicePage` (`initialLines`, `customerName`, `invoiceNumber`,
-`initialDiscountPct`, `vatRate`, `onPaidChange`), `LoginPage`
-(`brandName`, `onLogin`), `SettingsPage` (`initialProfile`, `onSave`) and
-`ApprovalsPage` (`initialQueue`, `onDecision`). They are starting points,
-not API clients: fetching, auth and persistence stay yours, and edits live
-in local state until you wire the callbacks to your backend.
+| You had | GridUI |
+| --- | --- |
+| Button, Input, Textarea, Select, Checkbox, Switch, Label/Field, RadioGroup, Slider, Toggle, Separator | `primitives` (Button, Input, Textarea, Select, Checkbox, Switch, Field) + `ui-primitives` (Label, RadioGroup, Slider, Toggle/ToggleGroup, Separator) |
+| Badge, Alert, Breadcrumb, Pagination, Tooltip, Popover, Collapsible, AspectRatio, ScrollArea, InputOTP, Carousel | `ui-primitives`, same names, Arabic RTL and English built in |
+| Card | `primitives` Card; metric cards: `extras` StatCard |
+| Dialog / AlertDialog | `ui-primitives` Dialog (over `primitives` Modal); destructive confirm: `confirm-action` |
+| Sheet / Drawer | `ui-primitives` Sheet / `primitives` Drawer; record detail/edit: `row-drawer` |
+| DropdownMenu / Popover | `ui-primitives` DropdownMenu + Popover; lower-level `primitives` Dropdown + MenuItem |
+| Toast / Sonner | `primitives` ToastStack + `useToasts()`; `extras` ToastViewport + `useToast()` |
+| Tabs, Accordion, Avatar, Progress, Skeleton, Calendar | `extras` Tabs, Accordion, Avatar/AvatarStack, ProgressRing/ProgressBar, Skeleton, Calendar |
+| Badge | `ui-primitives` Badge; status-aware pills in both languages: `status-badge` |
+| Table + pagination + sorting assembled by hand | `resource-table`, or a ready-made `table-suite` table |
+| Form + validation summary assembled by hand | `resource-form` + `error-summary` + `money-field` + `phone-field` + `async-select` |
+| Command menu | `extras` CommandPalette |
+| Charts from a charting dependency | `extras` Chart (pure SVG; see limits) |
 
-- **DashboardPage** — gradient stat cards, week/month sales chart, channel
-  donut, latest orders, top products, team presence
-- **OrdersPage** — search, status filters with counts, bulk ship, row
-  actions (mark paid → ship → delivered), live totals
-- **InvoicePage** — editable quantities, discount slider, 14% VAT, print,
-  paid stamp
-- **LoginPage** — validation, show/hide password, remember me, success state
-- **SettingsPage** — profile / notifications / billing / security tabs,
-  switches, save toasts
-- **ApprovalsPage** — refunds, discounts, expenses, leave; reject requires a
-  reason; undo from the toast
-
-## Vue version
-
-The Vue 3 + TypeScript port in `vue/` covers the core/extras/table/app suites — same Arabic
-RTL/English, same themes (three Figma designs + warm/dark), `v-model` + slots API, its own demo and
-tests. The six specialised tables are one Vue `TableSuite` component with
-`kind="orders|employees|products|finance|editable|tree"` and six demo pages.
-The advanced blocks/pages are MIT in React and not ported to Vue yet. See
-`vue/README.md`. Not published to npm yet; consume from source or a local
-build.
-
-## Interactive docs
-
-The React demo is split into pages with direct hash links: `#/` (home),
-`#/catalog`, `#/components/<id>` (one page per component: live preview,
-copyable install command and usage example, props table, variants that
-update the example, MIT licence status), `#/pages` (full pages),
-`#/themes`, `#/docs` (setup + component index) and `#/license`
-(MIT licence terms). Search (⌘K)
-jumps straight to a component page; legacy hashes (`#docs/<id>`,
-`#catalog`, `#theme-gallery`, `#setup`) redirect to the new pages. Docs
-and catalog load lazily; the initial bundle is split into
-vendor/catalog/docs chunks.
+What you stop carrying: a runtime component dependency, a second
+registry/CLI to install pieces, and RTL fixes layered on top of a
+LTR-first kit. What stays yours: data fetching, auth, authorization and
+money movement on the server.
 
 ## Themes & rebranding
 
-Base design: **Husnul Fajri Suhadi's Design System** (86 components, 700+ variants, 23 templates, 7 brands, Rounded/Sharp/Pill, Manrope — CC BY 4.0), with Karoon for RTL rules and Counter for warm calm; other kits surveyed (Plus UI, Paubha, Obra shadcn, Dashboard UI Kit, Strata, Pulse, UnnamedUI) were weaker, narrower or dated. Three Figma designs applied as structurally different themes — geometry,
-density, borders, type and component treatment, not just a colour swap —
-plus the original warm/dark. Set `data-theme` on `<html>`:
+Five themes, set with `data-theme` on `<html>`. Three apply Figma designs
+(CC BY 4.0) as structurally different themes — geometry, density, borders,
+type and component treatment, not a colour swap:
 
-| Theme | Source design (CC BY 4.0) | What is structurally different |
+| Theme | Source design | Character |
 | --- | --- | --- |
-| `figma-kit` (default) | Design System — Free UI Kit by Husnul Fajri Suhadi | Border-first, flat (no gradients/shadows), Manrope, squared chips/tags. The demo shell itself follows this base: compact hero with a real dashboard preview, 4pt spacing, one type scale, full hover/focus states. Its signature Figma modes are real and switchable in the demo: **7 brand colours** (`data-brand="blue\|indigo\|violet\|green\|teal\|orange\|rose"`) × **3 corner shapes** (`data-shape="rounded\|sharp\|pill"`), persisted like the theme. |
-| `figma-karoon` | Karoon RTL UI Kit by interfacelogic Studio | RTL-native, not flipped: Noto Sans Arabic/Inter, deep WCAG-AA blue on a blue-tinted ground, compact 8px radius, denser controls, strong 1.5–2px borders and focus rings, filled checkbox/radio/pagination/badges, blue table headers, and email/phone fields that stay LTR inside RTL forms. |
-| `figma-counter` | Counter e-commerce admin by DjectStudio | Warm calm neutrals with an **ink primary** and one orange accent used sparingly (underline, focus, progress — never painting the headline/buttons orange), Mona/Hubot Sans, Geist Mono numerals for stats/money, soft large 20–28px cards, pill buttons/chips, shop-dashboard feel. |
-| `warm` | Warm paper, deep emerald, gold — the original GridUI identity | |
-| `dark` | Warm dark, emerald glow | |
+| `figma-kit` (default) | Design System — Free UI Kit by Husnul Fajri Suhadi | Border-first, flat, Manrope, squared chips. Its signature modes are real: 7 brand colours (`data-brand="blue\|indigo\|violet\|green\|teal\|orange\|rose"`) × 3 corner shapes (`data-shape="rounded\|sharp\|pill"`) |
+| `figma-karoon` | Karoon RTL UI Kit by interfacelogic Studio | RTL-native, not flipped: Noto Sans Arabic/Inter, deep WCAG-AA blue, compact radius, strong borders and focus rings, filled checkbox/radio/pagination/badges, email/phone stay LTR inside RTL forms |
+| `figma-counter` | Counter e-commerce admin by DjectStudio | Warm calm neutrals, ink primary, one orange accent used sparingly, mono numerals, soft large cards, pill buttons |
+| `warm` | The original GridUI identity | Warm paper, deep emerald, gold |
+| `dark` | Warm dark | Emerald glow on deep green-black |
 
-The same three designs apply to the React demo, the Vue demo, the copied
-blocks (`primitives` CSS) and the CSS written by `gridui init`.
-
-**Honest limit:** Figma files do not publish their token values publicly, so
-colours/radii/density are faithful reconstructions from each file's published
-modes, fonts and description (and Counter's public live preview) — not copied
-assets, and not claimed as the files' exact variables or literal token
-extraction. Manrope/Mona Sans have no Arabic glyphs, so Arabic text falls
-back to IBM Plex Sans Arabic in `figma-kit`/`figma-counter`; `figma-karoon`
-uses Noto Sans Arabic natively.
+**Honest limit:** Figma files do not publish their token values, so
+colours/radii/density are faithful reconstructions from each file's
+published modes, fonts and description (and Counter's public live
+preview) — not copied assets, not claimed as exact variables. Manrope and
+Mona Sans have no Arabic glyphs, so Arabic falls back to IBM Plex Sans
+Arabic in `figma-kit`/`figma-counter`; `figma-karoon` uses Noto Sans
+Arabic natively.
 
 Rebrand without touching component code — override the CSS variables:
 
@@ -195,54 +218,73 @@ Rebrand without touching component code — override the CSS variables:
 }
 ```
 
-Extras and pages read `--gui-*` variables first (`--gui-bg`, `--gui-surface`,
-`--gui-ink`, `--gui-muted`, `--gui-brand`, `--gui-brand-ink`, `--gui-accent`,
-`--gui-line`, `--gui-danger`, `--gui-success`, `--gui-radius`), fall back to
-the core variables above so they follow the active theme automatically, and
-finally to built-in defaults — a copied block looks right even before you
-import any CSS.
+Extras and pages read `--gui-*` variables first (`--gui-bg`,
+`--gui-surface`, `--gui-ink`, `--gui-muted`, `--gui-brand`,
+`--gui-brand-ink`, `--gui-accent`, `--gui-line`, `--gui-danger`,
+`--gui-success`, `--gui-radius`), fall back to the core variables so they
+follow the active theme, and finally to built-in defaults — a copied
+block looks right even before you import any CSS.
 
 ## RTL & Arabic
 
 - Set `dir="rtl"` on a parent and pass `lang="ar"` (core) / `locale="ar"`
   (extras, pages). Layout uses logical properties (`ms/me/ps/pe/start/end`)
-  throughout — no mirrored hacks.
-- Numbers and money go through `Intl.NumberFormat("ar-EG")`; dates through
-  `Intl.DateTimeFormat`. Phone numbers render LTR inside RTL text.
+  throughout — no mirrored hacks, and Arabic gets its own line-height and
+  letter-spacing rules so joined letterforms never break.
+- Numbers and money go through `Intl.NumberFormat("ar-EG")`; dates
+  through `Intl.DateTimeFormat`. Phone numbers render LTR inside RTL text.
 - Copy is written in natural Egyptian Arabic for product UI, not literal
-  translation. Swap the strings if your audience prefers MSA — they're all
-  in the copied source.
-- Keyboard and screen-reader basics are included (tabs, palette, switches,
-  progress values, live regions), and `prefers-reduced-motion` is respected.
+  translation. Prefer MSA? The strings are all in the copied source.
+- Keyboard and screen-reader basics are included (tabs, palette,
+  switches, progress values, live regions), and `prefers-reduced-motion`
+  is respected.
+
+## Interactive docs
+
+The React demo is split into pages with direct hash links: `#/` (home),
+`#/catalog`, `#/components/<id>` (live preview, install command, usage
+example, props, variants), `#/pages`, `#/themes`, `#/docs` and
+`#/license`. Search (⌘K) jumps to a component page. Run it with
+`npm install && npm run dev` in this repo.
+
+## Registry format — `gridui-registry/1`
+
+GridUI's own format, generated from the block files; a descriptive
+identifier, not a hosted schema URL, and not tied to any other tool's
+CLI. `public/registry.json` is the index; `public/registry/<name>.json`
+holds one item with its full source; `public/llms.txt` explains the whole
+catalog to coding agents.
+
+- Index fields: `$schema`, `format`, `formatVersion`, `name`, `title`,
+  `license`, `homepage`, `repository`, `version`, `install`, `note`,
+  `items[]`.
+- Item fields: `$schema`, `name`, `kind` (`foundation|block|suite`),
+  `type`, `title`, `titleAr`, `description`, `categories`, `variants`,
+  `license`, `install`, `dependencies` (npm), `registryDependencies`
+  (other GridUI items, resolved recursively), `exports`, and `files[]`
+  with `path`, `type`, `target`, `content`.
+- To install without the CLI: write each `files[].content` to its
+  `files[].target`, install `dependencies`, repeat for
+  `registryDependencies`. Unknown fields should be ignored.
+- Block metadata lives in an `@gridui` header comment at the top of each
+  file; dependencies are the union of that header and the actual imports,
+  so a new foundation file joins every importing block's install set
+  automatically.
+
+Regenerate after editing blocks (or validate without writing):
+
+```bash
+node scripts/build-registry.mjs           # registry.json + registry/*.json + llms.txt
+node scripts/build-registry.mjs --check   # validate only, write nothing
+```
 
 ## Licence — MIT
 
-Everything is under MIT (see `LICENSE`): all core and advanced
-blocks (`approval-queue`, `permission-gate`, `import-wizard`,
-`settings-billing`), the 6 complete `pages`, the `primitives`
-foundation and all 15 `extras` components. Source is in this repository,
-the registry and the CLI — `gridui add pages` and `gridui add all` copy
-it into your project. Use it commercially, modify it, ship it.
-Attribution appreciated, not required.
+Everything is MIT (see [LICENSE](LICENSE)): foundation, blocks, suites
+and complete pages, in React and in the Vue port. Use it commercially,
+modify it, ship it. Attribution appreciated, not required.
 
-## For AI agents
-
-`public/llms.txt` explains installation and every block to coding agents,
-and `public/registry.json` (+ `public/registry/<name>.json`) is a
-shadcn-compatible registry with full source per block. Regenerate both after
-editing blocks:
-
-```bash
-node scripts/build-registry.mjs
-```
-
-Block metadata lives in an `@gridui` header comment at the top of each file
-(name, title, Arabic title, description, dependencies, categories);
-files without it get sensible derived metadata.
-
-## Design foundation & licence
-
-Three designs applied from Figma templates, all licensed **CC BY 4.0**:
+Design foundation, credited under CC BY 4.0:
 
 - **Design System — Free UI Kit for Web & Mobile** by **Husnul Fajri Suhadi** —
   https://www.figma.com/community/file/1704093626547562553/design-system-free-ui-kit-for-web-mobile-variables-light-dark-7-brands
@@ -252,30 +294,40 @@ Three designs applied from Figma templates, all licensed **CC BY 4.0**:
   https://www.figma.com/community/file/1710744946809543447/counter-e-commerce-admin-dashboard-ui-kit-free-version
 
 No unlicensed assets are copied. Icons: [Lucide](https://lucide.dev) (ISC).
-All GridUI blocks and pages: MIT — see `LICENSE`.
 
 ## Honest limits
 
-- **Not published yet.** The npm name, GitHub repo, domain, and trademark
-  are not verified; `npx gridui` and the shadcn registry URL work from this
-  repo / a placeholder domain until launch. The CLI itself is real and
-  copies real code today.
-- **Demo data is fictional.** Pages show invented orders, customers, and
-  invoices. Wire your API through props and callbacks; don't ship the demo
-  data as if it were yours.
+- **Not published yet.** No npm package, no custom domain, trademark not
+  verified. Today: clone https://github.com/mohamed-haroun/grid-ui and run
+  the CLI from there. The CLI, registry and blocks are real and usable now.
+- **Demo data is fictional.** Pages and blocks show invented orders,
+  customers and invoices so you can judge the UI; wire your API through
+  props and callbacks and never ship the demo data as your own.
 - **UI only where it matters.** Approval/permission components render
   decisions — always enforce authorization and money movement on your
   server.
-- Charts are intentionally SVG with no dependencies — great for dashboards, not a
-  replacement for a full charting library (zoom, huge series, annotations).
-- React blocks require React 18+ and Tailwind CSS 4. A Vue 3 port lives in `vue/` (advanced blocks/pages are React-only for now); no Angular port yet.
+- **Charts are intentionally SVG** with no charting dependency — right
+  for dashboards, not a replacement for a full charting library (zoom,
+  huge series, annotations).
+- **React 18+ and Tailwind CSS 4** are required for the React blocks.
+  The Vue 3 port covers the core blocks, extras and suites; the advanced
+  blocks (`approval-queue`, `permission-gate`, `import-wizard`,
+  `settings-billing`) and the complete pages are React-only for now.
+  No Angular port yet.
+- **You own the copy — including updates.** Improvements land in this
+  repo; re-running `gridui add <name> --force` refreshes a block, and
+  your edits to a copied file are yours to keep or merge.
 
 ## Develop
 
 ```bash
 npm install
 npm run dev                        # live demo: catalog, themes, EN/AR
-node scripts/build-registry.mjs    # regenerate registry.json + llms.txt
-npx vitest run tests/gridui.test.tsx --environment jsdom   # extras/pages/registry/CLI tests
+npm run registry:check             # validate the registry without writing
+npm run registry                   # regenerate registry.json + llms.txt
+npm test                           # React tests
+npm run test:vue                   # Vue tests
 npm run build                      # production build
 ```
+
+Where this is going, and in what order: [PLAN.md](PLAN.md).

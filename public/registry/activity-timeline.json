@@ -1,6 +1,7 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "$schema": "gridui-registry-item/1",
   "name": "activity-timeline",
+  "kind": "block",
   "type": "registry:block",
   "title": "Activity timeline",
   "titleAr": "سجل نشاط",
@@ -8,6 +9,13 @@
   "categories": [
     "workflow"
   ],
+  "variants": [
+    "grouped-by-day",
+    "filters",
+    "composer"
+  ],
+  "license": "MIT",
+  "install": "node bin/gridui.mjs add activity-timeline",
   "dependencies": [
     "lucide-react"
   ],

@@ -114,7 +114,7 @@ export interface CatalogItem {
   /** Shows a gold "featured" badge and sorts first within its category. */
   featured?: boolean;
   /** Copyable install command shown in the card footer, e.g.
-   *  `npx gridui add resource-table`. */
+   *  `node ../grid-ui/bin/gridui.mjs add resource-table`. */
   installCommand?: string;
   /** Interactive-docs content. Optional — see `CatalogDocs`. The flat
    *  `usage` / `props` / `variants` fields below are shorthands that

@@ -1,19 +1,28 @@
 #!/usr/bin/env node
 /**
- * GridUI CLI — copy any block into your project, shadcn-style. You own the code.
+ * GridUI CLI — GridUI's own installer. It copies foundation primitives,
+ * blocks, suites and complete pages into your project as source you own
+ * (MIT), resolving block dependencies automatically. No runtime package,
+ * no other tool's CLI or registry involved.
  *
- *   gridui init [--dir <path>] [--force]
- *   gridui list [--json]
- *   gridui info <name>
- *   gridui add <name...> | all [--dir <path>] [--force]
+ *   gridui init [--dir <path>] [--force]   theme CSS + config + blocks folder
+ *   gridui list [--json]                   catalog, grouped foundation/blocks/suites
+ *   gridui info <name>                     details, dependencies, exports
+ *   gridui add <name...> | all             copy block(s) + dependencies
+ *   gridui add <name> --dir <path>         copy into a different folder
+ *   gridui add <name> --force              overwrite existing files
  *   gridui --help | --version
  *
- * Every block and complete page is under MIT, including the
- * approval queue, permission gate, import wizard, settings & billing
- * and pages. `index.ts` is the demo barrel, not a block.
- * Source resolution: src/registry/gridui/*.tsx next to this package,
- * else file contents embedded in public/registry.json. Dependencies
- * are copied recursively. Existing files are kept unless --force.
+ * GridUI is not published to npm yet. Run it from a clone:
+ *   git clone https://github.com/mohamed-haroun/grid-ui.git
+ *   node ../grid-ui/bin/gridui.mjs init    (from your app's folder)
+ *
+ * Source resolution: src/registry/gridui/*.tsx next to this package —
+ * discovery is by file, so a foundation file such as ui-primitives.tsx
+ * joins the catalog (and every importing block's dependency list)
+ * automatically — else file contents embedded in public/registry.json
+ * (GridUI registry format "gridui-registry/1"). `index.ts` is the demo
+ * barrel, never a block. Existing files are kept unless --force.
  */
 import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -274,6 +283,49 @@ html[lang="ar"] .gui-hero-title{line-height:1.34;padding-block:.06em}
 }
 `;
 
+const FOUNDATION = new Set(["primitives", "ui-primitives"]);
+const SUITES = new Set(["extras", "table-suite", "app-suite", "pages"]);
+const kindOf = (name) => FOUNDATION.has(name) ? "foundation" : SUITES.has(name) ? "suite" : "block";
+const KIND_LABELS = { foundation: "Foundation — الأساسيات", block: "Blocks — البلوكات", suite: "Suites & pages — مجموعات وصفحات كاملة" };
+
+const splitList = (raw) => (raw ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+const union = (...lists) => [...new Set(lists.flat())].sort();
+
+function parseHeader(content) {
+  const block = content.match(/\/\*\*([\s\S]*?)\*\//);
+  if (!block || !block[1].includes("@gridui")) return {};
+  const meta = {};
+  for (const line of block[1].split("\n")) {
+    const m = line.match(/^\s*\*\s*([A-Za-z]+):\s*(.*)$/);
+    if (m) meta[m[1]] = m[2].trim();
+  }
+  return meta;
+}
+
+function deriveSiblingDeps(content) {
+  const deps = new Set();
+  for (const m of content.matchAll(/from\s+["']\.\/([A-Za-z0-9-]+)["']/g)) {
+    if (!EXCLUDED.has(m[1])) deps.add(m[1]);
+  }
+  return [...deps];
+}
+
+function deriveNpmDeps(content) {
+  const deps = new Set();
+  for (const m of content.matchAll(/from\s+["']([^"']+)["']/g)) {
+    const spec = m[1];
+    if (spec.startsWith(".") || spec === "react" || spec === "react-dom") continue;
+    deps.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+  }
+  return [...deps];
+}
+
+function deriveExports(content) {
+  const names = new Set();
+  for (const m of content.matchAll(/export\s+(?:function|const|class)\s+([A-Za-z0-9_]+)/g)) names.add(m[1]);
+  return [...names];
+}
+
 async function loadCatalog() {
   const srcDir = path.join(packageRoot, "src/registry/gridui");
   const registryJson = path.join(packageRoot, "public/registry.json");
@@ -291,15 +343,24 @@ async function loadCatalog() {
     for (const file of (await readdir(srcDir)).filter((f) => /\.tsx?$/.test(f)).sort()) {
       const name = file.replace(/\.tsx?$/, "");
       if (EXCLUDED.has(name)) continue;
+      const content = await readFile(path.join(srcDir, file), "utf8");
+      const header = parseHeader(content);
+      const reg = meta.get(name);
       blocks.set(name, {
-        name, file,
-        title: meta.get(name)?.title ?? name,
-        description: meta.get(name)?.description ?? "",
-        dependencies: meta.get(name)?.dependencies ?? ["lucide-react"],
-        registryDependencies: (meta.get(name)?.registryDependencies
-          ?? deriveSiblingDeps(await readFile(path.join(srcDir, file), "utf8")))
-          .filter((dep) => !EXCLUDED.has(dep)),
-        read: () => readFile(path.join(srcDir, file), "utf8"),
+        name, file, kind: kindOf(name), license: "MIT",
+        title: header.title || reg?.title || name,
+        titleAr: header.titleAr || reg?.titleAr || "",
+        description: header.description || reg?.description || "",
+        categories: splitList(header.categories).length ? splitList(header.categories) : (reg?.categories ?? [kindOf(name)]),
+        variants: splitList(header.variants).length ? splitList(header.variants) : (reg?.variants ?? []),
+        exports: deriveExports(content),
+        // Union of header, registry and actual imports: a newly added
+        // foundation file (ui-primitives) is pulled in automatically by
+        // every block that imports it, even if headers lag behind.
+        dependencies: union(splitList(header.dependencies), reg?.dependencies ?? [], deriveNpmDeps(content)),
+        registryDependencies: union(splitList(header.registryDependencies), reg?.registryDependencies ?? [], deriveSiblingDeps(content))
+          .filter((dep) => dep !== name && !EXCLUDED.has(dep)),
+        read: async () => content,
       });
     }
   }
@@ -310,71 +371,99 @@ async function loadCatalog() {
     blocks.set(name, {
       name,
       file: path.basename(fileEntry.path ?? `${name}.tsx`),
+      kind: item.kind || kindOf(name), license: "MIT",
       title: item.title ?? name,
+      titleAr: item.titleAr ?? "",
       description: item.description ?? "",
+      categories: item.categories ?? [kindOf(name)],
+      variants: item.variants ?? [],
+      exports: item.exports ?? deriveExports(fileEntry.content),
       dependencies: item.dependencies ?? [],
-      registryDependencies: (item.registryDependencies ?? []).filter((dep) => !EXCLUDED.has(dep)),
+      registryDependencies: (item.registryDependencies ?? []).filter((dep) => dep !== name && !EXCLUDED.has(dep)),
       read: async () => fileEntry.content,
     });
   }
   return blocks;
 }
 
-function deriveSiblingDeps(content) {
-  const deps = new Set();
-  for (const m of content.matchAll(/from\s+["']\.\/([A-Za-z0-9-]+)["']/g)) {
-    if (!EXCLUDED.has(m[1])) deps.add(m[1]);
-  }
-  return [...deps];
+function suggest(blocks, name) {
+  const names = [...blocks.keys()];
+  const words = name.split("-").filter((w) => w.length > 2);
+  const close = names.filter((n) => n.includes(name) || name.includes(n)
+    || n.split("-").some((w) => words.includes(w) || w.startsWith(name) || name.startsWith(w)));
+  return close.length ? ` Did you mean: ${close.slice(0, 4).join(", ")}?` : "";
+}
+
+function unknownBlock(blocks, name) {
+  return new Error(`Unknown block "${name}".${suggest(blocks, name)} Run: gridui list  (بلوك غير موجود — شوف الكتالوج)`);
 }
 
 function resolveWithDeps(blocks, wanted) {
   const ordered = [];
   const visiting = new Set();
-  const visit = (name) => {
+  const visit = (name, from) => {
     if (ordered.includes(name)) return;
     if (visiting.has(name)) throw new Error(`Circular block dependency involving "${name}"`);
     const block = blocks.get(name);
-    if (!block) throw new Error(`Unknown block "${name}". Run: gridui list`);
+    if (!block) {
+      throw new Error(from
+        ? `"${from}" depends on "${name}", which is not in the catalog. The GridUI copy may be incomplete — re-clone https://github.com/mohamed-haroun/grid-ui`
+        : `Unknown block "${name}". Run: gridui list`);
+    }
     visiting.add(name);
-    for (const dep of block.registryDependencies) if (blocks.has(dep)) visit(dep);
+    for (const dep of block.registryDependencies) visit(dep, name);
     visiting.delete(name);
     ordered.push(name);
   };
-  wanted.forEach(visit);
+  wanted.forEach((name) => visit(name));
   return ordered;
 }
 
 const installHint = (block) => `gridui add ${block.name}`;
 
 function printHelp() {
-  console.log(`GridUI — connected back-office blocks for React, Arabic RTL built in.
+  console.log(`GridUI — connected back-office UI for React, Arabic RTL built in.
+بلوكات لوحات تحكم لـ React، العربي RTL مدمج فيها، والكود بيتنسخ في مشروعك ويمتلكه.
 
 Usage:
   gridui init                          Write theme CSS + config, create the blocks folder
-  gridui list [--json]                 List every block
-  gridui info <name>                   Show one block's details
-  gridui add <name...>                 Copy block(s) into ./${DEFAULT_DIR}
-  gridui add all                       Copy every block (MIT)
+  gridui list [--json]                 List the catalog (foundation / blocks / suites & pages)
+  gridui info <name>                   Show one block: details, dependencies, exports
+  gridui add <name...>                 Copy block(s) + dependencies into ./${DEFAULT_DIR}
+  gridui add all                       Copy everything
   gridui add <name> --dir <path>       Copy into a different folder
-  gridui add <name> --force            Overwrite existing files
+  gridui add <name> --force            Overwrite existing files (default: keep yours)
   gridui --version
 
-Every block and complete page is under MIT.
-After adding: npm i lucide-react, import the GridUI CSS variables
-(written by gridui init), set dir="rtl" + lang="ar" for Arabic.`);
+Examples:
+  gridui init
+  gridui add resource-table filter-bar
+  gridui add table-suite
+  gridui info pages
+
+Every block and complete page is under MIT. GridUI is not on npm yet —
+run this CLI from a clone: https://github.com/mohamed-haroun/grid-ui
+After adding: npm i lucide-react, import gridui.css once (written by
+gridui init), set dir="rtl" + lang="ar" for Arabic.`);
 }
 
 function parseFlags(rest) {
   let dir = DEFAULT_DIR, force = false;
   const names = [];
   for (let i = 0; i < rest.length; i++) {
-    if (rest[i] === "--force") force = true;
-    else if (rest[i] === "--dir") { dir = rest[++i]; if (!dir) throw new Error("--dir needs a path"); }
-    else if (rest[i].startsWith("--")) throw new Error(`Unknown flag "${rest[i]}"`);
-    else names.push(rest[i]);
+    const arg = rest[i];
+    if (arg === "--force") force = true;
+    else if (arg === "--dir") { dir = rest[++i]; if (!dir) throw new Error("--dir needs a path, e.g. --dir src/ui/gridui"); }
+    else if (arg.startsWith("--dir=")) { dir = arg.slice("--dir=".length); if (!dir) throw new Error("--dir needs a path, e.g. --dir=src/ui/gridui"); }
+    else if (arg.startsWith("--")) throw new Error(`Unknown flag "${arg}". Known flags: --dir <path>, --force (and --json for list). Run: gridui --help`);
+    else names.push(arg);
   }
   return { dir, force, names };
+}
+
+async function packageVersion() {
+  try { return JSON.parse(await readFile(path.join(packageRoot, "package.json"), "utf8")).version ?? "0.0.0"; }
+  catch { return "0.0.0"; }
 }
 
 async function runInit(rest) {
@@ -385,7 +474,7 @@ async function runInit(rest) {
   const files = [
     ["gridui.css", INIT_CSS],
     ["gridui.config.json", JSON.stringify({
-      $schema: "gridui", version: "0.2.0", dir,
+      $schema: "gridui-config/1", version: await packageVersion(), dir,
       theme: "figma-kit", themes: ["figma-kit", "figma-karoon", "figma-counter", "warm", "dark"],
       locale: "ar", dirAttr: "rtl",
       brand: "blue", brands: ["blue", "indigo", "violet", "green", "teal", "orange", "rose"],
@@ -404,7 +493,7 @@ async function runInit(rest) {
     console.log(`✓ ${path.relative(process.cwd(), target)}`);
     written++;
   }
-  console.log(`\nGridUI initialised (${written} file(s) written${kept ? `, ${kept} kept` : ""}).`);
+  console.log(`\nGridUI initialised (${written} file(s) written${kept ? `, ${kept} kept` : ""}). تم التهيئة.`);
   console.log("Next steps:");
   console.log("  1. npm i lucide-react");
   console.log(`  2. Import the theme once:  import "./${path.posix.join(dir.replace(/\\/g, "/"), "gridui.css")}";  (adjust the relative path)`);
@@ -416,76 +505,99 @@ async function runInit(rest) {
 async function main(argv) {
   const [command, ...rest] = argv;
   if (!command || command === "--help" || command === "-h" || command === "help") return printHelp();
-  if (command === "--version" || command === "-v") {
-    let version = "0.2.0";
-    try { version = JSON.parse(await readFile(path.join(packageRoot, "package.json"), "utf8")).version ?? version; } catch { /* default */ }
-    return console.log(version);
-  }
+  if (command === "--version" || command === "-v") return console.log(await packageVersion());
   if (command === "init") return runInit(rest);
+  if (!["list", "info", "add"].includes(command)) {
+    throw new Error(`Unknown command "${command}". Commands: init, list, info, add. Run: gridui --help`);
+  }
 
   const blocks = await loadCatalog();
-  if (!blocks.size) throw new Error("No GridUI blocks found (src/registry/gridui and public/registry.json are both missing).");
+  if (!blocks.size) throw new Error("No GridUI blocks found (src/registry/gridui and public/registry.json are both missing). Re-clone https://github.com/mohamed-haroun/grid-ui");
 
   if (command === "list") {
+    const unknown = rest.filter((a) => a !== "--json");
+    if (unknown.length) throw new Error(`gridui list takes no names (got "${unknown[0]}"). For one block: gridui info ${unknown[0]}`);
     const items = [...blocks.values()].sort((a, b) => a.name.localeCompare(b.name));
     if (rest.includes("--json")) {
-      return console.log(JSON.stringify(items.map(({ read, ...restItem }) => restItem), null, 2));
+      return console.log(JSON.stringify(items.map(({ read, ...item }) => ({ ...item, install: installHint(item) })), null, 2));
     }
-    console.log("GridUI blocks:\n");
-    for (const block of items) {
-      console.log(`  ${block.name.padEnd(22)} ${block.title}`);
+    console.log("GridUI catalog — كتالوج GridUI (MIT)\n");
+    for (const kind of ["foundation", "block", "suite"]) {
+      const group = items.filter((b) => b.kind === kind);
+      if (!group.length) continue;
+      console.log(`${KIND_LABELS[kind]}:`);
+      for (const block of group) {
+        console.log(`  ${block.name.padEnd(22)} ${block.title}${block.titleAr ? ` — ${block.titleAr}` : ""}`);
+      }
+      console.log("");
     }
-    console.log(`\n${items.length} blocks (MIT).`);
-    console.log("Install one:  gridui add resource-table\nInstall all:  gridui add all\nPage details:  gridui info pages");
+    console.log(`${items.length} items, all MIT.`);
+    console.log("Install one:  gridui add resource-table\nInstall all:  gridui add all\nDetails:      gridui info pages");
     return;
   }
 
   if (command === "info") {
+    if (rest.length !== 1) throw new Error("Usage: gridui info <name>   e.g. gridui info resource-table");
     const block = blocks.get(rest[0]);
-    if (!block) throw new Error(`Unknown block "${rest[0] ?? ""}". Run: gridui list`);
-    console.log(`${block.name} (MIT)`);
-    console.log(block.title);
+    if (!block) throw unknownBlock(blocks, rest[0]);
+    console.log(`${block.name} (MIT, ${block.kind})`);
+    console.log(`${block.title}${block.titleAr ? ` — ${block.titleAr}` : ""}`);
     if (block.description) console.log(`\n${block.description}`);
-    if (block.dependencies.length) console.log(`\nnpm dependencies: ${block.dependencies.join(", ")}`);
-    if (block.registryDependencies.length) console.log(`Block dependencies: ${block.registryDependencies.join(", ")}`);
-    console.log(`
-Install: ${installHint(block)}`);
+    if (block.variants.length) console.log(`\nVariants: ${block.variants.join(", ")}`);
+    if (block.exports.length) console.log(`Exports: ${block.exports.join(", ")}`);
+    if (block.categories.length) console.log(`Categories: ${block.categories.join(", ")}`);
+    console.log(`\nCopies to: ${DEFAULT_DIR}/${block.file} (override with --dir)`);
+    if (block.dependencies.length) console.log(`npm dependencies: ${block.dependencies.join(", ")}`);
+    if (block.registryDependencies.length) {
+      console.log(`Block dependencies (copied automatically): ${block.registryDependencies.join(", ")}`);
+      console.log(`Full install set: ${resolveWithDeps(blocks, [block.name]).join(" → ")}`);
+    }
+    console.log(`\nInstall: ${installHint(block)}`);
     return;
   }
 
-  if (command === "add") {
-    const { dir, force, names } = parseFlags(rest);
-    if (!names.length) throw new Error("Usage: gridui add <name...> | gridui add all");
-    for (const name of names) {
-      if (EXCLUDED.has(name)) throw new Error(`"${name}" is not a block — it is the demo barrel file and is never copied. Run: gridui list`);
-      if (name !== "all" && !blocks.has(name)) throw new Error(`Unknown block "${name}". Run: gridui list`);
-    }
-    const wantsAll = names.includes("all");
-    const wanted = wantsAll ? [...blocks.values()].map((b) => b.name) : names;
-    const ordered = resolveWithDeps(blocks, wanted);
-    const targetDir = path.resolve(process.cwd(), dir);
-    await mkdir(targetDir, { recursive: true });
-    const npmDeps = new Set();
-    let copied = 0, skipped = 0;
-    for (const name of ordered) {
-      const block = blocks.get(name);
-      block.dependencies.forEach((d) => npmDeps.add(d));
-      const target = path.join(targetDir, block.file);
-      if (!force && await exists(target)) {
-        console.log(`- ${path.relative(process.cwd(), target)} (exists, kept — use --force to overwrite)`);
-        skipped++; continue;
-      }
-      await writeFile(target, await block.read());
-      console.log(`✓ ${path.relative(process.cwd(), target)}${wanted.includes(name) ? "" : " (dependency)"}`);
-      copied++;
-    }
-    console.log(`\n${copied} file(s) copied${skipped ? `, ${skipped} kept` : ""}.`);
-    if (npmDeps.size) console.log(`Install npm dependencies: npm i ${[...npmDeps].join(" ")}`);
-    console.log('Next: run gridui init if you have not (theme CSS), set dir="rtl" + lang="ar" (core) or locale="ar" (extras) for Arabic, and rebrand via CSS variables.');
-    return;
+  // add
+  const { dir, force, names: rawNames } = parseFlags(rest);
+  if (!rawNames.length) throw new Error("Usage: gridui add <name...> | gridui add all   e.g. gridui add resource-table filter-bar");
+  const names = [...new Set(rawNames)];
+  for (const name of names) {
+    if (EXCLUDED.has(name)) throw new Error(`"${name}" is not a block — it is the demo barrel file and is never copied. Run: gridui list`);
+    if (name !== "all" && !blocks.has(name)) throw unknownBlock(blocks, name);
   }
-
-  throw new Error(`Unknown command "${command}". Run: gridui --help`);
+  const wantsAll = names.includes("all");
+  const wanted = wantsAll ? [...blocks.keys()] : names;
+  const ordered = resolveWithDeps(blocks, wanted);
+  const targetDir = path.resolve(process.cwd(), dir);
+  await mkdir(targetDir, { recursive: true });
+  const npmDeps = new Set();
+  let copied = 0, skipped = 0;
+  for (const name of ordered) {
+    const block = blocks.get(name);
+    block.dependencies.forEach((d) => npmDeps.add(d));
+    const target = path.join(targetDir, block.file);
+    if (!force && await exists(target)) {
+      console.log(`- ${path.relative(process.cwd(), target)} (exists, kept — use --force to overwrite)`);
+      skipped++; continue;
+    }
+    await writeFile(target, await block.read());
+    console.log(`✓ ${path.relative(process.cwd(), target)}${wanted.includes(name) ? "" : " (dependency)"}`);
+    copied++;
+  }
+  console.log(`\n${copied} file(s) copied${skipped ? `, ${skipped} kept` : ""}. تم النسخ — الكود بقى بتاعك.`);
+  if (npmDeps.size) {
+    let present = new Set();
+    try {
+      const pkg = JSON.parse(await readFile(path.join(process.cwd(), "package.json"), "utf8"));
+      present = new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
+    } catch { /* no package.json here — just list them all */ }
+    const missing = [...npmDeps].filter((d) => !present.has(d));
+    if (missing.length) console.log(`Install npm dependencies: npm i ${missing.join(" ")}`);
+    else console.log(`npm dependencies already in package.json: ${[...npmDeps].join(", ")}`);
+  }
+  if (!await exists(path.join(targetDir, "gridui.css"))) {
+    console.log(`Theme CSS not found in ${dir} — run: gridui init${dir !== DEFAULT_DIR ? ` --dir ${dir}` : ""}`);
+  }
+  console.log('Next: import gridui.css once, set dir="rtl" + lang="ar" (core) or locale="ar" (extras) for Arabic, and rebrand via CSS variables.');
 }
 
 main(process.argv.slice(2)).catch((error) => {

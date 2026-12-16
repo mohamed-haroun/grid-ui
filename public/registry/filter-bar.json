@@ -1,6 +1,7 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "$schema": "gridui-registry-item/1",
   "name": "filter-bar",
+  "kind": "block",
   "type": "registry:block",
   "title": "Filter bar",
   "titleAr": "شريط فلاتر",
@@ -8,6 +9,13 @@
   "categories": [
     "data"
   ],
+  "variants": [
+    "horizontal",
+    "sidebar",
+    "chips"
+  ],
+  "license": "MIT",
+  "install": "node bin/gridui.mjs add filter-bar",
   "dependencies": [
     "lucide-react"
   ],

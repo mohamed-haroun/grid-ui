@@ -1,7 +1,8 @@
 /**
  * GridUI for Vue 3 — blocks ported from GridUI React, MIT licensed.
- * Core blocks + primitives + 15 extras.
- * Advanced blocks/pages are not included yet (see README).
+ * Primitives (the shadcn-style foundation, Arabic-first) + connected
+ * back-office blocks + extras. Everything here is MIT licensed.
+ * Advanced blocks/pages are not in this Vue package yet (see README).
  * Arabic-first (lang="ar" default, RTL), English via lang="en" / locale="en",
  * themed through --gui-* / --paper/--primary CSS variables (src/styles.css).
  */
@@ -32,6 +33,43 @@ export { default as GuiModal } from "./components/primitives/GuiModal.vue";
 export { default as GuiDrawer } from "./components/primitives/GuiDrawer.vue";
 export { default as ToastStack } from "./components/primitives/ToastStack.vue";
 export { default as SegmentedControl } from "./components/primitives/SegmentedControl.vue";
+export { default as GuiBadge } from "./components/primitives/GuiBadge.vue";
+export type { GuiBadgeVariant } from "./components/primitives/GuiBadge.vue";
+export { default as GuiAlert } from "./components/primitives/GuiAlert.vue";
+export type { GuiAlertVariant } from "./components/primitives/GuiAlert.vue";
+export { default as GuiLabel } from "./components/primitives/GuiLabel.vue";
+export { default as GuiSeparator } from "./components/primitives/GuiSeparator.vue";
+export { default as GuiRadioGroup } from "./components/primitives/GuiRadioGroup.vue";
+export type { GuiRadioOption } from "./components/primitives/GuiRadioGroup.vue";
+export { default as GuiSlider } from "./components/primitives/GuiSlider.vue";
+export { default as GuiToggle } from "./components/primitives/GuiToggle.vue";
+export { default as GuiToggleGroup } from "./components/primitives/GuiToggleGroup.vue";
+export type { GuiToggleOption } from "./components/primitives/GuiToggleGroup.vue";
+export { default as GuiBreadcrumb } from "./components/primitives/GuiBreadcrumb.vue";
+export type { GuiCrumb } from "./components/primitives/GuiBreadcrumb.vue";
+export { default as GuiPagination } from "./components/primitives/GuiPagination.vue";
+export { default as GuiTooltip } from "./components/primitives/GuiTooltip.vue";
+export { default as GuiPopover } from "./components/primitives/GuiPopover.vue";
+export { default as GuiCollapsible } from "./components/primitives/GuiCollapsible.vue";
+export { default as GuiTable } from "./components/primitives/GuiTable.vue";
+export { default as GuiTableHeader } from "./components/primitives/GuiTableHeader.vue";
+export { default as GuiTableBody } from "./components/primitives/GuiTableBody.vue";
+export { default as GuiTableFooter } from "./components/primitives/GuiTableFooter.vue";
+export { default as GuiTableRow } from "./components/primitives/GuiTableRow.vue";
+export { default as GuiTableHead } from "./components/primitives/GuiTableHead.vue";
+export { default as GuiTableCell } from "./components/primitives/GuiTableCell.vue";
+export { default as GuiTableCaption } from "./components/primitives/GuiTableCaption.vue";
+export { default as GuiAspectRatio } from "./components/primitives/GuiAspectRatio.vue";
+export { default as GuiScrollArea } from "./components/primitives/GuiScrollArea.vue";
+export { default as GuiInputOtp } from "./components/primitives/GuiInputOtp.vue";
+export { default as GuiCarousel } from "./components/primitives/GuiCarousel.vue";
+
+/* Familiar aliases (same components, shadcn-style names). The API stays
+ * GridUI's: Dialog/Sheet take :open + @close, DropdownMenu takes a
+ * #trigger slot — they are not compound-component clones. */
+export { default as Dialog } from "./components/primitives/GuiModal.vue";
+export { default as Sheet } from "./components/primitives/GuiDrawer.vue";
+export { default as DropdownMenu } from "./components/primitives/GuiDropdown.vue";
 
 /* core blocks */
 export { default as ResourceTable } from "./components/ResourceTable.vue";
@@ -112,6 +150,48 @@ import GuiField from "./components/primitives/GuiField.vue";
 import GuiInput from "./components/primitives/GuiInput.vue";
 import GuiCheckbox from "./components/primitives/GuiCheckbox.vue";
 import GuiSwitch from "./components/primitives/GuiSwitch.vue";
+import GuiIconButton from "./components/primitives/GuiIconButton.vue";
+import GuiTextarea from "./components/primitives/GuiTextarea.vue";
+import GuiSelect from "./components/primitives/GuiSelect.vue";
+import GuiAvatar from "./components/primitives/GuiAvatar.vue";
+import GuiAvatarStack from "./components/primitives/GuiAvatarStack.vue";
+import GuiProgressBar from "./components/primitives/GuiProgressBar.vue";
+import GuiSpinner from "./components/primitives/GuiSpinner.vue";
+import LoadingState from "./components/primitives/LoadingState.vue";
+import EmptyState from "./components/primitives/EmptyState.vue";
+import ErrorState from "./components/primitives/ErrorState.vue";
+import AsyncBoundary from "./components/primitives/AsyncBoundary.vue";
+import GuiDropdown from "./components/primitives/GuiDropdown.vue";
+import GuiMenuItem from "./components/primitives/GuiMenuItem.vue";
+import GuiModal from "./components/primitives/GuiModal.vue";
+import GuiDrawer from "./components/primitives/GuiDrawer.vue";
+import ToastStack from "./components/primitives/ToastStack.vue";
+import SegmentedControl from "./components/primitives/SegmentedControl.vue";
+import GuiBadge from "./components/primitives/GuiBadge.vue";
+import GuiAlert from "./components/primitives/GuiAlert.vue";
+import GuiLabel from "./components/primitives/GuiLabel.vue";
+import GuiSeparator from "./components/primitives/GuiSeparator.vue";
+import GuiRadioGroup from "./components/primitives/GuiRadioGroup.vue";
+import GuiSlider from "./components/primitives/GuiSlider.vue";
+import GuiToggle from "./components/primitives/GuiToggle.vue";
+import GuiToggleGroup from "./components/primitives/GuiToggleGroup.vue";
+import GuiBreadcrumb from "./components/primitives/GuiBreadcrumb.vue";
+import GuiPagination from "./components/primitives/GuiPagination.vue";
+import GuiTooltip from "./components/primitives/GuiTooltip.vue";
+import GuiPopover from "./components/primitives/GuiPopover.vue";
+import GuiCollapsible from "./components/primitives/GuiCollapsible.vue";
+import GuiTable from "./components/primitives/GuiTable.vue";
+import GuiTableHeader from "./components/primitives/GuiTableHeader.vue";
+import GuiTableBody from "./components/primitives/GuiTableBody.vue";
+import GuiTableFooter from "./components/primitives/GuiTableFooter.vue";
+import GuiTableRow from "./components/primitives/GuiTableRow.vue";
+import GuiTableHead from "./components/primitives/GuiTableHead.vue";
+import GuiTableCell from "./components/primitives/GuiTableCell.vue";
+import GuiTableCaption from "./components/primitives/GuiTableCaption.vue";
+import GuiAspectRatio from "./components/primitives/GuiAspectRatio.vue";
+import GuiScrollArea from "./components/primitives/GuiScrollArea.vue";
+import GuiInputOtp from "./components/primitives/GuiInputOtp.vue";
+import GuiCarousel from "./components/primitives/GuiCarousel.vue";
 import ResourceTable from "./components/ResourceTable.vue";
 import TableSuite from "./components/TableSuite.vue";
 import AppSuite from "./components/AppSuite.vue";
@@ -149,7 +229,16 @@ import Pricing from "./components/extras/Pricing.vue";
 import Skeleton from "./components/extras/Skeleton.vue";
 
 const components: Record<string, Component> = {
-  GuiRoot, GuiButton, GuiCard, GuiField, GuiInput, GuiCheckbox, GuiSwitch,
+  GuiRoot, GuiButton, GuiIconButton, GuiCard, GuiField, GuiInput, GuiTextarea,
+  GuiSelect, GuiCheckbox, GuiSwitch, GuiAvatar, GuiAvatarStack, GuiProgressBar,
+  GuiSpinner, LoadingState, EmptyState, ErrorState, AsyncBoundary,
+  GuiDropdown, GuiMenuItem, GuiModal, GuiDrawer, ToastStack, SegmentedControl,
+  GuiBadge, GuiAlert, GuiLabel, GuiSeparator, GuiRadioGroup, GuiSlider,
+  GuiToggle, GuiToggleGroup, GuiBreadcrumb, GuiPagination, GuiTooltip,
+  GuiPopover, GuiCollapsible, GuiTable, GuiTableHeader, GuiTableBody,
+  GuiTableFooter, GuiTableRow, GuiTableHead, GuiTableCell, GuiTableCaption,
+  GuiAspectRatio, GuiScrollArea, GuiInputOtp, GuiCarousel,
+  Dialog: GuiModal, Sheet: GuiDrawer, DropdownMenu: GuiDropdown,
   ResourceTable, TableSuite, AppSuite, FilterBar, SavedViews, BulkActions, RowDrawer, ResourceForm,
   AsyncSelect, DateRange, MoneyField, PhoneField, ErrorSummary, ConfirmAction,
   ApprovalCard, ActivityTimeline, StatusBadge, StatusSelect, ExportMenu,
@@ -158,7 +247,7 @@ const components: Record<string, Component> = {
   CommandPalette, Pricing, Skeleton,
 };
 
-/** Optional plugin: `app.use(GridUiVue)` registers the main blocks globally. */
+/** Optional plugin: `app.use(GridUiVue)` registers every component globally (primitives, blocks, extras, aliases). */
 export const GridUiVue = {
   install(app: App) {
     for (const [name, component] of Object.entries(components)) {

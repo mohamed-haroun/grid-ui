@@ -159,7 +159,7 @@ export function resolveItemDocs(
   return {
     installCommand:
       item.installCommand ??
-      `npx gridui add ${item.id}`,
+      `node ../grid-ui/bin/gridui.mjs add ${item.id}`,
     usage:
       explicitUsage ??
       fallbackUsage(item, locale, selectedVariant ?? variants[0]?.name),

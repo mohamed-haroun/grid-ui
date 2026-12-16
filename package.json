@@ -4,7 +4,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
-  "description": "Connected back-office blocks for React \u2014 MIT, copy-in like shadcn, Arabic RTL built in.",
+  "description": "GridUI — connected back-office UI for React: foundation primitives, workflow blocks, suites and complete pages, Arabic RTL built in. Installs by copying MIT source into your project with the GridUI CLI.",
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^19.0.0",
@@ -23,7 +23,9 @@
   "files": [
     "bin",
     "public",
-    "src/registry/gridui"
+    "src/registry/gridui",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -b && vite build",
@@ -33,12 +35,33 @@
     "registry": "node scripts/build-registry.mjs",
     "test": "vitest run tests/gridui.test.tsx --environment jsdom",
     "test:vue": "npm --prefix vue test",
-    "build:vue": "npm --prefix vue run build"
+    "build:vue": "npm --prefix vue run build",
+    "cli": "node bin/gridui.mjs",
+    "registry:check": "node scripts/build-registry.mjs --check"
   },
   "type": "module",
   "version": "0.3.0",
   "bin": {
     "gridui": "./bin/gridui.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/mohamed-haroun/grid-ui",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohamed-haroun/grid-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mohamed-haroun/grid-ui/issues"
+  },
+  "keywords": [
+    "react",
+    "ui",
+    "components",
+    "arabic",
+    "rtl",
+    "admin",
+    "dashboard",
+    "tailwind",
+    "mit"
+  ]
 }

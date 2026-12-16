@@ -6,7 +6,7 @@
  */
 import { computed, ref, watch } from "vue";
 import {
-  Banknote, Bell, PackageCheck, Plus, Settings, ShoppingBag, Users,
+  Banknote, Bell, Bold, Copy, Italic, PackageCheck, Plus, Settings, ShoppingBag, Underline, Users,
 } from "lucide-vue-next";
 import {
   Accordion, ActivityTimeline, ApprovalCard, AsyncBoundary, AsyncSelect,
@@ -20,6 +20,12 @@ import {
   ResourceForm, ResourceTable, RowDrawer, SavedViews, SegmentedControl,
   Skeleton, StatCard, StatusBadge, StatusBadgeShowcase, StatusSelect,
   Stepper, TableSuite, AppSuite, Tabs, ToastStack,
+  GuiAlert, GuiAspectRatio, GuiBadge, GuiBreadcrumb, GuiCarousel,
+  GuiCollapsible, GuiInputOtp, GuiLabel, GuiPagination, GuiPopover,
+  GuiRadioGroup, GuiScrollArea, GuiSeparator, GuiSlider, GuiTable,
+  GuiTableBody, GuiTableCell, GuiTableFooter, GuiTableHead, GuiTableHeader,
+  GuiTableRow, GuiToggle, GuiToggleGroup, GuiTooltip,
+  Dialog, Sheet, DropdownMenu,
   DEMO_ORDERS, useToasts,
   type ChatMessage, type FilterState, type KanbanColumn, type Lang,
   type OrderRow, type SavedView,
@@ -84,6 +90,25 @@ function onViewSelect(v: SavedView) {
   if (v.filters) filters.value = { ...filters.value, ...v.filters };
   notify(v.name);
 }
+
+/* new primitives demo state */
+const primRadio = ref("cash");
+const primSlider = ref(7500);
+const primToggle = ref(true);
+const primToggleDays = ref<string[]>(["sat", "sun"]);
+const primToggleView = ref("grid");
+const primPage = ref(4);
+const primPopover = ref(false);
+const primCollapsible = ref(true);
+const primOtp = ref("");
+const primSlide = ref(0);
+const aliasDialog = ref(false);
+const aliasSheet = ref(false);
+const carouselSlides = computed(() => [
+  { title: tr("Orders today", "طلبات النهارده"), value: tr("128 orders", "١٢٨ طلب"), hint: tr("Up 8% on yesterday", "زيادة ٨٪ عن امبارح") },
+  { title: tr("Sales today", "مبيعات النهارده"), value: tr("EGP 48.5k", "٤٨٫٥ ألف ج.م"), hint: tr("Up 12% on yesterday", "زيادة ١٢٪ عن امبارح") },
+  { title: tr("Waiting to ship", "مستني الشحن"), value: tr("17 orders", "١٧ طلب"), hint: tr("Oldest is 2 days old", "أقدمهم من يومين") },
+]);
 const team = ["سارة محمود", "كريم سامي", "نورهان خالد", "عمر فاروق", "ريم أشرف", "منى حسان"];
 </script>
 
@@ -298,6 +323,298 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
       { value: 'month', label: tr('Month', 'شهر') },
     ]" />
     <p class="text-sm gui-muted">{{ tr("Selected", "المحدد") }}: <span class="gui-num">{{ primSeg }}</span></p>
+  </GuiCard>
+
+
+  <GuiCard v-else-if="id === 'gui-badge'" class="grid gap-4 p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2">
+      <GuiBadge>{{ tr("Default", "أساسية") }}</GuiBadge>
+      <GuiBadge variant="secondary">{{ tr("Secondary", "خفيفة") }}</GuiBadge>
+      <GuiBadge variant="outline">{{ tr("Outline", "محيطية") }}</GuiBadge>
+      <GuiBadge variant="success" dot>{{ tr("Paid", "مدفوع") }}</GuiBadge>
+      <GuiBadge variant="warning" dot>{{ tr("Pending", "قيد الانتظار") }}</GuiBadge>
+      <GuiBadge variant="info" dot>{{ tr("Shipped", "اتشحن") }}</GuiBadge>
+      <GuiBadge variant="destructive">{{ tr("Overdue", "متأخر") }}</GuiBadge>
+    </div>
+    <p class="text-sm gui-muted">{{ tr("Fully round, like buttons — panels and menus keep moderate corners.", "مدوّرة بالكامل زي الأزرار — واللوحات والقوائم حوافها معتدلة.") }}</p>
+  </GuiCard>
+
+  <div v-else-if="id === 'gui-alert'" class="grid gap-4 xl:grid-cols-2 [&>*]:min-w-0">
+    <GuiAlert :lang="lang" variant="warning" dismissible
+      :title="tr('Stock is running low', 'المخزون قرب يخلص')">
+      {{ tr("Only 3 headphone units left in the Cairo branch.", "باقي ٣ سماعات بس في فرع القاهرة.") }}
+      <template #action>
+        <GuiButton size="sm" variant="soft" @click="notify(tr('Reorder', 'طلب توريد'))">{{ tr("Reorder", "اطلب توريد") }}</GuiButton>
+      </template>
+    </GuiAlert>
+    <GuiAlert :lang="lang" variant="success" :title="tr('Payout sent', 'التحويل اتبعت')">
+      {{ tr("EGP 12,400 will arrive within one business day.", "١٢٬٤٠٠ ج.م هيوصلوا خلال يوم عمل.") }}
+    </GuiAlert>
+    <GuiAlert :lang="lang" variant="destructive" :title="tr('Payment failed', 'الدفع فشل')">
+      {{ tr("The customer's card was declined. Ask for another method.", "كارت العميل اترفض. اطلب وسيلة دفع تانية.") }}
+    </GuiAlert>
+    <GuiAlert :lang="lang" variant="info" :title="tr('New feature', 'حاجة جديدة')">
+      {{ tr("You can now export orders as Excel with Arabic headers.", "دلوقتي تقدر تصدّر الطلبات Excel بعناوين عربية.") }}
+    </GuiAlert>
+  </div>
+
+  <GuiCard v-else-if="id === 'gui-label'" class="grid max-w-3xl gap-4 p-5 sm:p-6 xl:p-7">
+    <div class="grid gap-1.5">
+      <GuiLabel html-for="pv-label-name" required>{{ tr("Store name", "اسم المتجر") }}</GuiLabel>
+      <GuiInput id="pv-label-name" v-model="primName" :placeholder="tr('e.g. Noor Store', 'مثال: متجر النور')" />
+    </div>
+    <div class="grid gap-1.5">
+      <GuiLabel html-for="pv-label-slug" disabled>{{ tr("Store link (locked)", "رابط المتجر (مقفول)") }}</GuiLabel>
+      <GuiInput id="pv-label-slug" model-value="noor-store" disabled />
+    </div>
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-separator'" class="grid gap-4 p-5 sm:p-6 xl:p-7">
+    <div class="flex flex-wrap items-center gap-3 text-sm font-semibold">
+      <span>{{ tr("Orders", "الطلبات") }}</span>
+      <GuiSeparator orientation="vertical" class="h-5" />
+      <span>{{ tr("Customers", "العملاء") }}</span>
+      <GuiSeparator orientation="vertical" class="h-5" />
+      <span>{{ tr("Reports", "التقارير") }}</span>
+    </div>
+    <GuiSeparator />
+    <p class="text-sm gui-muted">{{ tr("Horizontal above, vertical between the words — one component, both directions.", "أفقي فوق وعمودي بين الكلمات — مكوّن واحد واتجاهين.") }}</p>
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-radio-group'" class="grid gap-5 p-5 sm:p-6 xl:grid-cols-2 xl:p-7 [&>*]:min-w-0">
+    <GuiRadioGroup v-model="primRadio" :label="tr('Payment method', 'طريقة الدفع')" :options="[
+      { value: 'cash', label: tr('Cash on delivery', 'كاش عند الاستلام'), hint: tr('The courier collects it', 'المندوب بيحصّله') },
+      { value: 'card', label: tr('Card', 'كارت'), hint: tr('Visa / Mastercard / Meeza', 'فيزا / ماستركارد / ميزة') },
+      { value: 'wallet', label: tr('Mobile wallet', 'محفظة موبايل') },
+      { value: 'later', label: tr('Pay later', 'ادفع بعدين'), disabled: true },
+    ]" />
+    <p class="text-sm gui-muted">{{ tr("Selected", "المحدد") }}: <span class="gui-num font-bold">{{ primRadio }}</span><br>
+      {{ tr("Tab in, then arrow keys move — that is native radio behaviour.", "ادخل بـTab وبعدين الأسهم بتتنقل — ده سلوك الراديو الأصلي.") }}</p>
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-slider'" class="grid max-w-4xl gap-5 p-5 sm:p-6 xl:p-7">
+    <GuiSlider v-model="primSlider" :lang="lang" :min="0" :max="15000" :step="500"
+      :label="tr('Maximum order total', 'أقصى إجمالي طلب')" show-value>
+      <template #min>{{ tr("EGP 0", "٠ ج.م") }}</template>
+      <template #max>{{ tr("EGP 15,000", "١٥٬٠٠٠ ج.م") }}</template>
+    </GuiSlider>
+    <p class="text-sm gui-muted">{{ tr("Arrow keys nudge by the step; the value is formatted for the language.", "الأسهم بتحرّك بالخطوة، والقيمة بتتنسق حسب اللغة.") }}</p>
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-toggle'" class="flex flex-wrap items-center gap-3 p-4 sm:p-5">
+    <GuiToggle v-model="primToggle" variant="outline">
+      <Bold :size="15" aria-hidden="true" />{{ tr("Bold", "عريض") }}
+    </GuiToggle>
+    <GuiToggle :model-value="false"><Italic :size="15" aria-hidden="true" />{{ tr("Italic", "مائل") }}</GuiToggle>
+    <GuiToggle :model-value="false" size="sm"><Underline :size="14" aria-hidden="true" />{{ tr("Underline", "تحته خط") }}</GuiToggle>
+    <GuiToggle :model-value="false" disabled>{{ tr("Disabled", "معطّل") }}</GuiToggle>
+    <span class="text-sm gui-muted">aria-pressed: <span class="gui-num">{{ primToggle }}</span></span>
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-toggle-group'" class="grid gap-5 p-5 sm:p-6 xl:p-7">
+    <div class="grid gap-2">
+      <p class="text-sm font-bold">{{ tr("Working days (multiple)", "أيام الشغل (متعدد)") }}</p>
+      <GuiToggleGroup v-model="primToggleDays" type="multiple" :label="tr('Working days', 'أيام الشغل')" :options="[
+        { value: 'sat', label: tr('Sat', 'السبت') }, { value: 'sun', label: tr('Sun', 'الأحد') },
+        { value: 'mon', label: tr('Mon', 'الاثنين') }, { value: 'tue', label: tr('Tue', 'الثلاثاء') },
+        { value: 'wed', label: tr('Wed', 'الأربعاء') }, { value: 'thu', label: tr('Thu', 'الخميس') },
+      ]" />
+    </div>
+    <div class="grid gap-2">
+      <p class="text-sm font-bold">{{ tr("View (single)", "العرض (واحد)") }}</p>
+      <GuiToggleGroup v-model="primToggleView" :label="tr('View', 'العرض')" :options="[
+        { value: 'grid', label: tr('Grid', 'شبكة') }, { value: 'list', label: tr('List', 'قائمة') },
+      ]" />
+    </div>
+    <p class="text-sm gui-muted">{{ tr("Selected days", "الأيام المحددة") }}: <span class="gui-num">{{ primToggleDays.join(", ") || "—" }}</span></p>
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-breadcrumb'" class="grid gap-4 p-5 sm:p-6 xl:p-7">
+    <GuiBreadcrumb :lang="lang" :items="[
+      { label: tr('Home', 'الرئيسية'), href: '#/' },
+      { label: tr('Orders', 'الطلبات'), href: '#/catalog?cat=core' },
+      { label: 'ORD-1042' },
+    ]" />
+    <GuiBreadcrumb :lang="lang" :items="[
+      { label: tr('Settings', 'الإعدادات'), href: '#/docs' },
+      { label: '…' },
+      { label: tr('Team', 'الفريق'), href: '#/catalog' },
+      { label: tr('Permissions', 'الصلاحيات') },
+    ]" />
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-pagination'" class="grid gap-4 p-5 sm:p-6 xl:p-7">
+    <GuiPagination v-model="primPage" :total-pages="12" :lang="lang" />
+    <p class="text-sm gui-muted">{{ tr("Page", "صفحة") }} <span class="gui-num font-bold">{{ primPage }}</span> {{ tr("of 12 — try the first and last pages to see the ellipsis move.", "من ١٢ — جرّب أول وآخر صفحة وشوف الاختصار بيتحرك.") }}</p>
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-tooltip'" class="flex flex-wrap items-center gap-4 p-5 sm:p-6 xl:p-7">
+    <GuiTooltip :text="tr('Copy order number', 'نسخ رقم الطلب')">
+      <GuiIconButton :label="tr('Copy', 'نسخ')" @click="notify('ORD-1042')"><Copy :size="17" aria-hidden="true" /></GuiIconButton>
+    </GuiTooltip>
+    <GuiTooltip :text="tr('Notifications: 3 unread', 'الإشعارات: ٣ غير مقروءة')" side="bottom">
+      <GuiIconButton :label="tr('Notifications', 'الإشعارات')"><Bell :size="17" aria-hidden="true" /></GuiIconButton>
+    </GuiTooltip>
+    <span class="text-sm gui-muted">{{ tr("Hover, Tab to it, or tap on touch. Escape hides it.", "مرّر، أو روح له بـTab، أو دوس على اللمس. وEsc بيخفيه.") }}</span>
+  </GuiCard>
+
+  <GuiCard v-else-if="id === 'gui-popover'" class="grid justify-items-start gap-3 p-5 sm:p-6 xl:p-7">
+    <GuiPopover v-model:open="primPopover" :label="tr('Quick filter', 'فلترة سريعة')">
+      <template #trigger><GuiButton variant="ghost">{{ tr("Quick filter", "فلترة سريعة") }}</GuiButton></template>
+      <template #default="{ close }">
+        <div class="grid gap-3">
+          <p class="font-extrabold">{{ tr("Show only", "اعرض بس") }}</p>
+          <GuiCheckbox :model-value="true" :label="tr('Paid orders', 'الطلبات المدفوعة')" />
+          <GuiCheckbox :model-value="false" :label="tr('Orders over EGP 1,000', 'طلبات فوق ١٬٠٠٠ ج.م')" />
+          <div class="flex justify-end gap-2">
+            <GuiButton size="sm" variant="ghost" @click="close">{{ tr("Cancel", "إلغاء") }}</GuiButton>
+            <GuiButton size="sm" @click="close(); notify(tr('Filter applied', 'الفلتر اتطبق'))">{{ tr("Apply", "طبّق") }}</GuiButton>
+          </div>
+        </div>
+      </template>
+    </GuiPopover>
+    <p class="text-sm gui-muted">{{ tr("Focus moves inside; Escape or an outside click closes and returns focus.", "التركيز بيدخل جوه؛ وEsc أو ضغطة بره بيقفلوا ويرجعوا التركيز.") }}</p>
+  </GuiCard>
+
+  <div v-else-if="id === 'gui-collapsible'" class="grid max-w-4xl gap-4">
+    <GuiCollapsible v-model:open="primCollapsible" :title="tr('Shipping details', 'تفاصيل الشحن')">
+      {{ tr("Cairo and Giza: next day. Alexandria: 2 days. Upper Egypt: 3–4 days. Cash on delivery everywhere.",
+            "القاهرة والجيزة: تاني يوم. الإسكندرية: يومين. الصعيد: ٣–٤ أيام. والدفع عند الاستلام في كل حتة.") }}
+    </GuiCollapsible>
+    <GuiCollapsible :title="tr('Returns', 'المرتجعات')">
+      {{ tr("14 days, unused, with the invoice. Refund to the original payment method.",
+            "١٤ يوم، غير مستخدم، مع الفاتورة. والفلوس بترجع لنفس وسيلة الدفع.") }}
+    </GuiCollapsible>
+  </div>
+
+  <GuiTable v-else-if="id === 'gui-table'" :caption="tr('Latest orders — a simple semantic table', 'آخر الطلبات — جدول دلالي بسيط')">
+    <GuiTableHeader>
+      <GuiTableRow>
+        <GuiTableHead>{{ tr("Order", "الطلب") }}</GuiTableHead>
+        <GuiTableHead>{{ tr("Customer", "العميل") }}</GuiTableHead>
+        <GuiTableHead>{{ tr("Status", "الحالة") }}</GuiTableHead>
+        <GuiTableHead numeric>{{ tr("Total", "الإجمالي") }}</GuiTableHead>
+      </GuiTableRow>
+    </GuiTableHeader>
+    <GuiTableBody>
+      <GuiTableRow>
+        <GuiTableCell><span class="gui-num">ORD-1042</span></GuiTableCell>
+        <GuiTableCell>{{ tr("Ahmed El-Shazly", "أحمد الشاذلي") }}</GuiTableCell>
+        <GuiTableCell><GuiBadge variant="success" dot>{{ tr("Paid", "مدفوع") }}</GuiBadge></GuiTableCell>
+        <GuiTableCell numeric>{{ tr("EGP 4,850", "٤٬٨٥٠ ج.م") }}</GuiTableCell>
+      </GuiTableRow>
+      <GuiTableRow selected>
+        <GuiTableCell><span class="gui-num">ORD-1041</span></GuiTableCell>
+        <GuiTableCell>{{ tr("Sara Mahmoud", "سارة محمود") }}</GuiTableCell>
+        <GuiTableCell><GuiBadge variant="warning" dot>{{ tr("Pending", "قيد الانتظار") }}</GuiBadge></GuiTableCell>
+        <GuiTableCell numeric>{{ tr("EGP 1,290", "١٬٢٩٠ ج.م") }}</GuiTableCell>
+      </GuiTableRow>
+      <GuiTableRow>
+        <GuiTableCell><span class="gui-num">ORD-1040</span></GuiTableCell>
+        <GuiTableCell>{{ tr("Mahmoud Abdel Rahman", "محمود عبد الرحمن") }}</GuiTableCell>
+        <GuiTableCell><GuiBadge variant="info" dot>{{ tr("Processing", "قيد التنفيذ") }}</GuiBadge></GuiTableCell>
+        <GuiTableCell numeric>{{ tr("EGP 12,750", "١٢٬٧٥٠ ج.م") }}</GuiTableCell>
+      </GuiTableRow>
+    </GuiTableBody>
+    <GuiTableFooter>
+      <GuiTableRow>
+        <GuiTableCell colspan="3">{{ tr("Total", "المجموع") }}</GuiTableCell>
+        <GuiTableCell numeric>{{ tr("EGP 18,890", "١٨٬٨٩٠ ج.م") }}</GuiTableCell>
+      </GuiTableRow>
+    </GuiTableFooter>
+  </GuiTable>
+
+  <div v-else-if="id === 'gui-aspect-ratio'" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+    <div class="grid gap-2">
+      <GuiAspectRatio ratio="16/9">
+        <div class="grid place-items-center text-sm font-bold" style="background: var(--gui-brand-soft); color: var(--gui-brand-strong)">16 / 9</div>
+      </GuiAspectRatio>
+      <p class="text-sm gui-muted">{{ tr("Video / banner", "فيديو / بانر") }}</p>
+    </div>
+    <div class="grid gap-2">
+      <GuiAspectRatio ratio="4/3">
+        <div class="grid place-items-center text-sm font-bold" style="background: var(--gui-accent-soft); color: var(--gui-accent-strong)">4 / 3</div>
+      </GuiAspectRatio>
+      <p class="text-sm gui-muted">{{ tr("Product photo", "صورة منتج") }}</p>
+    </div>
+    <div class="grid gap-2">
+      <GuiAspectRatio :ratio="1">
+        <div class="grid place-items-center text-sm font-bold" style="background: var(--gui-info-soft); color: var(--gui-info)">1 / 1</div>
+      </GuiAspectRatio>
+      <p class="text-sm gui-muted">{{ tr("Avatar / thumbnail", "أفاتار / مصغّرة") }}</p>
+    </div>
+  </div>
+
+  <div v-else-if="id === 'gui-scroll-area'" class="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+    <GuiCard class="grid gap-3 p-4 sm:p-5">
+      <p class="gui-eyebrow">{{ tr("Vertical", "رأسي") }}</p>
+      <GuiScrollArea max-height="11rem" :label="tr('Recent activity', 'آخر النشاط')">
+        <ul class="grid gap-1 pe-2 text-sm">
+          <li v-for="n in 12" :key="n" class="rounded-lg px-3 py-2" style="background: var(--gui-surface-2)">
+            {{ tr(`Order ORD-${1042 - n} updated`, `طلب ORD-${1042 - n} اتحدّث`) }}
+          </li>
+        </ul>
+      </GuiScrollArea>
+    </GuiCard>
+    <GuiCard class="grid content-start gap-3 p-4 sm:p-5">
+      <p class="gui-eyebrow">{{ tr("Horizontal", "أفقي") }}</p>
+      <GuiScrollArea orientation="horizontal" :label="tr('Categories', 'التصنيفات')">
+        <div class="flex gap-2 pb-2">
+          <GuiBadge v-for="c in ['إلكترونيات','ملابس','أحذية','إكسسوارات','منزل','جمال','رياضة','أطفال']" :key="c" variant="secondary">{{ c }}</GuiBadge>
+        </div>
+      </GuiScrollArea>
+      <p class="text-sm gui-muted">{{ tr("Tab into the area, then scroll with the keyboard.", "ادخل للمنطقة بـTab وبعدين مرّر بالكيبورد.") }}</p>
+    </GuiCard>
+  </div>
+
+  <GuiCard v-else-if="id === 'gui-input-otp'" class="grid justify-items-start gap-3 p-5 sm:p-6 xl:p-7">
+    <GuiInputOtp v-model="primOtp" :length="6" :lang="lang"
+      :label="tr('Verification code', 'كود التحقق')"
+      @complete="(code) => notify(tr(`Code complete: ${code}`, `الكود اكتمل: ${code}`))" />
+    <p class="text-sm gui-muted">
+      {{ tr("Paste a whole code, or type Arabic-Indic digits — they convert. Code so far:", "الصق كود كامل، أو اكتب أرقام عربية — بتتحول. الكود لحد دلوقتي:") }}
+      <span class="gui-num font-bold">{{ primOtp || "—" }}</span>
+    </p>
+  </GuiCard>
+
+  <div v-else-if="id === 'gui-carousel'" class="mx-auto w-full max-w-3xl">
+    <GuiCarousel v-model="primSlide" :items="carouselSlides" :lang="lang"
+      :label="tr('Today at a glance', 'النهارده في لمحة')">
+      <template #default="{ item }">
+        <GuiCard class="grid gap-2 p-6 text-center sm:p-8">
+          <p class="gui-eyebrow">{{ item.title }}</p>
+          <p class="text-3xl font-extrabold">{{ item.value }}</p>
+          <p class="text-sm gui-muted">{{ item.hint }}</p>
+        </GuiCard>
+      </template>
+    </GuiCarousel>
+  </div>
+
+  <GuiCard v-else-if="id === 'gui-aliases'" class="flex flex-wrap items-center gap-3 p-5 sm:p-6 xl:p-7">
+    <GuiButton variant="soft" @click="aliasDialog = true">Dialog</GuiButton>
+    <GuiButton variant="soft" @click="aliasSheet = true">Sheet</GuiButton>
+    <DropdownMenu align="start" :label="tr('Menu', 'القائمة')">
+      <template #trigger><GuiButton variant="ghost">DropdownMenu</GuiButton></template>
+      <template #default="{ close }">
+        <GuiMenuItem @click="close(); notify(tr('Edit', 'تعديل'))">{{ tr("Edit", "تعديل") }}</GuiMenuItem>
+        <GuiMenuItem danger @click="close(); notify(tr('Deleted', 'اتحذف'))">{{ tr("Delete", "حذف") }}</GuiMenuItem>
+      </template>
+    </DropdownMenu>
+    <Dialog :open="aliasDialog" :lang="lang" :title="tr('Dialog = GuiModal', 'Dialog هي GuiModal')"
+      :description="tr('Same component, familiar name, GridUI API.', 'نفس المكوّن، اسم مألوف، وAPI بتاعة GridUI.')"
+      @close="aliasDialog = false">
+      <p class="text-sm gui-muted">{{ tr("Focus trap, Escape and focus return all included.", "حبس التركيز وEsc ورجوع التركيز كلهم موجودين.") }}</p>
+      <template #footer>
+        <GuiButton @click="aliasDialog = false">{{ tr("Got it", "تمام") }}</GuiButton>
+      </template>
+    </Dialog>
+    <Sheet :open="aliasSheet" :lang="lang" :label="tr('Sheet = GuiDrawer', 'Sheet هي GuiDrawer')" @close="aliasSheet = false">
+      <div class="grid gap-3 p-5">
+        <h3 class="text-base font-bold">Sheet = GuiDrawer</h3>
+        <p class="text-sm gui-muted">{{ tr("Slides from the inline-end edge in both languages.", "بينزلق من حافة النهاية في اللغتين.") }}</p>
+        <div><GuiButton size="sm" @click="aliasSheet = false">{{ tr("Close", "اقفل") }}</GuiButton></div>
+      </div>
+    </Sheet>
   </GuiCard>
 
   <!-- ================= core blocks ================= -->

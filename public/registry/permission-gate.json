@@ -1,6 +1,7 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "$schema": "gridui-registry-item/1",
   "name": "permission-gate",
+  "kind": "block",
   "type": "registry:block",
   "title": "Permission gate",
   "titleAr": "بوابة صلاحيات",
@@ -8,6 +9,14 @@
   "categories": [
     "workflow"
   ],
+  "variants": [
+    "lock",
+    "hide",
+    "message",
+    "matrix"
+  ],
+  "license": "MIT",
+  "install": "node bin/gridui.mjs add permission-gate",
   "dependencies": [
     "lucide-react"
   ],

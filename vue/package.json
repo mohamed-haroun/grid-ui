@@ -3,7 +3,7 @@
     "lucide-vue-next": "^0.469.0",
     "vue": "^3.5.13"
   },
-  "description": "Connected back-office blocks for Vue 3, Arabic RTL built in. Blocks ported from GridUI React, MIT licensed.",
+  "description": "GridUI for Vue 3 — connected back-office blocks, Arabic RTL built in, MIT licensed. Consumed from source / local build; not published to npm yet.",
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
     "@vitejs/plugin-vue": "^5.2.1",
@@ -46,5 +46,24 @@
   "type": "module",
   "types": "./dist-lib/index.d.ts",
   "version": "0.1.0",
-  "sideEffects": false
+  "sideEffects": false,
+  "homepage": "https://github.com/mohamed-haroun/grid-ui",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohamed-haroun/grid-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mohamed-haroun/grid-ui/issues"
+  },
+  "keywords": [
+    "vue",
+    "ui",
+    "components",
+    "arabic",
+    "rtl",
+    "admin",
+    "dashboard",
+    "tailwind",
+    "mit"
+  ]
 }

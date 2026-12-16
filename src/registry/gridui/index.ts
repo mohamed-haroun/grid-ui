@@ -9,6 +9,7 @@
  * controlled props + callbacks to wire a real API.
  */
 export * from "./primitives";
+export * from "./ui-primitives";
 export * from "./status-badge";
 export * from "./resource-table";
 export * from "./table-suite";
@@ -37,7 +38,7 @@ export * from "./export-menu";
 /* Sibling block pack (namespaced: it exports its own Avatar/t/fmt* helpers). */
 export * as extras from "./extras";
 
-export type GridUiCategory = "Data" | "Forms" | "Workflow" | "Feedback" | "Pages";
+export type GridUiCategory = "Primitives" | "Data" | "Forms" | "Workflow" | "Feedback" | "Pages";
 export interface GridUiBlockMeta {
   name: string;
   title: { en: string; ar: string };
@@ -47,6 +48,11 @@ export interface GridUiBlockMeta {
 }
 
 export const GRIDUI_BLOCKS: GridUiBlockMeta[] = [
+  { name: "ui-primitives", title: { en: "UI primitives — the everyday building blocks", ar: "العناصر الأساسية — لبنات كل يوم" },
+    category: "Primitives",
+    variants: ["actions", "forms", "feedback", "overlays", "navigation", "data"],
+    description: { en: "Badge, Alert, Label, Separator, RadioGroup, Slider, Toggle, ToggleGroup, Breadcrumb, Pagination, Tooltip, Popover, Collapsible, Table primitives, AspectRatio, ScrollArea, InputOTP and Carousel — plus Dialog, Sheet and DropdownMenu under the names you already know. Keyboard, focus and ARIA handled, Arabic RTL and English LTR, controlled and uncontrolled. Start here, then compose the connected blocks and full pages on top.",
+      ar: "شارة وتنبيه وتسمية وفاصل وراديو وسلايدر وتبديل ومسار تنقل وصفحات وتلميح وبوب أوفر وطيّ وجدول أساسي ونسبة أبعاد ومنطقة تمرير ورمز تحقق وكاروسيل — وDialog وSheet وDropdownMenu بالأسماء المألوفة. كيبورد وتركيز وARIA، عربي RTL وإنجليزي LTR، متحكَّم فيه وغير متحكَّم. ابدأ من هنا، وبعدين ركّب البلوكات المتصلة والصفحات الكاملة فوقها." } },
   { name: "resource-table", title: { en: "Connected resource table", ar: "جدول بيانات متصل" },
     category: "Data", variants: ["connected", "compact", "cards"],
     description: { en: "Search, status chips, sorting, selection, column picker, CSV export, pagination, loading/empty/error.",

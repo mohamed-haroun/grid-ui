@@ -1,67 +1,99 @@
 # GridUI
 
-> Connected back-office blocks for React + Tailwind CSS, copy-in like shadcn/ui.
-> Arabic RTL and English are built into every block. You copy the source, you own it,
-> you rebrand it with CSS variables. Every block and page is under MIT.
-> Advanced blocks and complete pages are included with full source.
+> Connected back-office UI for React + Tailwind CSS: foundation primitives,
+> workflow blocks, specialised suites and complete pages — Arabic RTL and
+> English built into every piece. GridUI installs by copying source into
+> your project with its own CLI; you own the code and rebrand it with CSS
+> variables. There is no GridUI runtime package to keep updated.
+> Every block and page is under MIT.
 
-Version: 0.3.0. Registry index: /registry.json — one item per block at /registry/<name>.json
+Version: 0.3.0. Home: https://github.com/mohamed-haroun/grid-ui
+Not published to npm and no custom domain yet — install from a clone (below).
+Registry index: /registry.json — one item per block at /registry/<name>.json
 
-## Install (pick one)
+## Install
 
-GridUI CLI (copies source into src/components/gridui/, resolves block dependencies):
-  npx gridui init                 # theme CSS (5 themes) + config + blocks folder
-  npx gridui list                 # every block
-  npx gridui info <name>          # details for one block
-  npx gridui add <name>           # one block, e.g. npx gridui add resource-table
-  npx gridui add all              # every block, MIT
-  npx gridui add <name> --dir src/ui/gridui --force
+From a clone of the repository (the GridUI CLI is plain Node, no install step):
+  git clone https://github.com/mohamed-haroun/grid-ui.git
+  cd your-app
+  node ../grid-ui/bin/gridui.mjs init                 # theme CSS (5 themes) + config + blocks folder
+  node ../grid-ui/bin/gridui.mjs list                 # every block, grouped
+  node ../grid-ui/bin/gridui.mjs info <name>          # details, dependencies, exports
+  node ../grid-ui/bin/gridui.mjs add resource-table   # one block + its dependencies
+  node ../grid-ui/bin/gridui.mjs add all              # everything
+  node ../grid-ui/bin/gridui.mjs add <name> --dir src/ui/gridui --force
 
-shadcn CLI (same registry, hosted):
-  npx shadcn@latest add https://gridui.example.com/registry/<name>.json
+Blocks land in src/components/gridui/ by default. Existing files are kept
+unless --force. Block dependencies (the foundation files and sibling blocks
+a block imports) are copied automatically, in dependency order.
 
-Manual: fetch /registry/<name>.json, write files[].content to files[].target,
-install files' npm `dependencies`, and repeat for `registryDependencies`.
-Every item includes its full source in `files[].content`.
+Manual / scripted install from this registry: fetch /registry/<name>.json,
+write each files[].content to its files[].target, install the npm
+`dependencies`, and repeat for every name in `registryDependencies`.
+Every item includes its full source in files[].content.
+
+## Registry format (gridui-registry/1)
+
+GridUI's own format — a descriptive identifier, not a hosted schema URL,
+and not tied to any other tool's CLI. Index fields: $schema, format,
+formatVersion, name, title, license, homepage, repository, version,
+install, note, items[]. Item fields: $schema, name, kind
+(foundation|block|suite), type, title, titleAr, description, categories,
+variants, license, install, dependencies (npm), registryDependencies
+(other GridUI items, resolved recursively), exports, and files[] with
+path, type, target and content. Unknown fields should be ignored.
 
 ## Setup after copying
 
 1. Requirements: React 18+, Tailwind CSS 4, lucide-react (`npm i lucide-react`).
-2. Import the GridUI theme variables (src/styles.css in the repo) once, or define your own:
-   --paper --surface --ink --muted --line --primary --primary-ink --action --gold
-   Extras also accept --gui-bg --gui-surface --gui-ink --gui-muted --gui-brand
-   --gui-brand-ink --gui-accent --gui-line --gui-danger --gui-success --gui-radius,
-   which override the core variables when present.
+2. Import the theme CSS written by `gridui init` (gridui.css) once, or define
+   your own variables: --paper --surface --ink --muted --line --primary
+   --primary-ink --action --gold. Extras also accept --gui-bg --gui-surface
+   --gui-ink --gui-muted --gui-brand --gui-brand-ink --gui-accent --gui-line
+   --gui-danger --gui-success --gui-radius, which override the core variables.
 3. Themes: set data-theme="figma-kit" (default) | "figma-karoon" | "figma-counter" | "warm" | "dark" on <html>. The first three apply Figma designs (CC BY 4.0) as structurally different themes, not colour swaps: figma-kit (Husnul Fajri Suhadi) is border-first/flat Manrope with 7 brand colours (data-brand=blue|indigo|violet|green|teal|orange|rose) x 3 corner shapes (data-shape=rounded|sharp|pill); figma-karoon (interfacelogic Studio) is RTL-native Noto Sans Arabic, deep AA blue, compact, strong borders, filled checkbox/radio/pagination, LTR email/phone in RTL; figma-counter (DjectStudio) is warm calm neutrals, ink primary, one sparing orange accent, Mona/Hubot Sans + mono numerals, soft large cards. Figma token values are not public: values are faithful reconstructions from published modes/fonts/descriptions/live preview, not extracted tokens.
 4. Arabic: set dir="rtl" on a parent element and pass the Arabic locale prop
    (core blocks: lang="ar"; extras: locale="ar"). Numbers and money are
    formatted with Intl (ar-EG), phones stay bidi-safe LTR.
+
+## Foundation
+
+### primitives (MIT)
+Primitives & design tokens — الأساسيات ومتغيرات التصميم
+Shared foundation for every GridUI block: --gui-* theme tokens (bridged to host --paper/--surface/--primary/--action themes), Button/Card/Field/Input/Checkbox/Switch/Avatar, Dropdown, Modal, Drawer, toasts, loading/empty/error states, formatting and CSV helpers. Arabic RTL and English.
+Install: node bin/gridui.mjs add primitives
+Exports: dirFor, t, cn, uid, fmtNum, fmtMoney, fmtDate, relTime, initials, hueFrom, download, toCsv, parseCsv, useControllable, useDebounce, useOutsideClose, GUI_CSS, ensureGuiStyles, GuiRoot, Button, IconButton, Card, Field, Input, Textarea, Select, Checkbox, Switch, Avatar, AvatarStack, ProgressBar, Spinner, LoadingState, EmptyState, ErrorState, AsyncBoundary, Dropdown, MenuItem, MenuSeparator, MenuLabel, Modal, Drawer, ToastStack, useToasts, SegmentedControl, Chevron
+npm dependencies: lucide-react
+Categories: foundation
+
+### ui-primitives (MIT)
+UI primitives — the everyday building blocks — العناصر الأساسية — لبنات كل يوم
+Badge, Alert, Label, Separator, RadioGroup, Slider, Toggle, ToggleGroup, Breadcrumb, Pagination, Tooltip, Popover, Collapsible, Table primitives, AspectRatio, ScrollArea, InputOTP and Carousel, plus familiar Dialog / Sheet / DropdownMenu names with GridUI overlay and menu rules. Keyboard, focus and ARIA handled; Arabic RTL and English LTR; controlled and uncontrolled where it matters. شارات وتنبيهات وراديو وسلايدر وتبديل ومسار تنقل وصفحات وتلميحات وبوب أوفر وطيّ وجدول أساسي ونسبة أبعاد ومنطقة تمرير ورمز تحقق وكاروسيل — بالكيبورد والتركيز وARIA، عربي RTL وإنجليزي LTR.
+Install: node bin/gridui.mjs add ui-primitives
+Exports: UI_PRIMITIVE_NAMES, Badge, Alert, AlertTitle, AlertDescription, Label, Separator, RadioGroup, RadioGroupItem, Slider, Toggle, ToggleGroup, ToggleGroupItem, Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis, paginationRange, Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis, PaginationBar, TooltipProvider, Tooltip, Popover, PopoverTrigger, PopoverContent, PopoverClose, Collapsible, CollapsibleTrigger, CollapsibleContent, Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption, AspectRatio, ScrollArea, InputOTP, InputOTPGroup, Carousel, CarouselItem, Dialog, DialogTrigger, DialogContent, DialogClose, DialogTitle, DialogDescription, Sheet, SheetTrigger, SheetContent, SheetClose, SheetTitle, SheetDescription, DropdownMenu, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuCheckboxItem, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Progress
+Variants: actions, forms, feedback, overlays, navigation, data
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: primitives
 
 ## Blocks
 
 ### activity-timeline (MIT)
 Activity timeline — سجل نشاط
 Day-grouped events with kind filters, relative times and a note composer. أحداث مجمعة بالأيام وفلاتر نوع وأوقات نسبية وكتابة ملحوظات.
-Install: npx gridui add activity-timeline
+Install: node bin/gridui.mjs add activity-timeline
 Exports: DEMO_ACTIVITY, ActivityTimeline
+Variants: grouped-by-day, filters, composer
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: workflow
 
-### app-suite (MIT)
-App suite — auth, forms, dashboard, reports & settings — مجموعة التطبيق — دخول ونماذج وداشبورد وتقارير وإعدادات
-Nine independent blocks, each testable on its own with zero props: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview and SettingsOverview. Real local interaction (validation, password strength, wizard steps, drag-and-drop upload with progress, card formatting + Luhn, dirty tracking, period/search/filter, sortable report table with real CSV export, settings sections with danger zone), callbacks for every action, loading/empty/error/success via the state prop plus internal submit states, mobile layouts, full keyboard support, Arabic RTL and English LTR via lang/locale/dir. تسع كتل مستقلة، كل واحدة تتختبر لوحدها من غير props: تسجيل، دخول، نموذج متعدد الخطوات، رفع ملفات، دفع، إعدادات نموذج، داشبورد، تقارير وإعدادات. تفاعل محلي حقيقي وcallbacks لكل إجراء، وحالات تحميل/فراغ/خطأ/نجاح، وموبايل وكيبورد، وعربي RTL وإنجليزي LTR.
-Install: npx gridui add app-suite
-Exports: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview, SettingsOverview, APP_SUITE_COMPONENTS
-npm dependencies: lucide-react
-Block dependencies: primitives
-Categories: forms, auth, data, settings
-
 ### approval-card (MIT)
 Approval card — بطاقة موافقة
 Diff view, attachments, live SLA countdown, approve/reject/request-changes with comments. عرض فروقات ومرفقات وعدّاد SLA حي وموافقة/رفض/طلب تعديلات بتعليق.
-Install: npx gridui add approval-card
+Install: node bin/gridui.mjs add approval-card
 Exports: DEMO_APPROVAL, ApprovalCard
+Variants: pending, decided, sla
 npm dependencies: lucide-react
 Block dependencies: primitives, status-badge
 Categories: workflow
@@ -69,8 +101,9 @@ Categories: workflow
 ### approval-queue (MIT)
 Approval queue — قائمة موافقات
 Triage queue with urgent tab, bulk approve, progress and J/K/A/R keyboard flow. قائمة فرز بتبويب عاجل وموافقة جماعية وتقدم وتنقل بالكيبورد.
-Install: npx gridui add approval-queue
+Install: node bin/gridui.mjs add approval-queue
 Exports: DEMO_QUEUE, ApprovalQueue
+Variants: tabs, bulk-approve, keyboard
 npm dependencies: lucide-react
 Block dependencies: approval-card, primitives
 Categories: workflow
@@ -78,8 +111,9 @@ Categories: workflow
 ### async-select (MIT)
 Async select — اختيار بحثي من API
 Debounced server search, keyboard navigation, match highlighting, loading/error/retry. بحث خادم مؤجل وتنقل بالكيبورد وتمييز المطابقة وحالات تحميل وخطأ وإعادة.
-Install: npx gridui add async-select
+Install: node bin/gridui.mjs add async-select
 Exports: DEMO_CUSTOMERS, demoFetcher, AsyncSelect
+Variants: single, multiple, create-new
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: forms
@@ -87,8 +121,9 @@ Categories: forms
 ### bulk-actions (MIT)
 Bulk actions bar — شريط إجراءات جماعية
 Assign/tag/export/archive/delete for selected rows, with progress and undo toasts. تعيين ووسم وتصدير وأرشفة وحذف للصفوف المحددة مع تقدم وتراجع.
-Install: npx gridui add bulk-actions
+Install: node bin/gridui.mjs add bulk-actions
 Exports: BulkActions
+Variants: floating, inline
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: data
@@ -96,8 +131,9 @@ Categories: data
 ### confirm-action (MIT)
 Confirm action — تأكيد إجراء
 Danger confirmation with consequences, type-to-confirm, reason capture and async state. تأكيد إجراءات خطرة بالعواقب وكتابة للتأكيد وسبب وحالة تنفيذ.
-Install: npx gridui add confirm-action
+Install: node bin/gridui.mjs add confirm-action
 Exports: ConfirmAction
+Variants: dialog, inline, type-to-confirm
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: feedback
@@ -105,8 +141,9 @@ Categories: feedback
 ### date-range (MIT)
 Date range picker — نطاق تاريخ
 Presets plus a two-month range calendar with hover preview and day count. فترات جاهزة وتقويم شهرين لاختيار النطاق مع معاينة وعدّاد أيام.
-Install: npx gridui add date-range
+Install: node bin/gridui.mjs add date-range
 Exports: DATE_PRESETS, DateRange, DateRangeSummary
+Variants: presets, two-month-calendar
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: forms
@@ -114,8 +151,9 @@ Categories: forms
 ### error-summary (MIT)
 Error summary — ملخص أخطاء
 Grouped, clickable errors that scroll to and flash the offending field. أخطاء مجمعة قابلة للضغط تنقلك للحقل وتومض حوله.
-Install: npx gridui add error-summary
+Install: node bin/gridui.mjs add error-summary
 Exports: DEMO_ERRORS, ErrorSummary, ErrorSummaryDemo
+Variants: error, success, grouped
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: feedback
@@ -123,25 +161,19 @@ Categories: feedback
 ### export-menu (MIT)
 Export menu — قائمة تصدير
 CSV/Excel/JSON/print downloads with scope and column selection, Arabic UTF-8 headers. تنزيل CSV وExcel وJSON وطباعة بنطاق وأعمدة مختارة وعناوين عربي سليمة.
-Install: npx gridui add export-menu
+Install: node bin/gridui.mjs add export-menu
 Exports: ExportMenu
+Variants: menu, panel
 npm dependencies: lucide-react
 Block dependencies: primitives, resource-table
 Categories: data
 
-### extras (MIT)
-Extras — stats, charts, kanban, chat, command palette & more — إضافات — إحصائيات ورسوم وكانبان ومحادثة ولوحة أوامر
-Fifteen interactive blocks beyond the core set: stat cards (3 variants), SVG charts (bar/line/donut), calendar, tabs, accordion, avatar stack, progress ring, stepper, toasts, drag-and-drop kanban, chat, command palette, pricing, empty states and skeletons. Arabic RTL and English, themed by --gui-* CSS variables.
-Install: npx gridui add extras
-Exports: t, fmtNum, fmtMoney, gui, cardStyle, soft, GuiKeyframes, StatCard, Chart, Calendar, Tabs, Accordion, Avatar, AvatarStack, ProgressRing, ProgressBar, Stepper, ToastViewport, useToast, Kanban, Chat, CommandPalette, Pricing, EmptyState, Skeleton
-npm dependencies: lucide-react
-Categories: data, feedback, navigation, commerce
-
 ### filter-bar (MIT)
 Filter bar — شريط فلاتر
 Faceted filters with counts, amount slider, date presets and removable active pills. فلاتر متعددة بعدّادات وسلايدر مبلغ وفترات تاريخ وحبوب فلاتر مفعّلة قابلة للإزالة.
-Install: npx gridui add filter-bar
+Install: node bin/gridui.mjs add filter-bar
 Exports: EMPTY_FILTERS, countActiveFilters, FilterBar
+Variants: horizontal, sidebar, chips
 npm dependencies: lucide-react
 Block dependencies: primitives, status-badge
 Categories: data
@@ -149,8 +181,9 @@ Categories: data
 ### import-wizard (MIT)
 Import wizard — معالج استيراد
 Real CSV parsing, auto column mapping, per-row validation, error report and progress. قراءة CSV حقيقية وربط أعمدة تلقائي وتحقق لكل صف وتقرير أخطاء وتقدم.
-Install: npx gridui add import-wizard
+Install: node bin/gridui.mjs add import-wizard
 Exports: IMPORT_FIELDS, ImportWizard
+Variants: csv-upload, column-mapping, validation-report
 npm dependencies: lucide-react
 Block dependencies: phone-field, primitives
 Categories: data
@@ -158,26 +191,19 @@ Categories: data
 ### money-field (MIT)
 Money field — حقل فلوس
 Formatted amount with currency picker, steppers, VAT shortcut and Arabic amount-in-words. مبلغ منسّق بعملات وخطوات واختصار ضريبة والمبلغ مكتوبًا بالحروف.
-Install: npx gridui add money-field
+Install: node bin/gridui.mjs add money-field
 Exports: CURRENCIES, amountInWordsAr, MoneyField
+Variants: EGP, multi-currency, quick-amounts, amount-in-words
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: forms
 
-### pages (MIT)
-Pages — dashboard, orders, invoice, login, settings, approvals — صفحات كاملة — داشبورد وطلبات وفاتورة ودخول وإعدادات واعتمادات
-Six complete, realistic screens composed from GridUI extras, each accepting optional data props (initialOrders, initialLines, initialQueue, stats, initialProfile…) that seed its internal state, with fictional demo data as the default: an analytics dashboard, a store orders board with search and status filters, an editable invoice with VAT totals and print, a validated login, tabbed settings with toggles, and an approvals queue. Arabic RTL and English, themed by --gui-* CSS variables. Demo data is fictional — wire your own API.
-Install: npx gridui add pages
-Exports: AppShell, DashboardPage, StatusPill, OrdersPage, InvoicePage, LoginPage, SettingsPage, ApprovalsPage
-npm dependencies: lucide-react
-Block dependencies: extras
-Categories: pages, commerce, admin
-
 ### permission-gate (MIT)
 Permission gate — بوابة صلاحيات
 Role-based gating with blurred lock preview, access requests and a full permission matrix. حجب حسب الدور بمعاينة مقفولة وطلب صلاحية ومصفوفة صلاحيات كاملة.
-Install: npx gridui add permission-gate
+Install: node bin/gridui.mjs add permission-gate
 Exports: ROLE_LABELS, PERMISSIONS, can, PermissionGate, PermissionMatrix
+Variants: lock, hide, message, matrix
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: workflow
@@ -185,25 +211,19 @@ Categories: workflow
 ### phone-field (MIT)
 Egyptian phone field — حقل موبايل مصري
 Normalises +20/0020/0, detects Vodafone/Etisalat/Orange/WE, validates and deep-links WhatsApp. بيوحّد الصيغ وبيكتشف الشبكة وبيتحقق ويربط واتساب مباشرة.
-Install: npx gridui add phone-field
+Install: node bin/gridui.mjs add phone-field
 Exports: normalizeEgyptianPhone, isValidEgyptianPhone, operatorOf, formatEgyptianPhone, toInternational, PhoneField
+Variants: operator-detection, whatsapp, bidi-safe
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: forms
 
-### primitives (MIT)
-Primitives & design tokens — الأساسيات ومتغيرات التصميم
-Shared foundation for every GridUI block: --gui-* theme tokens (bridged to host --paper/--surface/--primary/--action themes), Button/Card/Field/Input/Checkbox/Switch/Avatar, Dropdown, Modal, Drawer, toasts, loading/empty/error states, formatting and CSV helpers. Arabic RTL and English.
-Install: npx gridui add primitives
-Exports: dirFor, t, cn, uid, fmtNum, fmtMoney, fmtDate, relTime, initials, hueFrom, download, toCsv, parseCsv, useControllable, useDebounce, useOutsideClose, GUI_CSS, ensureGuiStyles, GuiRoot, Button, IconButton, Card, Field, Input, Textarea, Select, Checkbox, Switch, Avatar, AvatarStack, ProgressBar, Spinner, LoadingState, EmptyState, ErrorState, AsyncBoundary, Dropdown, MenuItem, MenuSeparator, MenuLabel, Modal, Drawer, ToastStack, useToasts, SegmentedControl, Chevron
-npm dependencies: lucide-react
-Categories: foundation
-
 ### resource-form (MIT)
 Resource form — نموذج إدخال كامل
 Validated order form composing async-select, money, phone and error-summary, with live summary. نموذج طلب بتحقق كامل يركّب الاختيار البحثي والفلوس والموبايل وملخص الأخطاء مع ملخص حي.
-Install: npx gridui add resource-form
+Install: node bin/gridui.mjs add resource-form
 Exports: EMPTY_ORDER_FORM, ResourceForm
+Variants: single, two-column, steps
 npm dependencies: lucide-react
 Block dependencies: async-select, error-summary, money-field, phone-field, primitives
 Categories: forms
@@ -211,8 +231,9 @@ Categories: forms
 ### resource-table (MIT)
 Connected resource table — جدول بيانات متصل
 Search, status chips, sorting, selection, column picker, CSV export, pagination, loading/empty/error. بحث وفلاتر حالة وترتيب وتحديد وإظهار أعمدة وتصدير CSV وصفحات وحالات تحميل/فراغ/خطأ.
-Install: npx gridui add resource-table
+Install: node bin/gridui.mjs add resource-table
 Exports: DEMO_ORDERS, ResourceTable
+Variants: connected, compact, cards
 npm dependencies: lucide-react
 Block dependencies: primitives, status-badge
 Categories: data
@@ -220,8 +241,9 @@ Categories: data
 ### row-drawer (MIT)
 Row detail drawer — درج تفاصيل الصف
 Slide-over with status editing, payment collection, delivery info, line items and activity. درج جانبي بتعديل حالة وتحصيل دفع وبيانات توصيل ومنتجات وسجل نشاط.
-Install: npx gridui add row-drawer
+Install: node bin/gridui.mjs add row-drawer
 Exports: RowDrawer
+Variants: details, items, activity
 npm dependencies: lucide-react
 Block dependencies: activity-timeline, primitives, resource-table, status-badge
 Categories: data
@@ -229,8 +251,9 @@ Categories: data
 ### saved-views (MIT)
 Saved views — عروض محفوظة
 Named filter presets with icons, counts, pinning, defaults and dirty-state saving. فلاتر محفوظة بأسماء وأيقونات وعدّادات وتثبيت وافتراضي وتنبيه تغييرات غير محفوظة.
-Install: npx gridui add saved-views
+Install: node bin/gridui.mjs add saved-views
 Exports: DEMO_VIEWS, SavedViews
+Variants: tabs, create, rename, pin, default
 npm dependencies: lucide-react
 Block dependencies: filter-bar, primitives
 Categories: data
@@ -238,8 +261,9 @@ Categories: data
 ### settings-billing (MIT)
 Settings & billing — إعدادات وفوترة
 Plans with monthly/yearly pricing, seat maths, usage meters, card form and invoices. خطط بأسعار شهرية وسنوية وحساب مقاعد وعدّادات استخدام وبطاقة وفواتير.
-Install: npx gridui add settings-billing
+Install: node bin/gridui.mjs add settings-billing
 Exports: BILLING_PLANS, SettingsBilling
+Variants: plans, usage, invoices, cancel-flow
 npm dependencies: lucide-react
 Block dependencies: confirm-action, primitives
 Categories: pages
@@ -247,17 +271,48 @@ Categories: pages
 ### status-badge (MIT)
 Status badge system — نظام حالات وشارات
 17 built-in statuses in 6 tones, three shapes, pulse, icons and a click-to-change select. 17 حالة جاهزة في 6 درجات وثلاثة أشكال ونبض وأيقونات وتغيير بالضغط.
-Install: npx gridui add status-badge
+Install: node bin/gridui.mjs add status-badge
 Exports: STATUS_META, StatusBadge, StatusSelect, StatusBadgeShowcase
+Variants: dot, soft, solid, select
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: feedback
 
+## Suites & pages
+
+### app-suite (MIT)
+App suite — auth, forms, dashboard, reports & settings — مجموعة التطبيق — دخول ونماذج وداشبورد وتقارير وإعدادات
+Nine independent blocks, each testable on its own with zero props: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview and SettingsOverview. Real local interaction (validation, password strength, wizard steps, drag-and-drop upload with progress, card formatting + Luhn, dirty tracking, period/search/filter, sortable report table with real CSV export, settings sections with danger zone), callbacks for every action, loading/empty/error/success via the state prop plus internal submit states, mobile layouts, full keyboard support, Arabic RTL and English LTR via lang/locale/dir. تسع كتل مستقلة، كل واحدة تتختبر لوحدها من غير props: تسجيل، دخول، نموذج متعدد الخطوات، رفع ملفات، دفع، إعدادات نموذج، داشبورد، تقارير وإعدادات. تفاعل محلي حقيقي وcallbacks لكل إجراء، وحالات تحميل/فراغ/خطأ/نجاح، وموبايل وكيبورد، وعربي RTL وإنجليزي LTR.
+Install: node bin/gridui.mjs add app-suite
+Exports: RegisterForm, LoginForm, MultiStepForm, UploadForm, PaymentForm, SettingsForm, DashboardOverview, ReportsOverview, SettingsOverview, APP_SUITE_COMPONENTS
+Variants: register, login, multi-step, upload, payment, settings-form, dashboard, reports, settings
+npm dependencies: lucide-react
+Block dependencies: primitives
+Categories: forms, auth, data, settings
+
+### extras (MIT)
+Extras — stats, charts, kanban, chat, command palette & more — إضافات — إحصائيات ورسوم وكانبان ومحادثة ولوحة أوامر
+Fifteen interactive blocks beyond the core set: stat cards (3 variants), SVG charts (bar/line/donut), calendar, tabs, accordion, avatar stack, progress ring, stepper, toasts, drag-and-drop kanban, chat, command palette, pricing, empty states and skeletons. Arabic RTL and English, themed by --gui-* CSS variables.
+Install: node bin/gridui.mjs add extras
+Exports: t, fmtNum, fmtMoney, gui, cardStyle, soft, GuiKeyframes, StatCard, Chart, Calendar, Tabs, Accordion, Avatar, AvatarStack, ProgressRing, ProgressBar, Stepper, ToastViewport, useToast, Kanban, Chat, CommandPalette, Pricing, EmptyState, Skeleton
+npm dependencies: lucide-react
+Categories: data, feedback, navigation, commerce
+
+### pages (MIT)
+Pages — dashboard, orders, invoice, login, settings, approvals — صفحات كاملة — داشبورد وطلبات وفاتورة ودخول وإعدادات واعتمادات
+Six complete, realistic screens composed from GridUI extras, each accepting optional data props (initialOrders, initialLines, initialQueue, stats, initialProfile…) that seed its internal state, with fictional demo data as the default: an analytics dashboard, a store orders board with search and status filters, an editable invoice with VAT totals and print, a validated login, tabbed settings with toggles, and an approvals queue. Arabic RTL and English, themed by --gui-* CSS variables. Demo data is fictional — wire your own API.
+Install: node bin/gridui.mjs add pages
+Exports: AppShell, DashboardPage, StatusPill, OrdersPage, InvoicePage, LoginPage, SettingsPage, ApprovalsPage
+npm dependencies: lucide-react
+Block dependencies: extras
+Categories: pages, commerce, admin
+
 ### table-suite (MIT)
 Table suite — six professional tables — مجموعة جداول — ستة جداول احترافية
 Six distinct tables, not colour swaps: orders (fulfilment + payment + channel), employees (department, attendance, performance, contact), products (art tiles, stock health, margin), finance ledger (debit/credit, running balance, reconciliation, totals), inline-editable price list (validation, dirty tracking, save/undo, spreadsheet keys) and a collapsible tree table (rollups, ancestor-aware search, cascading selection). Every table: tolerant Arabic search, filter chips with counts, sorting, selection with meaningful bulk actions, loading/empty/error via the state prop, pagination, mobile cards or safe scrolling, full keyboard support, Arabic RTL and English LTR, formatted numbers/currency, realistic fictional Egyptian demo data. ستة جداول مختلفة فعلًا مش نسخ لونية: طلبات (تنفيذ ودفع وقناة)، موظفون (قسم وحضور وأداء وتواصل)، منتجات (بلاطات فنية وصحة مخزون وهامش)، دفتر مالي (مدين ودائن ورصيد جارٍ وتسوية وإجماليات)، جدول تحرير مباشر (تحقق وتتبع تعديلات وحفظ وتراجع وكيبورد جداول)، وجدول شجري قابل للطي (تجميعات وبحث يفتح الأسلاف وتحديد متسلسل). كل جدول: بحث عربي متسامح، فلاتر بعدّادات، ترتيب، تحديد وإجراءات جماعية حقيقية، حالات تحميل/فراغ/خطأ من prop اسمها state، صفحات، بطاقات موبايل أو تمرير آمن، دعم كيبورد كامل، عربي RTL وإنجليزي LTR، أرقام وعملة منسقة، وبيانات مصرية واقعية خيالية.
-Install: npx gridui add table-suite
+Install: node bin/gridui.mjs add table-suite
 Exports: TABLE_SUITE_VARIANTS, normalizeArabic, DEMO_SUITE_ORDERS, OrdersTable, DEMO_SUITE_EMPLOYEES, EmployeesTable, DEMO_SUITE_PRODUCTS, ProductsTable, DEMO_SUITE_LEDGER, FinanceTable, DEMO_SUITE_PRICE_LIST, EditableTable, DEMO_SUITE_TREE, TreeTable
+Variants: orders, employees, products, finance, editable, tree
 npm dependencies: lucide-react
 Block dependencies: primitives, status-badge
 Categories: data

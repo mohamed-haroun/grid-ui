@@ -31,8 +31,8 @@ export const CATEGORIES: Array<{
   },
   {
     id: "core", ar: "البلوكات الأساسية", en: "Core blocks",
-    descAr: "١٧ بلوك لوحات تحكم مترابط في ٢٢ صفحة: جدول موارد وستة جداول متخصصة وفلاتر ونماذج وموافقات وتصدير.",
-    descEn: "17 connected back-office blocks across 22 pages: resource table, six specialised tables, filters, forms, approvals and export.",
+    descAr: "بلوكات لوحات تحكم مترابطة: جدول موارد وجداول متخصصة ونماذج وفلاتر وموافقات وتصدير.",
+    descEn: "Connected back-office blocks: resource table, specialised tables, forms, filters, approvals and export.",
   },
   {
     id: "extras", ar: "إضافات", en: "Extras",
@@ -58,7 +58,7 @@ const x = (
 ): CatalogItem => ({ id, name, category: "extras", ar, en, descAr, descEn, keywords, ...extra });
 
 export const COMPONENTS: CatalogItem[] = [
-  /* ---------- primitives (24) ---------- */
+  /* ---------- primitives ---------- */
   p("gui-root", "GuiRoot", "الجذر", "Root wrapper",
     "بيظبط اللغة والاتجاه (RTL/LTR) لأي جزء من الواجهة.",
     "Sets language and direction (RTL/LTR) for any part of the UI.",
@@ -182,7 +182,113 @@ export const COMPONENTS: CatalogItem[] = [
     "segmented period tabs اختيار فترة",
     { usage: '<SegmentedControl v-model="period" :options="options" />' }),
 
-  /* ---------- core blocks (17 blocks, 22 pages) ---------- */
+
+  p("gui-badge", "GuiBadge", "شارة", "Badge",
+    "شارة صغيرة مدوّرة بالكامل: أساسية وخفيفة ومحيطية وحالات نجاح وتحذير وخطر ومعلومة، مع نقطة اختيارية.",
+    "A fully-round small badge: default, secondary, outline, success, warning, destructive and info, with an optional dot.",
+    "badge tag chip label شارة وسم حالة",
+    { usage: '<GuiBadge variant="success" dot>مدفوع</GuiBadge>',
+      variants: "default · secondary · outline · destructive · success · warning · info" }),
+  p("gui-alert", "GuiAlert", "تنبيه", "Alert",
+    "تنبيه بعنوان وأيقونة وإجراء وإغلاق اختياري، بأدوار alert/status لقارئ الشاشة.",
+    "An alert with title, icon, optional action and dismiss, using alert/status roles for screen readers.",
+    "alert banner warning notice تنبيه تحذير رسالة",
+    { usage: '<GuiAlert variant="warning" title="المخزون قرب يخلص">باقي ٣ قطع بس.</GuiAlert>',
+      variants: "default · destructive · success · warning · info" }),
+  p("gui-label", "GuiLabel", "تسمية", "Label",
+    "تسمية حقل مرتبطة بـhtmlFor مع نجمة مطلوب وحالة تعطيل.",
+    "A field label bound with htmlFor, a required mark and a disabled state.",
+    "label form field تسمية حقل نموذج",
+    { usage: '<GuiLabel html-for="name" required>اسم المتجر</GuiLabel>' }),
+  p("gui-separator", "GuiSeparator", "فاصل", "Separator",
+    "خط فاصل أفقي أو عمودي، زخرفي أو بدور separator لقارئ الشاشة.",
+    "A horizontal or vertical divider, decorative or exposed as a separator to screen readers.",
+    "separator divider line فاصل خط",
+    { usage: '<GuiSeparator />  <!-- or orientation="vertical" -->',
+      variants: "horizontal · vertical" }),
+  p("gui-radio-group", "GuiRadioGroup", "مجموعة اختيار واحد", "Radio group",
+    "اختيار واحد من قائمة بتسميات وتلميحات، بأسهم الكيبورد الأصلية وv-model.",
+    "Pick one from a list with labels and hints, native arrow-key behaviour and v-model.",
+    "radio group options choice راديو اختيار واحد",
+    { usage: '<GuiRadioGroup v-model="pay" label="طريقة الدفع" :options="options" />',
+      variants: "vertical · horizontal" }),
+  p("gui-slider", "GuiSlider", "منزلق", "Slider",
+    "منزلق قيمة بتسمية وقيمة حية بتنسيق ar-EG وخطوات وحد أدنى وأقصى.",
+    "A value slider with label, live ar-EG formatted value, steps and min/max.",
+    "slider range value منزلق قيمة نطاق",
+    { usage: '<GuiSlider v-model="budget" :min="0" :max="15000" :step="500" label="أقصى مبلغ" show-value />' }),
+  p("gui-toggle", "GuiToggle", "زر تبديل", "Toggle",
+    "زر ضغطة واحدة يبدّل حالة، بـaria-pressed وشكلين ومقاسين.",
+    "A press-to-toggle button with aria-pressed, two variants and two sizes.",
+    "toggle press button زر تبديل ضغطة",
+    { usage: '<GuiToggle v-model="bold" variant="outline">عريض</GuiToggle>',
+      variants: "default · outline — sm · md" }),
+  p("gui-toggle-group", "GuiToggleGroup", "مجموعة تبديل", "Toggle group",
+    "مجموعة أزرار تبديل: اختيار واحد أو أكثر، بتنقّل أسهم وHome/End واتجاه عربي صح.",
+    "A group of toggle buttons: single or multiple selection, arrow/Home/End navigation, RTL-aware.",
+    "toggle group segmented multiple مجموعة تبديل اختيار",
+    { usage: '<GuiToggleGroup v-model="days" type="multiple" :options="options" />',
+      variants: "single · multiple" }),
+  p("gui-breadcrumb", "GuiBreadcrumb", "مسار التنقل", "Breadcrumb",
+    "مسار تنقل بروابط وعنصر حالي وفواصل بتنعكس في العربي، واختصار … للمسارات الطويلة.",
+    "Breadcrumb trail with links, a current item, RTL-flipping separators and … for long trails.",
+    "breadcrumb navigation path مسار تنقل روابط",
+    { usage: '<GuiBreadcrumb :lang="lang" :items="[{ label: \'الرئيسية\', href: \'#/\' }, { label: \'الطلبات\' }]" />' }),
+  p("gui-pagination", "GuiPagination", "ترقيم الصفحات", "Pagination",
+    "ترقيم صفحات بأسهم واختصار … وأرقام ar-EG وaria-current، وv-model للصفحة الحالية.",
+    "Pagination with arrows, … ellipsis, ar-EG numerals, aria-current and v-model for the current page.",
+    "pagination pages next previous ترقيم صفحات التالي السابق",
+    { usage: '<GuiPagination v-model="page" :total-pages="12" :lang="lang" />' }),
+  p("gui-tooltip", "GuiTooltip", "تلميح", "Tooltip",
+    "تلميح عند المرور أو التركيز أو اللمس، بيقفل بـEsc ومرتبط بـaria-describedby.",
+    "A tooltip on hover, focus or tap; Escape closes it and it is wired with aria-describedby.",
+    "tooltip hint hover تلميح مساعدة",
+    { usage: '<GuiTooltip text="نسخ رقم الطلب"><GuiIconButton label="نسخ">…</GuiIconButton></GuiTooltip>',
+      variants: "top · bottom" }),
+  p("gui-popover", "GuiPopover", "لوحة منبثقة", "Popover",
+    "لوحة غير مودالية فوق أي زرار: بتنقلب لفوق عند الحاجة، وEsc والضغط بره بيقفلوها والتركيز بيرجع.",
+    "A non-modal panel anchored to any trigger: flips up when needed, Escape/outside-click close it, focus returns.",
+    "popover panel popup لوحة منبثقة",
+    { usage: '<GuiPopover v-model:open="open" label="فلترة"><template #trigger>…</template>…</GuiPopover>',
+      variants: "start · center · end" }),
+  p("gui-collapsible", "GuiCollapsible", "قابل للطي", "Collapsible",
+    "قسم بيفتح ويقفل بحركة ناعمة تحترم تقليل الحركة، وaria-expanded/controls.",
+    "A section that expands and collapses with reduced-motion-safe animation and aria-expanded/controls.",
+    "collapsible expand collapse details قابل طي فتح إغلاق",
+    { usage: '<GuiCollapsible v-model:open="open" title="تفاصيل الشحن">…</GuiCollapsible>' }),
+  p("gui-table", "GuiTable", "جدول بسيط", "Table",
+    "جدول دلالي بسيط: GuiTable وHeader/Body/Footer/Row/Head/Cell/Caption في منطقة تمرير بالكيبورد. للبحث والفرز والتحديد استخدم جدول الموارد.",
+    "A simple semantic table: GuiTable plus Header/Body/Footer/Row/Head/Cell/Caption in a keyboard-scrollable region. For search, sorting and selection use the resource table.",
+    "table rows columns semantic جدول صفوف أعمدة",
+    { usage: '<GuiTable caption="آخر الطلبات"><GuiTableHeader>…</GuiTableHeader><GuiTableBody>…</GuiTableBody></GuiTable>' }),
+  p("gui-aspect-ratio", "GuiAspectRatio", "نسبة أبعاد", "Aspect ratio",
+    "حاوية بتحافظ على نسبة أبعاد ثابتة للصور والفيديو والخرائط.",
+    "A container that keeps a fixed aspect ratio for images, video and maps.",
+    "aspect ratio image video نسبة أبعاد صورة",
+    { usage: '<GuiAspectRatio ratio="16/9"><img src="…" alt="" /></GuiAspectRatio>' }),
+  p("gui-scroll-area", "GuiScrollArea", "منطقة تمرير", "Scroll area",
+    "منطقة تمرير مخصصة رأسية أو أفقية، قابلة للتركيز والتمرير بالكيبورد.",
+    "A styled vertical or horizontal scroll region, focusable and keyboard-scrollable.",
+    "scroll area overflow تمرير منطقة قائمة",
+    { usage: '<GuiScrollArea max-height="16rem" label="النشاط">…</GuiScrollArea>',
+      variants: "vertical · horizontal · both" }),
+  p("gui-input-otp", "GuiInputOtp", "كود التحقق", "Input OTP",
+    "خانات كود تحقق: لصق الكود كله مرة واحدة، أرقام عربية بتتحول، تنقّل بالأسهم وBackspace، وحدث complete.",
+    "Verification-code boxes: paste the whole code at once, Arabic-Indic digits convert, arrow/Backspace navigation and a complete event.",
+    "otp code verification pin كود تحقق رمز",
+    { usage: '<GuiInputOtp v-model="code" :length="6" :lang="lang" @complete="verify" />' }),
+  p("gui-carousel", "GuiCarousel", "عارض شرائح", "Carousel",
+    "عارض شرائح بأسهم ونقاط وسحب باللمس وتنقّل كيبورد واتجاه عربي، مع إعلان لقارئ الشاشة.",
+    "A slide carousel with arrows, dots, touch swipe, keyboard navigation, RTL direction and screen-reader announcements.",
+    "carousel slides gallery slider كاروسيل عارض شرائح صور",
+    { usage: '<GuiCarousel v-model="slide" :items="slides" :lang="lang"><template #default="{ item }">…</template></GuiCarousel>' }),
+  p("gui-aliases", "Dialog / Sheet / DropdownMenu", "أسماء مألوفة", "Familiar aliases",
+    "نفس GuiModal وGuiDrawer وGuiDropdown بأسماء مألوفة من عالم shadcn — بنفس API بتاعة GridUI ‏(:open و@close و#trigger)، مش نسخة compound.",
+    "GuiModal, GuiDrawer and GuiDropdown under familiar shadcn-style names — with GridUI's own API (:open, @close, #trigger), not a compound-component clone.",
+    "dialog sheet dropdown menu alias modal drawer مودال درج قائمة أسماء",
+    { usage: '<Dialog :open="open" title="…" @close="open = false">…</Dialog>' }),
+
+  /* ---------- core blocks  ---------- */
   c("resource-table", "ResourceTable", "جدول الموارد", "Resource table",
     "بحث وشرائح حالة وفرز واختيار وتصدير CSV وترقيم صفحات، بثلاثة أشكال وحالات تحميل وفراغ وخطأ.",
     "Search, status chips, sorting, selection, CSV export and pagination — three variants, loading/empty/error states.",
@@ -394,6 +500,21 @@ export const COMPONENTS: CatalogItem[] = [
     { usage: '<Skeleton :lang="lang" variant="table" :rows="3" />',
       variants: "lines · card · table · stat" }),
 ];
+
+/* Category descriptions carry live counts — never hand-typed numbers. */
+for (const cat of CATEGORIES) {
+  const n = COMPONENTS.filter((item) => item.category === cat.id).length;
+  if (cat.id === "primitives") {
+    cat.descAr = `${n} أساس: أزرار وحقول واختيارات وقوائم ومودال وبوب أوفر وجدول وكاروسيل وكود تحقق — الأساس اللي كل بلوك مبني عليه.`;
+    cat.descEn = `${n} primitives: buttons, fields, choices, menus, modal, popover, table, carousel and OTP — the foundation every block is built on.`;
+  } else if (cat.id === "core") {
+    cat.descAr = `${n} صفحة بلوكات لوحات تحكم مترابطة: جدول موارد وجداول متخصصة ونماذج وفلاتر وموافقات وتصدير.`;
+    cat.descEn = `${n} pages of connected back-office blocks: resource table, specialised tables, forms, filters, approvals and export.`;
+  } else {
+    cat.descAr = `${n} إضافة: رسوم وتقويم وكانبان وشات وأسعار والحاجات الصغيرة اللي كل لوحة تحكم محتاجاها.`;
+    cat.descEn = `${n} extras: charts, calendar, kanban, chat, pricing and the small pieces every back office needs.`;
+  }
+}
 
 export const byId = (id: string) => COMPONENTS.find((item) => item.id === id);
 export const byCategory = (category: CategoryId) =>

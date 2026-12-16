@@ -97,7 +97,10 @@ export function ApprovalQueue({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, focusIdx, tab, lang]);
 
+  const firstFocusRender = useRef(true);
   useEffect(() => {
+    // Mounting a preview must never scroll the host page to the queue.
+    if (firstFocusRender.current) { firstFocusRender.current = false; return; }
     listRef.current?.children[focusIdx]?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   }, [focusIdx]);
 

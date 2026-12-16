@@ -918,9 +918,10 @@ export function CommandPalette({ locale = "en", commands, open: openProp, onOpen
     };
   }, [open ]);
   useEffect(() => {
+    if (!open) return;
     listRef.current?.querySelector<HTMLElement>(`[data-cmd-index="${index}"]`)
       ?.scrollIntoView?.({ block: "nearest" });
-  }, [index]);
+  }, [index, open]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q ? commands.filter((c) => `${c.label} ${c.group ?? ""} ${c.keywords ?? ""}`.toLowerCase().includes(q)) : commands;

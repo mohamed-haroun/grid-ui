@@ -129,8 +129,9 @@ export function AsyncSelect({
   }, [open, debounced, retryTick]);
 
   useEffect(() => {
+    if (!open) return;
     listRef.current?.children[highlight]?.scrollIntoView?.({ block: "nearest" });
-  }, [highlight]);
+  }, [highlight, open]);
 
   const pick = (option: AsyncOption) => {
     if (option.disabled) return;

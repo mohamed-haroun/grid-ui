@@ -41,7 +41,7 @@ import { cn, copyText, formatNumber } from "../lib/utils";
 /* Copy                                                                */
 /* ------------------------------------------------------------------ */
 
-const SETUP_COMMAND = "npx gridui@latest init";
+const SETUP_COMMAND = "git clone https://github.com/mohamed-haroun/grid-ui.git ../grid-ui && node ../grid-ui/bin/gridui.mjs init";
 
 const t = {
   ar: {
@@ -55,8 +55,55 @@ const t = {
     openMenu: "افتح القائمة",
     closeMenu: "اقفل القائمة",
     menu: "القائمة",
-    featuredTitle: "مكوّنات مميّزة",
-    featuredSub: "ابدأ من هنا — كل كارت يودّيك لصفحة المكوّن بمعاينته وتوثيقه.",
+    featuredTitle: "ابدأ من العناصر الأساسية",
+    featuredSub: "أول كروت الكتالوج هي اللبنات اليومية، وبعدها البلوكات المتصلة — كل كارت يودّيك لصفحة المكوّن بمعاينته الحية وتوثيقه.",
+    storyTitle: "ثلاث طبقات، نظام واحد",
+    storySub: "مش مكتبة أزرار وخلاص، ومش قوالب صفحات مقفولة. كل طبقة مبنية على اللي قبلها بنفس الثيم والاتجاه والكيبورد.",
+    storyLayers: [
+      ["١ · العناصر الأساسية", "Button وInput وDialog وTable وPagination وTooltip وأخواتها — اللبنات اللي هتلمسها في كل شاشة، بأسماء مألوفة وAPI موثقة."],
+      ["٢ · بلوكات متصلة", "جداول بحث وترتيب وتحديد، نماذج بتحقق، موافقات، صلاحيات، استيراد CSV وتصدير — شغل حقيقي مش واجهة فاضية."],
+      ["٣ · صفحات كاملة", "لوحة تحكم وطلبات وفاتورة وموافقات وإعدادات ودخول — مركبة من نفس العناصر والبلوكات، جاهزة للتوصيل ببياناتك."],
+    ] as Array<[string, string]>,
+    storyCounts: ["بطاقات عناصر", "بلوك أساسي", "صفحات كاملة"],
+    whyTitle: "ليه مش محتاج shadcn مع GridUI؟",
+    whySub: "لأن الطبقات الثلاث بتغطي اللي كنت هتجيبه منه، وزيادة عليها شغل الأنظمة الداخلية بالعربي. والمقارنة دي صادقة في الاتجاهين:",
+    compareHeaders: ["وجه المقارنة", "GridUI", "shadcn/ui"],
+    compareRows: [
+      ["عناصر أساسية", "موجودة: أزرار وحقول ونوافذ وقوائم وجدول وصفحات وتلميحات وغيرها، بكيبورد وARIA", "موجودة وبنضج عالٍ فوق Radix"],
+      ["بلوكات متصلة", "جداول ونماذج وموافقات وصلاحيات واستيراد — منطق شغل جاهز للتوصيل", "أمثلة وبلوكات عرض؛ منطق الشغل عليك"],
+      ["العربي وRTL", "من الأساس: اتجاه وخطوط وأرقام وبحث عربي متسامح", "ممكن، لكن الضبط والاختبار عليك"],
+      ["الثيمات", "٥ ثيمات كاملة بهندسة وكثافة مختلفة، Figma Kit هو الافتراضي", "متغيرات CSS تضبطها بنفسك"],
+      ["ملكية الكود", "بيتنسخ في مشروعك بترخيص MIT وتعدّله بحرية", "بيتنسخ في مشروعك بترخيص MIT أيضًا"],
+      ["المجتمع والأمثلة", "أصغر — مشروع جديد بيكبر", "مجتمع ضخم وأمثلة في كل مكان"],
+      ["Vue", "نسخة Vue موجودة، والتكافؤ الكامل في العناصر المتقدمة لسه بيتبني", "React أساسًا؛ نسخ مجتمع للباقي"],
+    ] as Array<[string, string, string]>,
+    compareNote: "الخلاصة: لو مشروعك لوحة تحكم أو نظام داخلي بالعربي، GridUI بيغنيك عن تركيب طبقتين من مكانين. ولو احتجت مكوّن متخصص جدًا بره نطاقه، الكود المنسوخ ملكك وتقدر تضيف جنبه أي حاجة.",
+    recipesTitle: "وصفات جاهزة للتركيب",
+    recipesSub: "أمثلة حقيقية لتركيب الطبقات الثلاث في أنظمة بتتبني كل يوم:",
+    recipes: [
+      ["لوحة طلبات متجر", "جدول طلبات ببحث وفلاتر، درج تفاصيل، إجراءات جماعية، وتنبيهات — فوق عناصر أساسية بنفس الثيم.", "OrdersTable · RowDrawer · BulkActions · Toast"],
+      ["عيادة أو مركز تعليمي", "حجز بمواعيد، نموذج تسجيل، صلاحيات أدوار، وموافقات — عربي RTL من أول شاشة.", "Calendar · RegisterForm · PermissionGate · ApprovalQueue"],
+      ["إدارة مالية وفواتير", "دفتر مدين ودائن برصيد جارٍ، صفحة فاتورة بطباعة، وتصدير CSV بعناوين عربي سليمة.", "FinanceTable · InvoicePage · ExportMenu"],
+    ] as Array<[string, string, string]>,
+    migrationTitle: "خريطة النقل من الأسماء الشائعة",
+    migrationSub: "لو جاي من مكتبة عناصر تانية، دي أقرب مقابلات GridUI. الأسماء مألوفة لكن الـAPI بتاعتنا وموثقة في صفحة كل مكوّن — دي مش توافقية نسخ ولصق، فراجع الـprops وانت بتنقل كل مكوّن.",
+    migrationHeaders: ["الاسم الشائع", "في GridUI", "ملحوظة"],
+    migrationRows: [
+      ["Button / Input / Select / Checkbox / Switch / Avatar / Card", "نفس الأسماء في primitives", "variants وأحجام موثقة في كارت العناصر"],
+      ["Badge / Alert / Label / Separator", "نفس الأسماء في ui-primitives", "درجات لون ونقاط حالة"],
+      ["Dialog", "Dialog فوق Modal", "DialogTrigger وDialogContent بعنوان ووصف"],
+      ["Sheet / Drawer", "Sheet أو Drawer", "side منطقي: end شمال في RTL"],
+      ["DropdownMenu", "DropdownMenu بقواعد قوائم GridUI", "التريجر Prop، والعناصر DropdownMenuItem"],
+      ["Tabs / Accordion", "Tabs وAccordion في extras", "وCollapsible للطيّ المفرد"],
+      ["Calendar / Command", "Calendar وCommandPalette في extras", "بحث ⌘K وتنقل كيبورد"],
+      ["Toast", "useToasts + ToastStack", "تراجع وPause عند الوقوف عليها"],
+      ["Skeleton / Progress", "Skeleton في extras وProgressBar", "Progress اسم بديل لـProgressBar"],
+      ["Table", "عناصر Table في ui-primitives", "وللشغل الكامل: resource-table وtable-suite"],
+      ["Form", "Field + ResourceForm", "تحقق وملخص أخطاء قابل للضغط"],
+      ["Pagination / Breadcrumb / Tooltip / Popover", "نفس الأسماء في ui-primitives", "PaginationBar جاهز بفجوات ذكية"],
+      ["RadioGroup / Slider / Toggle / InputOTP / Carousel", "نفس الأسماء في ui-primitives", "متحكَّم فيه وغير متحكَّم، كيبورد كامل"],
+    ] as Array<[string, string, string]>,
+    migrationNote: "خطوات نقل آمنة: ثبّت ui-primitives الأول، انقل شاشة واحدة، شغّل اختباراتك، وبعدين كمّل. مفيش ادعاء توافق كامل — أي اختلاف في الـprops هتلاقيه موثق في صفحة المكوّن.",
     viewCatalog: "شوف الكتالوج كله",
     exploreTitle: "استكشف GridUI",
     explore: [
@@ -76,10 +123,11 @@ const t = {
     docsIndexSub: "كل مكوّن له صفحة مستقلة برابط مباشر تقدر تشاركه.",
     cliTitle: "أوامر CLI",
     cliRows: [
-      ["npx gridui@latest init", "يجهّز CSS الثيمات الخمسة وملف الإعداد ومجلد المكوّنات."],
-      ["npx gridui add resource-table", "ينسخ مصدر أي مكوّن في مشروعك — الكود بعدها ملكك."],
-      ["npx gridui list", "يعرض كل البلوكات."],
-      ["npx gridui info resource-table", "تفاصيل بلوك واحد قبل نسخه."],
+      ["node ../grid-ui/bin/gridui.mjs init", "يجهّز CSS الثيمات الخمسة وملف الإعداد ومجلد المكوّنات."],
+      ["node ../grid-ui/bin/gridui.mjs add ui-primitives", "ينسخ العناصر الأساسية ومعاها ملف primitives اللي بتعتمد عليه."],
+      ["node ../grid-ui/bin/gridui.mjs add resource-table", "ينسخ مصدر أي مكوّن في مشروعك — الكود بعدها ملكك."],
+      ["node ../grid-ui/bin/gridui.mjs list", "يعرض كل البلوكات."],
+      ["node ../grid-ui/bin/gridui.mjs info resource-table", "تفاصيل بلوك واحد قبل نسخه."],
     ] as Array<[string, string]>,
     licenseTitle: "الترخيص",
     licenseSub:
@@ -111,14 +159,14 @@ const t = {
     componentNotFound: "مفيش مكوّن بالاسم ده في الكتالوج.",
     loadingPage: "جاري التحميل…",
     search: "ابحث عن مكوّن…",
-    heroBadge: "تُنسخ في مشروعك — لا مكتبة تُثبَّت",
-    heroTitleA: "مكوّنات لوحات تحكم بالعربي",
-    heroTitleB: "جاهزة للنسخ في مشروعك.",
+    heroBadge: "عناصر أساسية + بلوكات متصلة + صفحات كاملة — تُنسخ في مشروعك",
+    heroTitleA: "من زرار لصفحة كاملة،",
+    heroTitleB: "من غير ما تحتاج shadcn.",
     heroSub:
-      "جداول وفواتير وصلاحيات وتقارير للأنظمة الداخلية — عربي وRTL من الأساس، والكود ملكك بعد نسخه.",
+      "ابدأ بالعناصر الأساسية (أزرار وحقول ونوافذ وتنقل)، ركّب فوقها بلوكات متصلة (جداول وفواتير وصلاحيات)، واختم بصفحات كاملة — عربي RTL من الأساس، والكود ملكك بعد نسخه بترخيص MIT.",
     ctaBrowse: "تصفّح المكوّنات",
     heroFeatures: ["ترخيص MIT", "React وVue", "TypeScript", "RTL من الأساس"],
-    setupHint: "أمر واحد يجهّز الثيمات وملف الإعداد ومجلد المكوّنات.",
+    setupHint: "من جوه مشروعك: انسخ GridUI جنبه، والأمر يجهّز الثيمات وملف الإعداد ومجلد المكوّنات. لسه مش منشور على npm.",
     copied: "اتنسخ!",
     copy: "انسخ",
     statBlocks: "بلوك وصفحة جاهزة",
@@ -162,9 +210,9 @@ const t = {
       "التصاميم الثلاثة مطبقة من قوالب Figma مرخصة CC BY 4.0: Design System Free UI Kit لـ Husnul Fajri Suhadi (القاعدة الأساسية: Manrope و٧ ألوان براند × ٣ أشكال زوايا)، وKaroon لـ interfacelogic Studio (قواعد RTL)، وCounter لـ DjectStudio (الهدوء الدافي). قيم الـtokens الدقيقة غير منشورة في ملفات Figma، فالقيم هنا إعادة بناء أمينة من الأوضاع والخطوط والوصف المنشور — لا نسخ أصول ولا ادعاء استخراج حرفي.",
     setupTitle: "ابدأ في ثلاث خطوات",
     setupSteps: [
-      ["هيّئ المشروع", "أمر init يكتب CSS الثيمات الخمسة وملف الإعداد."],
-      ["انسخ البلوك", "أمر add ينسخ مصدر المكوّن في مشروعك مباشرة."],
-      ["الكود ملكك", "عدّله واربطه ببياناتك — لا مكتبة ولا قفل مورد."],
+      ["هيّئ المشروع", "أمر init يكتب CSS الثيمات الخمسة وملف الإعداد ومجلد المكوّنات."],
+      ["انسخ العناصر ثم البلوكات", "ابدأ بـ ui-primitives للبنات اليومية، وبعدين أي بلوك متصل أو صفحة كاملة — الاعتماديات بتتنسخ معاها."],
+      ["الكود ملكك", "عدّله واربطه ببياناتك بترخيص MIT — لا مكتبة تُثبَّت ولا قفل مورد."],
     ] as Array<[string, string]>,
     footerTagline: "بلوكات متصلة للأنظمة الداخلية، بالعربي أولًا.",
     footerRights: "GridUI — الكود الذي تنسخه ملكك.",
@@ -205,8 +253,55 @@ const t = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     menu: "Menu",
-    featuredTitle: "Featured components",
-    featuredSub: "Start here — every card opens the component's own page with preview and docs.",
+    featuredTitle: "Start with the primitives",
+    featuredSub: "The first catalog cards are the everyday building blocks, then the connected blocks — every card opens the component's page with its live preview and docs.",
+    storyTitle: "Three layers, one system",
+    storySub: "Not just a button library, and not locked page templates. Each layer is built on the one before it, with the same theme, direction and keyboard rules.",
+    storyLayers: [
+      ["1 · Primitives", "Button, Input, Dialog, Table, Pagination, Tooltip and friends — the pieces you touch on every screen, under familiar names with a documented API."],
+      ["2 · Connected blocks", "Searchable, sortable, selectable tables; validated forms; approvals; permissions; CSV import and export — real work, not an empty shell."],
+      ["3 · Full pages", "Dashboard, orders, invoice, approvals, settings and login — composed from the same primitives and blocks, ready to wire to your data."],
+    ] as Array<[string, string]>,
+    storyCounts: ["primitive cards", "core blocks", "full pages"],
+    whyTitle: "Why you don't need shadcn alongside GridUI",
+    whySub: "Because the three layers cover what you would have brought it in for, plus Arabic back-office work on top. The comparison is honest in both directions:",
+    compareHeaders: ["Compared on", "GridUI", "shadcn/ui"],
+    compareRows: [
+      ["Primitives", "Included: buttons, fields, dialogs, menus, table, pagination, tooltips and more, with keyboard and ARIA", "Included, mature, on top of Radix"],
+      ["Connected blocks", "Tables, forms, approvals, permissions, import — business logic ready to wire", "Examples and display blocks; the business logic is yours"],
+      ["Arabic & RTL", "Built in: direction, type, numerals, tolerant Arabic search", "Possible, but the tuning and testing are yours"],
+      ["Themes", "5 complete themes with different geometry and density; Figma Kit by default", "CSS variables you tune yourself"],
+      ["Code ownership", "Copied into your project under MIT, yours to edit", "Also copied into your project under MIT"],
+      ["Community & examples", "Smaller — a young project, growing", "A huge community, examples everywhere"],
+      ["Vue", "A Vue version exists; full parity for advanced pieces is still being built", "React-first; community ports for the rest"],
+    ] as Array<[string, string, string]>,
+    compareNote: "Bottom line: for an Arabic dashboard or back office, GridUI saves you assembling two layers from two places. If you need a highly specialised component outside its scope, the copied code is yours and anything can sit beside it.",
+    recipesTitle: "Recipes, ready to compose",
+    recipesSub: "Real ways the three layers combine into systems people build every day:",
+    recipes: [
+      ["Store orders dashboard", "An orders table with search and filters, a detail drawer, bulk actions and toasts — over primitives in the same theme.", "OrdersTable · RowDrawer · BulkActions · Toast"],
+      ["Clinic or learning centre", "Appointment calendar, registration form, role permissions and approvals — Arabic RTL from the first screen.", "Calendar · RegisterForm · PermissionGate · ApprovalQueue"],
+      ["Finance & invoicing", "A debit/credit ledger with running balance, a printable invoice page, and CSV export with clean Arabic headers.", "FinanceTable · InvoicePage · ExportMenu"],
+    ] as Array<[string, string, string]>,
+    migrationTitle: "Migration map from common names",
+    migrationSub: "Coming from another component library? These are the closest GridUI equivalents. Names are familiar but the API is ours and documented on each component page — this is not copy-paste compatibility, so check the props as you move each component.",
+    migrationHeaders: ["Common name", "In GridUI", "Note"],
+    migrationRows: [
+      ["Button / Input / Select / Checkbox / Switch / Avatar / Card", "Same names in primitives", "Variants and sizes documented on the primitives cards"],
+      ["Badge / Alert / Label / Separator", "Same names in ui-primitives", "Tones and status dots"],
+      ["Dialog", "Dialog over Modal", "DialogTrigger and DialogContent with title/description"],
+      ["Sheet / Drawer", "Sheet or Drawer", "Logical side: end is left in RTL"],
+      ["DropdownMenu", "DropdownMenu with GridUI menu rules", "Trigger is a prop; items are DropdownMenuItem"],
+      ["Tabs / Accordion", "Tabs and Accordion in extras", "Plus Collapsible for a single fold"],
+      ["Calendar / Command", "Calendar and CommandPalette in extras", "⌘K search, full keyboard flow"],
+      ["Toast", "useToasts + ToastStack", "Undo action, pause on hover/focus"],
+      ["Skeleton / Progress", "Skeleton in extras, ProgressBar", "Progress is an alias of ProgressBar"],
+      ["Table", "Table primitives in ui-primitives", "For the full job: resource-table and table-suite"],
+      ["Form", "Field + ResourceForm", "Validation and a clickable error summary"],
+      ["Pagination / Breadcrumb / Tooltip / Popover", "Same names in ui-primitives", "PaginationBar ready-made with smart gaps"],
+      ["RadioGroup / Slider / Toggle / InputOTP / Carousel", "Same names in ui-primitives", "Controlled and uncontrolled, full keyboard"],
+    ] as Array<[string, string, string]>,
+    migrationNote: "A safe migration path: install ui-primitives first, move one screen, run your tests, then continue. No claim of full compatibility — any prop difference is documented on the component page.",
     viewCatalog: "View the full catalog",
     exploreTitle: "Explore GridUI",
     explore: [
@@ -226,10 +321,11 @@ const t = {
     docsIndexSub: "Every component has its own page with a direct, shareable link.",
     cliTitle: "CLI commands",
     cliRows: [
-      ["npx gridui@latest init", "Writes the five themes' CSS, config and blocks folder."],
-      ["npx gridui add resource-table", "Copies any component's source into your project — you own it."],
-      ["npx gridui list", "Lists every block."],
-      ["npx gridui info resource-table", "Details for one block before you copy it."],
+      ["node ../grid-ui/bin/gridui.mjs init", "Writes the five themes' CSS, config and blocks folder."],
+      ["node ../grid-ui/bin/gridui.mjs add ui-primitives", "Copies the primitives plus the primitives foundation they depend on."],
+      ["node ../grid-ui/bin/gridui.mjs add resource-table", "Copies any component's source into your project — you own it."],
+      ["node ../grid-ui/bin/gridui.mjs list", "Lists every block."],
+      ["node ../grid-ui/bin/gridui.mjs info resource-table", "Details for one block before you copy it."],
     ] as Array<[string, string]>,
     licenseTitle: "License",
     licenseSub:
@@ -261,14 +357,14 @@ const t = {
     componentNotFound: "No component with that name in the catalog.",
     loadingPage: "Loading…",
     search: "Search components…",
-    heroBadge: "Copy-in React components — not another installed library",
-    heroTitleA: "Arabic-first dashboard blocks,",
-    heroTitleB: "ready to copy into your project.",
+    heroBadge: "Primitives + connected blocks + full pages — copied into your project",
+    heroTitleA: "From a button to a full page,",
+    heroTitleB: "without needing shadcn.",
     heroSub:
-      "Tables, invoices, permissions and reports for back offices — Arabic RTL built in, and you own the code once you copy it.",
+      "Start with the primitives (buttons, fields, dialogs, navigation), compose connected blocks on top (tables, invoices, permissions), and finish with complete pages — Arabic RTL built in, and the code is yours under MIT once copied.",
     ctaBrowse: "Browse components",
     heroFeatures: ["MIT licensed", "React & Vue", "TypeScript", "RTL built in"],
-    setupHint: "One command sets up the themes, config and blocks folder.",
+    setupHint: "From inside your app: clone GridUI beside it and initialise themes, config and the blocks folder. Not on npm yet.",
     copied: "Copied!",
     copy: "Copy",
     statBlocks: "ready blocks & pages",
@@ -313,9 +409,9 @@ const t = {
       "The three designs are applied from Figma templates licensed CC BY 4.0: Design System Free UI Kit by Husnul Fajri Suhadi (the base: Manrope, 7 brand colours × 3 corner shapes), Karoon by interfacelogic Studio (RTL rules), and Counter by DjectStudio (warm calm). Exact token values are not published in the Figma files, so values here are faithful reconstructions from the published modes, fonts and descriptions — no copied assets, no claim of literal token extraction.",
     setupTitle: "Start in three steps",
     setupSteps: [
-      ["Initialise", "The init command writes the five themes' CSS and config."],
-      ["Copy a block", "The add command copies the component source into your project."],
-      ["You own the code", "Edit it and wire your data — no library, no vendor lock-in."],
+      ["Initialise", "The init command writes the five themes' CSS, config and blocks folder."],
+      ["Copy primitives, then blocks", "Start with ui-primitives for the everyday pieces, then any connected block or full page — dependencies copy along."],
+      ["You own the code", "Edit it and wire your data under MIT — no installed library, no vendor lock-in."],
     ] as Array<[string, string]>,
     footerTagline: "Connected back-office blocks, Arabic first.",
     footerRights: "GridUI — the code you copy is yours.",
@@ -703,6 +799,12 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   const pageItems = items.filter((item) => item.categoryId === "pages");
   const advancedItems = items.filter((item) => ["approval-queue","permission-gate","import-wizard","settings-billing"].includes(item.id) || item.categoryId === "pages");
   const featuredItems = items.filter((item) => item.featured).slice(0, 4);
+  // Honest layer counts for the home story, straight from the catalog.
+  const storyCounts = [
+    items.filter((item) => item.categoryId === "primitives").length,
+    counts?.core ?? 0,
+    counts?.pages ?? pageItems.length,
+  ];
   const ForwardIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
   const navLinks: Array<{ href: string; label: string; icon: typeof Home; active: boolean }> = [
@@ -1038,7 +1140,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   </div>
 
                   <div className="r-xl min-w-0 border border-line bg-surface p-4 lg:p-5">
-                    <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+                    <div className="flex flex-col items-stretch gap-2.5">
                       <a
                         href={ROUTES.catalog}
                         className="gui-hero-cta r-md inline-flex h-10 items-center justify-center gap-1.5 bg-action px-4 text-sm font-semibold text-action-ink transition-transform hover:-translate-y-0.5"
@@ -1048,17 +1150,17 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                       </a>
                       <div
                         dir="ltr"
-                        className="gui-code r-md flex h-10 min-w-0 flex-1 scroll-mt-24 items-center justify-between gap-2 px-3 sm:justify-start"
+                        className="gui-code r-md flex h-10 min-w-0 w-full scroll-mt-24 items-center gap-2 overflow-hidden px-3"
                       >
                         <span className="font-mono text-sm font-semibold text-gold">$</span>
-                        <code className="whitespace-nowrap font-mono text-[13px] font-medium">
+                        <code className="min-w-0 flex-1 truncate whitespace-nowrap font-mono text-[13px] font-medium">
                           {SETUP_COMMAND}
                         </code>
                         <CopyButton
                           text={SETUP_COMMAND}
                           label={copy.copy}
                           copiedLabel={copy.copied}
-                          className="r-sm bg-white/10 px-2 py-0.5 text-[12.5px] text-white hover:bg-white/20"
+                          className="r-sm shrink-0 bg-white/10 px-2 py-0.5 text-[12.5px] text-white hover:bg-white/20"
                         />
                       </div>
                     </div>
@@ -1091,6 +1193,25 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </section>
 
+            {/* ---------- Home: three layers story ---------- */}
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-2 pt-8">
+              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.storyTitle}</h2>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.storySub}</p>
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                {copy.storyLayers.map(([title, body], i) => (
+                  <article key={title} className="r-xl border border-line bg-surface p-4">
+                    <h3 className="text-[15px] font-bold">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{body}</p>
+                    {catalog !== null && storyCounts[i] > 0 && (
+                      <p className="mt-3 text-sm font-bold text-primary">
+                        {formatNumber(storyCounts[i])} {copy.storyCounts[i]}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+
             {/* ---------- Home: featured + explore ---------- */}
             <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-8">
               <div className="flex flex-wrap items-end justify-between gap-3">
@@ -1115,6 +1236,47 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   {featuredItems.map((item) => renderCard(item))}
                 </div>
               )}
+            </section>
+
+            {/* ---------- Home: why no shadcn + recipes ---------- */}
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-2 pt-8">
+              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.whyTitle}</h2>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.whySub}</p>
+              <div className="r-xl mt-4 overflow-x-auto border border-line bg-surface">
+                <table className="w-full min-w-[640px] border-collapse text-start text-sm">
+                  <thead>
+                    <tr className="border-b border-line bg-surface-2">
+                      {copy.compareHeaders.map((h) => (
+                        <th key={h} scope="col" className="px-4 py-3 text-start font-bold">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {copy.compareRows.map(([aspect, grid, other]) => (
+                      <tr key={aspect} className="border-b border-line last:border-0">
+                        <th scope="row" className="px-4 py-3 align-top font-bold">{aspect}</th>
+                        <td className="px-4 py-3 align-top leading-relaxed">{grid}</td>
+                        <td className="px-4 py-3 align-top leading-relaxed text-muted">{other}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{copy.compareNote}</p>
+            </section>
+
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-2 pt-8">
+              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.recipesTitle}</h2>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.recipesSub}</p>
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                {copy.recipes.map(([title, body, parts]) => (
+                  <article key={title} className="r-xl border border-line bg-surface p-4">
+                    <h3 className="text-[15px] font-bold">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{body}</p>
+                    <p dir="ltr" className="mt-3 text-start font-mono text-[12px] leading-relaxed text-primary">{parts}</p>
+                  </article>
+                ))}
+              </div>
             </section>
 
             <section className="w-full px-4 sm:px-6 lg:px-10 pb-14 pt-6">
@@ -1399,16 +1561,16 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
                 <h1 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.docsTitle}</h1>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{copy.docsSub}</p>
-                <div dir="ltr" className="gui-code r-md mt-4 flex h-10 w-fit max-w-full items-center gap-2 px-3">
+                <div dir="ltr" className="gui-code r-md mt-4 flex h-10 w-full max-w-4xl items-center gap-2 overflow-hidden px-3">
                   <span className="font-mono text-sm font-semibold text-gold">$</span>
-                  <code className="whitespace-nowrap font-mono text-[13px] font-medium">
+                  <code className="min-w-0 flex-1 truncate whitespace-nowrap font-mono text-[13px] font-medium">
                     {SETUP_COMMAND}
                   </code>
                   <CopyButton
                     text={SETUP_COMMAND}
                     label={copy.copy}
                     copiedLabel={copy.copied}
-                    className="r-sm bg-white/10 px-2 py-0.5 text-[12.5px] text-white hover:bg-white/20"
+                    className="r-sm shrink-0 bg-white/10 px-2 py-0.5 text-[12.5px] text-white hover:bg-white/20"
                   />
                 </div>
               </div>
@@ -1431,7 +1593,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     )}
                     {i === 1 && (
                       <p dir="ltr" className="mt-3 truncate font-mono text-[12.5px] text-muted">
-                        $ npx gridui add resource-table
+                        $ node ../grid-ui/bin/gridui.mjs add ui-primitives
                       </p>
                     )}
                   </li>
@@ -1464,6 +1626,34 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   </div>
                 ))}
               </div>
+            </section>
+
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-6">
+              <h2 className="text-[22px] font-bold tracking-tight lg:text-[26px]">{copy.migrationTitle}</h2>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.migrationSub}</p>
+              <div className="r-xl mt-4 overflow-x-auto border border-line bg-surface">
+                <table className="w-full min-w-[640px] border-collapse text-start text-sm">
+                  <thead>
+                    <tr className="border-b border-line bg-surface-2">
+                      {copy.migrationHeaders.map((h) => (
+                        <th key={h} scope="col" className="px-4 py-3 text-start font-bold">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {copy.migrationRows.map(([common, grid, note]) => (
+                      <tr key={common} className="border-b border-line last:border-0">
+                        <th scope="row" dir="ltr" className="px-4 py-3 text-start align-top font-mono text-[12.5px] font-semibold">{common}</th>
+                        <td className="px-4 py-3 align-top leading-relaxed">{grid}</td>
+                        <td className="px-4 py-3 align-top leading-relaxed text-muted">{note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="r-lg mt-4 border border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm font-semibold leading-relaxed">
+                {copy.migrationNote}
+              </p>
             </section>
 
             <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-6">

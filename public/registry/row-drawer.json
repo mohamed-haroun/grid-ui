@@ -1,6 +1,7 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "$schema": "gridui-registry-item/1",
   "name": "row-drawer",
+  "kind": "block",
   "type": "registry:block",
   "title": "Row detail drawer",
   "titleAr": "درج تفاصيل الصف",
@@ -8,6 +9,13 @@
   "categories": [
     "data"
   ],
+  "variants": [
+    "details",
+    "items",
+    "activity"
+  ],
+  "license": "MIT",
+  "install": "node bin/gridui.mjs add row-drawer",
   "dependencies": [
     "lucide-react"
   ],

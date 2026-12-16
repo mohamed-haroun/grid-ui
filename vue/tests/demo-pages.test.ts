@@ -48,9 +48,9 @@ describe("hash router", () => {
 
 describe("catalog data", () => {
   it("has one unique page per component", () => {
-    expect(COMPONENTS).toHaveLength(70);
-    expect(new Set(COMPONENTS.map((item) => item.id)).size).toBe(70);
-    expect(byCategory("primitives")).toHaveLength(24);
+    expect(COMPONENTS).toHaveLength(89);
+    expect(new Set(COMPONENTS.map((item) => item.id)).size).toBe(COMPONENTS.length);
+    expect(byCategory("primitives")).toHaveLength(43);
     expect(byCategory("core")).toHaveLength(31); // 17 blocks, table-suite has six pages
     expect(byCategory("extras")).toHaveLength(15);
     for (const item of COMPONENTS) {
@@ -66,7 +66,7 @@ describe("catalog data", () => {
     expect(searchComponents("موبايل").map((i) => i.id)).toContain("phone-field");
     expect(searchComponents("kanban").map((i) => i.id)).toEqual(["kanban"]);
     expect(searchComponents("kanban", "core")).toHaveLength(0);
-    expect(searchComponents("")).toHaveLength(70);
+    expect(searchComponents("")).toHaveLength(COMPONENTS.length);
   });
 });
 
@@ -74,7 +74,8 @@ describe("demo pages render + navigate", () => {
   it("home links to catalog, docs, themes and license", async () => {
     const wrapper = await mountAt("#/");
     const text = wrapper.text();
-    expect(text).toContain("بلوكات لوحات تحكم مترابطة");
+    expect(text).toContain("كل اللي هتدور عليه في shadcn");
+    expect(text).toContain("ليه مش محتاج shadcn جنبها");
     for (const to of ["#/catalog", "#/themes", "#/docs", "#/license"]) {
       expect(wrapper.find(`a[href="${to}"]`).exists()).toBe(true);
     }
@@ -84,7 +85,7 @@ describe("demo pages render + navigate", () => {
 
   it("catalog lists every component and filters by search", async () => {
     const wrapper = await mountAt("#/catalog");
-    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(70);
+    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(COMPONENTS.length);
     const input = wrapper.find('main input[type="search"]');
     await input.setValue("كانبان");
     expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(1);

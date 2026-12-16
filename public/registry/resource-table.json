@@ -1,6 +1,7 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "$schema": "gridui-registry-item/1",
   "name": "resource-table",
+  "kind": "block",
   "type": "registry:block",
   "title": "Connected resource table",
   "titleAr": "جدول بيانات متصل",
@@ -8,6 +9,13 @@
   "categories": [
     "data"
   ],
+  "variants": [
+    "connected",
+    "compact",
+    "cards"
+  ],
+  "license": "MIT",
+  "install": "node bin/gridui.mjs add resource-table",
   "dependencies": [
     "lucide-react"
   ],

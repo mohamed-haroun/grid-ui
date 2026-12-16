@@ -26,6 +26,18 @@ import { DemoShell } from "../src/demo/shell";
 import { BILLING_PLANS, SettingsBilling } from "../src/registry/gridui/settings-billing";
 import { MultiStepForm } from "../src/registry/gridui/app-suite";
 import { canonicalHash, parseRoute } from "../src/demo/router";
+import {
+  Alert, AlertTitle, AspectRatio, Badge, Breadcrumb, BreadcrumbItem,
+  BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, Carousel, CarouselItem,
+  Collapsible, CollapsibleContent, CollapsibleTrigger, Dialog, DialogClose,
+  DialogContent, DialogTrigger, DropdownMenu, DropdownMenuItem, InputOTP,
+  Label, PaginationBar, Popover, PopoverContent, PopoverTrigger, RadioGroup,
+  RadioGroupItem, ScrollArea, Separator, Sheet, SheetClose, SheetContent,
+  SheetTrigger, Slider, Table, TableBody, TableCell, TableHead, TableHeader,
+  TableRow, Toggle, ToggleGroup, ToggleGroupItem, Tooltip, paginationRange,
+} from "../src/registry/gridui/ui-primitives";
+import { Button, GuiRoot, Input } from "../src/registry/gridui/primitives";
+import { GRIDUI_BLOCKS } from "../src/registry/gridui/index";
 
 const exec = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -183,7 +195,8 @@ const ADVANCED_NAMES = ["approval-queue", "permission-gate", "import-wizard", "s
 describe("registry + metadata", () => {
   it("registry.json embeds every source byte-for-byte; all entries MIT", async () => {
     const index = JSON.parse(await readFile(path.join(root, "public/registry.json"), "utf8"));
-    expect(index.$schema).toContain("registry.json");
+    expect(index.$schema).toBe("gridui-registry/1");
+    expect(index.format).toBe("gridui-registry");
     expect(index.name).toBe("gridui");
     expect(Array.isArray(index.items)).toBe(true);
     const names = index.items.map((i: { name: string }) => i.name);
@@ -213,10 +226,10 @@ describe("registry + metadata", () => {
     expect(pages.files[0].content).toContain("DashboardPage");
     expect(index.items.map((i: { name: string }) => i.name)).not.toContain("index");
     expect(index.items.every((i: object) => !("tier" in i))).toBe(true);
-    expect(names).toEqual(expect.arrayContaining(ADVANCED_NAMES));
+    expect(names).toEqual(expect.arrayContaining([...ADVANCED_NAMES, "ui-primitives"]));
     const core = index.items.filter((i: { name: string }) =>
       !["extras", "pages", "primitives"].includes(i.name));
-    expect(core).toHaveLength(22);
+    expect(core).toHaveLength(23);
     expect(core.every((i: object) => !("tier" in i))).toBe(true);
     expect(extras.titleAr).toContain("إضافات");
     expect(extras.dependencies).toContain("lucide-react");
@@ -236,7 +249,7 @@ describe("registry + metadata", () => {
       expect(itemText).toContain("content");
       expect(llms).toContain(`### ${item.name} (`);
         expect((await stat(path.join(root, "public/registry", `${item.name}.json`))).size).toBeGreaterThan(200);
-        expect(llms).toContain(`npx gridui add ${item.name}`);
+        expect(llms).toContain(`node bin/gridui.mjs add ${item.name}`);
     }
     expect(await readFile(path.join(root, "public/registry.json"), "utf8")).toContain("ApprovalQueue");
   });
@@ -248,10 +261,10 @@ describe("cli", () => {
     const { stdout: list } = await runCli(["list"], cwd);
     expect(list).toContain("extras");
     expect(list).toMatch(/^\s+pages\s/m);
-    expect(list).toContain("25 blocks (MIT).");
+    expect(list).toContain("26 items, all MIT.");
     expect(list).not.toMatch(/^\s+index\s/m);
     const { stdout: info } = await runCli(["info", "pages"], cwd);
-    expect(info).toContain("pages (MIT)");
+    expect(info).toContain("pages (MIT, suite)");
     expect(info).toContain("Install: gridui add pages");
     const { stdout: extrasInfo } = await runCli(["info", "extras"], cwd);
     expect(extrasInfo).toContain("Install: gridui add extras");
@@ -305,7 +318,7 @@ describe("cli", () => {
     const copied = await readdir(path.join(cwd2, "src/components/gridui"));
     for (const name of ADVANCED_NAMES) expect(copied).toContain(`${name}.tsx`);
     expect(copied).not.toContain("index.ts");
-    expect(copied).toHaveLength(25);
+    expect(copied).toHaveLength(26);
   });
 });
 
@@ -362,13 +375,13 @@ describe("catalog + MIT release", () => {
       expect(item).not.toHaveProperty("tier");
       expect(item.installCommand).toBeTruthy();
     }
-    expect(catalog.counts).toEqual({ core: 22, extras: 15, pages: 6 });
+    expect(catalog.counts).toEqual({ core: 23, extras: 15, pages: 6 });
     expect(catalog.items.find((i) => i.id === "empty-skeleton")?.title.en).toContain("skeleton");
     expect(catalog.items.filter((i) => ["approval-queue","permission-gate","import-wizard","settings-billing"].includes(i.id) || i.id.startsWith("page-"))).toHaveLength(10);
     for (const id of ["table-orders", "table-employees", "table-products", "table-finance", "table-editable", "table-tree"]) {
       const item = catalog.items.find((i) => i.id === id)!;
       expect(item).not.toHaveProperty("tier");
-      expect(item.installCommand).toBe("npx gridui add table-suite");
+      expect(item.installCommand).toBe("node ../grid-ui/bin/gridui.mjs add table-suite");
     }
   });
 
@@ -409,7 +422,7 @@ describe("catalog + MIT release", () => {
       counts: { core: 22, extras: 15, pages: 6 },
       items: [
         { id: "first-one", categoryId: "x", title: { ar: "الأول", en: "First one" },
-          description: { ar: "وصف", en: "Desc" }, installCommand: "npx gridui add extras",
+          description: { ar: "وصف", en: "Desc" }, installCommand: "node ../grid-ui/bin/gridui.mjs add extras",
           render: ({ locale }) => <Skeleton locale={locale} variant="card" /> },
         { id: "advanced-one", categoryId: "x", title: { ar: "متقدم", en: "Advanced one" },
           description: { ar: "وصف", en: "Desc" },
@@ -606,5 +619,326 @@ describe("hash routing (multi-page demo)", () => {
     expect(screen.getByText("This page does not exist")).toBeTruthy();
     expect(screen.getByText(/No component with that name/)).toBeTruthy();
     window.history.replaceState(null, "", "/");
+  });
+});
+
+describe("ui primitives", () => {
+  it("badge tones and a dismissible alert", () => {
+    function Demo() {
+      const [show, setShow] = React.useState(true);
+      return (
+        <GuiRoot lang="en">
+          <Badge variant="success" dot>Paid</Badge>
+          <Badge variant="outline">Draft</Badge>
+          {show && (
+            <Alert variant="warning" lang="en" onClose={() => setShow(false)}>
+              <AlertTitle>Stock is running low</AlertTitle>
+            </Alert>
+          )}
+        </GuiRoot>
+      );
+    }
+    render(<Demo />);
+    expect(screen.getByText("Paid")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("Stock is running low");
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByText("Stock is running low")).toBeNull();
+  });
+
+  it("label, separator and table primitives compose", () => {
+    const { container } = render(
+      <GuiRoot lang="en">
+        <Label htmlFor="email" required>Email</Label>
+        <Input id="email" type="email" />
+        <Separator label="or" />
+        <Table caption="Latest orders">
+          <TableHeader>
+            <TableRow><TableHead>Customer</TableHead><TableHead numeric>Total</TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow selected><TableCell>Mona Adel</TableCell><TableCell numeric>1,240</TableCell></TableRow>
+          </TableBody>
+        </Table>
+        <AspectRatio ratio={16 / 9}><span>media</span></AspectRatio>
+        <ScrollArea lang="en" label="Cities"><p>Cairo</p></ScrollArea>
+      </GuiRoot>,
+    );
+    expect(screen.getByLabelText(/Email/)).toBeTruthy();
+    expect(screen.getByText("Latest orders")).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Total" })).toBeTruthy();
+    expect(container.querySelector("tr[data-selected='true']")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Cities" })).toBeTruthy();
+  });
+
+  it("radio group selects by click and arrow keys, RTL aware", () => {
+    const picked: string[] = [];
+    render(
+      <GuiRoot lang="ar">
+        <RadioGroup label="طريقة التوصيل" defaultValue="courier"
+          onValueChange={(v) => picked.push(v)}>
+          <RadioGroupItem value="courier" label="مندوب" />
+          <RadioGroupItem value="pickup" label="استلام من الفرع" />
+          <RadioGroupItem value="express" label="سريع" />
+        </RadioGroup>
+      </GuiRoot>,
+    );
+    const courier = screen.getByRole("radio", { name: /مندوب/ });
+    expect(courier.getAttribute("aria-checked")).toBe("true");
+    courier.focus();
+    fireEvent.keyDown(courier, { key: "ArrowDown" });
+    expect(picked).toEqual(["pickup"]);
+    expect(screen.getByRole("radio", { name: /استلام/ }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("radio", { name: /سريع/ }));
+    expect(picked).toEqual(["pickup", "express"]);
+  });
+
+  it("slider is a real slider: keyboard, range thumbs, aria values", () => {
+    const seen: number[][] = [];
+    render(
+      <GuiRoot lang="en">
+        <Slider lang="en" label="Max price" defaultValue={100} min={0} max={200} step={10}
+          showValue onValueChange={(v) => seen.push(v)} />
+        <Slider lang="en" label="Price range" defaultValue={[20, 80]} min={0} max={100} step={5} />
+      </GuiRoot>,
+    );
+    const thumb = screen.getByRole("slider", { name: "Max price" });
+    expect(thumb.getAttribute("aria-valuenow")).toBe("100");
+    fireEvent.keyDown(thumb, { key: "ArrowRight" });
+    expect(seen.at(-1)).toEqual([110]);
+    fireEvent.keyDown(thumb, { key: "End" });
+    expect(seen.at(-1)).toEqual([200]);
+    const rangeThumbs = screen.getAllByRole("slider", { name: /Price range/ });
+    expect(rangeThumbs).toHaveLength(2);
+    fireEvent.keyDown(rangeThumbs[0], { key: "ArrowRight" });
+    expect(rangeThumbs[0].getAttribute("aria-valuenow")).toBe("25");
+  });
+
+  it("toggle and toggle group report pressed state", () => {
+    const groups: Array<string | string[]> = [];
+    render(
+      <GuiRoot lang="en">
+        <Toggle>Bold</Toggle>
+        <ToggleGroup type="multiple" label="Formatting" defaultValue={["italic"]}
+          onValueChange={(v) => groups.push(v)}>
+          <ToggleGroupItem value="bold">B</ToggleGroupItem>
+          <ToggleGroupItem value="italic">I</ToggleGroupItem>
+        </ToggleGroup>
+      </GuiRoot>,
+    );
+    const bold = screen.getByRole("button", { name: "Bold" });
+    expect(bold.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(bold);
+    expect(bold.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "B" }));
+    expect(groups.at(-1)).toEqual(["italic", "bold"]);
+  });
+
+  it("breadcrumb and pagination bar navigate with smart gaps", () => {
+    expect(paginationRange(4, 12)).toEqual([1, "ellipsis", 3, 4, 5, "ellipsis", 12]);
+    expect(paginationRange(1, 3)).toEqual([1, 2, 3]);
+    const pages: number[] = [];
+    render(
+      <GuiRoot lang="en">
+        <Breadcrumb lang="en">
+          <BreadcrumbItem><BreadcrumbLink href="#/">Home</BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbSeparator lang="en" />
+          <BreadcrumbItem><BreadcrumbPage>Order #1042</BreadcrumbPage></BreadcrumbItem>
+        </Breadcrumb>
+        <PaginationBar lang="en" page={4} totalPages={12}
+          onPageChange={(p) => pages.push(p)} />
+      </GuiRoot>,
+    );
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeTruthy();
+    expect(screen.getByText("Order #1042").getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("button", { name: "Page 4" }).getAttribute("aria-current")).toBe("page");
+    fireEvent.click(screen.getByRole("button", { name: "Page 5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(pages).toEqual([5, 5]);
+  });
+
+  it("tooltip shows on focus and hides on Escape; popover traps its flow", () => {
+    render(
+      <GuiRoot lang="en">
+        <Tooltip content="Exports CSV with clean Arabic headers">
+          <Button>Export</Button>
+        </Tooltip>
+        <Popover>
+          <PopoverTrigger><Button>Quick filter</Button></PopoverTrigger>
+          <PopoverContent label="Quick filter">
+            <p>Paid orders only</p>
+            <Button>Apply</Button>
+          </PopoverContent>
+        </Popover>
+      </GuiRoot>,
+    );
+    const exportBtn = screen.getByRole("button", { name: "Export" });
+    fireEvent.focus(exportBtn);
+    expect(screen.getByRole("tooltip").textContent).toContain("Exports CSV");
+    fireEvent.keyDown(exportBtn, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+
+    const trigger = screen.getByRole("button", { name: "Quick filter" });
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Quick filter" })).toBeTruthy();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(screen.getByRole("button", { name: "Apply" }), { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Quick filter" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("collapsible expands with aria wiring", () => {
+    render(
+      <GuiRoot lang="en">
+        <Collapsible>
+          <CollapsibleTrigger>Shipping details</CollapsibleTrigger>
+          <CollapsibleContent><p>Same-day in Cairo</p></CollapsibleContent>
+        </Collapsible>
+      </GuiRoot>,
+    );
+    const trigger = screen.getByRole("button", { name: /Shipping details/ });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("region", { name: /Shipping details/ })).toBeTruthy();
+  });
+
+  it("input OTP types, pastes, backspaces and completes", () => {
+    const completed: string[] = [];
+    render(
+      <GuiRoot lang="en">
+        <InputOTP lang="en" length={6} onComplete={(c) => completed.push(c)} />
+      </GuiRoot>,
+    );
+    const slots = screen.getAllByLabelText(/Digit \d of 6/) as HTMLInputElement[];
+    expect(slots).toHaveLength(6);
+    fireEvent.change(slots[0], { target: { value: "1" } });
+    fireEvent.change(slots[1], { target: { value: "2" } });
+    expect(slots[0].value).toBe("1");
+    fireEvent.paste(slots[2], { clipboardData: { getData: () => "3456" } });
+    expect(completed).toEqual(["123456"]);
+    fireEvent.keyDown(slots[5], { key: "Backspace" });
+    expect(slots[5].value).toBe("6"); // first backspace clears via change path
+  });
+
+  it("carousel moves by arrows, dots and keyboard, in Arabic too", () => {
+    render(
+      <GuiRoot lang="ar">
+        <Carousel lang="ar" loop label="عروض المتجر">
+          <CarouselItem><p>خصم نهاية الأسبوع</p></CarouselItem>
+          <CarouselItem><p>منتجات جديدة</p></CarouselItem>
+          <CarouselItem><p>شحن سريع</p></CarouselItem>
+        </Carousel>
+      </GuiRoot>,
+    );
+    expect(screen.getByRole("region", { name: "عروض المتجر" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "الشريحة التالية" }));
+    expect(screen.getByText(/شريحة 2 من 3/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "شريحة 3" }));
+    expect(screen.getByText(/شريحة 3 من 3/)).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("region", { name: "عروض المتجر" }), { key: "ArrowRight" });
+    // RTL: ArrowRight goes back.
+    expect(screen.getByText(/شريحة 2 من 3/)).toBeTruthy();
+  });
+
+  it("Dialog, Sheet and DropdownMenu familiar names work over GridUI overlays", () => {
+    render(
+      <GuiRoot lang="en">
+        <Dialog>
+          <DialogTrigger><Button>Delete product</Button></DialogTrigger>
+          <DialogContent lang="en" title="Delete this product?">
+            <DialogClose>Yes, delete</DialogClose>
+          </DialogContent>
+        </Dialog>
+        <Sheet>
+          <SheetTrigger><Button>Order details</Button></SheetTrigger>
+          <SheetContent lang="en" title="Order #1042">
+            <SheetClose>Mark delivered</SheetClose>
+          </SheetContent>
+        </Sheet>
+        <DropdownMenu label="Actions" trigger={<Button>Actions menu</Button>}>
+          {(close) => <DropdownMenuItem onClick={close}>Print invoice</DropdownMenuItem>}
+        </DropdownMenu>
+      </GuiRoot>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete product" }));
+    expect(screen.getByRole("dialog", { name: /Delete this product/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));
+    expect(screen.queryByRole("dialog", { name: /Delete this product/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Order details" }));
+    expect(screen.getByRole("dialog", { name: /Order #1042/ })).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: /Order #1042/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Actions menu" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Print invoice" }));
+    expect(screen.queryByRole("menuitem", { name: "Print invoice" })).toBeNull();
+  });
+});
+
+describe("catalog primitives + content", () => {
+  it("primitives are the first catalog section with grouped live cards", () => {
+    expect(catalog.categories[0].id).toBe("primitives");
+    const prim = catalog.items.filter((i) => i.categoryId === "primitives");
+    expect(prim.map((i) => i.id)).toEqual([
+      "prim-actions", "prim-forms", "prim-overlays", "prim-feedback",
+      "prim-navigation", "prim-data", "prim-calendar-command",
+    ]);
+    // Primitives come before every connected block in the catalog order.
+    expect(catalog.items.slice(0, prim.length).every((i) => i.categoryId === "primitives")).toBe(true);
+    for (const item of prim) {
+      expect(item.installCommand).toMatch(/^node \.\.\/grid-ui\/bin\/gridui\.mjs add (ui-primitives|extras)$/);
+      expect(item.usage).toContain("components/gridui/");
+      expect(item.props?.length).toBeGreaterThan(1);
+      const view = render(<div>{item.render({ locale: "en", dir: "ltr", theme: "figma-kit" })}</div>);
+      expect(view.container.textContent!.length).toBeGreaterThan(60);
+      view.unmount();
+    }
+    // Honest dynamic counts: core is the registry metadata length.
+    expect(catalog.counts?.core).toBe(GRIDUI_BLOCKS.length);
+    expect(GRIDUI_BLOCKS[0].name).toBe("ui-primitives");
+    expect(GRIDUI_BLOCKS[0].category).toBe("Primitives");
+  });
+
+  it("home tells the three-layer story with an honest comparison and recipes", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=ar#/");
+    const { container } = render(<DemoShell catalog={catalog} />);
+    expect(container.textContent).toContain("من غير ما تحتاج shadcn");
+    expect(container.textContent).toContain("ثلاث طبقات، نظام واحد");
+    expect(container.textContent).toContain("ليه مش محتاج shadcn مع GridUI؟");
+    expect(container.textContent).toContain("مجتمع ضخم"); // honest: shadcn community is bigger
+    expect(container.textContent).toContain("لوحة طلبات متجر");
+    expect(container.textContent).toContain("ابدأ من العناصر الأساسية");
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("docs carry install steps and the migration map in English", () => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/?lang=en#/docs");
+    const { container } = render(<DemoShell catalog={catalog} />);
+    expect(container.textContent).toContain("Migration map from common names");
+    expect(container.textContent).toContain("not copy-paste compatibility");
+    expect(container.textContent).toContain("node ../grid-ui/bin/gridui.mjs add ui-primitives");
+    expect(container.textContent).toContain("DropdownMenu with GridUI menu rules");
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("no banned marketing words in the touched surfaces", async () => {
+    const files = [
+      "PLAN.md", "src/demo/shell.tsx", "src/demo/catalog.tsx", "src/demo/docs.tsx",
+      "src/registry/gridui/ui-primitives.tsx", "src/registry/gridui/index.ts",
+    ];
+    for (const file of files) {
+      let text = await readFile(path.join(root, file), "utf8");
+      // Allowed exceptions: the Figma template's name, and Pricing as an
+      // example of the user's own app plans.
+      text = text.replaceAll("Design System Free UI Kit", "");
+      text = text.replace(/\b[Pp]ricing\b/g, "");
+      expect(text, file).not.toMatch(/\bfree\b/i);
+      expect(text, file).not.toMatch(/مجان/);
+      expect(text, file).not.toMatch(/\b[Pp]ro\b/);
+      expect(text, file).not.toMatch(/\btier\b/i);
+    }
   });
 });
