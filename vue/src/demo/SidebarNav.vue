@@ -2,12 +2,11 @@
 /**
  * Detailed side navigation for the internal demo pages
  * (catalog / component / themes / docs / license — never the home page).
- * Catalog elements only. Three levels: collapsible category groups >
- * component > its variants
- * as sub-links that open the component page on that variant. The
- * in-sidebar search matches components AND variant names; the current
- * component's group and variant list open themselves, and the active
- * variant link carries aria-current="page".
+ * Catalog elements only. Two levels: collapsible category groups >
+ * one link per component. Variants live on the component page itself,
+ * never in this nav. The in-sidebar search filters components (a
+ * variant name still finds its component), and the current
+ * component's group opens itself.
  */
 import { computed, nextTick, ref, watch } from "vue";
 import {
@@ -15,8 +14,8 @@ import {
 } from "lucide-vue-next";
 import type { Lang } from "../index";
 import {
-  CATEGORIES, COMPONENTS, TOTAL_VARIANTS, byCategory, byId, componentMatches,
-  searchVariants, type CatalogItem, type CategoryId, type VariantDef,
+  CATEGORIES, COMPONENTS, byCategory, byId, searchComponents,
+  type CatalogItem, type CategoryId,
 } from "./catalog";
 import { href, navigate, type Route } from "./router";
 
@@ -34,37 +33,16 @@ const CATEGORY_ICONS: Record<CategoryId, typeof Blocks> = {
   extras: Sparkles,
 };
 
-interface SideItem {
-  item: CatalogItem;
-  /** Variants shown under the item (all, or only the search matches). */
-  variants: VariantDef[];
-}
 const groups = computed(() =>
   CATEGORIES.map((cat) => {
     const all = byCategory(cat.id);
-    let items: SideItem[];
-    if (!searching.value) {
-      items = all.map((item) => ({ item, variants: item.variants }));
-    } else {
-      /* A component match shows all its variants; a variant-only match
-         shows just the matching variants under their component. */
-      const matched = new Map<string, VariantDef[]>();
-      for (const match of searchVariants(query.value, cat.id)) {
-        matched.set(match.item.id, [...(matched.get(match.item.id) ?? []), match.variant]);
-      }
-      items = all.flatMap((item) => {
-        if (componentMatches(item, query.value)) {
-          return [{ item, variants: item.variants }];
-        }
-        const variants = matched.get(item.id);
-        return variants?.length ? [{ item, variants }] : [];
-      });
-    }
+    const items = searching.value
+      ? searchComponents(query.value, cat.id)
+      : all;
     return { cat, icon: CATEGORY_ICONS[cat.id], total: all.length, items };
   }).filter((group) => !searching.value || group.items.length > 0));
 const matchCount = computed(() =>
-  groups.value.reduce((sum, group) =>
-    sum + group.items.reduce((n, entry) => n + 1 + entry.variants.length, 0), 0));
+  groups.value.reduce((sum, group) => sum + group.items.length, 0));
 
 /* ---------- collapsible groups ---------- */
 type GroupKey = CategoryId;
@@ -76,36 +54,16 @@ function toggle(key: GroupKey) {
   open.value = { ...open.value, [key]: !open.value[key] };
 }
 
-/* ---------- per-component variant lists ---------- */
-const expandedItems = ref<Record<string, boolean>>({});
-const isItemOpen = (item: CatalogItem) =>
-  searching.value || !!expandedItems.value[item.id];
-function toggleItem(item: CatalogItem) {
-  expandedItems.value = {
-    ...expandedItems.value, [item.id]: !expandedItems.value[item.id],
-  };
-}
-const allExpanded = computed(() =>
-  COMPONENTS.every((item) => expandedItems.value[item.id]));
-function toggleAllItems() {
-  const next = !allExpanded.value;
-  expandedItems.value = Object.fromEntries(
-    COMPONENTS.map((item) => [item.id, next]));
-}
 const itemActive = (item: CatalogItem) =>
   props.route.name === "component" && props.route.id === item.id;
-const variantActive = (item: CatalogItem, entry: VariantDef) =>
-  itemActive(item)
-  && ((props.route as { variant?: string }).variant ?? item.variants[0].id) === entry.id;
 
-/* The group + variant list holding the current page open themselves. */
+/* The group holding the current page opens itself. */
 function openCurrentGroup(route: Route) {
   const next = { ...open.value };
   if (route.name === "component") {
     const item = byId(route.id);
     if (item) {
       next[item.category] = true;
-      expandedItems.value = { ...expandedItems.value, [item.id]: true };
     }
   } else if (route.name === "catalog" && route.cat !== "all") {
     next[route.cat] = true;
@@ -115,7 +73,7 @@ function openCurrentGroup(route: Route) {
 watch(() => props.route, (route) => {
   openCurrentGroup(route);
   nextTick(() => {
-    const active = root.value?.querySelector<HTMLElement>('[aria-current="page"]');
+    const active = root.value?.querySelector<HTMLElement>('[aria-current="true"]');
     const nav = root.value?.querySelector<HTMLElement>(".gui-sidebar-scroll");
     if (!active || !nav || typeof active.scrollIntoView !== "function") return;
     const a = active.getBoundingClientRect();
@@ -128,16 +86,12 @@ watch(() => props.route, (route) => {
 
 
 function onSearchEnter() {
-  /* Prefer a direct variant match, then the first matching component. */
-  const variantMatch = searchVariants(query.value)[0];
-  const first = groups.value[0]?.items[0]?.item;
-  const target = variantMatch
-    ? href.component(variantMatch.item.id, variantMatch.variant.id)
-    : first ? href.component(first.id) : undefined;
-  if (target) {
+  /* Go to the first matching component; variants are picked on its page. */
+  const first = groups.value[0]?.items[0];
+  if (first) {
     query.value = "";
     emit("navigate");
-    navigate(target);
+    navigate(href.component(first.id));
   }
 }
 function clearSearch() {
@@ -156,7 +110,7 @@ function clearSearch() {
             GridUI <span style="color: var(--primary)">Vue</span>
           </span>
           <span class="block truncate text-[13px] gui-muted">
-            {{ COMPONENTS.length }} {{ tr("components", "مكوّن") }} · {{ TOTAL_VARIANTS }} {{ tr("variants · MIT", "نسخة · MIT") }}
+            {{ COMPONENTS.length }} {{ tr("components · MIT", "مكوّن · MIT") }}
           </span>
         </span>
       </a>
@@ -172,8 +126,8 @@ function clearSearch() {
         <Search :size="16" aria-hidden="true" style="color: var(--muted); flex: none" />
         <input id="sidebar-search" v-model="query" type="search"
           class="text-[15px]"
-          :placeholder="tr('Filter components or variants…', 'فلتر المكوّنات أو النسخ…')"
-          :aria-label="tr('Filter side navigation by component or variant', 'فلتر التنقل الجانبي بالمكوّن أو النسخة')"
+          :placeholder="tr('Filter components…', 'فلتر المكوّنات…')"
+          :aria-label="tr('Filter side navigation by component', 'فلتر التنقل الجانبي بالمكوّن')"
           @keydown.enter.prevent="onSearchEnter"
           @keydown.escape="clearSearch" />
         <button v-if="query" type="button" class="flex-none"
@@ -182,7 +136,7 @@ function clearSearch() {
         </button>
       </label>
       <p v-if="searching" class="px-1 pt-2 text-[13px] gui-muted" role="status">
-        {{ matchCount }} {{ tr("matching links (components + variants)", "رابط مطابق (مكوّنات + نسخ)") }}
+        {{ matchCount }} {{ tr("matching components", "مكوّن مطابق") }}
       </p>
     </div>
 
@@ -194,13 +148,7 @@ function clearSearch() {
           <span class="text-[13px] font-extrabold gui-muted">
             {{ tr("Components", "المكونات") }}
           </span>
-          <span class="gui-side-count">{{ COMPONENTS.length }} · {{ TOTAL_VARIANTS }}</span>
-        </div>
-        <div class="flex items-center gap-4">
-          <button type="button" class="text-[13px] font-bold hover:underline"
-            style="color: var(--primary)" :aria-pressed="allExpanded" @click="toggleAllItems">
-            {{ allExpanded ? tr("Collapse variants", "اقفل النسخ") : tr("Expand variants", "افتح النسخ") }}
-          </button>
+          <span class="gui-side-count">{{ COMPONENTS.length }}</span>
         </div>
       </div>
 
@@ -218,38 +166,13 @@ function clearSearch() {
         </button>
         <ul v-show="isOpen(group.cat.id)" :id="`side-group-${group.cat.id}`"
           class="grid gap-0.5 pb-1">
-          <li v-for="entry in group.items" :key="entry.item.id">
-            <div class="gui-side-item-row">
-              <a :href="href.component(entry.item.id)" class="gui-side-link gui-side-item"
-                :data-active="itemActive(entry.item)"
-                :aria-current="itemActive(entry.item) ? 'true' : undefined"
-                @click="emit('navigate')">
-                <span class="min-w-0 flex-1 truncate">{{ tr(entry.item.en, entry.item.ar) }}</span>
-                <span class="gui-side-count" :title="tr('variants', 'نسخ')">{{ entry.item.variants.length }}</span>
-              </a>
-              <button type="button" class="gui-side-toggle"
-                :aria-expanded="isItemOpen(entry.item)"
-                :aria-controls="`side-variants-${entry.item.id}`"
-                :aria-label="tr(`${entry.item.en} variants`, `نسخ ${entry.item.ar}`)"
-                @click="toggleItem(entry.item)">
-                <ChevronDown :size="15" aria-hidden="true" class="gui-side-chevron"
-                  :data-open="isItemOpen(entry.item)" />
-              </button>
-            </div>
-            <ul v-show="isItemOpen(entry.item)" :id="`side-variants-${entry.item.id}`"
-              class="gui-side-variants"
-              :aria-label="tr(`${entry.item.en} variants`, `نسخ ${entry.item.ar}`)">
-              <li v-for="variantEntry in entry.variants" :key="variantEntry.id">
-                <a :href="href.component(entry.item.id, variantEntry.id)"
-                  class="gui-side-link gui-side-variant"
-                  :data-variant-link="`${entry.item.id}/${variantEntry.id}`"
-                  :data-active="variantActive(entry.item, variantEntry)"
-                  :aria-current="variantActive(entry.item, variantEntry) ? 'page' : undefined"
-                  @click="emit('navigate')">
-                  <span class="min-w-0 flex-1 truncate">{{ tr(variantEntry.en, variantEntry.ar) }}</span>
-                </a>
-              </li>
-            </ul>
+          <li v-for="item in group.items" :key="item.id">
+            <a :href="href.component(item.id)" class="gui-side-link gui-side-item"
+              :data-active="itemActive(item)"
+              :aria-current="itemActive(item) ? 'true' : undefined"
+              @click="emit('navigate')">
+              <span class="min-w-0 flex-1 truncate">{{ tr(item.en, item.ar) }}</span>
+            </a>
           </li>
         </ul>
       </div>
@@ -363,55 +286,12 @@ function clearSearch() {
 .gui-side-item[data-active="true"] {
   color: var(--primary);
 }
-.gui-side-item-row {
-  display: flex;
-  align-items: stretch;
-  gap: 0.125rem;
-  min-width: 0;
-}
-.gui-side-item-row .gui-side-item {
-  flex: 1;
-  min-width: 0;
-  width: auto;
-}
-.gui-side-toggle {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  min-height: 2.5rem;
-  border-radius: 0.75rem;
-  color: var(--muted);
-  cursor: pointer;
-}
 .gui-side-toggle:hover {
   background: var(--surface-2);
   color: var(--ink);
 }
-.gui-side-variants {
-  display: grid;
-  gap: 0.125rem;
-  margin-inline-start: 2.15rem;
-  padding-inline-start: 0.65rem;
-  border-inline-start: 1px solid var(--line);
-  padding-bottom: 0.35rem;
-}
-.gui-side-variant {
-  min-height: 2.375rem;
-  padding: 0.4rem 0.7rem;
-  font-size: 14.5px;
-  font-weight: 550;
-  color: var(--muted);
-}
-.gui-side-variant:hover {
-  color: var(--ink);
-}
-.gui-side-variant[data-active="true"] {
-  color: var(--primary);
-}
 .gui-side-link:focus-visible,
-.gui-side-group:focus-visible,
-.gui-side-toggle:focus-visible {
+.gui-side-group:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }

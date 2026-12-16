@@ -927,8 +927,8 @@ export interface VariantMatch { item: CatalogItem; variant: VariantDef }
 
 /**
  * Variant-level search: a variant matches when every query word is in the
- * variant's own name/keywords or its component's. Used by the side
- * navigation and the topbar search so versions are findable directly.
+ * variant's own name/keywords or its component's. Used by the topbar
+ * search so versions are findable directly.
  */
 export function searchVariants(
   query: string, category: CategoryId | "all" = "all",

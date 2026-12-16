@@ -113,7 +113,7 @@ describe("every variant changes the live preview", () => {
 });
 
 describe("component page variants", () => {
-  it("opens on the linked variant with chips, sidebar and breadcrumb in sync", async () => {
+  it("opens on the linked variant with chips and breadcrumb in sync; sidebar shows the element only", async () => {
     const wrapper = await mountAt("#/components/gui-button/accent");
     const preview = wrapper.find("main [data-variant]");
     expect(preview.attributes("data-variant")).toBe("accent");
@@ -127,9 +127,10 @@ describe("component page variants", () => {
     expect(activeChip.attributes("aria-current")).toBe("page");
     expect(activeChip.attributes("data-active")).toBe("true");
 
-    const sidebarVariant = wrapper.find(
-      'aside a[href="#/components/gui-button/accent"]');
-    expect(sidebarVariant.attributes("aria-current")).toBe("page");
+    // Sidebar carries the element link only — no variant sub-links.
+    expect(wrapper.find('aside a[href="#/components/gui-button/accent"]').exists()).toBe(false);
+    const sidebarItem = wrapper.find('aside a[href="#/components/gui-button"]');
+    expect(sidebarItem.attributes("aria-current")).toBe("true");
     const crumbs = wrapper.find('header nav[aria-label="مسار التنقل"]');
     expect(crumbs.find('[aria-current="page"]').text()).toContain("مميّز");
     expect(document.title).toContain("مميّز");
@@ -166,50 +167,24 @@ describe("component page variants", () => {
     expect(document.documentElement.dir).toBe("ltr");
     expect(wrapper.find("main .gui-preview-frame").exists()).toBe(true);
     expect(wrapper.text()).toContain("Accent");
-    const sidebarVariant = wrapper.find(
-      'aside a[href="#/components/gui-button/accent"]');
-    expect(sidebarVariant.text()).toContain("Accent");
+    expect(wrapper.find('aside a[href="#/components/gui-button/accent"]').exists()).toBe(false);
+    expect(wrapper.find('aside a[href="#/components/gui-button"]').text()).toContain("Button");
     wrapper.unmount();
   });
 });
 
-describe("sidebar variant tree", () => {
-  it("item toggles expand/collapse their variant sub-links (ARIA)", async () => {
+describe("sidebar: catalog elements only, no variants", () => {
+  it("no variant toggles, sub-links or expand-all in the sidebar", async () => {
     const wrapper = await mountAt("#/catalog");
     const sidebar = wrapper.find("aside.gui-sidebar");
-    const toggle = sidebar.find('button[aria-controls="side-variants-gui-button"]');
-    const panel = sidebar.find("#side-variants-gui-button");
-    expect(toggle.attributes("aria-expanded")).toBe("false");
-    expect((panel.element as HTMLElement).style.display).toBe("none");
-
-    await toggle.trigger("click");
-    expect(toggle.attributes("aria-expanded")).toBe("true");
-    expect((panel.element as HTMLElement).style.display).toBe("");
-    const variantLinks = panel.findAll("a[data-variant-link]");
-    const button = COMPONENTS.find((item) => item.id === "gui-button")!;
-    expect(variantLinks).toHaveLength(button.variants.length);
-    expect(variantLinks[1].attributes("href")).toBe("#/components/gui-button/accent");
-
-    await toggle.trigger("click");
-    expect(toggle.attributes("aria-expanded")).toBe("false");
+    expect(sidebar.find('button[aria-controls="side-variants-gui-button"]').exists()).toBe(false);
+    expect(sidebar.findAll("[data-variant-link]")).toHaveLength(0);
+    expect(sidebar.findAll("button").some((b) => b.text().includes("افتح النسخ"))).toBe(false);
+    expect(sidebar.find('a[href="#/components/gui-button"]').exists()).toBe(true);
     wrapper.unmount();
   });
 
-  it("expand-all opens every variant list", async () => {
-    const wrapper = await mountAt("#/catalog");
-    const sidebar = wrapper.find("aside.gui-sidebar");
-    const expandAll = sidebar.findAll("button")
-      .find((button) => button.text().includes("افتح النسخ"));
-    expect(expandAll).toBeTruthy();
-    await expandAll!.trigger("click");
-    for (const item of COMPONENTS.slice(0, 5)) {
-      const toggle = sidebar.find(`button[aria-controls="side-variants-${item.id}"]`);
-      expect(toggle.attributes("aria-expanded"), item.id).toBe("true");
-    }
-    wrapper.unmount();
-  });
-
-  it("sidebar search finds a variant and Enter opens it (no header search)", async () => {
+  it("sidebar search finds the element and Enter opens its page (no header search)", async () => {
     const wrapper = await mountAt("#/catalog");
     expect(wrapper.find("header input[type='search']").exists()).toBe(false);
     const input = wrapper.find("#sidebar-search");
@@ -217,28 +192,27 @@ describe("sidebar variant tree", () => {
     await nextTick();
     const sidebar = wrapper.find("aside.gui-sidebar");
     expect(sidebar.text()).toContain("جدول الموارد");
-    expect(sidebar.find('a[href="#/components/resource-table/cards"]').exists()).toBe(true);
+    expect(sidebar.find('a[href="#/components/resource-table/cards"]').exists()).toBe(false);
     await input.trigger("keydown", { key: "Enter" });
     await nextTick();
-    expect(window.location.hash).toBe("#/components/resource-table/cards");
+    expect(window.location.hash).toBe("#/components/resource-table");
     wrapper.unmount();
   });
 
-  it("mobile drawer: choosing a variant closes the drawer", async () => {
+  it("mobile drawer: choosing an element closes the drawer", async () => {
     const wrapper = await mountAt("#/catalog");
     const menuButton = wrapper.find('header button[aria-label="افتح القائمة"]');
     await menuButton.trigger("click");
     await nextTick();
     const sidebar = wrapper.find("aside.gui-sidebar");
     expect(sidebar.attributes("data-open")).toBe("true");
-    await sidebar.find('button[aria-controls="side-variants-chart"]').trigger("click");
-    await sidebar.find('a[href="#/components/chart/donut"]').trigger("click");
+    await sidebar.find('a[href="#/components/chart"]').trigger("click");
     await nextTick();
     expect(wrapper.find("aside.gui-sidebar").attributes("data-open")).toBe("false");
     wrapper.unmount();
   });
 
-  it("home page has no sidenav and no variant tree", async () => {
+  it("home page has no sidenav", async () => {
     const wrapper = await mountAt("#/");
     expect(wrapper.find("aside.gui-sidebar").exists()).toBe(false);
     expect(wrapper.find('nav[aria-label="التنقل الجانبي"]').exists()).toBe(false);

@@ -14,8 +14,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  itemVariants,
-  variantLabel,
   variantSearchText,
   type CatalogCategory,
   type CatalogItem,
@@ -27,12 +25,11 @@ import { cn, formatNumber } from "../lib/utils";
 /**
  * GridUI demo side navigation — one component, two homes:
  * a fixed 300px rail at inline-start on desktop and the same nav
- * inside a mobile drawer. Catalog elements only, in three levels:
- * category groups > one link per element > its variants as sub-links
- * that open the element page on that variant
- * (#/components/<id>?variant=<name>). The current element's variants
- * open by themselves, groups collapse, and the in-sidebar search
- * filters elements and variants alike. Site links (home, docs,
+ * inside a mobile drawer. Catalog elements only, in two levels:
+ * category groups > one link per element. Variants live on the
+ * element page itself, never in this nav. Groups collapse, and the
+ * in-sidebar search filters elements (a variant name still finds its
+ * element). Site links (home, docs,
  * themes, license) live in the topbar and footer, not here.
  */
 
@@ -41,8 +38,7 @@ const copy = {
     nav: "التنقل الرئيسي",
     tagline: "مكوّنات React بالعربي",
     catalog: "عناصر الكتالوج",
-    search: "صفِّ العناصر والنسخ…",
-    variantsOf: "نسخ",
+    search: "صفِّ العناصر…",
     clearSearch: "امسح بحث التنقل",
     noResults: "لا عناصر مطابقة في التنقل.",
     loading: "جاري تحميل المكوّنات…",
@@ -52,8 +48,7 @@ const copy = {
     nav: "Main navigation",
     tagline: "Copy-in React components",
     catalog: "Catalog elements",
-    search: "Filter elements & variants…",
-    variantsOf: "Variants of",
+    search: "Filter elements…",
     clearSearch: "Clear navigation search",
     noResults: "No navigation items match.",
     loading: "Loading components…",
@@ -139,11 +134,6 @@ export function SidebarNav({
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
     () => new Set(["cat:primitives", currentGroup]),
   );
-  // Per-element variant-list overrides; by default the current
-  // element (and every match while searching) shows its variants.
-  const [itemOverrides, setItemOverrides] = useState<Record<string, boolean>>(
-    {},
-  );
 
   // Navigating opens the group that holds the new page; groups the
   // user opened or closed by hand are left alone otherwise.
@@ -175,14 +165,6 @@ export function SidebarNav({
     matchesText(item.id, item.title.ar, item.title.en, ...(item.tags ?? []));
   const matchesItem = (item: CatalogItem) =>
     matchesItemText(item) || matchesText(variantSearchText(item));
-  const matchingVariants = (item: CatalogItem) =>
-    itemVariants(item).filter((v) =>
-      matchesText(
-        v.name,
-        v.label?.ar ?? variantLabel("ar", v.name),
-        v.label?.en ?? variantLabel("en", v.name),
-      ),
-    );
 
   const catalogGroups = useMemo(
     () =>
@@ -258,96 +240,24 @@ export function SidebarNav({
     );
   };
 
-  /**
-   * One element row: the element link plus a toggle that expands its
-   * variants as sub-links. Each variant link opens the element page
-   * with that variant preselected (?variant=…). The current element
-   * starts expanded; while searching, matching variants show.
-   */
+  /** One element row: a single link to the element page, where its
+   *  variants live. No variant sub-links in the nav. */
   const itemLink = (item: CatalogItem) => {
     const active = route.name === "component" && route.id === item.id;
-    const variants = itemVariants(item);
-    const activeVariant = active
-      ? (variants.find((v) => v.name === route.variant)?.name ??
-        variants[0]?.name)
-      : undefined;
-    const shownVariants =
-      searching && !matchesItemText(item) ? matchingVariants(item) : variants;
-    const expanded =
-      itemOverrides[item.id] ?? (searching || active);
-    const variantsId = `${idPrefix}-variants-${item.id}`;
     return (
       <li key={item.id}>
-        <div className="flex items-center gap-0.5">
-          <a
-            href={ROUTES.component(item.id)}
-            aria-current={active ? "page" : undefined}
-            onClick={onNavigate}
-            title={item.title[locale]}
-            className={cn(linkClass(active, true), "min-w-0 flex-1")}
-          >
-            {active && (
-              <span aria-hidden className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-primary" />
-            )}
-            <span className="min-w-0 flex-1 truncate">{item.title[locale]}</span>
-          </a>
-          {variants.length > 0 && (
-            <button
-              type="button"
-              aria-expanded={expanded}
-              aria-controls={variantsId}
-              aria-label={`${t.variantsOf}: ${item.title[locale]}`}
-              onClick={() =>
-                setItemOverrides((prev) => ({ ...prev, [item.id]: !expanded }))
-              }
-              className="flex h-9 shrink-0 items-center gap-0.5 rounded-[12px] px-2 text-[13px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-            >
-              {formatNumber(variants.length)}
-              <ChevronDown
-                size={13}
-                aria-hidden
-                className={cn(
-                  "shrink-0 transition-transform",
-                  !expanded && "-rotate-90 rtl:rotate-90",
-                )}
-              />
-            </button>
+        <a
+          href={ROUTES.component(item.id)}
+          aria-current={active ? "page" : undefined}
+          onClick={onNavigate}
+          title={item.title[locale]}
+          className={cn(linkClass(active, true), "min-w-0")}
+        >
+          {active && (
+            <span aria-hidden className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-primary" />
           )}
-        </div>
-        {expanded && shownVariants.length > 0 && (
-          <ul id={variantsId} className="mb-1.5 ms-7 grid gap-0.5 border-s border-line ps-2.5">
-            {shownVariants.map((variant) => {
-              const variantActive = active && activeVariant === variant.name;
-              return (
-                <li key={variant.name}>
-                  <a
-                    href={ROUTES.component(item.id, variant.name)}
-                    aria-current={variantActive ? "true" : undefined}
-                    onClick={onNavigate}
-                    title={variant.name}
-                    className={cn(
-                      "flex min-h-9 items-center gap-2.5 rounded-[12px] px-3 py-1.5 text-[14px] leading-snug transition-colors",
-                      variantActive
-                        ? "bg-primary-soft font-bold text-primary"
-                        : "font-medium text-muted hover:bg-surface-2 hover:text-ink",
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "h-1.5 w-1.5 shrink-0 rounded-full",
-                        variantActive ? "bg-primary" : "bg-line",
-                      )}
-                    />
-                    <span className="min-w-0 flex-1 truncate">
-                      {variant.label?.[locale] ?? variantLabel(locale, variant.name)}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+          <span className="min-w-0 flex-1 truncate">{item.title[locale]}</span>
+        </a>
       </li>
     );
   };
@@ -414,7 +324,7 @@ export function SidebarNav({
         aria-label={t.nav}
         className="min-h-0 flex-1 overflow-y-auto px-4 pb-5"
       >
-        {/* Catalog elements only: categories > element > variants */}
+        {/* Catalog elements only: categories > element */}
         <div className="flex items-center gap-2.5 px-3 pb-1 pt-2">
           <LayoutGrid size={16} className="shrink-0 text-primary" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-[13px] font-extrabold text-muted">

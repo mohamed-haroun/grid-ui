@@ -40,7 +40,7 @@ export interface LocalizedText {
 /** Passed to each item's `render` so previews can react to shell state.
  *  `variant` is the selected variant name (see `CatalogItem.variants`);
  *  it is undefined in catalog cards, where the item renders its first
- *  variant, and set on the item's own page / from a sidenav variant
+ *  variant, and set on the item's own page
  *  link, where the preview must actually change with it. */
 export interface CatalogRenderContext {
   locale: Locale;
@@ -145,7 +145,7 @@ export interface Catalog {
 }
 
 /** Normalised variant list for an item — the single source the docs
- *  tabs, the sidenav variant links and search all read. Every catalog
+ *  tabs and search all read. Every catalog
  *  item declares at least two real variants. */
 export function itemVariants(item: CatalogItem): CatalogVariantDoc[] {
   const explicit = item.variants ?? item.docs?.variants ?? [];

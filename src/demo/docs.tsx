@@ -325,7 +325,7 @@ export interface ItemDocsProps {
   /** Overrides the default "back to catalog" label (e.g. full pages). */
   backLabel?: string;
   onOpen: (id: string, variant?: string) => void;
-  /** Variant preselected by the URL (?variant=…), e.g. a sidenav link. */
+  /** Variant preselected by the URL (?variant=…). */
   variant?: string;
   /** Called when the reader picks a variant tab, to sync the URL. */
   onVariantChange?: (variant: string) => void;
@@ -348,7 +348,7 @@ export default function ItemDocs({
   const [selectedVariant, setSelectedVariant] = useState<string | undefined>(
     routeVariant,
   );
-  // A sidenav variant link (or back/forward) changes the URL variant
+  // A variant link (or back/forward) changes the URL variant
   // while this page stays mounted — follow it.
   useEffect(() => {
     setSelectedVariant(routeVariant);

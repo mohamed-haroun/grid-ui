@@ -442,7 +442,7 @@ describe("catalog + MIT release", () => {
     fireEvent(window, new Event("hashchange"));
     expect(screen.getByText("الأول")).toBeTruthy();
     expect(screen.queryByPlaceholderText("صفِّ بالاسم أو الوسم…")).toBeNull();
-    expect(screen.getByPlaceholderText("صفِّ العناصر والنسخ…")).toBeTruthy();
+    expect(screen.getByPlaceholderText("صفِّ العناصر…")).toBeTruthy();
     expect(container.querySelector("header")!.querySelector('button[aria-label="ابحث عن مكوّن…"]')).toBeNull();
     expect(screen.queryByRole("group", { name: "النوع" })).toBeNull();
     expect(screen.getByRole("status", { name: "جاري التحميل" })).toBeTruthy(); // Skeleton rendered
@@ -850,7 +850,7 @@ describe("ungrouped catalog + real variants", () => {
     }
   }, 120000);
 
-  it("sidenav: element expands to variant links; search finds variants", () => {
+  it("sidenav: catalog elements only, no variant links; search finds elements", () => {
     window.localStorage.clear();
     window.history.replaceState(null, "", "/?lang=ar#/catalog");
     const smallCatalog = {
@@ -861,25 +861,15 @@ describe("ungrouped catalog + real variants", () => {
     };
     const { container } = render(<DemoShell catalog={smallCatalog} />);
     const nav = screen.getByLabelText("التنقل الرئيسي");
-    // Button variants start collapsed, expand via its toggle.
-    expect(nav.querySelector('a[href="#/components/button?variant=soft"]')).toBeNull();
-    const toggle = within(nav).getByRole("button", { name: "نسخ: زر" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    for (const variant of ["primary", "soft", "ghost", "danger", "loading"]) {
-      expect(
-        nav.querySelector(`a[href="#/components/button?variant=${variant}"]`),
-        variant,
-      ).toBeTruthy();
-    }
-    // Searching a variant name surfaces the element + that variant link.
+    // One link per element; variants never appear in the sidenav.
+    expect(nav.querySelector('a[href="#/components/button"]')).toBeTruthy();
+    expect(nav.querySelector('a[href*="?variant="]')).toBeNull();
+    expect(within(nav).queryByRole("button", { name: /نسخ/ })).toBeNull();
+    // Searching a variant name still surfaces its element (only).
     const input = container.querySelector("aside input")!;
     fireEvent.change(input, { target: { value: "بطاقات" } });
     expect(nav.querySelector('a[href="#/components/resource-table"]')).toBeTruthy();
-    expect(
-      nav.querySelector('a[href="#/components/resource-table?variant=cards"]'),
-    ).toBeTruthy();
+    expect(nav.querySelector('a[href*="?variant="]')).toBeNull();
     expect(nav.querySelector('a[href="#/components/button"]')).toBeNull();
     window.history.replaceState(null, "", "/");
   });
@@ -896,11 +886,12 @@ describe("ungrouped catalog + real variants", () => {
     expect(await screen.findByText("بيحفظ…", undefined, { timeout: 8000 })).toBeTruthy();
     const loadingTab = screen.getByRole("tab", { name: "تحميل" });
     expect(loadingTab.getAttribute("aria-selected")).toBe("true");
-    // Sidenav marks the active variant link.
+    // Sidenav marks the active element; variants stay on the page.
     const nav = screen.getByLabelText("التنقل الرئيسي");
-    const variantLink = nav.querySelector('a[href="#/components/button?variant=loading"]');
-    expect(variantLink).toBeTruthy();
-    expect(variantLink!.getAttribute("aria-current")).toBe("true");
+    const elementLink = nav.querySelector('a[href="#/components/button"]');
+    expect(elementLink).toBeTruthy();
+    expect(elementLink!.getAttribute("aria-current")).toBe("page");
+    expect(nav.querySelector('a[href*="?variant="]')).toBeNull();
     // Picking another variant changes the preview and the URL.
     fireEvent.click(screen.getByRole("tab", { name: "ناعم" }));
     expect(await screen.findByText("تصدير", undefined, { timeout: 8000 })).toBeTruthy();

@@ -43,7 +43,7 @@ import {
  *
  * Every item declares at least two real variants. The selected variant
  * arrives through the render context (`ctx.variant`) from the item's
- * own page or a sidenav variant link, and the preview below actually
+ * own page, and the preview below actually
  * changes with it — a variant prop, a state prop, or different demo
  * data passed to the same component. In catalog cards `ctx.variant`
  * is undefined and the first variant renders.
