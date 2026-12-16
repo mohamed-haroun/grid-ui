@@ -17,10 +17,10 @@ async function mountAt(hash: string) {
   return wrapper;
 }
 
-describe("redesign shell (2026-12-16)", () => {
-  it("defaults to the unified warm identity", async () => {
+describe("pure-white shell (2026-12-16, direction 3)", () => {
+  it("defaults to the pure-white identity", async () => {
     const wrapper = await mountAt("#/");
-    expect(document.documentElement.dataset.theme).toBe("warm");
+    expect(document.documentElement.dataset.theme).toBe("pure");
     wrapper.unmount();
   });
 
@@ -52,12 +52,16 @@ describe("redesign shell (2026-12-16)", () => {
     component.unmount();
   });
 
-  it("home hero has one orange action and no sidenav", async () => {
+  it("home hero has one gradient action, a soft nav capsule and no sidenav", async () => {
     const wrapper = await mountAt("#/");
     expect(wrapper.find("aside.gui-sidebar").exists()).toBe(false);
     const actions = wrapper.findAll("main a.gui-btn-accent");
     expect(actions).toHaveLength(1);
     expect(actions[0].attributes("href")).toBe("#/catalog");
+    expect(wrapper.find("header .gui-nav-capsule").exists()).toBe(true);
+    expect(wrapper.find("main .gui-kicker").exists()).toBe(true);
+    expect(wrapper.find("main .gui-hero-accent").exists()).toBe(true);
+    expect(wrapper.find("main .gui-install").exists()).toBe(true);
     wrapper.unmount();
   });
 

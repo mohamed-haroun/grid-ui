@@ -1,16 +1,19 @@
 @import "tailwindcss";
-/* GridUI Vue — theme tokens ported from the React package (styles.css themes +
-   primitives GUI_CSS). Set data-theme="warm|kit|violet|ocean|dark" on <html>,
-   or override any --paper/--primary/--gui-* variable to rebrand. */
+/* GridUI Vue — theme tokens. The default identity is "pure" (pure white,
+   ink, violet, one violet-to-pink gradient touch). Set
+   data-theme="pure|warm|figma-kit|figma-karoon|figma-counter|violet|ocean|dark"
+   on <html>, or override any --paper/--primary/--gui-* variable to rebrand. */
 
 
 /* ============================================================
-   GridUI design system
-   Identity: warm paper, deep ink, deep emerald, one orange
-   action, a touch of gold, and a quiet dot grid.
-   Spacing / type / component discipline follows the
-   licensed "Design System Free UI Kit" by Husnul Fajri Suhadi
-   (CC BY 4.0) — applied as discipline only; no assets copied.
+   GridUI design system — direction 3, "pure white" (default)
+   Background #FFFFFF · ink #16161D · muted #6E6E7E ·
+   violet #5B4BDB · gradient #5B4BDB -> #D64BA0 (highlighted
+   word / limited touches only) · borders #E9E9F0 ·
+   soft #F6F6FA · accent-soft #ECE9FF · cards radius 20px with
+   a light shadow · pill buttons · top navigation inside a
+   soft capsule · wide spacing, high clarity.
+   Type: Noto Sans Arabic body, Noto Kufi Arabic headings.
    ============================================================ */
 
 @theme inline {
@@ -27,22 +30,44 @@
   --color-action-ink: var(--action-ink);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
-  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "Noto Sans Arabic", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Defaults = the unified GridUI identity (warm paper, emerald, one orange
-   action); named themes below override by source order. */
+/* Defaults = pure white; named themes below override by source order. */
 :root {
-  --paper:#FAF7F0; --surface:#FFFDF8; --surface-2:#F3EEE2; --ink:#1C2A24;
-  --muted:#55665C; --line:#E7DDCC; --primary:#0B6B4F; --primary-ink:#fff;
-  --primary-soft:#E2EFE7; --action:#E86A17; --action-ink:#fff;
-  --gold:#B97E22; --gold-soft:#F7ECD4; --dot:rgb(11 107 79/.14); --glow:rgb(232 106 23/.10);
-  --shadow-card:0 1px 2px rgb(28 42 36/.04),0 16px 40px -24px rgb(28 42 36/.18);
-  --shadow-lift:0 2px 4px rgb(28 42 36/.05),0 28px 56px -24px rgb(28 42 36/.24);
-  --font-ui:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif;
-  --font-ar-ui:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
-  --radius-sm:10px; --radius-md:12px; --radius-lg:18px; --radius-xl:18px; --btn-radius:999px;
+  --paper:#FFFFFF; --surface:#FFFFFF; --surface-2:#F6F6FA; --ink:#16161D;
+  --muted:#6E6E7E; --line:#E9E9F0; --primary:#5B4BDB; --primary-ink:#fff;
+  --primary-soft:#ECE9FF; --action:#5B4BDB; --action-ink:#fff;
+  --gold:#D64BA0; --gold-soft:#FBEAF4; --dot:rgb(91 75 219/.10); --glow:rgb(214 75 160/.08);
+  --soft:#F6F6FA; --side:#FAFAFC; --accent-soft:#ECE9FF;
+  --code:#16161D; --code-ink:#E4E2FF;
+  --gradient:linear-gradient(90deg,#5B4BDB,#D64BA0);
+  --shadow-card:0 1px 2px rgb(22 22 29/.03),0 18px 50px -24px rgb(60 50 140/.20);
+  --shadow-lift:0 24px 70px rgb(60 50 140/.13);
+  --font-ui:"Inter","Noto Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"Noto Sans Arabic","Inter",system-ui,sans-serif;
+  --font-display:"Noto Kufi Arabic","Noto Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:10px; --radius-md:14px; --radius-lg:20px; --radius-xl:20px; --btn-radius:999px;
+  --chip-radius:999px;
+  color-scheme:light;
+}
+
+/* Pure white — the default identity, also selectable by name. */
+[data-theme="pure"] {
+  --paper:#FFFFFF; --surface:#FFFFFF; --surface-2:#F6F6FA; --ink:#16161D;
+  --muted:#6E6E7E; --line:#E9E9F0; --primary:#5B4BDB; --primary-ink:#fff;
+  --primary-soft:#ECE9FF; --action:#5B4BDB; --action-ink:#fff;
+  --gold:#D64BA0; --gold-soft:#FBEAF4; --dot:rgb(91 75 219/.10); --glow:rgb(214 75 160/.08);
+  --soft:#F6F6FA; --side:#FAFAFC; --accent-soft:#ECE9FF;
+  --code:#16161D; --code-ink:#E4E2FF;
+  --gradient:linear-gradient(90deg,#5B4BDB,#D64BA0);
+  --shadow-card:0 1px 2px rgb(22 22 29/.03),0 18px 50px -24px rgb(60 50 140/.20);
+  --shadow-lift:0 24px 70px rgb(60 50 140/.13);
+  --font-ui:"Inter","Noto Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"Noto Sans Arabic","Inter",system-ui,sans-serif;
+  --font-display:"Noto Kufi Arabic","Noto Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:10px; --radius-md:14px; --radius-lg:20px; --radius-xl:20px; --btn-radius:999px;
   --chip-radius:999px;
   color-scheme:light;
 }
@@ -62,6 +87,10 @@
   --action-ink: #ffffff;
   --gold: #B97E22;
   --gold-soft: #F7ECD4;
+  --soft:#F3EEE2; --side:#FFFDF8; --accent-soft:#E2EFE7;
+  --code:#16211C; --code-ink:#E7EFE9;
+  --gradient:linear-gradient(135deg,#0B6B4F,#084C39);
+  --font-display:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
   --dot: rgb(11 107 79 / 0.14);
   --glow: rgb(232 106 23 / 0.10);
   --shadow-card: 0 1px 2px rgb(28 42 36 / 0.04), 0 16px 40px -24px rgb(28 42 36 / 0.18);
@@ -257,15 +286,15 @@ html[dir="rtl"] .tracking-widest {
 @layer components {
 
 :where(:root){
-  --gui-bg:var(--paper,#f7f2e7); --gui-surface:var(--surface,#fffdf8); --gui-surface-2:var(--surface-2,#fbf5ea); --gui-ink:var(--ink,#17352c);
-  --gui-muted:var(--muted,#6b7a72); --gui-faint:#9aa79f; --gui-line:var(--line,#e8ddc9); --gui-line-strong:#d9cbae;
-  --gui-brand:var(--primary,#0b6e4f); --gui-brand-strong:#08573e; --gui-brand-ink:var(--primary-ink,#ffffff);
-  --gui-brand-soft:var(--primary-soft,#e2f1e9); --gui-accent:var(--action,#d97706); --gui-accent-soft:var(--gold-soft,#fdf0dc); --gui-accent-ink:var(--action-ink,#3a2403);
-  --gui-danger:#c62828; --gui-danger-soft:#fdecec; --gui-success:#166534; --gui-success-soft:#e4f5e9;
-  --gui-warning:#92400e; --gui-warning-soft:#fdf0dc; --gui-info:#0369a1; --gui-info-soft:#e3f1f9;
+  --gui-bg:var(--paper,#FFFFFF); --gui-surface:var(--surface,#FFFFFF); --gui-surface-2:var(--surface-2,#F6F6FA); --gui-ink:var(--ink,#16161D);
+  --gui-muted:var(--muted,#6E6E7E); --gui-faint:#8A8A99; --gui-line:var(--line,#E9E9F0); --gui-line-strong:#D8D8E4;
+  --gui-brand:var(--primary,#5B4BDB); --gui-brand-strong:#4636C4; --gui-brand-ink:var(--primary-ink,#ffffff);
+  --gui-brand-soft:var(--primary-soft,#ECE9FF); --gui-accent:var(--action,#5B4BDB); --gui-accent-soft:var(--gold-soft,#FBEAF4); --gui-accent-ink:var(--action-ink,#ffffff);
+  --gui-danger:#c62828; --gui-danger-soft:#fdecec; --gui-success:#146C43; --gui-success-soft:#E3F2E9;
+  --gui-warning:#9A5B00; --gui-warning-soft:#FDF0DC; --gui-info:#3B4BB5; --gui-info-soft:#E6E9FB;
   --gui-radius:min(var(--radius-lg,1rem),1.25rem); --gui-radius-sm:min(var(--radius-md,.65rem),1rem); --gui-radius-menu:min(var(--radius-lg,1rem),1rem); --gui-radius-modal:min(var(--radius-xl,1.25rem),1.5rem); --gui-radius-input:min(var(--radius-md,.65rem),.875rem); --gui-radius-item:min(var(--radius-sm,.5rem),.625rem); --gui-btn-radius:var(--btn-radius,999px);
-  --gui-shadow:var(--shadow-card,0 1px 2px rgb(23 53 44/.05),0 10px 30px -12px rgb(23 53 44/.16));
-  --gui-shadow-lg:var(--shadow-lift,0 24px 60px -16px rgb(23 53 44/.32));
+  --gui-shadow:var(--shadow-card,0 18px 50px -24px rgb(60 50 140/.20));
+  --gui-shadow-lg:var(--shadow-lift,0 24px 70px rgb(60 50 140/.13));
   --gui-ring:0 0 0 3px color-mix(in srgb,var(--gui-brand) 30%,transparent); --gui-control-line:color-mix(in srgb,var(--gui-line-strong) 72%,var(--gui-muted)); --gui-accent-strong:color-mix(in srgb,var(--gui-accent) 68%,black);
   --gui-font:inherit;
 }
@@ -391,11 +420,11 @@ textarea.gui-input{resize:vertical;min-height:5.5rem;border-radius:min(var(--gui
 .gui-menu-item:disabled{opacity:.45;cursor:not-allowed}
 .gui-menu-item[data-danger="true"]{color:var(--gui-danger)}
 .gui-menu-item[data-danger="true"]:hover{background:var(--gui-danger-soft)}
-.gui-overlay{position:fixed;inset:0;z-index:80;background:rgb(18 32 26/.48);backdrop-filter:blur(3px);
+.gui-overlay{position:fixed;inset:0;z-index:80;background:rgb(22 22 29/.48);backdrop-filter:blur(3px);
   display:grid;place-items:center;padding:1rem;animation:gui-fade .2s ease both}
 .gui-modal{background:var(--gui-surface);border:1px solid var(--gui-line);border-radius:var(--gui-radius-modal,1.25rem);box-shadow:var(--gui-shadow-lg);
   width:100%;max-height:calc(100dvh - 2rem);overflow:auto;animation:gui-rise .32s cubic-bezier(.22,1,.36,1) both}
-.gui-drawer-wrap{position:fixed;inset:0;z-index:80;background:rgb(18 32 26/.48);backdrop-filter:blur(3px);animation:gui-fade .2s ease both}
+.gui-drawer-wrap{position:fixed;inset:0;z-index:80;background:rgb(22 22 29/.48);backdrop-filter:blur(3px);animation:gui-fade .2s ease both}
 .gui-drawer{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(30rem,94vw);background:var(--gui-surface);
   border-inline-start:1px solid var(--gui-line);box-shadow:var(--gui-shadow-lg);overflow:auto;
   animation:gui-slide-in .34s cubic-bezier(.22,1,.36,1) both}
@@ -637,7 +666,7 @@ html,body{overflow-x:clip}
 img,svg,video{max-width:100%}
 
 /* --- semantic tokens per theme (dark/violet/ocean were light-only) --- */
-:where(:root){--gui-faint:#5d6d63;--gui-line-strong:#c9b995}
+:where(:root){--gui-faint:#767686;--gui-line-strong:#D8D8E4;--gui-brand-strong:#4636C4}
 [data-theme="figma-kit"]{--gui-faint:#51637c}
 [data-theme="figma-karoon"]{--gui-faint:#425f8a}
 [data-theme="figma-counter"]{--gui-faint:#6b6257}
@@ -938,12 +967,9 @@ html[lang="ar"] .gui-demo{line-height:1.72}
 }
 
 /* ============================================================
-   Redesign (2026-12-16) — one identity, calm and clear.
-   Warm paper #FAF7F0 · surface #FFFDF8 · ink #1C2A24 ·
-   emerald #0B6B4F · ONE orange action #E86A17 · sand borders
-   #E7DDCC · soft shadows · radius 12–18 (fully round only on
-   buttons and badges) · IBM Plex Sans Arabic / Inter ·
-   body 16px, sidebar 15px, headings that do not shout,
+   Shell (2026-12-16) — calm and clear on every theme; the
+   pure-white identity block at the end of this file gives the
+   default its exact geometry. Body 16px, sidebar 15px,
    generous spacing, full-width responsive shell.
    ============================================================ */
 body{font-size:16px;line-height:1.65}
@@ -959,24 +985,24 @@ html[lang="ar"] .gui-demo{line-height:1.85}
 
 /* component geometry caps: 12–18px, round only buttons/badges */
 :where(:root){
-  --gui-radius:min(var(--radius-lg,1.125rem),1.125rem);
-  --gui-radius-sm:min(var(--radius-md,.75rem),.875rem);
-  --gui-radius-menu:min(var(--radius-lg,1rem),.875rem);
-  --gui-radius-modal:min(var(--radius-xl,1.125rem),1.125rem);
+  --gui-radius:min(var(--radius-lg,1.25rem),1.25rem);
+  --gui-radius-sm:min(var(--radius-md,.875rem),.875rem);
+  --gui-radius-menu:min(var(--radius-lg,1rem),1rem);
+  --gui-radius-modal:min(var(--radius-xl,1.25rem),1.25rem);
   --gui-radius-input:min(var(--radius-md,.75rem),.75rem);
   --gui-radius-item:min(var(--radius-sm,.625rem),.625rem);
-  --gui-faint:#68786E; --gui-line-strong:#D8C9AC;
-  --gui-brand-strong:#084C39;
+  --gui-faint:#767686; --gui-line-strong:#D8D8E4;
+  --gui-brand-strong:#4636C4;
 }
 [data-theme="warm"]{--gui-faint:#68786E;--gui-line-strong:#D8C9AC;--gui-brand-strong:#084C39;--chip-radius:999px}
 .gui-card{border-radius:var(--gui-radius);box-shadow:var(--shadow-card)}
 .gui-btn{border-radius:999px;font-size:.9375rem;padding:.62rem 1.25rem}
 .gui-btn-lg{font-size:1rem;padding:.85rem 1.9rem;min-height:3.375rem}
 .gui-btn-accent{background:var(--action);color:var(--action-ink);
-  box-shadow:0 12px 26px -12px rgb(232 106 23/.65)}
+  box-shadow:0 12px 26px -12px color-mix(in srgb,var(--action) 65%,transparent)}
 .gui-btn-accent:hover:not(:disabled){background:color-mix(in srgb,var(--action) 88%,black)}
 .gui-btn-primary{background:var(--primary);color:var(--primary-ink);
-  box-shadow:0 12px 26px -14px rgb(11 107 79/.7)}
+  box-shadow:0 12px 26px -14px color-mix(in srgb,var(--primary) 70%,transparent)}
 .gui-btn-primary:hover:not(:disabled){background:var(--gui-brand-strong)}
 .gui-input{border-radius:.75rem;border-width:1px}
 .gui-chip{border-radius:999px}
@@ -994,7 +1020,7 @@ html[lang="ar"] .gui-demo{line-height:1.85}
 .gui-brand-mark{
   display:grid;place-items:center;width:2.5rem;height:2.5rem;flex:none;
   border-radius:.75rem;background:var(--primary);color:#fff;
-  box-shadow:0 10px 22px -12px rgb(11 107 79/.8);
+  box-shadow:0 10px 22px -12px color-mix(in srgb,var(--primary) 80%,transparent);
 }
 .gui-top-link{
   display:inline-flex;align-items:center;min-height:2.625rem;
@@ -1040,8 +1066,8 @@ a.gui-panel:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))
 .gui-hero{
   position:relative;overflow:hidden;
   background:
-    radial-gradient(760px 380px at 88% -12%,rgb(232 106 23/.10),transparent 62%),
-    radial-gradient(680px 420px at -8% 110%,rgb(11 107 79/.10),transparent 60%),
+    radial-gradient(760px 380px at 88% -12%,var(--glow),transparent 62%),
+    radial-gradient(680px 420px at -8% 110%,color-mix(in srgb,var(--primary) 8%,transparent),transparent 60%),
     var(--surface);
   border:1px solid var(--line);border-radius:1.125rem;box-shadow:var(--shadow-card);
 }
@@ -1076,7 +1102,7 @@ a.gui-panel:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))
   display:grid;place-items:center;width:3.25rem;height:3.25rem;
   border-radius:1rem;background:var(--surface);border:1px solid var(--line);
   color:var(--primary);font-size:1.375rem;font-weight:800;
-  box-shadow:0 12px 26px -16px rgb(28 42 36/.35);
+  box-shadow:0 12px 26px -16px rgb(22 22 29/.28);
 }
 .gui-card-variants{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-top:auto;padding-top:1rem}
 .gui-card-variants a{
@@ -1108,7 +1134,7 @@ a.gui-panel:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))
   padding-inline:1.1rem;background:var(--surface);
   border:1px solid var(--line);border-radius:.875rem;box-shadow:var(--shadow-card);
 }
-.gui-search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgb(11 107 79/.18)}
+.gui-search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
 .gui-search input{width:100%;min-width:0;background:transparent;border:0;outline:none;font:inherit;font-size:1rem;color:var(--ink)}
 .gui-search input::placeholder{color:var(--gui-faint)}
 
@@ -1124,7 +1150,7 @@ a.gui-panel:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))
 .gui-variant-link:hover{border-color:color-mix(in srgb,var(--primary) 50%,var(--line));color:var(--ink)}
 .gui-variant-link[data-active="true"]{
   background:var(--primary);border-color:var(--primary);color:#fff;
-  box-shadow:0 10px 22px -12px rgb(11 107 79/.75);
+  box-shadow:0 10px 22px -12px color-mix(in srgb,var(--primary) 75%,transparent);
 }
 
 /* live preview frame */
@@ -1156,26 +1182,26 @@ a.gui-panel:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))
 
 /* dark, comfortable code */
 .gui-codeblock{
-  overflow:hidden;border-radius:1rem;border:1px solid #24352D;
-  background:#16211C;color:#E7EFE9;box-shadow:var(--shadow-card);
+  overflow:hidden;border-radius:1rem;border:1px solid color-mix(in srgb,var(--code,#16161D) 82%,white);
+  background:var(--code,#16161D);color:var(--code-ink,#E4E2FF);box-shadow:var(--shadow-card);
 }
 .gui-codeblock-bar{
   display:flex;align-items:center;gap:1rem;padding:.7rem 1.15rem;
-  border-bottom:1px solid rgb(231 239 233/.12);background:#1C2A24;
-  font-size:.84375rem;font-weight:700;color:#A9BDB1;
+  border-bottom:1px solid rgb(255 255 255/.10);background:color-mix(in srgb,var(--code,#16161D) 88%,white);
+  font-size:.84375rem;font-weight:700;color:color-mix(in srgb,var(--code-ink,#E4E2FF) 72%,transparent);
 }
 .gui-codeblock pre{
   margin:0;padding:1.25rem 1.35rem;overflow-x:auto;max-width:100%;
   font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
-  font-size:.875rem;line-height:1.75;color:#E7EFE9;
+  font-size:.875rem;line-height:1.75;color:var(--code-ink,#E4E2FF);
 }
 .gui-codeblock .gui-copy-btn{
   margin-inline-start:auto;display:inline-flex;align-items:center;gap:.4rem;
   min-height:2.25rem;padding:.3rem .9rem;border-radius:999px;cursor:pointer;
-  border:1px solid rgb(231 239 233/.22);background:transparent;color:#E7EFE9;
+  border:1px solid rgb(255 255 255/.22);background:transparent;color:var(--code-ink,#E4E2FF);
   font:inherit;font-size:.8125rem;font-weight:700;
 }
-.gui-codeblock .gui-copy-btn:hover{background:rgb(231 239 233/.10)}
+.gui-codeblock .gui-copy-btn:hover{background:rgb(255 255 255/.10)}
 
 /* properties / facts list */
 .gui-facts{display:grid}
@@ -1189,5 +1215,181 @@ a.gui-panel:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))
 @media (max-width:480px){.gui-facts>div{grid-template-columns:1fr;gap:.15rem}}
 
 /* theme swatches */
+.gui-kicker{display:inline-block;background:var(--primary-soft);color:var(--primary);
+  font-weight:800;padding:.5rem 1.125rem;border-radius:999px;font-size:.9375rem}
+.gui-hero-sub{font-size:1.125rem;color:var(--muted);line-height:1.85;max-width:47.5rem;margin-inline:auto}
+.gui-install{direction:ltr;display:inline-flex;align-items:center;gap:1.625rem;
+  background:var(--code,#16161D);color:var(--code-ink,#E4E2FF);padding:.9375rem 1.375rem;
+  border-radius:14px;font-family:ui-monospace,Menlo,monospace;font-size:.96875rem;border:0;cursor:pointer}
+.gui-install .gui-install-copy{color:var(--primary-soft);display:inline-flex}
+.gui-hero-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem 3.25rem}
+.gui-hero-stats b{display:block;font-size:1.875rem;line-height:1.3}
+.gui-hero-stats small{color:var(--muted);font-size:.9375rem}
+.gui-under-box{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-lg,1.25rem);padding:1.5rem}
+.gui-nav-capsule{align-items:center;gap:.25rem;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:.35rem .5rem}
 .gui-swatch{display:flex;height:3.5rem;overflow:hidden;border-radius:.75rem;border:1px solid var(--line)}
 .gui-swatch>span{flex:1}
+
+/* ============================================================
+   Direction 3 — "pure white" (2026-12-16), the default.
+   Applied literally from the reference: white ground, ink,
+   violet, gradient only on the highlighted word / limited
+   touches, #E9E9F0 borders, soft #F6F6FA, accent-soft
+   #ECE9FF, 20px cards with a light shadow, pill buttons,
+   top navigation inside a soft capsule, wide spacing.
+   Scoped to data-theme="pure" so the alternate themes keep
+   their own geometry when a visitor picks one.
+   ============================================================ */
+[data-theme="pure"] body{background:#FFFFFF;color:#16161D;
+  font-family:"Noto Sans Arabic","Inter",system-ui,sans-serif}
+html[lang="en"][data-theme="pure"] body{font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif}
+[data-theme="pure"] h1,[data-theme="pure"] h2,[data-theme="pure"] h3,
+[data-theme="pure"] h4,[data-theme="pure"] .gui-logo{
+  font-family:"Noto Kufi Arabic","Noto Sans Arabic","Inter",system-ui,sans-serif}
+[data-theme="pure"] ::selection{background:#5B4BDB;color:#fff}
+
+/* top bar + soft navigation capsule */
+[data-theme="pure"] .gui-shell-header{background:rgb(255 255 255/.92);
+  border-bottom:1px solid #E9E9F0}
+[data-theme="pure"] .gui-brand-mark{width:2.375rem;height:2.375rem;border-radius:11px;
+  background:#5B4BDB;color:#fff;box-shadow:none}
+[data-theme="pure"] .gui-nav-capsule{align-items:center;gap:.25rem;
+  background:#F6F6FA;border:1px solid #E9E9F0;border-radius:999px;padding:.35rem .5rem}
+[data-theme="pure"] .gui-top-link{min-height:2.5rem;padding:.45rem 1rem;
+  font-size:1rem;font-weight:600;color:#6E6E7E}
+[data-theme="pure"] .gui-top-link:hover{background:#FFFFFF;color:#16161D}
+[data-theme="pure"] .gui-top-link[data-active="true"]{background:#FFFFFF;color:#16161D;
+  box-shadow:0 1px 2px rgb(22 22 29/.06)}
+[data-theme="pure"] .gui-lang-switch{background:#F6F6FA;border-color:#E9E9F0}
+[data-theme="pure"] .gui-lang-switch button{color:#6E6E7E}
+[data-theme="pure"] .gui-lang-switch button[aria-pressed="true"]{background:#16161D;color:#fff}
+[data-theme="pure"] .gui-header-cta{background:#5B4BDB;color:#fff;border-radius:999px}
+[data-theme="pure"] .gui-header-cta:hover{background:#4636C4}
+[data-theme="pure"] .gui-crumb{color:#6E6E7E;font-size:.9375rem}
+[data-theme="pure"] .gui-crumb a:hover{color:#5B4BDB}
+[data-theme="pure"] .gui-crumb [aria-current="page"]{color:#16161D}
+
+/* hero: centred, kicker pill, one gradient word */
+[data-theme="pure"] .gui-hero{background:#FFFFFF;border:0;box-shadow:none;
+  border-radius:0;overflow:visible}
+[data-theme="pure"] .gui-kicker{display:inline-block;background:#ECE9FF;color:#5B4BDB;
+  font-weight:800;padding:.5rem 1.125rem;border-radius:999px;font-size:.9375rem}
+[data-theme="pure"] .gui-hero-title{font-size:4.625rem;line-height:1.22;font-weight:800;
+  max-width:56rem;margin-inline:auto}
+html[lang="ar"][data-theme="pure"] .gui-hero-title{line-height:1.3}
+[data-theme="pure"] .gui-hero-accent{font-style:normal;box-shadow:none;
+  background:linear-gradient(90deg,#5B4BDB,#D64BA0);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="pure"] .gui-hero-sub{font-size:1.25rem;color:#6E6E7E;line-height:1.9;
+  max-width:47.5rem;margin-inline:auto}
+[data-theme="pure"] .gui-install{direction:ltr;display:inline-flex;align-items:center;gap:1.625rem;
+  background:#16161D;color:#E4E2FF;padding:.9375rem 1.375rem;border-radius:14px;
+  font-family:ui-monospace,Menlo,monospace;font-size:.96875rem;border:0;cursor:pointer}
+[data-theme="pure"] .gui-install:hover{background:#23232E}
+[data-theme="pure"] .gui-install .gui-install-copy{color:#A79BFF;display:inline-flex}
+[data-theme="pure"] .gui-hero-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem 3.25rem}
+[data-theme="pure"] .gui-hero-stats b{display:block;font-size:1.875rem;line-height:1.3;
+  font-family:"Noto Kufi Arabic","Noto Sans Arabic",sans-serif}
+[data-theme="pure"] .gui-hero-stats small{color:#6E6E7E;font-size:.9375rem}
+[data-theme="pure"] .gui-hero-preview{background:#FFFFFF;border:1px solid #E9E9F0;
+  border-radius:20px;box-shadow:0 24px 70px rgb(60 50 140/.13);max-width:73.75rem;margin-inline:auto}
+
+/* cards / panels / catalog */
+[data-theme="pure"] .gui-panel,[data-theme="pure"] .gui-card,
+[data-theme="pure"] .gui-catalog-card{border-radius:20px;border-color:#E9E9F0;
+  box-shadow:0 1px 2px rgb(22 22 29/.03),0 18px 50px -24px rgb(60 50 140/.20)}
+[data-theme="pure"] a.gui-panel:hover,[data-theme="pure"] .gui-catalog-card:hover{
+  border-color:#D8D2FF;box-shadow:0 24px 70px rgb(60 50 140/.13)}
+[data-theme="pure"] .gui-card-preview{background:#F6F6FA;border-bottom:1px solid #E9E9F0}
+[data-theme="pure"] .gui-card-monogram{background:#ECE9FF;border-color:transparent;
+  color:#5B4BDB;border-radius:16px;box-shadow:none}
+[data-theme="pure"] .gui-eyebrow{color:#5B4BDB}
+[data-theme="pure"] .gui-page-title{font-size:2.625rem;line-height:1.3}
+[data-theme="pure"] .gui-page-desc{font-size:1.09375rem;color:#6E6E7E}
+[data-theme="pure"] .gui-section-title{font-size:1.625rem}
+[data-theme="pure"] .gui-search{background:#F6F6FA;border-color:#E9E9F0;
+  border-radius:12px;box-shadow:none}
+[data-theme="pure"] .gui-search:focus-within{background:#FFFFFF;border-color:#5B4BDB;
+  box-shadow:0 0 0 3px rgb(91 75 219/.18)}
+[data-theme="pure"] .gui-tabs{border-bottom-color:#E9E9F0}
+[data-theme="pure"] .gui-tabs a{color:#6E6E7E;font-size:1rem}
+[data-theme="pure"] .gui-tabs a[data-active="true"]{color:#16161D}
+[data-theme="pure"] .gui-tabs a[data-active="true"]::after{background:#5B4BDB}
+
+/* buttons: pill; primary violet, accent = the one gradient touch */
+[data-theme="pure"] .gui-btn{border-radius:999px}
+[data-theme="pure"] .gui-btn-primary{background:#5B4BDB;color:#fff;box-shadow:none}
+[data-theme="pure"] .gui-btn-primary:hover:not(:disabled){background:#4636C4}
+[data-theme="pure"] .gui-btn-accent{background:linear-gradient(90deg,#5B4BDB,#D64BA0);
+  color:#fff;box-shadow:0 14px 30px -14px rgb(140 60 170/.65)}
+[data-theme="pure"] .gui-btn-accent:hover:not(:disabled){
+  background:linear-gradient(90deg,#4636C4,#C23B8F)}
+[data-theme="pure"] .gui-btn-ghost{background:transparent;border:1.5px solid #E9E9F0;color:#16161D}
+[data-theme="pure"] .gui-btn-ghost:hover:not(:disabled){background:#F6F6FA;border-color:#D8D8E4}
+[data-theme="pure"] .gui-btn-soft{background:#ECE9FF;color:#4636C4}
+[data-theme="pure"] .gui-chip{border-color:#E9E9F0;color:#6E6E7E;background:#FFFFFF}
+[data-theme="pure"] .gui-chip[data-active="true"]{background:#16161D;border-color:#16161D;
+  color:#fff;box-shadow:none}
+[data-theme="pure"] .gui-root .gui-chip.gui-chip-soft[data-active="true"]{
+  background:#ECE9FF;color:#4636C4;border-color:#CFC6FF}
+[data-theme="pure"] .gui-tag{background:#F6F6FA;border-color:#E9E9F0;color:#6E6E7E}
+[data-theme="pure"] .gui-input{border:1px solid #E9E9F0;background:#FFFFFF;border-radius:12px}
+[data-theme="pure"] .gui-input:focus{border-color:#5B4BDB;
+  box-shadow:0 0 0 3px rgb(91 75 219/.22)}
+[data-theme="pure"] .gui-table th{background:#F6F6FA;color:#6E6E7E;
+  border-bottom:1px solid #E9E9F0;text-transform:none;font-size:.84375rem}
+[data-theme="pure"] .gui-table td{border-bottom-color:#E9E9F0}
+[data-theme="pure"] .gui-table tbody tr:hover{background:#FAFAFC}
+[data-theme="pure"] .gui-table tbody tr[data-selected="true"]{background:#ECE9FF}
+
+/* sidebar: catalog only, soft ground, accent-soft active */
+[data-theme="pure"] .gui-sidebar{background:#FAFAFC;border-inline-end:1px solid #E9E9F0}
+[data-theme="pure"] .gui-side-link{border-radius:11px;color:#6E6E7E;font-size:.96875rem}
+[data-theme="pure"] .gui-side-link:hover{background:#F6F6FA;color:#16161D}
+[data-theme="pure"] .gui-side-link[data-active="true"]{background:#ECE9FF;color:#5B4BDB}
+[data-theme="pure"] .gui-side-link[data-active="true"]::before{display:none}
+[data-theme="pure"] .gui-side-group{color:#6E6E7E;font-size:.8125rem;border-radius:11px}
+[data-theme="pure"] .gui-side-group:hover{background:#F6F6FA;color:#16161D}
+
+/* component page: preview is the hero on soft, tabs are pills */
+[data-theme="pure"] .gui-preview-frame{background:#F6F6FA;border:1px solid #E9E9F0;
+  border-radius:20px;box-shadow:none}
+[data-theme="pure"] .gui-preview-bar{background:transparent;border-bottom:0;
+  padding:1.5rem 1.5rem 0;color:#6E6E7E}
+[data-theme="pure"] .gui-preview-body{background:transparent;padding:1.625rem}
+[data-theme="pure"] .gui-preview-body--hero{padding:2.125rem;min-height:26rem}
+[data-theme="pure"] .gui-variant-link{background:#FFFFFF;border:1px solid #E9E9F0;
+  color:#6E6E7E;padding:.5625rem 1.25rem;font-size:.90625rem}
+[data-theme="pure"] .gui-variant-link:hover{border-color:#D8D8E4;color:#16161D}
+[data-theme="pure"] .gui-variant-link[data-active="true"]{background:#16161D;
+  border-color:#16161D;color:#fff;box-shadow:none}
+[data-theme="pure"] .gui-codeblock{border-radius:12px;border-color:#16161D;
+  background:#16161D;color:#E4E2FF;box-shadow:none}
+[data-theme="pure"] .gui-codeblock-bar{background:#1E1E28;color:#A79BFF;
+  border-bottom-color:rgb(228 226 255/.12)}
+[data-theme="pure"] .gui-codeblock pre{color:#E4E2FF}
+[data-theme="pure"] .gui-under-box{background:#FFFFFF;border:1px solid #E9E9F0;
+  border-radius:20px;padding:1.5rem}
+[data-theme="pure"] .gui-under-box h3{font-size:1.0625rem}
+[data-theme="pure"] .gui-swatch{border-radius:14px;border-color:#E9E9F0}
+[data-theme="pure"] .gui-menu,[data-theme="pure"] .gui-popover{border-radius:16px;
+  border-color:#E9E9F0;box-shadow:0 24px 70px rgb(60 50 140/.16)}
+[data-theme="pure"] .gui-modal{border-radius:20px;border-color:#E9E9F0}
+[data-theme="pure"] :focus-visible{outline:2px solid #5B4BDB;outline-offset:2px}
+
+@media (max-width:1024px){
+  [data-theme="pure"] .gui-hero-title{font-size:3.25rem}
+}
+@media (max-width:640px){
+  .gui-lang-switch button{padding:.35rem .65rem;font-size:.8125rem}
+  [data-theme="pure"] .gui-hero-title{font-size:2.125rem}
+  [data-theme="pure"] .gui-hero-sub{font-size:1.0625rem}
+  [data-theme="pure"] .gui-page-title{font-size:2rem}
+  [data-theme="pure"] .gui-preview-body{padding:1rem}
+  [data-theme="pure"] .gui-preview-body--hero{padding:1.125rem;min-height:19rem}
+  [data-theme="pure"] .gui-preview-bar{padding:1rem 1rem 0}
+  [data-theme="pure"] .gui-install{gap:1rem;font-size:.8125rem;max-width:100%;text-align:left;overflow-wrap:anywhere}
+  [data-theme="pure"] .gui-hero-stats{gap:.75rem 2rem}
+}

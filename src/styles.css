@@ -2,11 +2,11 @@
 
 /* ============================================================
    GridUI design system
-   Identity: warm paper, deep ink, deep emerald, one orange
-   action, a touch of gold, and a quiet dot grid.
-   Spacing / type / component discipline follows the licensed
-   "Design System Free UI Kit" by Husnul Fajri Suhadi
-   (CC BY 4.0) — applied as discipline only; no assets copied.
+   Default identity: «الأبيض النقي» (pure) — white ground,
+   near-black ink, violet primary, one violet→pink gradient
+   touch, soft grey-violet surfaces, 20px cards, pill buttons,
+   generous spacing. Warm/dark and the three licensed Figma
+   designs stay available as opt-in themes.
    ============================================================ */
 
 @theme inline {
@@ -28,9 +28,39 @@
 }
 
 /* ---------- Themes ----------
-   warm/dark carry an extra `html` so they beat the `:root` figma-kit
-   defaults below (equal specificity + later order used to erase them). */
+   pure is the default identity and carries `:root`; every other
+   theme is opt-in via data-theme on <html>. */
 :root,
+html[data-theme="pure"] {
+  --paper: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #F6F6FA;
+  --ink: #16161D;
+  --muted: #6E6E7E;
+  --line: #E9E9F0;
+  --primary: #5B4BDB;
+  --primary-ink: #ffffff;
+  --primary-soft: #ECE9FF;
+  --action: #5B4BDB;
+  --action-ink: #ffffff;
+  --gold: #D64BA0;
+  --gold-soft: #FAE7F2;
+  --dot: rgb(91 75 219 / 0.12);
+  --code-bg: #16161D; --code-ink: #E4E2FF;
+  --font-ui: "Inter", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-ar-ui: "Noto Sans Arabic", "Inter", system-ui, sans-serif;
+  --radius-sm: 12px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 20px; --btn-radius: 999px;
+  --glow: rgb(214 75 160 / 0.10);
+  --shadow-card: 0 1px 2px rgb(22 22 29 / 0.04), 0 16px 40px -24px rgb(60 50 140 / 0.18);
+  --shadow-lift: 0 24px 70px rgb(60 50 140 / 0.13);
+  --gui-line-strong: #D8D8E4;
+  --gui-brand-strong: #4A3BC4;
+  --gui-faint: #8A8A99;
+  --chip-radius: 999px;
+  --gui-ring: 0 0 0 3px rgb(91 75 219 / 0.22);
+  color-scheme: light;
+}
+
 html[data-theme="warm"] {
   --paper: #FAF7F0;
   --surface: #FFFDF8;
@@ -514,14 +544,39 @@ html[lang="ar"] .gui-demo{line-height:1.72}
 
 
 /* ============================================================
-   Redesign 2026-12-16 — calm warm identity (default "warm").
-   Paper ground, white-warm surface, deep emerald, one orange
-   action, sand borders, soft shadows, 12–18px radius (pill is
-   buttons/badges only), IBM Plex Sans Arabic / Inter, body 16.
-   Demo chrome only; registry previews inherit the same tokens.
-   Selectors carry `html` where registry-injected CSS could win.
+   «الأبيض النقي» (pure) — the default identity, 2026-12-16.
+   White #FFFFFF, ink #16161D, muted #6E6E7E, violet #5B4BDB,
+   violet→pink #D64BA0 gradient for the hero word and small
+   touches only, line #E9E9F0, soft #F6F6FA, accent-soft
+   #ECE9FF, 20px cards with a light shadow, pill buttons, top
+   nav inside a soft capsule, wide spacing, high clarity.
+   Demo chrome here; registry components get the same identity
+   from the pure block in primitives' GUI_CSS. Selectors carry
+   `html` where registry-injected CSS could otherwise win.
    ============================================================ */
 html body{font-size:16px}
+html[data-theme="pure"] .gui-shell-header{background:color-mix(in srgb,#FFFFFF 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+/* Top nav inside a soft capsule; active link is plain ink. */
+html[data-theme="pure"] .gui-top-nav{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+html[data-theme="pure"] .gui-top-nav a{color:var(--muted);font-weight:600}
+html[data-theme="pure"] .gui-top-nav a:hover{color:var(--ink)}
+html[data-theme="pure"] .gui-top-nav a[aria-current="page"]{color:var(--ink);font-weight:800}
+html[data-theme="pure"] .gui-hero{background:#FFFFFF}
+html[data-theme="pure"] .gui-hero-badge{background:var(--primary-soft);color:var(--primary);border:0;border-radius:999px;font-weight:800}
+html[data-theme="pure"] .gui-hero-accent{background:linear-gradient(90deg,#5B4BDB,#D64BA0);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="pure"] .gui-hero-cta{background:var(--primary);color:#FFFFFF;border-radius:999px;box-shadow:0 14px 30px -14px rgb(91 75 219/.55)}
+html[data-theme="pure"] .gui-hero-cta:hover{background:var(--gui-brand-strong)}
+html[data-theme="pure"] .gui-hero-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:999px}
+html[data-theme="pure"] .gui-hero-ghost:hover{border-color:var(--primary);color:var(--primary)}
+html[data-theme="pure"] .gui-hero-preview{border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lift)}
+html[data-theme="pure"] .gui-catalog-card{border-radius:20px;box-shadow:var(--shadow-card)}
+html[data-theme="pure"] .gui-preview-stage{background:var(--surface-2)}
+html[data-theme="pure"] .gui-docs-preview{background:var(--surface-2);background-image:none}
+html[data-theme="pure"] .gui-code{background:#16161D;color:#E4E2FF}
+html[data-theme="pure"] .gui-sidebar{background:#FAFAFC}
+html[data-theme="pure"] .gui-variant-tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#FFFFFF}
+html[lang="ar"][data-theme="pure"] .gui-demo h1,html[lang="ar"][data-theme="pure"] .gui-demo h2,
+html[lang="ar"][data-theme="pure"] .gui-demo h3{font-family:"Noto Kufi Arabic","Noto Sans Arabic",sans-serif}
 html[data-theme="warm"] .gui-shell-header{background:color-mix(in srgb,var(--surface) 94%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
 html[data-theme="warm"] .gui-hero{background:var(--paper)}
 html[data-theme="warm"] .gui-hero-accent{color:var(--primary)}
@@ -529,9 +584,9 @@ html[data-theme="warm"] .gui-hero-cta{background:var(--action);color:var(--actio
 html[data-theme="warm"] .gui-hero-cta:hover{background:#F07824}
 html[data-theme="warm"] .gui-catalog-card{border-radius:18px;box-shadow:var(--shadow-card)}
 html[data-theme="warm"] .gui-code{background:#17352B;color:#F2EBDD}
-.gui-demo .gui-page-title{font-size:clamp(26px,2.4vw,32px);font-weight:700;line-height:1.35;letter-spacing:0}
-.gui-demo .gui-section-title{font-size:clamp(21px,1.8vw,25px);font-weight:700;line-height:1.4;letter-spacing:0}
-.gui-demo .gui-lede{font-size:16px;line-height:1.75;color:var(--muted)}
+.gui-demo .gui-page-title{font-size:clamp(30px,3vw,40px);font-weight:800;line-height:1.35;letter-spacing:0}
+.gui-demo .gui-section-title{font-size:clamp(24px,2.2vw,30px);font-weight:800;line-height:1.4;letter-spacing:0}
+.gui-demo .gui-lede{font-size:17px;line-height:1.8;color:var(--muted)}
 /* Catalog preview stage: fixed, scrollable, never explodes/clips.
    Wide tables scroll sideways inside the card; tall pages scroll
    vertically. The card itself stays one equal height per row. */

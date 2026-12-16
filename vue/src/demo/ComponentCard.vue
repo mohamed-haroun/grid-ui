@@ -24,7 +24,7 @@ const monogram = props.item.name.replace(/^Gui/, "").charAt(0) || "G";
         <span aria-hidden="true">·</span>
         {{ item.variants.length }} {{ tr("variants", "نسخ") }}
         <component :is="lang === 'ar' ? ArrowLeft : ArrowRight" :size="16" aria-hidden="true"
-          class="ms-auto opacity-0 transition-opacity group-hover:opacity-100" style="color: var(--action)" />
+          class="ms-auto opacity-0 transition-opacity group-hover:opacity-100" style="color: var(--primary)" />
       </span>
       <a :href="href.component(item.id)" data-component-link
         class="text-[17px] font-extrabold leading-snug hover:underline">

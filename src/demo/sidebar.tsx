@@ -1,17 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BookOpen,
-  Boxes,
   ChevronDown,
-  FileStack,
   LayoutGrid,
   Search,
-  Shapes,
-  Sparkles,
-  Table2,
-  Workflow,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import {
   variantSearchText,
@@ -56,27 +48,19 @@ const copy = {
   },
 } as const;
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  primitives: Shapes,
-  data: Table2,
-  forms: BookOpen,
-  workflow: Workflow,
-  feedback: Sparkles,
-  extras: Boxes,
-};
-
 export function Logo({ size = 30 }: { size?: number }) {
-  const cell = size / 2 - 1.5;
   return (
     <span
       aria-hidden
-      className="grid shrink-0 grid-cols-2 gap-[3px]"
-      style={{ width: size, height: size }}
+      className="grid shrink-0 place-items-center text-white"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: Math.round(size * 0.3),
+        background: "var(--primary)",
+      }}
     >
-      <span style={{ width: cell, height: cell, borderRadius: 4, background: "#0B6B4F" }} />
-      <span style={{ width: cell, height: cell, borderRadius: 4, background: "#E86A17" }} />
-      <span style={{ width: cell, height: cell, borderRadius: 4, background: "#D9C7A5" }} />
-      <span style={{ width: cell, height: cell, borderRadius: 4, background: "#1C2A24" }} />
+      <LayoutGrid size={Math.round(size * 0.58)} strokeWidth={2.4} />
     </span>
   );
 }
@@ -194,21 +178,19 @@ export function SidebarNav({
 
   const isOpen = (groupId: string) => searching || openGroups.has(groupId);
 
-  const linkClass = (active: boolean, nested = false) =>
+  const linkClass = (active: boolean) =>
     cn(
-      "relative flex min-h-10 items-center gap-2.5 rounded-[12px] px-3 py-2 text-[15px] leading-snug transition-colors",
-      nested && "ms-2",
+      "relative flex min-h-10 items-center gap-2.5 rounded-[11px] px-3.5 py-2 text-[15.5px] leading-snug transition-colors",
       active
         ? "bg-primary-soft font-bold text-primary"
-        : "font-medium text-muted hover:bg-surface-2 hover:text-ink",
+        : "font-semibold text-muted hover:bg-surface-2 hover:text-ink",
     );
 
   const groupHeader = (
     groupId: string,
     label: string,
-    options: { icon?: LucideIcon; count?: number; containsActive?: boolean } = {},
+    options: { count?: number; containsActive?: boolean } = {},
   ) => {
-    const Icon = options.icon;
     const open = isOpen(groupId);
     return (
       <button
@@ -217,11 +199,10 @@ export function SidebarNav({
         aria-controls={`${idPrefix}-group-${groupId.replace(":", "-")}`}
         onClick={() => toggleGroup(groupId)}
         className={cn(
-          "flex min-h-10 w-full items-center gap-2.5 rounded-[12px] px-3 py-2 text-start text-[15px] font-bold transition-colors hover:bg-surface-2",
-          options.containsActive ? "text-primary" : "text-ink",
+          "mt-4 flex min-h-9 w-full items-center gap-2 rounded-[11px] px-3 py-1.5 text-start text-[13px] font-extrabold transition-colors hover:text-ink",
+          options.containsActive ? "text-primary" : "text-muted",
         )}
       >
-        {Icon && <Icon size={17} className="shrink-0 text-primary" aria-hidden />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {options.count !== undefined && (
           <span className="shrink-0 text-[13px] font-medium tabular-nums text-muted">
@@ -251,11 +232,8 @@ export function SidebarNav({
           aria-current={active ? "page" : undefined}
           onClick={onNavigate}
           title={item.title[locale]}
-          className={cn(linkClass(active, true), "min-w-0")}
+          className={cn(linkClass(active), "min-w-0")}
         >
-          {active && (
-            <span aria-hidden className="absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-primary" />
-          )}
           <span className="min-w-0 flex-1 truncate">{item.title[locale]}</span>
         </a>
       </li>
@@ -274,8 +252,8 @@ export function SidebarNav({
         >
           <Logo size={30} />
           <span className="min-w-0">
-            <span className="block text-[18px] font-bold leading-tight" dir="ltr">
-              Grid<span className="text-primary">UI</span>
+            <span className="block text-[19px] font-extrabold leading-tight" dir="ltr">
+              GridUI
             </span>
             <span className="mt-0.5 block truncate text-[13px] leading-snug text-muted">
               {t.tagline}
@@ -288,7 +266,7 @@ export function SidebarNav({
             autoFocus
             onClick={onClose}
             aria-label={closeLabel}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-line bg-surface transition-colors hover:border-primary"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface transition-colors hover:border-primary"
           >
             <X size={17} />
           </button>
@@ -297,7 +275,7 @@ export function SidebarNav({
 
       {/* In-sidebar filter */}
       <div className="px-4 pb-3">
-        <label className="flex h-11 items-center gap-2.5 rounded-[14px] border border-line bg-paper px-3.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+        <label className="flex h-11 items-center gap-2.5 rounded-[12px] border border-line bg-surface-2 px-3.5 transition-colors focus-within:border-primary focus-within:bg-surface focus-within:ring-2 focus-within:ring-primary/20">
           <Search size={17} className="shrink-0 text-muted" aria-hidden />
           <input
             value={query}
@@ -326,7 +304,6 @@ export function SidebarNav({
       >
         {/* Catalog elements only: categories > element */}
         <div className="flex items-center gap-2.5 px-3 pb-1 pt-2">
-          <LayoutGrid size={16} className="shrink-0 text-primary" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-[13px] font-extrabold text-muted">
             {t.catalog}
           </span>
@@ -348,7 +325,6 @@ export function SidebarNav({
             return (
               <div key={category.id} className="mt-1">
                 {groupHeader(groupId, category.label[locale], {
-                  icon: CATEGORY_ICONS[category.id] ?? Boxes,
                   count: all.length,
                   containsActive: currentGroup === groupId,
                 })}
@@ -366,7 +342,7 @@ export function SidebarNav({
         )}
       </nav>
 
-      <p className="relative z-10 border-t border-line bg-surface px-5 py-3.5 text-[13px] font-medium text-muted">
+      <p className="relative z-10 border-t border-line px-5 py-3.5 text-[13px] font-medium text-muted">
         {t.footer}
       </p>
     </div>

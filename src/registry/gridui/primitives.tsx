@@ -148,7 +148,7 @@ export function useOutsideClose(open: boolean, close: () => void) {
  * GridUI design tokens. Every colour/radius/shadow is a --gui-* variable so a
  * host app can re-theme by setting them on :root or any ancestor. Defaults are
  * declared with :where() (zero specificity) so host definitions always win.
- * Themes: figma-kit is the default. Set data-theme="figma-kit|figma-karoon|figma-counter|warm|dark" on <html> (Figma designs, CC BY 4.0, see README), or data-gui-theme on any ancestor.
+ * Themes: pure («الأبيض النقي») is the default identity. Set data-theme="pure|figma-kit|figma-karoon|figma-counter|warm|dark" on <html> (Figma designs, CC BY 4.0, see README), or data-gui-theme on any ancestor.
  */
 export const GUI_CSS = `
 :where(:root){
@@ -362,6 +362,36 @@ textarea.gui-input{resize:vertical;min-height:5.5rem;border-radius:var(--gui-rad
 [data-theme="figma-kit"][data-shape="pill"]{--radius-sm:10px;--radius-md:14px;--radius-lg:18px;--radius-xl:24px;--btn-radius:999px;--chip-radius:999px}
 [data-theme="figma-karoon"]{--gui-line-strong:#7ea3d4;--gui-brand-strong:#1e3a8a;--gui-faint:#4a648c;--chip-radius:6px;--gui-ring:0 0 0 3px rgb(30 64 175/.28)}
 [data-theme="figma-counter"]{--gui-line-strong:#cfc2a8;--gui-brand-strong:#292524;--gui-faint:#78716c;--chip-radius:999px;--gui-ring:0 0 0 3px rgb(194 65 12/.22)}
+
+/* «الأبيض النقي» (pure) — default identity: white ground, ink,
+   violet primary, pink only as a small gradient touch, soft
+   surfaces, 20px cards, pill buttons, ink-active chips/tabs. */
+[data-theme="pure"]{--gui-bg:#FFFFFF;--gui-surface:#FFFFFF;--gui-surface-2:#F6F6FA;--gui-ink:#16161D;--gui-muted:#6E6E7E;--gui-faint:#8A8A99;--gui-line:#E9E9F0;--gui-line-strong:#D8D8E4;--gui-brand:#5B4BDB;--gui-brand-strong:#4A3BC4;--gui-brand-ink:#FFFFFF;--gui-brand-soft:#ECE9FF;--gui-accent:#5B4BDB;--gui-accent-soft:#FAE7F2;--gui-accent-ink:#FFFFFF;--gui-radius:20px;--gui-radius-sm:14px;--gui-radius-menu:16px;--gui-radius-modal:20px;--gui-radius-input:12px;--gui-radius-item:11px;--gui-btn-radius:999px;--chip-radius:999px;--gui-shadow:0 1px 2px rgb(22 22 29/.04),0 16px 40px -24px rgb(60 50 140/.18);--gui-shadow-lg:0 24px 70px rgb(60 50 140/.13);--gui-ring:0 0 0 3px rgb(91 75 219/.22)}
+[data-theme="pure"] .gui-root{font-size:.96875rem;line-height:1.65}
+[data-theme="pure"] .gui-btn{border-radius:999px;padding:.65rem 1.35rem;box-shadow:none}
+[data-theme="pure"] .gui-btn-primary,[data-theme="pure"] .gui-btn-accent{background:var(--gui-brand);color:#FFFFFF;box-shadow:0 10px 24px -12px rgb(91 75 219/.55)}
+[data-theme="pure"] .gui-btn-primary:hover:not(:disabled),[data-theme="pure"] .gui-btn-accent:hover:not(:disabled){background:var(--gui-brand-strong)}
+[data-theme="pure"] .gui-btn-ghost{background:transparent;border-color:var(--gui-line);color:var(--gui-ink)}
+[data-theme="pure"] .gui-btn-ghost:hover:not(:disabled){border-color:var(--gui-brand);color:var(--gui-brand);background:transparent}
+[data-theme="pure"] .gui-btn-soft{background:var(--gui-brand-soft);color:var(--gui-brand)}
+[data-theme="pure"] .gui-card{border-radius:20px;border-color:var(--gui-line);box-shadow:var(--gui-shadow)}
+[data-theme="pure"] .gui-inset{background:var(--gui-surface-2);border-color:transparent;border-radius:14px}
+[data-theme="pure"] .gui-menu{border-radius:16px}
+[data-theme="pure"] .gui-modal{border-radius:20px}
+[data-theme="pure"] .gui-input{border-width:1px;border-color:var(--gui-line);background:#FFFFFF;border-radius:12px;padding:.65rem .95rem}
+[data-theme="pure"] .gui-input:focus{border-color:var(--gui-brand);box-shadow:0 0 0 3px rgb(91 75 219/.18)}
+[data-theme="pure"] .gui-chip{border-radius:999px;border-width:1px;border-color:var(--gui-line);background:#FFFFFF;color:var(--gui-muted);padding:.5rem 1rem}
+[data-theme="pure"] .gui-chip[data-active="true"]{background:var(--gui-ink);border-color:var(--gui-ink);color:#FFFFFF;box-shadow:none}
+[data-theme="pure"] .gui-tag{background:var(--gui-surface-2);border-color:transparent;color:var(--gui-muted)}
+[data-theme="pure"] .gui-badge{border-radius:999px}
+[data-theme="pure"] .gui-check{border-radius:6px;border-color:var(--gui-line-strong)}
+[data-theme="pure"] .gui-check:checked,[data-theme="pure"] .gui-check:indeterminate{background:var(--gui-brand);border-color:var(--gui-brand)}
+[data-theme="pure"] .gui-table th{background:var(--gui-surface-2);color:var(--gui-muted);border-bottom:1px solid var(--gui-line);padding:.75rem 1.1rem}
+[data-theme="pure"] .gui-table td{padding:.95rem 1.1rem;border-bottom-color:var(--gui-line)}
+[data-theme="pure"] .gui-table tbody tr:hover{background:#FAFAFC}
+[data-theme="pure"] .gui-page-btn{border-radius:10px;border:1px solid var(--gui-line);background:#FFFFFF}
+[data-theme="pure"] .gui-page-btn[aria-current="page"]{background:var(--gui-brand);border-color:var(--gui-brand);color:#FFFFFF}
+[data-theme="pure"] .gui-progress>i{background:linear-gradient(90deg,#5B4BDB,#D64BA0)}
 
 /* Type + density */
 [data-theme="figma-kit"] .gui-root{font-size:.9375rem;line-height:1.55}

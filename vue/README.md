@@ -68,8 +68,10 @@ CLI/registry yet; the React `gridui` CLI does not install Vue blocks.
 
 ## Themes
 
-`figma-kit` is the default. Set `data-theme` on `<html>` to switch:
-`figma-kit`, `figma-karoon`, `figma-counter`, `warm`, `dark` (plus
+`pure` (pure white: #FFFFFF ground, #16161D ink, #5B4BDB violet, a
+violet-to-pink gradient for limited touches, 20px cards, pill buttons)
+is the default. Set `data-theme` on `<html>` to switch:
+`pure`, `figma-kit`, `figma-karoon`, `figma-counter`, `warm`, `dark` (plus
 `kit`, `violet` and `ocean` in `styles.css`). The first three apply
 Figma designs (CC BY 4.0: Husnul Fajri Suhadi; Karoon by interfacelogic
 Studio; Counter by DjectStudio) as structurally different themes —

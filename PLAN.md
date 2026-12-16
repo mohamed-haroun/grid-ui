@@ -11,14 +11,14 @@
 
 **بالعربي:** GridUI نظام مكوّنات يُنسخ في مشروعك بترخيص MIT، بثلاث طبقات:
 عناصر أساسية يومية، بلوكات متصلة بمنطق شغل حقيقي، وصفحات كاملة — عربي RTL
-من الأساس وإنجليزي LTR، بخمسة ثيمات (Figma Kit هو الافتراضي). الهدف إن
+من الأساس وإنجليزي LTR، بستة ثيمات («الأبيض النقي» هو الافتراضي). الهدف إن
 مطوّر لوحة تحكم أو نظام داخلي بالعربي ما يحتاجش يركّب طبقة عناصر من مكان
 وطبقة شغل من مكان تاني.
 
 **English:** GridUI is a copy-in component system under the MIT license, in
 three layers: everyday primitives, connected blocks with real business
-logic, and complete pages — Arabic RTL built in, English LTR, five themes
-(Figma Kit by default). The goal: a developer building an Arabic dashboard
+logic, and complete pages — Arabic RTL built in, English LTR, six themes
+(pure white by default). The goal: a developer building an Arabic dashboard
 or back office should not have to assemble a primitives layer from one
 place and a business layer from another.
 
@@ -58,7 +58,7 @@ The claim is not a slogan; it holds when every item below is true and tested:
 | البلوكات / Blocks | جدول متصل، ٦ جداول متخصصة، شريط فلاتر، عروض محفوظة، إجراءات جماعية، درج صف، نموذج كامل، اختيار بحثي، نطاق تاريخ، حقل فلوس، حقل موبايل مصري، ملخص أخطاء، تأكيد إجراء، بطاقة وطابور موافقات، سجل نشاط، حالات وشارات، بوابة صلاحيات، معالج استيراد، قائمة تصدير، إعدادات وفوترة |
 | إضافات / Extras | ١٥ مكوّنًا: مؤشرات، رسوم، تقويم، تبويبات، أكورديون، كانبان، محادثة، لوحة أوامر، بطاقة أسعار لخطط تطبيق المستخدم (Pricing كمثال)، حلقة تقدم، خطوات، حالات فراغ، هيكل تحميل |
 | الصفحات / Pages | ٦ صفحات كاملة + مجموعة تطبيق: تسجيل/دخول/متعدد خطوات/رفع/دفع/إعدادات وداشبورد وتقارير |
-| الثيمات / Themes | ٥: Figma Kit (افتراضي، ٧ ألوان × ٣ أشكال زوايا)، Karoon، Counter، دافي، ليلي. التصاميم الثلاثة من قوالب Figma مرخصة CC BY 4.0 — منها «Design System Free UI Kit» لـ Husnul Fajri Suhadi — والقيم إعادة بناء أمينة مش استخراج حرفي للتوكنات |
+| الثيمات / Themes | ٦: «الأبيض النقي» (افتراضي: أبيض وبنفسجي وتدرج وردي)، Figma Kit (٧ ألوان × ٣ أشكال زوايا)، Karoon، Counter، دافي، ليلي. التصاميم الثلاثة من قوالب Figma مرخصة CC BY 4.0 — منها «Design System Free UI Kit» لـ Husnul Fajri Suhadi — والقيم إعادة بناء أمينة مش استخراج حرفي للتوكنات |
 | الأدوات / Tooling | CLI (`init`/`add`/`list`/`info`) بينسخ المصدر واعتمادياته، registry JSON + llms.txt، كتالوج وتوثيق بمعاينات حية وبحث ⌘K، عربي/إنجليزي |
 | Vue | نسخة Vue موجودة بثيماتها وكتالوجها واختباراتها |
 

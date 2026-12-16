@@ -258,7 +258,7 @@ function CodeBlock({
 }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div dir="ltr" className="gui-code overflow-hidden rounded-[16px] shadow-card">
+    <div dir="ltr" className="gui-code min-w-0 max-w-full overflow-hidden rounded-[14px]">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-2.5">
         <span className="flex items-center gap-2 font-mono text-[13px] font-medium opacity-80">
           <Terminal size={13} aria-hidden />
@@ -279,9 +279,9 @@ function CodeBlock({
           {copied ? copy.copied : copy.copy}
         </button>
       </div>
-      <pre className="overflow-x-auto px-5 py-4 font-mono text-[14px] leading-[1.75]">
+      <pre className="max-w-full overflow-x-auto px-5 py-4 font-mono text-[14px] leading-[1.75]">
         <code>
-          {prompt && <span className="font-semibold" style={{ color: "#F0A868" }}>$ </span>}
+          {prompt && <span className="font-semibold" style={{ color: "#B9AEFF" }}>$ </span>}
           {code}
         </code>
       </pre>
@@ -381,7 +381,7 @@ export default function ItemDocs({
   const isPrimitive = item.categoryId === "primitives";
 
   return (
-    <div className="animate-fade-up w-full px-4 pb-14 pt-6 sm:px-6 lg:px-10">
+    <div className="animate-fade-up w-full px-4 pb-16 pt-8 sm:px-6 lg:px-12 lg:pt-10">
       {/* Compact header: back, category, title, one short line.
           The element itself is the hero right below. */}
       <header>
@@ -399,16 +399,16 @@ export default function ItemDocs({
             {item.id}
           </span>
         </div>
-        <h1 className="mt-4 text-[28px] font-bold leading-[1.35] sm:text-[32px]">
+        <h1 className="mt-5 text-[34px] font-extrabold leading-[1.3] sm:text-[42px]">
           {item.title[locale]}
         </h1>
-        <p className="mt-1.5 max-w-2xl text-[16px] leading-[1.75] text-muted">{overview}</p>
+        <p className="mt-2 max-w-2xl text-[17.5px] leading-[1.8] text-muted">{overview}</p>
       </header>
 
       {/* Preview first and big. Variant tabs sit in the frame bar. */}
-      <section id="docs-preview" aria-label={copy.preview} className="mt-6 scroll-mt-24">
+      <section id="docs-preview" aria-label={copy.preview} className="mt-8 scroll-mt-24">
         <div className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-card">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-line bg-surface px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 bg-surface px-4 pb-1 pt-4 sm:px-6">
             <span className="text-[14px] font-bold">{copy.variants}</span>
             {docs.variants.length > 0 && (
               <div
@@ -447,7 +447,7 @@ export default function ItemDocs({
                     tabIndex={activeVariant === variant.name ? 0 : -1}
                     onClick={() => pickVariant(variant.name)}
                     className={cn(
-                      "min-h-10 rounded-full border px-4 py-1.5 text-[14px] font-semibold transition-colors",
+                      "gui-variant-tab min-h-10 rounded-full border px-5 py-1.5 text-[14.5px] font-bold transition-colors",
                       activeVariant === variant.name
                         ? "border-primary bg-primary text-primary-ink"
                         : "border-line bg-surface text-muted hover:border-primary hover:text-ink",
@@ -470,12 +470,12 @@ export default function ItemDocs({
             aria-labelledby={
               activeVariant ? `docs-variant-tab-${activeVariant}` : undefined
             }
-            className="gui-docs-preview min-w-0 bg-paper p-5 sm:p-8 lg:p-10"
+            className="gui-docs-preview m-3 min-w-0 rounded-[16px] bg-surface-2 p-5 sm:m-4 sm:p-8 lg:p-10"
           >
             <div
               className={
                 isPrimitive
-                  ? "mx-auto flex min-h-[300px] w-full max-w-3xl items-center justify-center sm:[zoom:1.3] [&>*]:w-full"
+                  ? "mx-auto flex min-h-[340px] w-full max-w-3xl items-center justify-center sm:[zoom:1.35] [&>*]:w-full"
                   : "min-w-0"
               }
               key={activeVariant ?? "default"}
@@ -487,11 +487,14 @@ export default function ItemDocs({
       </section>
 
       {/* Install + usage, side by side on wide screens */}
-      <div className="grid items-start gap-x-8 xl:grid-cols-2">
-        <Section id="docs-install" title={copy.install} hint={copy.installHint}>
+      <div className="mt-7 grid items-start gap-6 xl:grid-cols-2">
+        <section id="docs-install" className="min-w-0 scroll-mt-24 rounded-[20px] border border-line bg-surface p-6 shadow-card">
+          <h2 className="text-[17px] font-bold">{copy.install}</h2>
+          <p className="mb-4 mt-1 text-[14.5px] leading-relaxed text-muted">{copy.installHint}</p>
           <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />
-        </Section>
-        <Section id="docs-usage" title={copy.usage}>
+        </section>
+        <section id="docs-usage" className="min-w-0 scroll-mt-24 rounded-[20px] border border-line bg-surface p-6 shadow-card">
+          <h2 className="mb-4 text-[17px] font-bold">{copy.usage}</h2>
           <CodeBlock code={docs.usage} label={copy.code} copy={copy} />
           {docs.generated && (
             <p className="mt-3 flex items-start gap-2 text-[14px] leading-relaxed text-muted">
@@ -499,12 +502,12 @@ export default function ItemDocs({
               {copy.generatedNote}
             </p>
           )}
-        </Section>
+        </section>
       </div>
 
       {/* Props */}
       <Section id="docs-props" title={copy.props}>
-        <div className="overflow-hidden rounded-[18px] border border-line bg-surface text-[15px] shadow-card">
+        <div className="overflow-hidden rounded-[20px] border border-line bg-surface text-[15px] shadow-card">
           <div className="hidden grid-cols-[160px_minmax(0,1.1fr)_120px_minmax(0,1.6fr)] gap-5 border-b border-line bg-surface-2/70 px-5 py-2.5 text-[13px] font-bold text-muted md:grid">
             <span>{copy.prop}</span>
             <span>{copy.type}</span>
@@ -551,7 +554,7 @@ export default function ItemDocs({
         <Section id="docs-notes" title={copy.notes}>
           <ul className="grid gap-2.5 sm:grid-cols-2">
             {item.docs.notes.map((note, i) => (
-              <li key={i} className="rounded-[14px] border border-line bg-surface px-5 py-3.5 text-[15px] leading-relaxed text-muted">
+              <li key={i} className="rounded-[20px] border border-line bg-surface px-5 py-3.5 text-[15px] leading-relaxed text-muted">
                 {note[locale]}
               </li>
             ))}
@@ -584,7 +587,7 @@ export default function ItemDocs({
           <button
             type="button"
             onClick={() => onOpen(prev.id)}
-            className="flex items-center gap-3 rounded-[16px] border border-line bg-surface px-5 py-3.5 text-start transition-colors hover:border-primary"
+            className="flex items-center gap-3 rounded-[20px] border border-line bg-surface px-5 py-3.5 text-start transition-colors hover:border-primary"
           >
             <BackIcon size={16} className="shrink-0 text-primary" aria-hidden />
             <span className="min-w-0">
@@ -599,7 +602,7 @@ export default function ItemDocs({
           <button
             type="button"
             onClick={() => onOpen(next.id)}
-            className="flex items-center justify-end gap-3 rounded-[16px] border border-line bg-surface px-5 py-3.5 text-end transition-colors hover:border-primary"
+            className="flex items-center justify-end gap-3 rounded-[20px] border border-line bg-surface px-5 py-3.5 text-end transition-colors hover:border-primary"
           >
             <span className="min-w-0">
               <span className="block text-[13px] font-semibold text-muted">{copy.next}</span>

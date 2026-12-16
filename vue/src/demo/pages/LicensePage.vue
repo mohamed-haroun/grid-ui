@@ -33,7 +33,7 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
             tr(`${COMPONENTS.length} component pages (17 core blocks across ${byCategory('core').length} core pages, ${byCategory('primitives').length} primitives, ${byCategory('extras').length} extras)`,
                `${COMPONENTS.length} صفحة مكوّن (١٧ بلوك أساسي في ${byCategory('core').length} صفحة أساسية و${byCategory('primitives').length} أساسيات و${byCategory('extras').length} إضافة)`),
             tr('Arabic RTL + English in every block', 'عربي RTL وإنجليزي في كل بلوك'),
-            tr('All 7 themes, including Figma Kit modes', 'الثيمات السبعة كلها، ومنها أوضاع Figma Kit'),
+            tr('All 8 themes, including Figma Kit modes', 'الثيمات الثمانية كلها، ومنها أوضاع Figma Kit'),
             tr('Copy into your project — you own your copy of the code', 'انسخه في مشروعك — نسختك من الكود بتاعتك'),
           ]" :key="line" class="flex items-start gap-2">
             <Check :size="16" aria-hidden="true" class="mt-0.5 flex-none" style="color: var(--primary)" />

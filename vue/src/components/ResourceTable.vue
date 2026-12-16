@@ -219,7 +219,7 @@ const cellText = (c: ResourceColumn<Row>, r: Row) =>
             </button>
           </label>
           <div v-if="variant === 'connected' && statusFilters.length"
-            class="scrollbar-none -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5"
+            class="-mx-1 flex min-w-0 flex-1 flex-wrap items-center gap-1.5 px-1 py-0.5"
             role="group" :aria-label="tr('Filter by status', 'فلتر بالحالة')">
             <button type="button" class="gui-chip min-h-8! gap-1.5! px-2.5! py-0.5! text-[13px]! font-semibold! max-sm:min-h-9!"
               :data-active="status === 'all'" :aria-pressed="status === 'all'" @click="status = 'all'">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { ArrowLeft, ArrowRight, Banknote, PackageCheck, ShoppingBag, Users } from "lucide-vue-next";
+import { computed, ref } from "vue";
+import { ArrowLeft, ArrowRight, Banknote, Check, Copy, PackageCheck, ShoppingBag, Users } from "lucide-vue-next";
 import { GuiButton, StatCard, type Lang } from "../../index";
 import { COMPONENTS, TOTAL_VARIANTS, byCategory, byId } from "../catalog";
 import { href } from "../router";
@@ -18,6 +18,16 @@ const counts = computed(() => ({
   core: byCategory("core").length,
   extras: byCategory("extras").length,
 }));
+/* Honest route today: no Vue CLI/registry yet (see Docs). */
+const installCommand = "npm install file:../grid-ui-v2/vue";
+const installCopied = ref(false);
+async function copyInstall() {
+  try {
+    await navigator.clipboard.writeText(installCommand);
+    installCopied.value = true;
+    setTimeout(() => (installCopied.value = false), 1600);
+  } catch { /* clipboard unavailable */ }
+}
 const shelves = computed(() => [
   {
     n: "1", to: href.catalog("primitives"), count: counts.value.primitives,
@@ -52,43 +62,56 @@ const recipes = computed(() => [
 
 <template>
   <div class="grid gap-16 lg:gap-20">
-    <!-- hero: clear promise, ONE orange action, ordered live preview -->
-    <section class="gui-hero grid items-center gap-10 p-6 sm:p-10 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] xl:gap-14 xl:p-14">
-      <div class="grid content-start gap-6">
-        <p class="gui-eyebrow">{{ tr("GridUI for Vue 3", "مكتبة مكوّنات Vue 3") }}</p>
-        <h1 class="gui-hero-title">
-          {{ tr("Everything you need to build work screens — primitives plus connected blocks, Arabic RTL built in.",
-                "كل اللي تحتاجه لبناء شاشات شغل — أساسيات وبلوكات مترابطة جاهزة، والعربي RTL من الأساس.") }}
-        </h1>
-        <p class="max-w-2xl text-[17px] leading-loose gui-muted">
-          {{ tr(`${counts.total} component pages, ${counts.variants} variants in all — every component in more than one version, each with its own link: ${counts.primitives} primitives (badge to carousel to OTP), ${counts.core} connected block pages and ${counts.extras} extras. Start with a primitive, compose a block, ship a page — Arabic and English, logical CSS, ar-EG formatting and loading / empty / error states throughout. MIT licensed, source included.`,
-                `${counts.total} صفحة مكوّن و${counts.variants} نسخة — كل مكوّن منه أكثر من نسخة، وكل نسخة لها رابطها: ${counts.primitives} أساسيات (من الشارة للكاروسيل لكود التحقق) و${counts.core} صفحة بلوكات مترابطة و${counts.extras} إضافة. ابدأ بأساس، ركّب بلوك، واطلع بصفحة — بالعربي والإنجليزي، وCSS منطقي، وتنسيق ar-EG، وحالات تحميل وفراغ وخطأ في كل حتة. مرخّصة MIT والمصدر معاها.`) }}
-        </p>
-        <div class="flex flex-wrap items-center gap-3">
-          <a :href="href.catalog()" class="gui-btn gui-btn-accent gui-btn-lg">
-            {{ tr("Browse the catalog", "تصفّح الكتالوج") }}
-            <component :is="lang === 'ar' ? ArrowLeft : ArrowRight" :size="18" aria-hidden="true" />
-          </a>
-          <a :href="href.docs" class="gui-btn gui-btn-ghost gui-btn-lg">{{ tr("Read the docs", "اقرأ التوثيق") }}</a>
-        </div>
-        <p class="text-[15px] font-semibold gui-muted">
-          {{ counts.total }} {{ tr("components", "مكوّن") }}
-          <span aria-hidden="true">·</span> {{ counts.variants }} {{ tr("variants", "نسخة") }}
-          <span aria-hidden="true">·</span> MIT
-          <span aria-hidden="true">·</span> {{ tr("Arabic RTL + English", "عربي RTL + إنجليزي") }}
-        </p>
+    <!-- hero: centred, kicker pill, one gradient word, install pill,
+         stats, then the live panel — no side navigation on home -->
+    <section class="gui-hero grid justify-items-center gap-0 px-2 pt-10 text-center sm:pt-14 lg:pt-[72px]">
+      <p class="gui-kicker">{{ tr("Arabic-first UI library · Vue 3", "مكتبة واجهات عربية أولًا · Vue 3") }}</p>
+      <h1 class="gui-hero-title mt-7">
+        <template v-if="lang === 'ar'">من زرار لصفحة كاملة،<br />في <em class="gui-hero-accent">نظام واحد</em> متكامل</template>
+        <template v-else>From a button to a whole page,<br />in <em class="gui-hero-accent">one system</em></template>
+      </h1>
+      <p class="gui-hero-sub mt-6">
+        {{ tr(`Everything you need to build work screens — ${counts.total} component pages and ${counts.variants} variants: primitives plus connected blocks you copy into your project and make your own. Arabic RTL and English from the first line, MIT licensed with source.`,
+              `كل اللي تحتاجه لبناء شاشات شغل — ${counts.total} صفحة مكوّن و${counts.variants} نسخة: عناصر جاهزة وبلوكات مترابطة تنسخها في مشروعك وتعدّلها براحتك. عربي RTL وإنجليزي من أول سطر، ومرخّصة MIT بالمصدر.`) }}
+      </p>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+        <a :href="href.catalog()" class="gui-btn gui-btn-accent gui-btn-lg">
+          {{ tr("Browse the catalog", "تصفّح الكتالوج") }}
+          <component :is="lang === 'ar' ? ArrowLeft : ArrowRight" :size="18" aria-hidden="true" />
+        </a>
+        <a :href="href.docs" class="gui-btn gui-btn-ghost gui-btn-lg">{{ tr("Read the docs", "اقرأ التوثيق") }}</a>
+      </div>
+      <button type="button" class="gui-install mt-8" dir="ltr" @click="copyInstall"
+        :aria-label="tr('Copy install command', 'انسخ أمر التثبيت')">
+        <span>$ {{ installCommand }}</span>
+        <span class="gui-install-copy">
+          <Check v-if="installCopied" :size="16" aria-hidden="true" />
+          <Copy v-else :size="16" aria-hidden="true" />
+        </span>
+        <span class="sr-only" role="status">{{ installCopied ? tr("Copied", "اتنسخ") : "" }}</span>
+      </button>
+      <div class="gui-hero-stats mt-11">
+        <div><b>{{ counts.total }}</b><small>{{ tr("components", "عنصرًا") }}</small></div>
+        <div><b>{{ counts.variants }}</b><small>{{ tr("variants", "نسخة جاهزة") }}</small></div>
+        <div><b>{{ counts.primitives }}</b><small>{{ tr("primitives", "أساسيات") }}</small></div>
+        <div><b>MIT</b><small>{{ tr("licensed, source included", "مرخّصة والمصدر معاها") }}</small></div>
       </div>
 
-      <div class="gui-hero-preview grid gap-4 p-5 sm:p-6">
-        <div class="flex items-center gap-3">
-          <span class="text-[14px] font-extrabold gui-muted">
-            {{ tr("Live components — fictional demo data", "مكوّنات حية — بيانات تجريبية") }}
+      <div class="gui-hero-preview mt-12 grid w-full gap-5 p-5 text-start sm:p-7">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <h2 class="text-[22px] font-extrabold leading-snug">{{ tr("Orders", "الطلبات") }}</h2>
+            <p class="text-sm gui-muted">{{ tr("Live components — fictional demo data", "مكوّنات حية — بيانات تجريبية") }}</p>
+          </div>
+          <span class="ms-auto inline-flex items-center gap-2 text-sm font-bold" style="color: var(--primary)">
+            <span aria-hidden="true" class="gui-dot gui-dot-pulse" style="background: var(--primary); color: var(--primary)"></span>
+            {{ tr("Live", "مباشر") }}
           </span>
-          <a :href="href.catalog()" class="ms-auto text-[14px] font-bold hover:underline" style="color: var(--primary)">
+          <a :href="href.catalog()" class="text-sm font-bold hover:underline" style="color: var(--primary)">
             {{ tr("Open the catalog", "افتح الكتالوج") }}
           </a>
         </div>
-        <div class="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 [&>*]:min-w-0">
+        <div class="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
           <StatCard :lang="lang" variant="gradient" :icon="Banknote"
             :label="tr('Sales today', 'مبيعات النهارده')" :value="tr('EGP 48.5k', '٤٨٫٥ ألف ج.م')" :delta="12"
             :spark="[12, 18, 15, 22, 26, 24, 31]" :hint="tr('vs yesterday', 'مقارنة بامبارح')" />
@@ -99,10 +122,6 @@ const recipes = computed(() => [
           <StatCard :lang="lang" variant="compact" :icon="Users" :label="tr('New customers', 'عملاء جداد')" :value="tr('23', '٢٣')" :delta="20"
             :hint="tr('vs yesterday', 'مقارنة بامبارح')" />
         </div>
-        <p class="text-[14px] gui-muted">
-          {{ tr("The whole site switches theme and language — language from the header, themes from their page.",
-                "الموقع كله بيبدّل اللغة والثيم — اللغة من فوق، والثيمات من صفحتها.") }}
-        </p>
       </div>
     </section>
 

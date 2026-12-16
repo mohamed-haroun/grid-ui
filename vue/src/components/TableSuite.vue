@@ -843,7 +843,7 @@ function onRowKey(e: KeyboardEvent, flat: FlatRow) {
               <X :size="15" aria-hidden="true" />
             </button>
           </label>
-          <div class="scrollbar-none -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5"
+          <div class="-mx-1 flex min-w-0 flex-1 flex-wrap items-center gap-1.5 px-1 py-0.5"
             role="group" :aria-label="tr('Filter rows', 'فلتر الصفوف')">
             <button type="button" class="gui-chip min-h-9! gap-1.5! px-2.5! py-0.5! text-[13px]! font-semibold!"
               :data-active="filter === 'all'" :aria-pressed="filter === 'all'" @click="filter = 'all'">

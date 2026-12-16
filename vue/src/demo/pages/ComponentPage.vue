@@ -48,13 +48,13 @@ const installCode = [
   <div v-if="item" class="grid min-w-0 gap-8">
     <!-- Compact header: category, title, one short line.
          The element itself is the hero right below. -->
-    <header class="grid gap-2">
+    <header class="grid gap-2.5">
       <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-bold gui-muted">
         <span style="color: var(--primary)">{{ tr(category?.en ?? "", category?.ar ?? "") }}</span>
         <code dir="ltr" class="text-[13px] font-semibold">{{ item.name }}</code>
       </p>
       <h2 class="gui-page-title">{{ tr(item.en, item.ar) }}</h2>
-      <p class="max-w-2xl text-[16px] leading-[1.75] gui-muted">{{ tr(item.descEn, item.descAr) }}</p>
+      <p class="max-w-3xl text-[17.5px] leading-[1.8] gui-muted">{{ tr(item.descEn, item.descAr) }}</p>
       <p v-if="variantUnknown" class="text-[15px] font-semibold" role="status" style="color: var(--danger, #b91c1c)">
         {{ tr(`Variant “${props.variant}” does not exist — showing the first variant instead.`,
               `النسخة «${props.variant}» مش موجودة — بنعرض أول نسخة بدلها.`) }}
@@ -65,7 +65,6 @@ const installCode = [
     <section class="grid min-w-0 gap-3" :aria-label="tr('Preview', 'المعاينة')">
       <div class="gui-preview-frame">
         <div class="gui-preview-bar">
-          <span>{{ tr("Variants", "النسخ") }}</span>
           <nav class="gui-variant-row"
             :aria-label="tr(`${item.en} variants`, `نسخ ${item.ar}`)">
             <a v-for="entry in item.variants" :key="entry.id"
@@ -76,7 +75,6 @@ const installCode = [
               {{ tr(entry.en, entry.ar) }}
             </a>
           </nav>
-          <code dir="ltr" class="ms-auto hidden font-semibold md:block">{{ item.name }}</code>
         </div>
         <div class="gui-preview-body gui-preview-body--hero"
           :class="{ 'gui-preview-body--center': item.category === 'primitives' }">
@@ -87,9 +85,9 @@ const installCode = [
     </section>
 
     <!-- Install + usage, side by side on wide screens -->
-    <div class="grid min-w-0 items-start gap-8 xl:grid-cols-2 [&>*]:min-w-0">
-      <section class="grid min-w-0 gap-3">
-        <h3 class="text-[16px] font-extrabold">{{ tr("Install", "التثبيت") }}</h3>
+    <div class="grid min-w-0 items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
+      <section class="gui-under-box grid min-w-0 gap-3.5">
+        <h3 class="font-extrabold">{{ tr("Install", "التثبيت") }}</h3>
         <CodeBlock :code="installCode" :lang="lang" title="bash" />
         <p class="text-[14px] gui-muted">
           {{ tr("MIT licensed, source included.", "مرخّصة MIT والمصدر معاها.") }}
@@ -98,8 +96,8 @@ const installCode = [
           </a>
         </p>
       </section>
-      <section class="grid min-w-0 gap-3">
-        <h3 class="text-[16px] font-extrabold">{{ tr("Usage", "الاستخدام") }}</h3>
+      <section class="gui-under-box grid min-w-0 gap-3.5">
+        <h3 class="font-extrabold">{{ tr("Usage", "الاستخدام") }}</h3>
         <CodeBlock :code="usageCode" :lang="lang" :title="tr('Vue usage', 'استخدام Vue')" />
         <p class="text-[14px] gui-muted">
           {{ tr("Arabic RTL by default; lang=\"en\" for English.", "العربي RTL افتراضيًا؛ وlang=\"en\" للإنجليزي.") }}

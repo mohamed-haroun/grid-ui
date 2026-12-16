@@ -131,7 +131,7 @@ describe("component page variants", () => {
     expect(wrapper.find('aside a[href="#/components/gui-button/accent"]').exists()).toBe(false);
     const sidebarItem = wrapper.find('aside a[href="#/components/gui-button"]');
     expect(sidebarItem.attributes("aria-current")).toBe("true");
-    const crumbs = wrapper.find('header nav[aria-label="مسار التنقل"]');
+    const crumbs = wrapper.find('main nav[aria-label="مسار التنقل"]');
     expect(crumbs.find('[aria-current="page"]').text()).toContain("مميّز");
     expect(document.title).toContain("مميّز");
     wrapper.unmount();

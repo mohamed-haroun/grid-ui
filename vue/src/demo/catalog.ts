@@ -961,9 +961,14 @@ export interface ThemeDef {
 }
 export const THEMES: ThemeDef[] = [
   {
-    id: "warm", ar: "دافئ — الهوية الموحدة", en: "Warm — the unified identity",
-    descAr: "الثيم الافتراضي: ورق دافئ وزمردي وفعل برتقالي واحد وحدود رملية.",
-    descEn: "The default: warm paper, emerald, one orange action and sand borders.",
+    id: "pure", ar: "الأبيض النقي — الهوية الافتراضية", en: "Pure white — the default identity",
+    descAr: "الثيم الافتراضي: خلفية بيضاء وحبر وبنفسجي، وتدرج بنفسجي لوردي للمسات محدودة، وكروت مدوّرة وظل خفيف.",
+    descEn: "The default: white ground, ink and violet, a violet-to-pink gradient for limited touches, rounded cards and a light shadow.",
+  },
+  {
+    id: "warm", ar: "دافئ", en: "Warm",
+    descAr: "ورق دافئ وزمردي وفعل برتقالي واحد وحدود رملية.",
+    descEn: "Warm paper, emerald, one orange action and sand borders.",
   },
   {
     id: "figma-kit", ar: "Figma Kit — Husnul", en: "Figma Kit — Husnul",

@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import App from "../src/demo/App.vue";
-import { COMPONENTS, byCategory } from "../src/demo/catalog";
+import { COMPONENTS } from "../src/demo/catalog";
 
 window.scrollTo = vi.fn() as typeof window.scrollTo;
 
@@ -43,15 +43,16 @@ describe("side navigation placement", () => {
       for (const to of ["#/", "#/docs", "#/themes", "#/license", "#/catalog"]) {
         expect(nav.find(`a[href="${to}"]`).exists(), `${hash} ${to}`).toBe(false);
       }
-      // every component is linked once, grouped with live counts;
-      // variants never appear in the sidebar
+      // every component is linked once, grouped by category;
+      // variants, variant links and variant counters never appear here
       expect(sidebar.findAll('a[href^="#/components/"]'), hash)
         .toHaveLength(COMPONENTS.length);
       expect(sidebar.findAll("[data-variant-link]"), hash).toHaveLength(0);
+      expect(sidebar.find(".gui-side-count").exists(), hash).toBe(false);
       const text = sidebar.text();
-      expect(text).toContain(String(byCategory("primitives").length));
-      expect(text).toContain(String(byCategory("core").length));
-      expect(text).toContain(String(byCategory("extras").length));
+      expect(text).toContain("الأساسيات");
+      expect(text).toContain("البلوكات الأساسية");
+      expect(text).toContain("إضافات");
       wrapper.unmount();
     }
   });
@@ -126,9 +127,9 @@ describe("sidebar groups, active state and filter", () => {
     wrapper.unmount();
   });
 
-  it("topbar breadcrumb shows the path on internal pages", async () => {
+  it("breadcrumb shows the path on internal pages", async () => {
     const wrapper = await mountAt("#/components/money-field");
-    const crumbs = wrapper.find('header nav[aria-label="مسار التنقل"]');
+    const crumbs = wrapper.find('main nav[aria-label="مسار التنقل"]');
     expect(crumbs.exists()).toBe(true);
     expect(crumbs.text()).toContain("الرئيسية");
     expect(crumbs.text()).toContain("البلوكات الأساسية");
@@ -152,7 +153,7 @@ describe("mobile drawer", () => {
     await nextTick();
     expect(sidebar().attributes("data-open")).toBe("true");
     expect(menuButton.attributes("aria-expanded")).toBe("true");
-    const backdrop = wrapper.find("div.fixed.inset-0");
+    const backdrop = wrapper.find("div.fixed.inset-x-0");
     expect(backdrop.exists()).toBe(true);
 
     // backdrop click closes

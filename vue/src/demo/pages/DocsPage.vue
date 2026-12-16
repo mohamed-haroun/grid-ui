@@ -161,10 +161,10 @@ const devCode = [
     <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
       <h3 class="text-[18px] font-extrabold">{{ tr("3 · Themes", "٣ · الثيمات") }}</h3>
       <p class="text-[15.5px] leading-loose gui-muted">
-        {{ tr("Warm is the default. Set data-theme on <html> to switch, or override the CSS variables to rebrand.",
-              "الدافئ هو الافتراضي. حط data-theme على <html> للتبديل، أو عدّل متغيرات CSS لتغيير الهوية.") }}
+        {{ tr("Pure white is the default. Set data-theme on <html> to switch, or override the CSS variables to rebrand.",
+              "الأبيض النقي هو الافتراضي. حط data-theme على <html> للتبديل، أو عدّل متغيرات CSS لتغيير الهوية.") }}
         <a :href="href.themes" class="font-semibold hover:underline" style="color: var(--primary)">
-          {{ tr("Try all seven themes", "جرّب الثيمات السبعة") }}
+          {{ tr("Try all eight themes", "جرّب الثيمات الثمانية") }}
         </a>
       </p>
     </section>

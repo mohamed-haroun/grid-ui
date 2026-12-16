@@ -24,7 +24,7 @@ const points = computed(() => {
     <component :is="$attrs.onClick ? 'button' : 'div'" :type="$attrs.onClick ? 'button' : undefined"
       :class="['gui-card flex h-full w-full text-start transition-transform', variant === 'compact' ? 'items-center gap-3 p-4' : 'flex-col p-5', $attrs.onClick && 'cursor-pointer hover:-translate-y-0.5']"
       :style="variant === 'gradient'
-        ? { background: 'linear-gradient(135deg,var(--gui-brand),color-mix(in srgb,var(--gui-brand) 72%,black))', color: 'var(--gui-brand-ink)', borderColor: 'transparent' }
+        ? { background: 'var(--gradient,linear-gradient(135deg,var(--gui-brand),color-mix(in srgb,var(--gui-brand) 72%,black)))', color: 'var(--gui-brand-ink)', borderColor: 'transparent' }
         : undefined"
       @click="$emit('click')">
       <div :class="variant === 'compact' ? 'contents' : 'flex items-start justify-between gap-3'">

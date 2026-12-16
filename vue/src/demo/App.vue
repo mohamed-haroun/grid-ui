@@ -2,10 +2,11 @@
 /**
  * GridUI Vue demo site shell — hash-routed pages:
  * #/ home · #/catalog · #/components/<id> · #/themes · #/docs · #/license
- * One identity everywhere: warm paper, emerald, one orange action.
- * The home page has NO side navigation — a quiet topbar (brand, main
- * links, language) only. Internal pages get the detailed 300px sidebar
- * (drawer on mobile) plus a breadcrumb topbar. Search lives in exactly
+ * One identity everywhere: pure white, ink, violet, one gradient touch.
+ * The home page has NO side navigation — the top bar only (brand,
+ * main links inside a soft capsule, language, start button). Internal
+ * pages keep that same top bar and add the 300px catalog sidebar below
+ * it (drawer on mobile) plus a breadcrumb. Search lives in exactly
  * one place per scope: the sidebar filter on internal pages, the
  * catalog field on the catalog page — never duplicated in the header.
  * Theme switching lives on the themes page (and the mobile drawer).
@@ -26,7 +27,9 @@ import LicensePage from "./pages/LicensePage.vue";
 
 const params = new URLSearchParams(window.location.search);
 const stored = (key: string, allowed: string[], fallback: string) => {
-  const fromUrl = params.get(key.replace("gridui-", "").replace("kit-", "").replace("-v2", ""));
+  const param = key.includes("theme") ? "theme"
+    : key.replace("gridui-", "").replace("kit-", "").replace(/-v\d+$/, "");
+  const fromUrl = params.get(param);
   if (fromUrl && allowed.includes(fromUrl)) return fromUrl;
   try {
     const v = window.localStorage.getItem(key);
@@ -34,9 +37,9 @@ const stored = (key: string, allowed: string[], fallback: string) => {
   } catch { return fallback; }
 };
 const lang = ref<Lang>(stored("gridui-locale", ["ar", "en"], "ar") as Lang);
-/* v2 key: the redesign's warm identity becomes the default for everyone,
-   instead of a stale stored figma-kit from before the redesign. */
-const theme = ref(stored("gridui-theme-v2", THEMES.map((t) => t.id), "warm"));
+/* v3 key: the pure-white identity becomes the default for everyone,
+   instead of a stale stored theme from before this direction. */
+const theme = ref(stored("gridui-theme-v3", THEMES.map((t) => t.id), "pure"));
 const kitBrand = ref(stored("gridui-kit-brand", KIT_BRANDS.map((b) => b.id), "blue"));
 const kitShape = ref(stored("gridui-kit-shape", KIT_SHAPES.map((s) => s.id), "rounded"));
 const tr = (en: string, ar: string) => (lang.value === "ar" ? ar : en);
@@ -105,7 +108,7 @@ watch([lang, theme, kitBrand, kitShape, pageTitle], () => {
   document.title = pageTitle.value;
   try {
     window.localStorage.setItem("gridui-locale", lang.value);
-    window.localStorage.setItem("gridui-theme-v2", theme.value);
+    window.localStorage.setItem("gridui-theme-v3", theme.value);
     window.localStorage.setItem("gridui-kit-brand", kitBrand.value);
     window.localStorage.setItem("gridui-kit-shape", kitShape.value);
   } catch { /* private mode */ }
@@ -178,7 +181,10 @@ onBeforeUnmount(() => {
   document.body.style.overflow = "";
 });
 
-/** Home topbar navigation (home has no sidebar to carry these). */
+/** Top-bar navigation; the catalog entry also covers component pages. */
+const activeNav = computed(() =>
+  route.value.name === "component" || route.value.name === "catalog"
+    ? "catalog" : route.value.name);
 const NAV = computed(() => [
   { key: "home", to: href.home, label: tr("Home", "الرئيسية") },
   { key: "catalog", to: href.catalog(), label: tr("Catalog", "الكتالوج") },
@@ -194,11 +200,58 @@ const NAV = computed(() => [
     {{ tr("Skip to content", "تخطَّ للمحتوى") }}
   </button>
 
-  <!-- mobile drawer backdrop (internal pages only) -->
-  <div v-if="showSidebar && drawerOpen" class="fixed inset-0 z-40 bg-black/45 lg:hidden"
+  <!-- top bar on every page: brand, navigation inside a soft capsule,
+       language and the start button. No search or theme picker here. -->
+  <header class="gui-shell-header px-4 sm:px-6 lg:px-14">
+    <div class="flex h-16 items-center gap-3 lg:h-[76px] lg:gap-8">
+      <button v-if="showSidebar" ref="menuButton" type="button" class="gui-icon-btn flex-none lg:hidden"
+        :aria-label="tr('Open menu', 'افتح القائمة')"
+        :aria-expanded="drawerOpen" @click="openDrawer">
+        <Menu :size="20" aria-hidden="true" />
+      </button>
+      <a :href="href.home" dir="ltr" class="gui-logo flex min-w-0 flex-none items-center gap-2.5">
+        <span class="gui-brand-mark"><LayoutGrid :size="19" aria-hidden="true" /></span>
+        <span class="truncate text-[21px] font-extrabold leading-none sm:text-[26px]">
+          GridUI <span class="max-[420px]:hidden" style="color: var(--primary)">Vue</span>
+        </span>
+      </a>
+      <nav class="gui-nav-capsule hidden lg:inline-flex"
+        :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
+        <a v-for="entry in NAV" :key="entry.key" :href="entry.to"
+          class="gui-top-link" :data-active="entry.key === activeNav"
+          :aria-current="entry.key === activeNav ? 'page' : undefined">
+          {{ entry.label }}
+        </a>
+      </nav>
+      <div class="ms-auto flex flex-none items-center gap-3">
+        <div class="gui-lang-switch" role="group" :aria-label="tr('Language', 'اللغة')">
+          <button type="button" :aria-pressed="lang === 'ar'" @click="lang = 'ar'">العربي</button>
+          <button type="button" :aria-pressed="lang === 'en'" @click="lang = 'en'">English</button>
+        </div>
+        <a :href="href.catalog()" class="gui-btn gui-btn-primary gui-header-cta hidden md:inline-flex">
+          {{ tr("Start now", "ابدأ الآن") }}
+        </a>
+      </div>
+    </div>
+    <!-- mobile: the same links in a soft capsule row (still no sidenav on home) -->
+    <nav class="gui-nav-scroll -mx-1 overflow-x-auto px-1 pb-3 lg:hidden"
+      :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
+      <span class="gui-nav-capsule inline-flex">
+        <a v-for="entry in NAV" :key="entry.key" :href="entry.to"
+          class="gui-top-link flex-none" :data-active="entry.key === activeNav"
+          :aria-current="entry.key === activeNav ? 'page' : undefined">
+          {{ entry.label }}
+        </a>
+      </span>
+    </nav>
+  </header>
+
+  <!-- mobile drawer backdrop (internal pages only, below the top bar) -->
+  <div v-if="showSidebar && drawerOpen"
+    class="fixed inset-x-0 bottom-0 top-[7.25rem] z-40 bg-black/45 lg:hidden"
     aria-hidden="true" @click="closeDrawer()" />
 
-  <!-- detailed side navigation: internal pages only, never home -->
+  <!-- catalog side navigation below the top bar: internal pages only -->
   <aside v-if="showSidebar" class="gui-sidebar" :data-open="drawerOpen"
     :aria-hidden="!isDesktop && !drawerOpen ? 'true' : undefined">
     <SidebarNav :lang="lang" :route="route"
@@ -219,64 +272,16 @@ const NAV = computed(() => [
   </aside>
 
   <div class="gui-demo min-h-dvh" :class="showSidebar ? 'lg:ms-[300px]' : ''">
-    <!-- quiet topbar: brand + links on home, breadcrumb inside.
-         No search, no theme picker, no badges here. -->
-    <header class="gui-shell-header px-4 sm:px-6 lg:px-10">
-      <div class="flex h-16 items-center gap-3">
-        <button v-if="showSidebar" ref="menuButton" type="button" class="gui-icon-btn flex-none lg:hidden"
-          :aria-label="tr('Open menu', 'افتح القائمة')"
-          :aria-expanded="drawerOpen" @click="openDrawer">
-          <Menu :size="20" aria-hidden="true" />
-        </button>
-
-        <!-- home: brand + main links (no sidebar here) -->
-        <template v-if="!showSidebar">
-          <a :href="href.home" class="flex min-w-0 items-center gap-3">
-            <span class="gui-brand-mark"><LayoutGrid :size="19" aria-hidden="true" /></span>
-            <span class="truncate text-[18px] font-extrabold">
-              GridUI <span style="color: var(--primary)">Vue</span>
-            </span>
-          </a>
-          <nav class="ms-4 hidden items-center gap-1 lg:flex"
-            :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
-            <a v-for="entry in NAV" :key="entry.key" :href="entry.to"
-              class="gui-top-link" :data-active="entry.key === 'home'"
-              :aria-current="entry.key === 'home' ? 'page' : undefined">
-              {{ entry.label }}
-            </a>
-          </nav>
+    <main id="main" class="w-full px-4 py-8 sm:px-6 lg:px-14 lg:py-12">
+      <nav v-if="showSidebar" class="gui-crumb mb-6 flex min-w-0 flex-wrap items-center gap-1.5"
+        :aria-label="tr('Breadcrumb', 'مسار التنقل')">
+        <template v-for="(crumb, i) in crumbs" :key="i">
+          <component :is="lang === 'ar' ? ChevronLeft : ChevronRight" v-if="i > 0"
+            :size="15" aria-hidden="true" class="flex-none opacity-60" />
+          <a v-if="crumb.to" :href="crumb.to" class="flex-none">{{ crumb.label }}</a>
+          <span v-else aria-current="page" class="min-w-0 truncate">{{ crumb.label }}</span>
         </template>
-
-        <!-- internal: breadcrumb path -->
-        <nav v-else class="gui-crumb flex min-w-0 flex-1 items-center gap-1.5"
-          :aria-label="tr('Breadcrumb', 'مسار التنقل')">
-          <template v-for="(crumb, i) in crumbs" :key="i">
-            <component :is="lang === 'ar' ? ChevronLeft : ChevronRight" v-if="i > 0"
-              :size="15" aria-hidden="true" class="flex-none opacity-60 max-sm:hidden" />
-            <a v-if="crumb.to" :href="crumb.to" class="flex-none max-sm:hidden">{{ crumb.label }}</a>
-            <span v-else aria-current="page" class="min-w-0 truncate">{{ crumb.label }}</span>
-          </template>
-        </nav>
-
-        <!-- language: the only control in the header -->
-        <div class="gui-lang-switch ms-auto" role="group" :aria-label="tr('Language', 'اللغة')">
-          <button type="button" :aria-pressed="lang === 'ar'" @click="lang = 'ar'">العربي</button>
-          <button type="button" :aria-pressed="lang === 'en'" @click="lang = 'en'">English</button>
-        </div>
-      </div>
-
-      <!-- home mobile: main links row (still no side navigation) -->
-      <nav v-if="!showSidebar" class="gui-nav-scroll -mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-3 lg:hidden"
-        :aria-label="tr('Main navigation', 'التنقل الرئيسي')">
-        <a v-for="entry in NAV" :key="entry.key" :href="entry.to"
-          class="gui-top-link flex-none" :data-active="entry.key === 'home'"
-          :aria-current="entry.key === 'home' ? 'page' : undefined">
-          {{ entry.label }}
-        </a>
       </nav>
-    </header>
-
-    <main id="main" class="w-full px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
       <HomePage v-if="route.name === 'home'" :lang="lang" />
       <CatalogPage v-else-if="route.name === 'catalog'" :lang="lang" :cat="route.cat" :q="route.q" />
       <ComponentPage v-else-if="route.name === 'component'"
@@ -302,14 +307,14 @@ const NAV = computed(() => [
       </div>
     </main>
 
-    <footer class="w-full px-4 pb-10 sm:px-6 lg:px-10">
+    <footer class="w-full px-4 pb-10 sm:px-6 lg:px-14">
       <div class="grid gap-4 border-t pt-8" style="border-color: var(--line)">
         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
           <a :href="href.home" class="flex items-center gap-2.5">
             <span class="gui-brand-mark" style="width:2rem;height:2rem;border-radius:.6rem">
               <LayoutGrid :size="16" aria-hidden="true" />
             </span>
-            <span class="font-extrabold">GridUI <span style="color: var(--primary)">Vue</span></span>
+            <span dir="ltr" class="gui-logo font-extrabold">GridUI <span style="color: var(--primary)">Vue</span></span>
           </a>
           <nav class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px] font-semibold"
             :aria-label="tr('Footer navigation', 'تنقل أسفل الصفحة')">
@@ -331,10 +336,12 @@ const NAV = computed(() => [
 </template>
 
 <style scoped>
-/* Fixed 300px sidebar at inline-start on desktop; off-canvas drawer below lg. */
+/* Fixed 300px catalog sidebar below the top bar at inline-start on
+   desktop; off-canvas drawer below lg. */
 .gui-sidebar {
   position: fixed;
-  inset-block: 0;
+  top: 7.25rem;
+  bottom: 0;
   inset-inline-start: 0;
   z-index: 50;
   display: flex;
@@ -342,7 +349,7 @@ const NAV = computed(() => [
   width: 300px;
   max-width: 88vw;
   border-inline-end: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--side, var(--surface));
   transform: translateX(-105%);
   visibility: hidden;
   transition: transform 0.24s ease, visibility 0s linear 0.24s;
@@ -354,9 +361,10 @@ const NAV = computed(() => [
   transform: none;
   visibility: visible;
   transition: transform 0.24s ease;
-  box-shadow: 0 24px 56px -20px rgb(28 42 36 / 0.4);
+  box-shadow: 0 24px 56px -20px rgb(22 22 29 / 0.4);
 }
 @media (min-width: 1024px) {
+  .gui-sidebar { top: 76px; }
   .gui-sidebar,
   [dir="rtl"] .gui-sidebar {
     transform: none;

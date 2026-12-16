@@ -224,7 +224,7 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
   );
 
   const chips = variant === "connected" && statusFilters.length > 0 && (
-    <div className="-mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5"
+    <div className="-mx-1 flex min-w-0 flex-1 flex-wrap items-center gap-1.5 px-1 py-0.5"
       style={{ scrollbarWidth: "none", scrollPaddingInlineEnd: "1rem" }}
       role="group" aria-label={t(lang, "Filter by status", "فلتر بالحالة")}>
       <button type="button" className={`gui-chip ${CHIP}`} data-active={status === "all"} aria-pressed={status === "all"}

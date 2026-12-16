@@ -13,9 +13,11 @@ import type { ReactNode } from "react";
 export type Locale = "ar" | "en";
 export interface Bilingual { ar: string; en: string }
 
-export type ThemeName = "figma-kit" | "figma-karoon" | "figma-counter" | "warm" | "dark";
+export type ThemeName = "pure" | "figma-kit" | "figma-karoon" | "figma-counter" | "warm" | "dark";
 
+/** "pure" (الأبيض النقي) is the default identity; the rest are opt-in. */
 export const THEMES: readonly ThemeName[] = [
+  "pure",
   "figma-kit",
   "figma-karoon",
   "figma-counter",

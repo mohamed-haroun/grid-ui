@@ -1,20 +1,19 @@
 <script setup lang="ts">
 /**
- * Detailed side navigation for the internal demo pages
- * (catalog / component / themes / docs / license — never the home page).
- * Catalog elements only. Two levels: collapsible category groups >
- * one link per component. Variants live on the component page itself,
- * never in this nav. The in-sidebar search filters components (a
- * variant name still finds its component), and the current
- * component's group opens itself.
+ * Catalog side navigation for the internal demo pages
+ * (catalog / component / themes / docs / license — never the home page),
+ * below the top bar. Catalog elements only, two levels: collapsible
+ * category groups > one link per component. No variants, no variant
+ * links and no variant counter here — variants live on the component
+ * page itself. The in-sidebar search filters components (a variant
+ * name still finds its component), and the current component's group
+ * opens itself.
  */
 import { computed, nextTick, ref, watch } from "vue";
-import {
-  Blocks, ChevronDown, Component, LayoutGrid, Search, Sparkles, X,
-} from "lucide-vue-next";
+import { ChevronDown, Search, X } from "lucide-vue-next";
 import type { Lang } from "../index";
 import {
-  CATEGORIES, COMPONENTS, byCategory, byId, searchComponents,
+  CATEGORIES, byCategory, byId, searchComponents,
   type CatalogItem, type CategoryId,
 } from "./catalog";
 import { href, navigate, type Route } from "./router";
@@ -27,19 +26,13 @@ const root = ref<HTMLElement | null>(null);
 const query = ref("");
 const searching = computed(() => query.value.trim().length > 0);
 
-const CATEGORY_ICONS: Record<CategoryId, typeof Blocks> = {
-  primitives: Component,
-  core: Blocks,
-  extras: Sparkles,
-};
-
 const groups = computed(() =>
   CATEGORIES.map((cat) => {
     const all = byCategory(cat.id);
     const items = searching.value
       ? searchComponents(query.value, cat.id)
       : all;
-    return { cat, icon: CATEGORY_ICONS[cat.id], total: all.length, items };
+    return { cat, total: all.length, items };
   }).filter((group) => !searching.value || group.items.length > 0));
 const matchCount = computed(() =>
   groups.value.reduce((sum, group) => sum + group.items.length, 0));
@@ -101,32 +94,22 @@ function clearSearch() {
 
 <template>
   <div ref="root" class="flex min-h-0 flex-1 flex-col">
-    <!-- brand -->
-    <div class="flex items-center gap-3 px-5 pb-4 pt-5">
-      <a :href="href.home" class="flex min-w-0 items-center gap-3" @click="emit('navigate')">
-        <span class="gui-brand-mark"><LayoutGrid :size="19" aria-hidden="true" /></span>
-        <span class="min-w-0 leading-tight">
-          <span class="block truncate text-[17px] font-extrabold">
-            GridUI <span style="color: var(--primary)">Vue</span>
-          </span>
-          <span class="block truncate text-[13px] gui-muted">
-            {{ COMPONENTS.length }} {{ tr("components · MIT", "مكوّن · MIT") }}
-          </span>
-        </span>
-      </a>
-      <button type="button" class="gui-icon-btn ms-auto lg:hidden"
+    <!-- mobile drawer close (brand lives in the top bar) -->
+    <div class="flex items-center px-5 pb-1 pt-4 lg:hidden">
+      <span class="text-[15px] font-extrabold">{{ tr("Catalog", "الكتالوج") }}</span>
+      <button type="button" class="gui-icon-btn ms-auto"
         :aria-label="tr('Close menu', 'اقفل القائمة')" @click="emit('close')">
         <X :size="18" aria-hidden="true" />
       </button>
     </div>
 
     <!-- in-sidebar search: filters the items below -->
-    <div class="px-4 pb-3">
-      <label class="gui-search" style="min-height: 2.875rem; border-radius: .75rem; box-shadow: none; padding-inline: .9rem">
+    <div class="px-5 pb-3 pt-5 lg:pt-6">
+      <label class="gui-search" style="min-height: 2.875rem; box-shadow: none; padding-inline: .95rem">
         <Search :size="16" aria-hidden="true" style="color: var(--muted); flex: none" />
         <input id="sidebar-search" v-model="query" type="search"
           class="text-[15px]"
-          :placeholder="tr('Filter components…', 'فلتر المكوّنات…')"
+          :placeholder="tr('Filter elements…', 'صفِّ العناصر…')"
           :aria-label="tr('Filter side navigation by component', 'فلتر التنقل الجانبي بالمكوّن')"
           @keydown.enter.prevent="onSearchEnter"
           @keydown.escape="clearSearch" />
@@ -140,27 +123,13 @@ function clearSearch() {
       </p>
     </div>
 
-    <nav class="gui-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-5"
+    <nav class="gui-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-6"
       :aria-label="tr('Side navigation', 'التنقل الجانبي')">
-      <!-- catalog elements only, grouped by category -->
-      <div class="grid gap-1 px-2.5 pb-1.5 pt-5">
-        <div class="flex items-center gap-2">
-          <span class="text-[13px] font-extrabold gui-muted">
-            {{ tr("Components", "المكونات") }}
-          </span>
-          <span class="gui-side-count">{{ COMPONENTS.length }}</span>
-        </div>
-      </div>
-
+      <!-- catalog elements only: category, then element -->
       <div v-for="group in groups" :key="group.cat.id">
         <button type="button" class="gui-side-group" :aria-expanded="isOpen(group.cat.id)"
           :aria-controls="`side-group-${group.cat.id}`" @click="toggle(group.cat.id)">
-          <component :is="group.icon" :size="15" aria-hidden="true" class="flex-none" />
           <span class="min-w-0 flex-1 truncate text-start">{{ tr(group.cat.en, group.cat.ar) }}</span>
-          <span class="gui-side-count">
-            <template v-if="searching">{{ group.items.length }}/{{ group.total }}</template>
-            <template v-else>{{ group.total }}</template>
-          </span>
           <ChevronDown :size="15" aria-hidden="true" class="gui-side-chevron"
             :data-open="isOpen(group.cat.id)" />
         </button>
@@ -198,18 +167,19 @@ function clearSearch() {
 </template>
 
 <style scoped>
-/* Sidebar type is 15px; hierarchy comes from weight, colour and the
-   orange active bar — not from badges or code labels. */
+/* Sidebar type is 15.5px; hierarchy comes from weight and colour —
+   group labels are quiet, the active element sits on accent-soft. */
 .gui-side-group {
   display: flex;
   align-items: center;
   gap: 0.55rem;
   width: 100%;
   min-height: 2.625rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 11px;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--muted);
   cursor: pointer;
@@ -229,14 +199,6 @@ function clearSearch() {
 [dir="rtl"] .gui-side-chevron[data-open="false"] {
   transform: rotate(90deg);
 }
-.gui-side-count {
-  flex: none;
-  color: var(--muted);
-  opacity: 0.8;
-  font-size: 12.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
 .gui-sidebar-scroll ul,
 .gui-sidebar-scroll li {
   min-width: 0;
@@ -250,11 +212,11 @@ function clearSearch() {
   align-items: center;
   gap: 0.6rem;
   min-height: 2.625rem;
-  padding: 0.5rem 0.7rem;
-  border-radius: 0.75rem;
-  font-size: 15px;
+  padding: 0.625rem 0.875rem;
+  border-radius: 11px;
+  font-size: 15.5px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--muted);
   text-decoration: none;
 }
 .gui-side-link:hover {
@@ -273,14 +235,13 @@ function clearSearch() {
   bottom: 22%;
   width: 3.5px;
   border-radius: 4px;
-  background: var(--action);
+  background: var(--primary);
 }
 .gui-side-item {
   min-height: 2.5rem;
-  padding-inline-start: 2.15rem;
-  font-size: 15px;
-  font-weight: 550;
-  color: color-mix(in srgb, var(--ink) 82%, var(--muted));
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--muted);
 }
 .gui-side-item:hover,
 .gui-side-item[data-active="true"] {

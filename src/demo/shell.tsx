@@ -99,7 +99,7 @@ const t = {
     explore: [
       ["الكتالوج", "كل المكوّنات بمعاينة حية وفلاتر وبحث."],
       ["الصفحات الكاملة", "لوحة تحكم وطلبات وفواتير وموافقات — صفحات كاملة جاهزة."],
-      ["الثيمات", "خمسة ثيمات كاملة، منها ٣ تصاميم Figma مرخصة."],
+      ["الثيمات", "ستة ثيمات كاملة: الأبيض النقي و٣ تصاميم Figma ودافي وليلي."],
       ["التوثيق", "البدء في ٣ خطوات وفهرس توثيق كل مكوّن."],
       ["الترخيص", "ترخيص MIT — استخدم وعدّل ووزّع."],
     ] as Array<[string, string]>,
@@ -113,7 +113,7 @@ const t = {
     docsIndexSub: "كل مكوّن له صفحة مستقلة برابط مباشر تقدر تشاركه.",
     cliTitle: "أوامر CLI",
     cliRows: [
-      ["node ../grid-ui/bin/gridui.mjs init", "يجهّز CSS الثيمات الخمسة وملف الإعداد ومجلد المكوّنات."],
+      ["node ../grid-ui/bin/gridui.mjs init", "يجهّز CSS الثيمات الستة وملف الإعداد ومجلد المكوّنات."],
       ["node ../grid-ui/bin/gridui.mjs add ui-primitives", "ينسخ العناصر الأساسية ومعاها ملف primitives اللي بتعتمد عليه."],
       ["node ../grid-ui/bin/gridui.mjs add resource-table", "ينسخ مصدر أي مكوّن في مشروعك — الكود بعدها ملكك."],
       ["node ../grid-ui/bin/gridui.mjs list", "يعرض كل البلوكات."],
@@ -127,7 +127,7 @@ const t = {
     licenseCardSub: "للاستخدام الشخصي والتجاري، بشرط إبقاء إشعار حقوق النشر ونص الترخيص في النسخ أو الأجزاء الجوهرية.",
     licenseFeatures: [
       "كل البلوكات الأساسية + الإضافات",
-      "٥ ثيمات كاملة (٣ تصاميم Figma + دافي وليلي)",
+      "٦ ثيمات كاملة (الأبيض النقي + ٣ تصاميم Figma + دافي وليلي)",
       "عربي RTL وإنجليزي LTR، React وVue",
       "الكود بيتنسخ في مشروعك وتعدّله على مزاجك",
     ],
@@ -149,12 +149,14 @@ const t = {
     componentNotFound: "مفيش مكوّن بالاسم ده في الكتالوج.",
     loadingPage: "جاري التحميل…",
     search: "ابحث عن مكوّن…",
-    heroBadge: "عناصر أساسية + بلوكات متصلة + صفحات كاملة — تُنسخ في مشروعك",
+    heroBadge: "مكتبة واجهات عربية أولًا · React وVue",
     heroTitleA: "من زرار لصفحة كاملة،",
-    heroTitleB: "في نظام واحد متكامل.",
+    heroTitleB: "في ",
+    heroAccent: "نظام واحد",
+    heroTitleC: " متكامل.",
     heroSub:
-      "ابدأ بالعناصر الأساسية (أزرار وحقول ونوافذ وتنقل)، ركّب فوقها بلوكات متصلة (جداول وفواتير وصلاحيات)، واختم بصفحات كاملة — عربي RTL من الأساس، والكود ملكك بعد نسخه بترخيص MIT.",
-    ctaBrowse: "تصفّح المكوّنات",
+      "عناصر جاهزة وبلوكات متصلة وصفحات كاملة، تنسخها في مشروعك وتعدّلها براحتك. عربي RTL وإنجليزي من أول سطر، والكود ملكك بترخيص MIT.",
+    ctaBrowse: "تصفح الكتالوج",
     heroPreview: "معاينة حية من الكتالوج",
     heroFeatures: ["ترخيص MIT", "React وVue", "TypeScript", "RTL من الأساس"],
     setupHint: "من جوه مشروعك: انسخ GridUI جنبه، والأمر يجهّز الثيمات وملف الإعداد ومجلد المكوّنات. لسه مش منشور على npm.",
@@ -167,7 +169,7 @@ const t = {
     statCategories: "تصنيفات منظمة",
     statCategoriesSub: "من البيانات للصفحات الكاملة",
     statThemes: "ثيمات كاملة",
-    statThemesSub: "٣ تصاميم Figma + دافي وليلي",
+    statThemesSub: "الأبيض النقي + ٣ Figma + دافي وليلي",
     statLanguages: "عربي RTL وإنجليزي LTR",
     statLanguagesSub: "تبديل فوري من غير إعادة تحميل",
     catalogTitle: "الكتالوج",
@@ -192,7 +194,7 @@ const t = {
     palettePlaceholder: "ابحث وانتقل إلى مكوّن…",
     paletteEmpty: "لا مكوّن بهذا الاسم.",
     paletteHint: "للانتقال · Esc للإغلاق",
-    themesTitle: "خمسة ثيمات مختلفة فعلًا",
+    themesTitle: "ستة ثيمات مختلفة فعلًا",
     themesSub:
       "مش تبديل ألوان: كل ثيم له خطه وهندسته وكثافته. اختر واحدًا ويتغيّر الكتالوج كله فورًا.",
     activeTheme: "الثيم الحالي",
@@ -202,7 +204,7 @@ const t = {
       "التصاميم الثلاثة مطبقة من قوالب Figma مرخصة CC BY 4.0: Design System Free UI Kit لـ Husnul Fajri Suhadi (القاعدة الأساسية: Manrope و٧ ألوان براند × ٣ أشكال زوايا)، وKaroon لـ interfacelogic Studio (قواعد RTL)، وCounter لـ DjectStudio (الهدوء الدافي). قيم الـtokens الدقيقة غير منشورة في ملفات Figma، فالقيم هنا إعادة بناء أمينة من الأوضاع والخطوط والوصف المنشور — لا نسخ أصول ولا ادعاء استخراج حرفي.",
     setupTitle: "ابدأ في ثلاث خطوات",
     setupSteps: [
-      ["هيّئ المشروع", "أمر init يكتب CSS الثيمات الخمسة وملف الإعداد ومجلد المكوّنات."],
+      ["هيّئ المشروع", "أمر init يكتب CSS الثيمات الستة وملف الإعداد ومجلد المكوّنات."],
       ["انسخ العناصر ثم البلوكات", "ابدأ بـ ui-primitives للبنات اليومية، وبعدين أي بلوك متصل أو صفحة كاملة — الاعتماديات بتتنسخ معاها."],
       ["الكود ملكك", "عدّله واربطه ببياناتك بترخيص MIT — لا مكتبة تُثبَّت ولا قفل مورد."],
     ] as Array<[string, string]>,
@@ -220,6 +222,7 @@ const t = {
       rounded: "مدوّر", sharp: "حاد", pill: "كبسولة",
     } as Record<KitShape, string>,
     themeNames: {
+      pure: "الأبيض النقي",
       "figma-kit": "Figma Kit",
       "figma-karoon": "Karoon",
       "figma-counter": "Counter",
@@ -227,10 +230,11 @@ const t = {
       dark: "ليلي",
     } as Record<ThemeName, string>,
     themeDesc: {
+      pure: "هوية GridUI: أبيض نقي، بنفسجي، ولمسة وردية واحدة، وكروت ٢٠px وأزرار كبسولة.",
       "figma-kit": "قاعدة Husnul: Manrope، حدود واضحة، ٧ براندات × ٣ زوايا.",
       "figma-karoon": "RTL أصيل: Noto Sans Arabic، أزرق عميق، كثافة مدمجة.",
       "figma-counter": "هدوء دافي: حبر + برتقالي واحد، أرقام Mono، بطاقات ناعمة.",
-      warm: "هوية GridUI: ورق دافي، زمردي عميق، وبرتقالي واحد للفعل الأساسي.",
+      warm: "ورق دافي، زمردي عميق، وبرتقالي واحد للفعل الأساسي.",
       dark: "ليلي دافي بزمردي مضيء — مريح للعيون بالليل.",
     } as Record<ThemeName, string>,
   },
@@ -287,7 +291,7 @@ const t = {
     explore: [
       ["Catalog", "Every component with a live preview, filters and search."],
       ["Full pages", "Dashboard, orders, invoices and approvals — ready-made pages."],
-      ["Themes", "Five complete themes, including 3 licensed Figma designs."],
+      ["Themes", "Six complete themes: Pure White, 3 licensed Figma designs, warm and dark."],
       ["Docs", "Start in three steps, plus the docs index for every component."],
       ["License", "MIT license — use, modify and distribute."],
     ] as Array<[string, string]>,
@@ -301,7 +305,7 @@ const t = {
     docsIndexSub: "Every component has its own page with a direct, shareable link.",
     cliTitle: "CLI commands",
     cliRows: [
-      ["node ../grid-ui/bin/gridui.mjs init", "Writes the five themes' CSS, config and blocks folder."],
+      ["node ../grid-ui/bin/gridui.mjs init", "Writes the six themes' CSS, config and blocks folder."],
       ["node ../grid-ui/bin/gridui.mjs add ui-primitives", "Copies the primitives plus the primitives foundation they depend on."],
       ["node ../grid-ui/bin/gridui.mjs add resource-table", "Copies any component's source into your project — you own it."],
       ["node ../grid-ui/bin/gridui.mjs list", "Lists every block."],
@@ -315,7 +319,7 @@ const t = {
     licenseCardSub: "For personal and commercial use, provided the copyright notice and license text stay in all copies or substantial portions.",
     licenseFeatures: [
       "All core blocks + extras",
-      "5 complete themes (3 Figma designs + warm & dark)",
+      "6 complete themes (Pure White + 3 Figma designs + warm & dark)",
       "Arabic RTL & English LTR, React & Vue",
       "Code copies into your project, yours to edit",
     ],
@@ -337,12 +341,14 @@ const t = {
     componentNotFound: "No component with that name in the catalog.",
     loadingPage: "Loading…",
     search: "Search components…",
-    heroBadge: "Primitives + connected blocks + full pages — copied into your project",
+    heroBadge: "Arabic-first UI library · React & Vue",
     heroTitleA: "From a button to a full page,",
-    heroTitleB: "in one complete system.",
+    heroTitleB: "in ",
+    heroAccent: "one complete",
+    heroTitleC: " system.",
     heroSub:
-      "Start with the primitives (buttons, fields, dialogs, navigation), compose connected blocks on top (tables, invoices, permissions), and finish with complete pages — Arabic RTL built in, and the code is yours under MIT once copied.",
-    ctaBrowse: "Browse components",
+      "Ready primitives, connected blocks and complete pages — copy them into your project and edit freely. Arabic RTL and English from the first line, and the code is yours under MIT.",
+    ctaBrowse: "Browse the catalog",
     heroPreview: "Live from the catalog",
     heroFeatures: ["MIT licensed", "React & Vue", "TypeScript", "RTL built in"],
     setupHint: "From inside your app: clone GridUI beside it and initialise themes, config and the blocks folder. Not on npm yet.",
@@ -355,7 +361,7 @@ const t = {
     statCategories: "organised categories",
     statCategoriesSub: "data to complete pages",
     statThemes: "complete themes",
-    statThemesSub: "3 Figma designs + warm & dark",
+    statThemesSub: "Pure White + 3 Figma + warm & dark",
     statLanguages: "Arabic RTL & English LTR",
     statLanguagesSub: "instant switch, no reload",
     catalogTitle: "Catalog",
@@ -381,7 +387,7 @@ const t = {
     palettePlaceholder: "Search and jump to a component…",
     paletteEmpty: "No component with that name.",
     paletteHint: "to jump · Esc to close",
-    themesTitle: "Five themes, genuinely different personalities",
+    themesTitle: "Six themes, genuinely different personalities",
     themesSub:
       "Not a colour swap: each theme has its own type, geometry, density and borders. Pick one and the whole site and catalog change instantly.",
     activeTheme: "Current theme",
@@ -391,7 +397,7 @@ const t = {
       "The three designs are applied from Figma templates licensed CC BY 4.0: Design System Free UI Kit by Husnul Fajri Suhadi (the base: Manrope, 7 brand colours × 3 corner shapes), Karoon by interfacelogic Studio (RTL rules), and Counter by DjectStudio (warm calm). Exact token values are not published in the Figma files, so values here are faithful reconstructions from the published modes, fonts and descriptions — no copied assets, no claim of literal token extraction.",
     setupTitle: "Start in three steps",
     setupSteps: [
-      ["Initialise", "The init command writes the five themes' CSS, config and blocks folder."],
+      ["Initialise", "The init command writes the six themes' CSS, config and blocks folder."],
       ["Copy primitives, then blocks", "Start with ui-primitives for the everyday pieces, then any connected block or full page — dependencies copy along."],
       ["You own the code", "Edit it and wire your data under MIT — no installed library, no vendor lock-in."],
     ] as Array<[string, string]>,
@@ -409,6 +415,7 @@ const t = {
       rounded: "Rounded", sharp: "Sharp", pill: "Pill",
     } as Record<KitShape, string>,
     themeNames: {
+      pure: "Pure White",
       "figma-kit": "Figma Kit",
       "figma-karoon": "Karoon",
       "figma-counter": "Counter",
@@ -416,10 +423,11 @@ const t = {
       dark: "Dark",
     } as Record<ThemeName, string>,
     themeDesc: {
+      pure: "The GridUI identity: pure white, violet, one pink touch, 20px cards and pill buttons.",
       "figma-kit": "The Husnul base: Manrope, clear borders, 7 brands × 3 shapes.",
       "figma-karoon": "RTL-native: Noto Sans Arabic, deep blue, compact density.",
       "figma-counter": "Warm calm: ink + one orange, mono numerals, soft cards.",
-      warm: "The GridUI identity: warm paper, deep emerald, one orange action.",
+      warm: "Warm paper, deep emerald, one orange action.",
       dark: "Warm dark with glowing emerald — easy on the eyes at night.",
     } as Record<ThemeName, string>,
   },
@@ -428,6 +436,7 @@ const t = {
 type Copy = (typeof t)["ar"] | (typeof t)["en"];
 
 const THEME_SWATCH: Record<ThemeName, [string, string]> = {
+  pure: ["#5B4BDB", "#FFFFFF"],
   "figma-kit": ["#2563eb", "#ffffff"],
   "figma-karoon": ["#1e40af", "#dbeafe"],
   "figma-counter": ["#1c1917", "#fdeadd"],
@@ -499,7 +508,7 @@ function CustomizeStrip({
 }) {
   if (theme !== "figma-kit") {
     return (
-      <div className="flex max-w-4xl items-center gap-3 rounded-[16px] border border-line bg-surface px-5 py-4 shadow-card">
+      <div className="flex max-w-4xl items-center gap-3 rounded-[20px] border border-line bg-surface px-5 py-4 shadow-card">
         <Palette size={18} className="shrink-0 text-primary" />
         <p className="text-[15px] leading-relaxed">
           <strong className="font-bold">{copy.themeNames[theme]}</strong>
@@ -510,7 +519,7 @@ function CustomizeStrip({
   }
   return (
     <div
-      className="rounded-[16px] border border-line bg-surface px-5 py-4 shadow-card"
+      className="rounded-[20px] border border-line bg-surface px-5 py-4 shadow-card"
       role="group"
       aria-label={copy.kitModes}
     >
@@ -598,7 +607,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     () => fromUrl("lang", ["ar", "en"] as const) ?? stored("gridui-locale", ["ar", "en"] as const, "ar"),
   );
   const [theme, setTheme] = useState<ThemeName>(
-    () => fromUrl("theme", THEMES) ?? stored("gridui-theme-v2", THEMES, "warm"),
+    () => fromUrl("theme", THEMES) ?? stored("gridui-theme-v3", THEMES, "pure"),
   );
   const [kitBrand, setKitBrand] = useState<KitBrand>(
     () => fromUrl("brand", KIT_BRANDS) ?? stored("gridui-kit-brand", KIT_BRANDS, "blue"),
@@ -640,7 +649,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         : `${pageTitles[route.name]} — GridUI`;
     try {
       window.localStorage.setItem("gridui-locale", locale);
-      window.localStorage.setItem("gridui-theme-v2", theme);
+      window.localStorage.setItem("gridui-theme-v3", theme);
       window.localStorage.setItem("gridui-kit-brand", kitBrand);
       window.localStorage.setItem("gridui-kit-shape", kitShape);
     } catch {
@@ -846,7 +855,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           tabIndex={0}
           aria-label={`${copy.livePreview}: ${item.title[locale]}`}
           className={cn(
-            "gui-preview-stage min-w-0 border-t border-line bg-paper px-5 py-5",
+            "gui-preview-stage min-w-0 border-t border-line bg-surface-2 px-5 py-5",
             layout === "page" && "gui-preview-stage--page",
           )}
         >
@@ -857,7 +866,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           {item.installCommand ? (
             <span dir="ltr" className="flex min-w-0 flex-1 items-center gap-2">
               <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-muted">
-                <span className="font-semibold" style={{ color: "#B44A08" }}>$ </span>
+                <span className="font-semibold text-primary">$ </span>
                 {item.installCommand}
               </code>
               <CopyButton
@@ -937,7 +946,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
     <div className="gui-demo min-h-screen bg-paper text-ink">
       <div className="flex min-h-screen w-full items-stretch">
         {showSidebar && (
-          <aside className="sticky top-0 hidden h-dvh w-[300px] shrink-0 flex-col border-e border-line bg-surface lg:flex">
+          <aside className="gui-sidebar sticky top-0 hidden h-dvh w-[300px] shrink-0 flex-col border-e border-line bg-surface lg:flex">
             <SidebarNav
               locale={locale}
               route={route}
@@ -952,51 +961,54 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* ---------- Topbar: light everywhere; links only on home,
-              breadcrumb on internal pages (sidebar carries the nav) ---------- */}
+          {/* ---------- Topbar: logo, nav inside a soft capsule,
+              breadcrumb on internal pages, language + start CTA ---------- */}
           <header className="gui-shell-header glass sticky top-0 z-40 border-b border-line">
-            <div className="flex h-16 w-full items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10">
+            <div className="flex h-[72px] w-full items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10">
               <button
                 type="button"
                 onClick={() => setMenuOpen((open) => !open)}
                 aria-expanded={menuOpen}
                 aria-controls={showSidebar ? "mobile-drawer" : "mobile-nav"}
                 aria-label={menuOpen ? copy.closeMenu : copy.openMenu}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-line bg-surface transition-colors hover:border-primary lg:hidden"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface transition-colors hover:border-primary lg:hidden"
               >
                 {menuOpen && !showSidebar ? <X size={17} /> : <Menu size={17} />}
               </button>
 
               {!showSidebar && (
                 <a href={ROUTES.home} className="flex shrink-0 items-center gap-2" aria-label="GridUI">
-                  <Logo size={28} />
-                  <span className="text-[17px] font-bold sm:text-[18px]" dir="ltr">
-                    Grid<span className="text-primary">UI</span>
+                  <Logo size={34} />
+                  <span className="text-[19px] font-extrabold sm:text-[20px]" dir="ltr">
+                    GridUI
                   </span>
                 </a>
               )}
 
-              {isHome ? (
-                <nav
-                  aria-label={copy.menu}
-                  className="ms-2 hidden items-center gap-1 text-[15px] font-medium text-muted lg:flex"
-                >
-                  {navLinks.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      aria-current={link.active ? "page" : undefined}
-                      className={cn(
-                        "whitespace-nowrap rounded-full px-3.5 py-2 transition-colors hover:text-ink",
-                        link.active && "font-bold text-primary hover:text-primary",
-                      )}
-                    >
-                      {link.label}
-                    </a>
-                  ))}
-                </nav>
-              ) : (
-                <nav aria-label={copy.crumb} className="min-w-0">
+              <nav
+                aria-label={copy.menu}
+                className={cn(
+                  "gui-top-nav hidden items-center gap-1 text-[15px] font-semibold text-muted",
+                  isHome ? "ms-4 lg:flex" : "mx-auto xl:flex",
+                )}
+              >
+                {navLinks.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    aria-current={link.active ? "page" : undefined}
+                    className={cn(
+                      "whitespace-nowrap rounded-full px-3 py-1.5 transition-colors hover:text-ink",
+                      link.active && "font-extrabold text-ink",
+                    )}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+
+              {!isHome && (
+                <nav aria-label={copy.crumb} className="min-w-0 xl:order-first">
                   <ol className="flex min-w-0 items-center gap-2 text-[15px]">
                     {crumbs.map((crumb, i) => {
                       const last = i === crumbs.length - 1;
@@ -1033,10 +1045,9 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     type="button"
                     onClick={() => setPaletteOpen(true)}
                     aria-label={copy.search}
-                    className="flex h-10 items-center gap-2.5 rounded-full border border-line bg-surface px-3.5 text-[15px] text-muted transition-colors hover:border-primary hover:text-ink sm:w-56 xl:w-64"
+                    className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[15px] text-muted transition-colors hover:border-primary hover:text-ink"
                   >
                     <Search size={17} className="shrink-0" />
-                    <span className="hidden flex-1 truncate text-start sm:inline">{copy.search}</span>
                     <kbd
                       dir="ltr"
                       className="hidden shrink-0 font-mono text-[12px] font-semibold text-muted md:inline"
@@ -1049,12 +1060,19 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 <button
                   type="button"
                   onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
-                  className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[15px] font-semibold transition-colors hover:border-primary"
+                  className="flex h-10 items-center gap-2 rounded-full px-3 text-[15px] font-bold text-muted transition-colors hover:text-ink"
                   aria-label={locale === "ar" ? "Switch to English" : "التبديل إلى العربية"}
                 >
                   <Languages size={17} className="text-primary" />
                   {locale === "ar" ? "EN" : "عربي"}
                 </button>
+
+                <a
+                  href={ROUTES.docs}
+                  className="hidden h-11 items-center rounded-full bg-primary px-6 text-[15px] font-bold text-primary-ink transition-colors hover:brightness-110 md:inline-flex"
+                >
+                  {copy.navSetup}
+                </a>
               </div>
             </div>
 
@@ -1153,95 +1171,101 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           )
         ) : route.name === "home" ? (
           <>
-            {/* ---------- Home hero: value, one CTA, real preview ---------- */}
-            <section className="gui-hero border-b border-line">
-              <div className="w-full px-4 pb-12 pt-12 sm:px-6 lg:px-10 lg:pb-16 lg:pt-16">
-                <div className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(520px,680px)]">
-                  <div className="min-w-0">
-                    <h1 className="gui-hero-title text-[34px] font-bold leading-[1.35] sm:text-[40px] lg:text-[44px]">
-                      {copy.heroTitleA}{" "}
-                      <span className="gui-hero-accent">{copy.heroTitleB}</span>
-                    </h1>
-                    <p className="mt-4 max-w-xl text-[17px] leading-[1.85] text-muted">
-                      {copy.heroSub}
-                    </p>
-                    <div className="mt-7">
-                      <a
-                        href={ROUTES.catalog}
-                        className="gui-hero-cta inline-flex h-12 items-center justify-center gap-2 px-7 text-[16px] font-bold transition-colors"
-                      >
-                        {copy.ctaBrowse}
-                        <ForwardIcon size={17} aria-hidden />
-                      </a>
-                    </div>
-                    <div
-                      dir="ltr"
-                      className="gui-code mt-6 flex h-12 w-full max-w-xl items-center gap-2.5 overflow-hidden rounded-[14px] px-4"
-                    >
-                      <span className="font-mono text-[15px] font-semibold" style={{ color: "#F0A868" }}>$</span>
-                      <code className="min-w-0 flex-1 truncate whitespace-nowrap font-mono text-[13.5px] font-medium">
-                        {SETUP_COMMAND}
-                      </code>
-                      <CopyButton
-                        text={SETUP_COMMAND}
-                        label={copy.copy}
-                        copiedLabel={copy.copied}
-                        className="shrink-0 rounded-full bg-white/10 px-3.5 py-1.5 text-[14px] text-white hover:bg-white/20"
-                      />
-                    </div>
-                    <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-muted">{copy.setupHint}</p>
-                    <p className="mt-5 text-[14px] font-medium text-muted">
-                      {copy.heroFeatures.join("  ·  ")}
-                    </p>
-                  </div>
-
-                  {/* Real catalog previews, one tidy row each */}
-                  <div className="min-w-0 overflow-hidden rounded-[18px] border border-line bg-surface shadow-card">
-                    <p className="border-b border-line px-6 py-4 text-[14px] font-bold text-muted">
-                      {copy.heroPreview}
-                    </p>
-                    {catalog === null ? (
-                      <p className="px-6 py-14 text-center text-[15px] text-muted" role="status">
-                        {copy.catalogLoading}
-                      </p>
-                    ) : (
-                      <div className="divide-y divide-line">
-                        {heroPreviewItems.map((item) => (
-                          <div key={item.id} className="px-6 py-5">
-                            <p className="mb-3 text-[13px] font-bold text-primary">
-                              <a href={ROUTES.component(item.id)} className="hover:text-ink">
-                                {item.title[locale]}
-                              </a>
-                            </p>
-                            <div className="min-w-0">
-                              {item.render({ locale, dir, theme })}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+            {/* ---------- Home hero: centered, gradient word, real preview panel ---------- */}
+            <section className="gui-hero">
+              <div className="w-full px-4 pb-16 pt-14 text-center sm:px-6 lg:px-10 lg:pb-20 lg:pt-[72px]">
+                <span className="gui-hero-badge inline-block rounded-full border border-line bg-surface px-5 py-2 text-[14.5px] font-bold text-muted">
+                  {copy.heroBadge}
+                </span>
+                <h1 className="gui-hero-title mx-auto mt-7 max-w-4xl text-[38px] font-extrabold leading-[1.3] sm:text-[52px] lg:text-[68px] lg:leading-[1.25]">
+                  {copy.heroTitleA}
+                  <br />
+                  {copy.heroTitleB}<span className="gui-hero-accent">{copy.heroAccent}</span>{copy.heroTitleC}
+                </h1>
+                <p className="mx-auto mt-6 max-w-[760px] text-[18px] leading-[1.9] text-muted sm:text-[20px]">
+                  {copy.heroSub}
+                </p>
+                <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+                  <a
+                    href={ROUTES.catalog}
+                    className="gui-hero-cta inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-primary px-8 text-[16px] font-bold text-primary-ink transition-colors"
+                  >
+                    {copy.ctaBrowse}
+                    <ForwardIcon size={17} aria-hidden />
+                  </a>
+                  <a
+                    href={ROUTES.pages}
+                    className="gui-hero-ghost inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-line bg-surface px-8 text-[16px] font-bold transition-colors hover:border-primary hover:text-primary"
+                  >
+                    {copy.navPages}
+                  </a>
                 </div>
+                <div
+                  dir="ltr"
+                  className="gui-code mx-auto mt-8 flex h-[52px] w-full max-w-xl items-center gap-2.5 overflow-hidden rounded-[14px] px-5 text-start"
+                >
+                  <span className="font-mono text-[15px] font-semibold" style={{ color: "#B9AEFF" }}>$</span>
+                  <code className="min-w-0 flex-1 truncate whitespace-nowrap font-mono text-[13.5px] font-medium">
+                    {SETUP_COMMAND}
+                  </code>
+                  <CopyButton
+                    text={SETUP_COMMAND}
+                    label={copy.copy}
+                    copiedLabel={copy.copied}
+                    className="shrink-0 rounded-full bg-white/10 px-3.5 py-1.5 text-[14px] text-white hover:bg-white/20"
+                  />
+                </div>
+                <p className="mx-auto mt-3 max-w-xl text-[14px] leading-relaxed text-muted">{copy.setupHint}</p>
+                <p className="mt-4 text-[14px] font-medium text-muted">
+                  {copy.heroFeatures.join("  ·  ")}
+                </p>
 
-                <dl className="mt-14 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-8 lg:grid-cols-4">
+                <dl className="mt-12 flex flex-wrap items-start justify-center gap-x-14 gap-y-7">
                   {stats.map((stat) => (
                     <div key={stat.label} className="min-w-0">
-                      <dd className="gui-stat-value text-[26px] font-bold leading-none text-primary">{stat.value}</dd>
-                      <dt className="mt-2 text-[15px] font-semibold">{stat.label}</dt>
-                      {stat.sub && <dd className="mt-1 text-[14px] leading-relaxed text-muted">{stat.sub}</dd>}
+                      <dd className="gui-stat-value text-[30px] font-extrabold leading-none">{stat.value}</dd>
+                      <dt className="mt-2 text-[15px] font-semibold text-muted">{stat.label}</dt>
+                      {stat.sub && <dd className="mt-1 text-[13.5px] leading-relaxed text-muted">{stat.sub}</dd>}
                     </div>
                   ))}
                 </dl>
+
+                {/* Real catalog previews in one big panel */}
+                <div className="gui-hero-preview mx-auto mt-14 min-w-0 max-w-[1180px] overflow-hidden rounded-[20px] border border-line bg-surface text-start shadow-card">
+                  <p className="border-b border-line px-6 py-4 text-[14px] font-bold text-muted">
+                    {copy.heroPreview}
+                  </p>
+                  {catalog === null ? (
+                    <p className="px-6 py-14 text-center text-[15px] text-muted" role="status">
+                      {copy.catalogLoading}
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-line">
+                      {heroPreviewItems.map((item) => (
+                        <div key={item.id} className="px-6 py-6 sm:px-8">
+                          <p className="mb-3 text-[13px] font-bold text-primary">
+                            <a href={ROUTES.component(item.id)} className="hover:text-ink">
+                              {item.title[locale]}
+                            </a>
+                          </p>
+                          <div className="min-w-0">
+                            {item.render({ locale, dir, theme })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 
             {/* ---------- Home: three layers story ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-12">
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-16">
               <h2 className="gui-section-title">{copy.storyTitle}</h2>
               <p className="gui-lede mt-2 max-w-3xl">{copy.storySub}</p>
               <div className="mt-6 grid gap-5 md:grid-cols-3">
                 {copy.storyLayers.map(([title, body], i) => (
-                  <article key={title} className="rounded-[18px] border border-line bg-surface p-6 shadow-card">
+                  <article key={title} className="rounded-[20px] border border-line bg-surface p-6 shadow-card">
                     <h3 className="text-[17px] font-bold">{title}</h3>
                     <p className="mt-2 text-[15px] leading-relaxed text-muted">{body}</p>
                     {catalog !== null && storyCounts[i] > 0 && (
@@ -1255,7 +1279,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </section>
 
             {/* ---------- Home: featured + explore ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-12">
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-16">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="gui-section-title">{copy.featuredTitle}</h2>
@@ -1281,12 +1305,12 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </section>
 
             {/* ---------- Home: recipes ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-12">
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-4 pt-16">
               <h2 className="gui-section-title">{copy.recipesTitle}</h2>
               <p className="gui-lede mt-2 max-w-3xl">{copy.recipesSub}</p>
               <div className="mt-6 grid gap-5 md:grid-cols-3">
                 {copy.recipes.map(([title, body, parts]) => (
-                  <article key={title} className="rounded-[18px] border border-line bg-surface p-6 shadow-card">
+                  <article key={title} className="rounded-[20px] border border-line bg-surface p-6 shadow-card">
                     <h3 className="text-[17px] font-bold">{title}</h3>
                     <p className="mt-2 text-[15px] leading-relaxed text-muted">{body}</p>
                     <p dir="ltr" className="mt-4 text-start font-mono text-[13px] leading-relaxed text-primary">{parts}</p>
@@ -1295,7 +1319,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </section>
 
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-12">
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-20 pt-16">
               <h2 className="gui-section-title">{copy.exploreTitle}</h2>
               <div className="mt-6 grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
                 {[ROUTES.catalog, ROUTES.pages, ROUTES.themes, ROUTES.docs, ROUTES.license].map(
@@ -1303,7 +1327,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     <a
                       key={href}
                       href={href}
-                      className="group rounded-[18px] border border-line bg-surface p-6 shadow-card transition-colors hover:border-primary/60"
+                      className="group rounded-[20px] border border-line bg-surface p-6 shadow-card transition-colors hover:border-primary/60"
                     >
                       <span className="flex items-center justify-between gap-2 text-[17px] font-bold">
                         {copy.explore[i][0]}
@@ -1324,13 +1348,13 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         ) : route.name === "catalog" ? (
           <>
             {/* ---------- Catalog ---------- */}
-            <section id="catalog" className="w-full scroll-mt-20 px-4 pb-16 pt-10 sm:px-6 lg:px-10">
+            <section id="catalog" className="w-full scroll-mt-20 px-4 pb-20 pt-12 sm:px-6 lg:px-10">
               <h1 className="gui-page-title">{copy.catalogTitle}</h1>
               <p className="gui-lede mt-2 max-w-2xl">{copy.catalogSub}</p>
 
               <nav
                 aria-label={copy.categories}
-                className="scrollbar-none -mx-4 mt-8 flex gap-6 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0"
+                className="scrollbar-none -mx-4 mt-9 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
               >
                 {[{ id: "all", label: copy.all, count: items.length },
                   ...categories.map((c) => ({ id: c.id, label: c.label[locale], count: countFor(c.id) })),
@@ -1341,14 +1365,19 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     aria-pressed={activeCategory === cat.id}
                     onClick={() => setActiveCategory(cat.id)}
                     className={cn(
-                      "-mb-px flex min-h-11 shrink-0 items-center gap-2 border-b-2 pb-2.5 text-[15px] transition-colors",
+                      "flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-5 py-2 text-[15px] transition-colors",
                       activeCategory === cat.id
-                        ? "border-primary font-bold text-primary"
-                        : "border-transparent font-medium text-muted hover:text-ink",
+                        ? "border-ink bg-ink font-bold text-paper"
+                        : "border-line bg-surface font-semibold text-muted hover:border-primary hover:text-ink",
                     )}
                   >
                     <span className="whitespace-nowrap">{cat.label}</span>
-                    <span className="text-[13px] font-medium tabular-nums text-muted">
+                    <span
+                      className={cn(
+                        "text-[13px] font-medium tabular-nums",
+                        activeCategory === cat.id ? "text-paper/70" : "text-muted",
+                      )}
+                    >
                       {formatNumber(cat.count)}
                     </span>
                   </button>
@@ -1376,7 +1405,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               {catalog === null ? (
                 <div className="mt-5 grid gap-5 md:grid-cols-2 2xl:grid-cols-3 min-[2100px]:grid-cols-4" role="status" aria-label={copy.catalogLoading}>
                   {[0, 1, 2, 3].map((i) => (
-                    <div key={i} className="h-[410px] animate-pulse rounded-[18px] border border-line bg-surface p-6">
+                    <div key={i} className="h-[410px] animate-pulse rounded-[20px] border border-line bg-surface p-6">
                       <div className="h-4 w-1/3 rounded bg-surface-2" />
                       <div className="mt-3 h-5 w-2/3 rounded bg-surface-2" />
                       <div className="mt-6 h-64 rounded-[14px] bg-surface-2" />
@@ -1384,13 +1413,13 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   ))}
                 </div>
               ) : items.length === 0 ? (
-                <div className="mt-5 rounded-[18px] border border-dashed border-line bg-surface px-6 py-16 text-center">
+                <div className="mt-5 rounded-[20px] border border-dashed border-line bg-surface px-6 py-16 text-center">
                   <Blocks size={32} className="mx-auto text-primary" />
                   <h3 className="mt-4 text-[18px] font-bold">{copy.comingTitle}</h3>
                   <p className="mx-auto mt-2 max-w-md text-[15px] text-muted">{copy.comingSub}</p>
                 </div>
               ) : visibleItems.length === 0 ? (
-                <div className="mt-5 rounded-[18px] border border-dashed border-line bg-surface px-6 py-16 text-center">
+                <div className="mt-5 rounded-[20px] border border-dashed border-line bg-surface px-6 py-16 text-center">
                   <SearchX size={32} className="mx-auto text-muted" />
                   <h3 className="mt-4 text-[18px] font-bold">{copy.emptyTitle}</h3>
                   <p className="mt-2 text-[15px] text-muted">{copy.emptySub}</p>
@@ -1412,7 +1441,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </>
         ) : route.name === "pages" ? (
           <>            {/* ---------- Full pages ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-10">
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-20 pt-12">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="gui-page-title">{copy.pagesTitle}</h1>
@@ -1440,7 +1469,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         ) : route.name === "themes" ? (
           <>            {/* ---------- Themes gallery + credit ---------- */}
             <section>
-              <div className="w-full px-4 py-10 sm:px-6 lg:px-10">
+              <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
                 <h1 className="gui-page-title">{copy.themesTitle}</h1>
                 <p className="gui-lede mt-2 max-w-2xl">{copy.themesSub}</p>
                 <div className="mt-8">
@@ -1454,7 +1483,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   />
                 </div>
 
-                <div className="mt-6 grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {THEMES.map((name) => (
                     <button
                       key={name}
@@ -1463,7 +1492,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                       aria-pressed={theme === name}
                       aria-label={`${copy.applyTheme}: ${copy.themeNames[name]}`}
                       className={cn(
-                        "group rounded-[18px] border bg-surface p-5 text-start shadow-card transition-colors",
+                        "group rounded-[20px] border bg-surface p-5 text-start shadow-card transition-colors",
                         theme === name
                           ? "border-primary ring-2 ring-primary/30"
                           : "border-line hover:border-primary/50",
@@ -1475,7 +1504,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                         style={{
                           background: THEME_SWATCH[name][1],
                           borderRadius:
-                            name === "figma-counter" ? 18 : name === "figma-karoon" ? 12 : 14,
+                            name === "pure" ? 20 : name === "figma-counter" ? 18 : name === "figma-karoon" ? 12 : 14,
                         }}
                       >
                         <span className="flex items-center gap-1.5">
@@ -1487,7 +1516,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                             className="px-2.5 py-1 text-[11px] font-bold text-white"
                             style={{
                               background: THEME_SWATCH[name][0],
-                              borderRadius: name === "figma-counter" ? 999 : 7,
+                              borderRadius: name === "pure" || name === "figma-counter" ? 999 : 7,
                             }}
                           >
                             Aa
@@ -1516,7 +1545,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   ))}
                 </div>
 
-                <div className="mt-8 rounded-[16px] border border-line bg-surface px-6 py-5">
+                <div className="mt-8 rounded-[20px] border border-line bg-surface px-6 py-5">
                   <h3 className="text-[15px] font-bold">{copy.creditTitle} · CC BY 4.0</h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-muted xl:columns-2 xl:gap-12">
                     {copy.creditBody}
@@ -1529,11 +1558,11 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
         ) : route.name === "docs" ? (
           <>            {/* ---------- Docs ---------- */}
             <section>
-              <div className="w-full px-4 pb-2 pt-10 sm:px-6 lg:px-10">
+              <div className="w-full px-4 pb-2 pt-12 sm:px-6 lg:px-10">
                 <h1 className="gui-page-title">{copy.docsTitle}</h1>
                 <p className="gui-lede mt-2 max-w-2xl">{copy.docsSub}</p>
                 <div dir="ltr" className="gui-code mt-7 flex h-12 w-full max-w-4xl items-center gap-2.5 overflow-hidden rounded-[14px] px-4">
-                  <span className="font-mono text-[15px] font-semibold" style={{ color: "#F0A868" }}>$</span>
+                  <span className="font-mono text-[15px] font-semibold" style={{ color: "#B9AEFF" }}>$</span>
                   <code className="min-w-0 flex-1 truncate whitespace-nowrap font-mono text-[13.5px] font-medium">
                     {SETUP_COMMAND}
                   </code>
@@ -1551,7 +1580,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               <h2 className="gui-section-title">{copy.setupTitle}</h2>
               <ol className="mt-6 grid gap-5 md:grid-cols-3">
                 {copy.setupSteps.map(([title, body], i) => (
-                  <li key={title} className="rounded-[18px] border border-line bg-surface p-6 shadow-card">
+                  <li key={title} className="rounded-[20px] border border-line bg-surface p-6 shadow-card">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft text-[15px] font-bold text-primary">
                       {formatNumber(i + 1)}
                     </span>
@@ -1580,7 +1609,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </section>
             <section className="w-full px-4 pb-4 sm:px-6 lg:px-10">
               <h2 className="gui-section-title">{copy.cliTitle}</h2>
-              <div className="mt-6 divide-y divide-line overflow-hidden rounded-[18px] border border-line bg-surface shadow-card">
+              <div className="mt-6 divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-surface shadow-card">
                 {copy.cliRows.map(([command, description]) => (
                   <div key={command} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-6 py-4">
                     <code dir="ltr" className="rounded-[12px] bg-paper px-3 py-1.5 font-mono text-[13px] font-medium">
@@ -1599,10 +1628,10 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               </div>
             </section>
 
-            <section className="w-full px-4 pb-4 pt-12 sm:px-6 lg:px-10">
+            <section className="w-full px-4 pb-4 pt-16 sm:px-6 lg:px-10">
               <h2 className="gui-section-title">{copy.migrationTitle}</h2>
               <p className="gui-lede mt-2 max-w-3xl">{copy.migrationSub}</p>
-              <div className="mt-6 overflow-x-auto rounded-[18px] border border-line bg-surface shadow-card">
+              <div className="mt-6 overflow-x-auto rounded-[20px] border border-line bg-surface shadow-card">
                 <table className="w-full min-w-[640px] border-collapse text-start text-[15px]">
                   <thead>
                     <tr className="border-b border-line bg-surface-2/70">
@@ -1622,12 +1651,12 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-5 rounded-[16px] border border-line bg-surface px-6 py-4 text-[15px] font-semibold leading-relaxed">
+              <p className="mt-5 rounded-[20px] border border-line bg-surface px-6 py-4 text-[15px] font-semibold leading-relaxed">
                 {copy.migrationNote}
               </p>
             </section>
 
-            <section className="w-full px-4 pb-16 pt-12 sm:px-6 lg:px-10">
+            <section className="w-full px-4 pb-20 pt-16 sm:px-6 lg:px-10">
               <h2 className="gui-section-title">{copy.docsIndexTitle}</h2>
               <p className="gui-lede mt-2 max-w-2xl">{copy.docsIndexSub}</p>
               {catalog === null ? (
@@ -1662,12 +1691,12 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           </>
         ) : route.name === "license" ? (
           <>            {/* ---------- License: MIT ---------- */}
-            <section className="w-full px-4 sm:px-6 lg:px-10 pb-16 pt-10">
+            <section className="w-full px-4 sm:px-6 lg:px-10 pb-20 pt-12">
               <h1 className="gui-page-title">{copy.licenseTitle}</h1>
               <p className="gui-lede mt-2 max-w-3xl">{copy.licenseSub}</p>
 
               <div className="mt-10 grid gap-5 md:grid-cols-2">
-                <article className="flex flex-col rounded-[18px] border border-primary/40 bg-surface p-7 shadow-card">
+                <article className="flex flex-col rounded-[20px] border border-primary/40 bg-surface p-7 shadow-card">
                   <h2 className="flex items-center gap-2.5 text-[19px] font-bold">
                     <ScrollText size={18} className="text-primary" aria-hidden />
                     {copy.licenseCardTitle}
@@ -1691,7 +1720,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   </a>
                 </article>
 
-                <article className="flex flex-col rounded-[18px] border border-line bg-surface p-7 shadow-card">
+                <article className="flex flex-col rounded-[20px] border border-line bg-surface p-7 shadow-card">
                   <h2 className="flex items-center gap-2.5 text-[19px] font-bold">
                     <Sparkles size={19} className="text-primary" aria-hidden />
                     {copy.advancedCardTitle}
@@ -1716,7 +1745,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 </article>
               </div>
 
-              <p className="mt-6 rounded-[16px] border border-line bg-surface px-6 py-4 text-[15px] font-semibold leading-relaxed">
+              <p className="mt-6 rounded-[20px] border border-line bg-surface px-6 py-4 text-[15px] font-semibold leading-relaxed">
                 {copy.licenseNote}
               </p>
 
@@ -1775,8 +1804,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-7 sm:px-6 lg:px-10">
               <div className="flex items-center gap-2.5">
                 <Logo size={22} />
-                <span className="text-[16px] font-bold" dir="ltr">
-                  Grid<span className="text-primary">UI</span>
+                <span className="text-[16px] font-extrabold" dir="ltr">
+                  GridUI
                 </span>
                 <span className="text-[14px] text-muted">{copy.footerTagline}</span>
               </div>
@@ -1812,7 +1841,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           />
           <div
             id="mobile-drawer"
-            className="gui-drawer absolute inset-y-0 start-0 flex w-[min(300px,88vw)] flex-col border-e border-line bg-surface shadow-card"
+            className="gui-drawer gui-sidebar absolute inset-y-0 start-0 flex w-[min(300px,88vw)] flex-col border-e border-line bg-surface shadow-card"
           >
             <SidebarNav
               locale={locale}
@@ -1906,7 +1935,7 @@ function CommandPalette({
       onClick={onClose}
     >
       <div
-        className="animate-pop w-full max-w-xl overflow-hidden rounded-[18px] border border-line bg-surface shadow-card"
+        className="animate-pop w-full max-w-xl overflow-hidden rounded-[20px] border border-line bg-surface shadow-card"
         onClick={(e) => e.stopPropagation()}
       >
         <label className="flex items-center gap-3 border-b border-line px-5 py-4">

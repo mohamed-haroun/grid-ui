@@ -33,7 +33,7 @@ Requirements: React 18+, Tailwind CSS 4, and `lucide-react` (the one npm
 dependency the blocks use).
 
 ```bash
-npx gridui init            # theme CSS (5 themes) + config + blocks folder
+npx gridui init            # theme CSS (6 themes) + config + blocks folder
 npx gridui list            # the catalog, grouped
 npx gridui info pages      # details, dependencies, exports
 npx gridui add resource-table filter-bar
@@ -54,7 +54,7 @@ order. Then import the theme once and set direction:
 
 ```tsx
 import "./components/gridui/gridui.css"; // written by gridui init
-// <html data-theme="figma-kit" dir="rtl" lang="ar">
+// <html data-theme="pure" dir="rtl" lang="ar">
 ```
 
 ```tsx
@@ -189,13 +189,15 @@ money movement on the server.
 
 ## Themes & rebranding
 
-Five themes, set with `data-theme` on `<html>`. Three apply Figma designs
-(CC BY 4.0) as structurally different themes — geometry, density, borders,
-type and component treatment, not a colour swap:
+Six themes, set with `data-theme` on `<html>`. The default is
+«الأبيض النقي» (pure white). Three more apply Figma designs (CC BY 4.0)
+as structurally different themes — geometry, density, borders, type and
+component treatment, not a colour swap:
 
 | Theme | Source design | Character |
 | --- | --- | --- |
-| `figma-kit` (default) | Design System — Free UI Kit by Husnul Fajri Suhadi | Border-first, flat, Manrope, squared chips. Its signature modes are real: 7 brand colours (`data-brand="blue\|indigo\|violet\|green\|teal\|orange\|rose"`) × 3 corner shapes (`data-shape="rounded\|sharp\|pill"`) |
+| `pure` (default) | «الأبيض النقي» — the GridUI identity | White ground, near-black ink, violet primary, one violet-to-pink gradient touch, soft grey-violet surfaces, 20px cards, pill buttons, generous spacing |
+| `figma-kit` | Design System — Free UI Kit by Husnul Fajri Suhadi | Border-first, flat, Manrope, squared chips. Its signature modes are real: 7 brand colours (`data-brand="blue\|indigo\|violet\|green\|teal\|orange\|rose"`) × 3 corner shapes (`data-shape="rounded\|sharp\|pill"`) |
 | `figma-karoon` | Karoon RTL UI Kit by interfacelogic Studio | RTL-native, not flipped: Noto Sans Arabic/Inter, deep WCAG-AA blue, compact radius, strong borders and focus rings, filled checkbox/radio/pagination/badges, email/phone stay LTR inside RTL forms |
 | `figma-counter` | Counter e-commerce admin by DjectStudio | Warm calm neutrals, ink primary, one orange accent used sparingly, mono numerals, soft large cards, pill buttons |
 | `warm` | The original GridUI identity | Warm paper, deep emerald, gold |

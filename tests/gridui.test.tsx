@@ -513,10 +513,17 @@ describe("catalog + MIT release", () => {
     const primaryOf = (css: string, theme: string) =>
       css.match(new RegExp(`\\[data-theme="${theme}"\\] \\{[^}]*--primary:(#[0-9a-f]+)`))?.[1];
     expect(primaryOf(reactCss, "figma-kit")).toBe("#2563eb");
-    // The warm identity is the React default: :root carries it,
-    // figma-kit is opt-in from the themes page.
-    expect(reactCss).toContain(':root,\nhtml[data-theme="warm"]');
+    // «الأبيض النقي» (pure) is the React default identity: :root
+    // carries it; warm and the Figma designs are opt-in themes.
+    expect(reactCss).toContain(':root,\nhtml[data-theme="pure"]');
+    expect(reactCss).not.toContain(':root,\nhtml[data-theme="warm"]');
     expect(reactCss).not.toContain(':root,\n[data-theme="figma-kit"]');
+    for (const token of ["#FFFFFF", "#16161D", "#6E6E7E", "#5B4BDB", "#D64BA0", "#E9E9F0", "#F6F6FA", "#ECE9FF"]) {
+      expect(reactCss).toContain(token);
+    }
+    expect(reactCss).toContain("linear-gradient(90deg,#5B4BDB,#D64BA0)");
+    expect(primitives).toContain('[data-theme="pure"]');
+    // warm stays available as an opt-in theme, tokens intact.
     for (const token of ["#FAF7F0", "#FFFDF8", "#1C2A24", "#0B6B4F", "#E86A17", "#E7DDCC"]) {
       expect(reactCss).toContain(token);
     }

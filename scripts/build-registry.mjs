@@ -199,7 +199,7 @@ function buildLlms(items, version) {
   lines.push("## Install");
   lines.push("");
   lines.push("With npx, from your app folder (the GridUI CLI is plain Node, zero runtime dependencies):");
-  lines.push("  npx gridui init                 # theme CSS (5 themes) + config + blocks folder");
+  lines.push("  npx gridui init                 # theme CSS (6 themes) + config + blocks folder");
   lines.push("  npx gridui list                 # every block, grouped");
   lines.push("  npx gridui info <name>          # details, dependencies, exports");
   lines.push("  npx gridui add resource-table   # one block + its dependencies");
@@ -234,7 +234,7 @@ function buildLlms(items, version) {
   lines.push("   --primary-ink --action --gold. Extras also accept --gui-bg --gui-surface");
   lines.push("   --gui-ink --gui-muted --gui-brand --gui-brand-ink --gui-accent --gui-line");
   lines.push("   --gui-danger --gui-success --gui-radius, which override the core variables.");
-  lines.push("3. Themes: set data-theme=\"figma-kit\" (default) | \"figma-karoon\" | \"figma-counter\" | \"warm\" | \"dark\" on <html>. The first three apply Figma designs (CC BY 4.0) as structurally different themes, not colour swaps: figma-kit (Husnul Fajri Suhadi) is border-first/flat Manrope with 7 brand colours (data-brand=blue|indigo|violet|green|teal|orange|rose) x 3 corner shapes (data-shape=rounded|sharp|pill); figma-karoon (interfacelogic Studio) is RTL-native Noto Sans Arabic, deep AA blue, compact, strong borders, filled checkbox/radio/pagination, LTR email/phone in RTL; figma-counter (DjectStudio) is warm calm neutrals, ink primary, one sparing orange accent, Mona/Hubot Sans + mono numerals, soft large cards. Figma token values are not public: values are faithful reconstructions from published modes/fonts/descriptions/live preview, not extracted tokens.");
+  lines.push("3. Themes: set data-theme=\"pure\" (default, pure white: white ground, ink, violet primary, one violet-to-pink gradient touch, 20px cards, pill buttons) | \"figma-kit\" | \"figma-karoon\" | \"figma-counter\" | \"warm\" | \"dark\" on <html>. The three figma themes apply Figma designs (CC BY 4.0) as structurally different themes, not colour swaps: figma-kit (Husnul Fajri Suhadi) is border-first/flat Manrope with 7 brand colours (data-brand=blue|indigo|violet|green|teal|orange|rose) x 3 corner shapes (data-shape=rounded|sharp|pill); figma-karoon (interfacelogic Studio) is RTL-native Noto Sans Arabic, deep AA blue, compact, strong borders, filled checkbox/radio/pagination, LTR email/phone in RTL; figma-counter (DjectStudio) is warm calm neutrals, ink primary, one sparing orange accent, Mona/Hubot Sans + mono numerals, soft large cards. Figma token values are not public: values are faithful reconstructions from published modes/fonts/descriptions/live preview, not extracted tokens.");
   lines.push("4. Arabic: set dir=\"rtl\" on a parent element and pass the Arabic locale prop");
   lines.push("   (core blocks: lang=\"ar\"; extras: locale=\"ar\"). Numbers and money are");
   lines.push("   formatted with Intl (ar-EG), phones stay bidi-safe LTR.");

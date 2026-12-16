@@ -35,14 +35,31 @@ const EXCLUDED = new Set(["index"]);
 const exists = async (p) => { try { await access(p); return true; } catch { return false; } };
 
 const INIT_CSS = `/* GridUI theme variables — written by \`gridui init\`.
-   Three designs applied from Figma templates (CC BY 4.0):
-   figma-kit (Husnul Fajri Suhadi), figma-karoon (interfacelogic Studio),
-   figma-counter (DjectStudio). figma-kit is the default (:root);
-   set data-theme on <html> to switch, dir="rtl" for Arabic.
+   «الأبيض النقي» (pure) is the default identity (:root): white ground,
+   ink, violet primary, one violet-to-pink gradient touch, 20px cards,
+   pill buttons. Three further designs are applied from Figma templates
+   (CC BY 4.0): figma-kit (Husnul Fajri Suhadi), figma-karoon
+   (interfacelogic Studio), figma-counter (DjectStudio); warm and dark
+   complete the six. Set data-theme on <html> to switch, dir="rtl"
+   for Arabic.
    figma-kit modes: data-brand="blue|indigo|violet|green|teal|orange|rose"
    and data-shape="rounded|sharp|pill" on <html>. Token values are faithful
    reconstructions (Figma does not publish them), not extracted tokens. */
-:root, [data-theme="figma-kit"] {
+:root, [data-theme="pure"] {
+  --paper:#FFFFFF; --surface:#FFFFFF; --surface-2:#F6F6FA; --ink:#16161D;
+  --muted:#6E6E7E; --line:#E9E9F0; --primary:#5B4BDB; --primary-ink:#fff;
+  --primary-soft:#ECE9FF; --action:#5B4BDB; --action-ink:#fff;
+  --gold:#D64BA0; --gold-soft:#FAE7F2; --dot:rgb(91 75 219/.12);
+  --glow:rgb(214 75 160/.10);
+  --shadow-card:0 1px 2px rgb(22 22 29/.04),0 16px 40px -24px rgb(60 50 140/.18);
+  --shadow-lift:0 24px 70px rgb(60 50 140/.13);
+  --font-ui:"Inter","Noto Sans Arabic",system-ui,sans-serif;
+  --font-ar-ui:"Noto Sans Arabic","Inter",system-ui,sans-serif;
+  --radius-sm:12px; --radius-md:14px; --radius-lg:20px; --radius-xl:20px; --btn-radius:999px;
+  --code-bg:#16161D; --code-ink:#E4E2FF;
+  color-scheme:light;
+}
+[data-theme="figma-kit"] {
   --paper:#f8fafc; --surface:#ffffff; --surface-2:#eef2f7; --ink:#0f172a;
   --muted:#475569; --line:#d7e0ec; --primary:#2563eb; --primary-ink:#fff;
   --primary-soft:#eff6ff; --action:#2563eb; --action-ink:#fff;
@@ -497,7 +514,7 @@ async function runInit(rest) {
   console.log("Next steps:");
   console.log("  1. npm i lucide-react");
   console.log(`  2. Import the theme once:  import "./${path.posix.join(dir.replace(/\\/g, "/"), "gridui.css")}";  (adjust the relative path)`);
-  console.log('  3. On <html>: data-theme="figma-kit" (figma-kit|figma-karoon|figma-counter|warm|dark), dir="rtl" lang="ar" for Arabic');
+  console.log('  3. On <html>: data-theme="pure" (pure|figma-kit|figma-karoon|figma-counter|warm|dark), dir="rtl" lang="ar" for Arabic');
   console.log('     figma-kit modes: data-brand="blue|indigo|violet|green|teal|orange|rose", data-shape="rounded|sharp|pill"');
   console.log("  4. Copy your first block:  gridui add resource-table");
 }

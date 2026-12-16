@@ -17,7 +17,7 @@ const hover = ref<number | null>(null);
 const fmt = (v: number) => props.format?.(v) ?? fmtNum(v, lang.value);
 const max = computed(() => Math.max(...props.data.map((d) => Math.max(d.value, 0)), 1));
 const total = computed(() => props.data.reduce((s, d) => s + d.value, 0) || 1);
-const PALETTE = ["var(--gui-brand)", "#0369a1", "#b45309", "#6d28d9", "#be185d", "#15803d"];
+const PALETTE = ["var(--gui-brand)", "#D64BA0", "#3B4BB5", "#146C43", "#9A5B00", "#6E6E7E"];
 const colorOf = (d: ChartPoint, i: number) => d.color ?? PALETTE[i % PALETTE.length];
 const linePoints = computed(() =>
   props.data.map((d, i) => {

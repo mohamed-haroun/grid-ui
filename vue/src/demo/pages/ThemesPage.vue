@@ -16,6 +16,7 @@ const emit = defineEmits<{
 const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
 /** Paper / primary / action swatches per theme, for the picker cards. */
 const SWATCHES: Record<string, [string, string, string]> = {
+  pure: ["#FFFFFF", "#5B4BDB", "#D64BA0"],
   warm: ["#FAF7F0", "#0B6B4F", "#E86A17"],
   "figma-kit": ["#F8FAFC", "#2563EB", "#0F172A"],
   "figma-karoon": ["#EAF1FB", "#1E40AF", "#92400E"],
@@ -32,8 +33,8 @@ const SWATCHES: Record<string, [string, string, string]> = {
       <p class="gui-eyebrow">{{ tr("Themes", "الثيمات") }}</p>
       <h2 class="gui-page-title">{{ tr("Themes", "الثيمات") }}</h2>
       <p class="gui-page-desc">
-        {{ tr("Seven themes, switched with one attribute on <html>. Warm is the unified GridUI identity and the default; three others apply Figma designs as structurally different looks — geometry, density, borders and type, not a colour swap. Pick one and the whole site changes instantly.",
-              "سبعة ثيمات بتتبدل بخاصية واحدة على <html>. الدافئ هو هوية GridUI الموحدة والافتراضي؛ وثلاثة غيره بيطبقوا تصاميم Figma بأشكال مختلفة بنيويًا — هندسة وكثافة وحدود وخط، مش تبديل ألوان. اختر واحد والموقع كله بيتغير فورًا.") }}
+        {{ tr("Eight themes, switched with one attribute on <html>. Pure white is the GridUI identity and the default; three others apply Figma designs as structurally different looks — geometry, density, borders and type, not a colour swap. Pick one and the whole site changes instantly.",
+              "ثمانية ثيمات بتتبدل بخاصية واحدة على <html>. الأبيض النقي هو هوية GridUI والافتراضي؛ وثلاثة غيره بيطبقوا تصاميم Figma بأشكال مختلفة بنيويًا — هندسة وكثافة وحدود وخط، مش تبديل ألوان. اختر واحد والموقع كله بيتغير فورًا.") }}
       </p>
     </header>
 
@@ -51,7 +52,7 @@ const SWATCHES: Record<string, [string, string, string]> = {
         <span class="flex items-center gap-2">
           <span class="text-base font-bold xl:text-[17px]">{{ tr(entry.en, entry.ar) }}</span>
           <span v-if="theme === entry.id" class="gui-tag ms-auto">{{ tr("Active", "مفعّل") }}</span>
-          <span v-else-if="entry.id === 'warm'" class="gui-tag ms-auto">{{ tr("Default", "الافتراضي") }}</span>
+          <span v-else-if="entry.id === 'pure'" class="gui-tag ms-auto">{{ tr("Default", "الافتراضي") }}</span>
         </span>
         <code dir="ltr" class="justify-self-start text-start text-[12px] gui-muted">data-theme="{{ entry.id }}"</code>
         <span class="text-sm leading-relaxed gui-muted xl:text-[15px]">{{ tr(entry.descEn, entry.descAr) }}</span>
