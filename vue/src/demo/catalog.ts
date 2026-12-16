@@ -1,7 +1,7 @@
 /**
  * Demo site data: every free GridUI Vue component gets one catalog entry
- * and one page at #/components/<id>. Pro blocks/pages are named on the
- * pricing page only — no Pro source lives in this package.
+ * and one page at #/components/<id>. Advanced blocks/pages are named on the
+ * pricing page only — their free MIT source lives in the React package.
  */
 export type CategoryId = "primitives" | "core" | "extras";
 
@@ -474,7 +474,7 @@ export const KIT_SHAPES = [
   { id: "pill", ar: "كبسولة", en: "Pill" },
 ];
 
-/** Pro is named here for the pricing page only — no Pro source, no price yet. */
-export const PRO_BLOCKS = ["approval-queue", "permission-gate", "import-wizard", "settings-billing"];
-export const PRO_PAGES_AR = ["لوحة المؤشرات", "الطلبات", "الفاتورة", "تسجيل الدخول", "الإعدادات", "الموافقات"];
-export const PRO_PAGES_EN = ["Dashboard", "Orders", "Invoice", "Login", "Settings", "Approvals"];
+/** Advanced/pages named here for pricing only — free MIT source is in React. */
+export const ADVANCED_BLOCKS = ["approval-queue", "permission-gate", "import-wizard", "settings-billing"];
+export const PAGE_NAMES_AR = ["لوحة المؤشرات", "الطلبات", "الفاتورة", "تسجيل الدخول", "الإعدادات", "الموافقات"];
+export const PAGE_NAMES_EN = ["Dashboard", "Orders", "Invoice", "Login", "Settings", "Approvals"];

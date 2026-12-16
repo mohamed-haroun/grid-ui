@@ -125,7 +125,7 @@ describe("demo pages render + navigate", () => {
     window.location.hash = "#/pricing";
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     await nextTick();
-    expect(wrapper.text()).toContain("السعر لسه مش معلن");
+    expect(wrapper.text()).toContain("مجاني — MIT");
     window.location.hash = "#/docs";
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     await nextTick();
@@ -133,13 +133,13 @@ describe("demo pages render + navigate", () => {
     wrapper.unmount();
   });
 
-  it("pricing names Pro without inventing a price or checkout", async () => {
+  it("pricing says advanced/pages are free MIT in React", async () => {
     const wrapper = await mountAt("#/pricing");
     const text = wrapper.text();
     expect(text).toContain("approval-queue");
-    expect(text).toContain("السعر لسه مش معلن");
-    expect(text).toContain("كود Pro مش موجود في باكدج Vue");
-    expect(text).toContain("للاختبار المحلي");
+    expect(text).toContain("مجاني — MIT");
+    expect(text).toContain("كود المتقدم والصفحات مجاني MIT");
+    expect(text).not.toContain("السعر لسه مش معلن");
     wrapper.unmount();
   });
 

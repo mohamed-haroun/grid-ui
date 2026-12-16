@@ -1,12 +1,8 @@
 /**
- * GridUI core registry — FREE blocks only (17 core + primitives + extras).
- * Pro blocks (approval-queue, permission-gate, import-wizard,
- * settings-billing, pages) are NOT here: their source lives in the
- * private pro-src/ folder, is never shipped in the free package, and is
- * not re-exported by this barrel. GRIDUI_BLOCKS below keeps Pro entries
- * as marketing metadata only (name/title/description, no code).
- * This barrel is for the demo/repo only and is excluded from the
- * registry items and the CLI (`gridui add index` is refused).
+ * GridUI registry — every block is free and MIT-licensed, including the
+ * approval queue, permission gate, import wizard, settings & billing and
+ * the complete pages pack. This barrel is for the demo/repo only and is
+ * excluded from registry items and the CLI (`gridui add index` is refused).
  * Arabic-first (lang="ar" default, RTL), English via lang="en" (or locale=),
  * themed entirely through --gui-* CSS variables (see primitives.tsx GUI_CSS).
  * Every block renders realistic demo data with zero props, and accepts
@@ -29,13 +25,19 @@ export * from "./phone-field";
 export * from "./error-summary";
 export * from "./confirm-action";
 export * from "./approval-card";
+export * from "./approval-queue";
+export * from "./permission-gate";
+export * from "./import-wizard";
+export * from "./settings-billing";
+export { AppShell, DashboardPage, OrdersPage, InvoicePage, LoginPage, SettingsPage, ApprovalsPage, StatusPill } from "./pages";
+export type { DashboardProduct, DashboardStats, OrdersPageOrder, InvoicePageLine, SettingsProfile, ApprovalItem } from "./pages";
 export * from "./activity-timeline";
 export * from "./export-menu";
 
 /* Sibling block pack (namespaced: it exports its own Avatar/t/fmt* helpers). */
 export * as extras from "./extras";
 
-export type GridUiTier = "free" | "pro";
+export type GridUiTier = "free";
 export type GridUiCategory = "Data" | "Forms" | "Workflow" | "Feedback" | "Pages";
 export interface GridUiBlockMeta {
   name: string;
@@ -110,7 +112,7 @@ export const GRIDUI_BLOCKS: GridUiBlockMeta[] = [
     description: { en: "Diff view, attachments, live SLA countdown, approve/reject/request-changes with comments.",
       ar: "عرض فروقات ومرفقات وعدّاد SLA حي وموافقة/رفض/طلب تعديلات بتعليق." } },
   { name: "approval-queue", title: { en: "Approval queue", ar: "قائمة موافقات" },
-    category: "Workflow", tier: "pro", variants: ["tabs", "bulk-approve", "keyboard"],
+    category: "Workflow", tier: "free", variants: ["tabs", "bulk-approve", "keyboard"],
     description: { en: "Triage queue with urgent tab, bulk approve, progress and J/K/A/R keyboard flow.",
       ar: "قائمة فرز بتبويب عاجل وموافقة جماعية وتقدم وتنقل بالكيبورد." } },
   { name: "activity-timeline", title: { en: "Activity timeline", ar: "سجل نشاط" },
@@ -122,11 +124,11 @@ export const GRIDUI_BLOCKS: GridUiBlockMeta[] = [
     description: { en: "17 built-in statuses in 6 tones, three shapes, pulse, icons and a click-to-change select.",
       ar: "١٧ حالة جاهزة في ٦ درجات وثلاثة أشكال ونبض وأيقونات وتغيير بالضغط." } },
   { name: "permission-gate", title: { en: "Permission gate", ar: "بوابة صلاحيات" },
-    category: "Workflow", tier: "pro", variants: ["lock", "hide", "message", "matrix"],
+    category: "Workflow", tier: "free", variants: ["lock", "hide", "message", "matrix"],
     description: { en: "Role-based gating with blurred lock preview, access requests and a full permission matrix.",
       ar: "حجب حسب الدور بمعاينة مقفولة وطلب صلاحية ومصفوفة صلاحيات كاملة." } },
   { name: "import-wizard", title: { en: "Import wizard", ar: "معالج استيراد" },
-    category: "Data", tier: "pro", variants: ["csv-upload", "column-mapping", "validation-report"],
+    category: "Data", tier: "free", variants: ["csv-upload", "column-mapping", "validation-report"],
     description: { en: "Real CSV parsing, auto column mapping, per-row validation, error report and progress.",
       ar: "قراءة CSV حقيقية وربط أعمدة تلقائي وتحقق لكل صف وتقرير أخطاء وتقدم." } },
   { name: "export-menu", title: { en: "Export menu", ar: "قائمة تصدير" },
@@ -134,7 +136,7 @@ export const GRIDUI_BLOCKS: GridUiBlockMeta[] = [
     description: { en: "CSV/Excel/JSON/print downloads with scope and column selection, Arabic UTF-8 headers.",
       ar: "تنزيل CSV وExcel وJSON وطباعة بنطاق وأعمدة مختارة وعناوين عربي سليمة." } },
   { name: "settings-billing", title: { en: "Settings & billing", ar: "إعدادات وفوترة" },
-    category: "Pages", tier: "pro", variants: ["plans", "usage", "invoices", "cancel-flow"],
+    category: "Pages", tier: "free", variants: ["plans", "usage", "invoices", "cancel-flow"],
     description: { en: "Plans with monthly/yearly pricing, seat maths, usage meters, card form and invoices.",
       ar: "خطط بأسعار شهرية وسنوية وحساب مقاعد وعدّادات استخدام وبطاقة وفواتير." } },
 ];

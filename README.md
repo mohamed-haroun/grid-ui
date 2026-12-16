@@ -17,11 +17,11 @@ restyle it, and never wait on a library release.
 
 ```bash
 npx gridui init                 # theme CSS (5 themes) + config + blocks folder
-npx gridui add resource-table   # one free block (+ its dependencies)
+npx gridui add resource-table   # one block (+ its dependencies)
 npx gridui add table-suite      # six specialised tables: orders/employees/products/finance/editable/tree
-npx gridui add all              # every FREE block; Pro previews skipped + listed
-npx gridui add pages            # Pro: locked preview — source is NOT in the free package
-npx gridui list                 # see the catalog, Free / Pro locked labelled
+npx gridui add all              # every block — all free MIT
+npx gridui add pages            # six complete pages — free MIT, full source
+npx gridui list                 # see the catalog — everything free MIT
 npx gridui info pages           # details before you copy
 ```
 
@@ -52,12 +52,12 @@ registered — see *Honest limits*.)
 `npx gridui list` is always the source of truth; `public/registry.json` and
 `public/llms.txt` are generated from the same source.
 
-### Core blocks — 21 total: 17 free (MIT) + 4 Pro (locked publicly)
+### Core blocks — all free (MIT)
 
 Plus `primitives`, the shared foundation every core block depends on
-(free, MIT, copied automatically as a dependency — not counted as a block).
+(MIT, copied automatically as a dependency — not counted as a block).
 Every card in the demo catalog, every `gridui list` line and every registry
-item carries the same Free / Pro locked label. Pro items are metadata-only in the free registry: no source, no install command.
+item is free MIT with full source and an install command.
 
 | Block | What it does |
 | --- | --- |
@@ -80,7 +80,7 @@ item carries the same Free / Pro locked label. Pro items are metadata-only in th
 | `activity-timeline` | Who did what, when — audit-friendly |
 | `export-menu` | Export current view to CSV/Excel |
 
-The 4 Pro core blocks (locked previews in the public demo; source ships only through a separate licensed Pro distribution, never in the free package):
+The 4 advanced core blocks (open in the public demo, full source in the package):
 
 | Block | What it does |
 | --- | --- |
@@ -89,7 +89,7 @@ The 4 Pro core blocks (locked previews in the public demo; source ships only thr
 | `import-wizard` | CSV/Excel import with column mapping and preview |
 | `settings-billing` | Plan, invoices and payment method settings |
 
-### Extras — free, MIT
+### Extras — MIT
 
 Fifteen interactive blocks in one file (`npx gridui add extras`), each with
 variants where variants matter:
@@ -110,10 +110,10 @@ variants where variants matter:
 - **EmptyState** — `inbox` / `search` / `error` / `success` presets
 - **Skeleton** — `lines` / `card` / `table` / `stat` shimmer placeholders
 
-### Pages — Pro (locked)
+### Pages — free, MIT
 
 Six complete, realistic screens composed from the blocks above
-(locked preview in the public demo; source is not in the free package). Demo data
+(open in the public demo; full source is in the package). Demo data
 is fictional Egyptian commerce. Each page accepts optional data props that
 seed its internal state — `DashboardPage` (`stats`, `latestOrders`,
 `topProducts`), `OrdersPage` (`initialOrders`, `onStatusChange`),
@@ -138,11 +138,11 @@ in local state until you wire the callbacks to your backend.
 
 ## Vue version
 
-Every free block also ships as Vue 3 + TypeScript in `vue/` — same Arabic
+The Vue 3 + TypeScript port in `vue/` covers the core/extras/table/app suites — same Arabic
 RTL/English, same themes (three Figma designs + warm/dark), `v-model` + slots API, its own demo and
 tests. The six specialised tables are one Vue `TableSuite` component with
 `kind="orders|employees|products|finance|editable|tree"` and six demo pages.
-Pro blocks/pages are not ported to Vue yet. See
+The advanced blocks/pages are free MIT in React and not ported to Vue yet. See
 `vue/README.md`. Not published to npm yet; consume from source or a local
 build.
 
@@ -151,9 +151,9 @@ build.
 The React demo is split into pages with direct hash links: `#/` (home),
 `#/catalog`, `#/components/<id>` (one page per component: live preview,
 copyable install command and usage example, props table, variants that
-update the example, Free/Pro status), `#/pages` (full Pro pages),
-`#/themes`, `#/docs` (setup + component index) and `#/pricing` (Free vs
-Pro — Pro has no announced price and nothing is sold yet). Search (⌘K)
+update the example, Free MIT status), `#/pages` (full free pages),
+`#/themes`, `#/docs` (setup + component index) and `#/pricing`
+(everything free MIT — no purchase or subscription). Search (⌘K)
 jumps straight to a component page; legacy hashes (`#docs/<id>`,
 `#catalog`, `#theme-gallery`, `#setup`) redirect to the new pages. Docs
 and catalog load lazily; the initial bundle is split into
@@ -215,30 +215,16 @@ import any CSS.
 - Keyboard and screen-reader basics are included (tabs, palette, switches,
   progress values, live regions), and `prefers-reduced-motion` is respected.
 
-## Free vs Pro
+## Free — everything, MIT
 
-One split, stated the same way in this README, the demo catalog badges,
-`gridui list`, the registry and `llms.txt`:
-
-- **Free (MIT, see `LICENSE`):** 17 core blocks + the `primitives`
-  foundation + all 15 `extras` components. Use them commercially, modify
-  them, ship them. Attribution appreciated, not required.
-- **Pro (locked):** 4 core blocks (`approval-queue`, `permission-gate`,
-  `import-wizard`, `settings-billing`) + the 6 `pages`. They are a
-  future paid tier — **nothing is sold yet**, no price or checkout exists
-  (any numbers in the pricing demo card are illustrative design
-  placeholders, not an offer). Pro source is **not in the free package at
-  all**: not in the registry (metadata only), not in the CLI, not in the
-  public demo bundle, and `gridui add <pro-block>` refuses even with `--pro`.
-  A leak guard in the registry builder fails the build if Pro code ever
-  appears in free outputs. Licensed Pro distribution (private ZIP /
-  authenticated registry) and terms come before any sale.
-- **Local test mode (owner only):** if a private, gitignored
-  `src/local-pro/` overlay is present on the owner's machine, the React
-  demo opens all 4 Pro blocks and 6 Pro pages and labels them
-  **“Free for testing”**. That overlay is not in this repository, the free
-  ZIP, npm package, registry or CLI; a public clone remains locked. Local
-  testing does not relicense Pro as MIT or publish its source.
+Everything is free under MIT (see `LICENSE`): all core and advanced
+blocks (`approval-queue`, `permission-gate`, `import-wizard`,
+`settings-billing`), the 6 complete `pages`, the `primitives`
+foundation and all 15 `extras` components. Source is in this repository,
+the registry and the CLI — `gridui add pages` and `gridui add all` copy
+it into your project. Use it commercially, modify it, ship it.
+Attribution appreciated, not required. There is no paid tier, checkout
+or locked preview.
 
 ## For AI agents
 
@@ -266,9 +252,8 @@ Three designs applied from free Figma templates, all licensed **CC BY 4.0**:
 - **Counter · E-commerce Admin Dashboard UI Kit (Free Version)** by **DjectStudio** —
   https://www.figma.com/community/file/1710744946809543447/counter-e-commerce-admin-dashboard-ui-kit-free-version
 
-No unlicensed assets are copied. Icons: [Lucide](https://lucide.dev) (ISC). Free blocks (17 core + primitives + extras): MIT — see `LICENSE`.
-Pro blocks (4 core + pages): locked, source excluded from the free package and from that licence
-(see above).
+No unlicensed assets are copied. Icons: [Lucide](https://lucide.dev) (ISC).
+All GridUI blocks and pages: MIT — see `LICENSE`.
 
 ## Honest limits
 
@@ -282,11 +267,9 @@ Pro blocks (4 core + pages): locked, source excluded from the free package and f
 - **UI only where it matters.** Approval/permission components render
   decisions — always enforce authorization and money movement on your
   server.
-- **Pro has no price or checkout yet.** Don't build a business plan on it
-  until terms are published.
 - Charts are intentionally dependency-free SVG — great for dashboards, not a
   replacement for a full charting library (zoom, huge series, annotations).
-- React blocks require React 18+ and Tailwind CSS 4. A Vue 3 port of every free block lives in `vue/` (see below); no Angular port yet.
+- React blocks require React 18+ and Tailwind CSS 4. A Vue 3 port lives in `vue/` (advanced blocks/pages are React-only for now); no Angular port yet.
 
 ## Develop
 

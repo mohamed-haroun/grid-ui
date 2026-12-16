@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
  */
 
 export type Locale = "ar" | "en";
+export interface Bilingual { ar: string; en: string }
 
 export type ThemeName = "figma-kit" | "figma-karoon" | "figma-counter" | "warm" | "dark";
 
@@ -112,10 +113,10 @@ export interface CatalogItem {
   span?: CatalogSpan;
   /** Shows a gold "featured" badge and sorts first within its category. */
   featured?: boolean;
-  /** Free (MIT) or Pro preview — shown as a clear badge on every card. */
-  tier: "free" | "pro" | "test";
+  /** Free (MIT) — shown as a clear badge on every card. */
+  tier: "free";
   /** Copyable install command shown in the card footer, e.g.
-   *  `npx gridui add resource-table` (Pro cards add `--pro`). */
+   *  `npx gridui add resource-table`. */
   installCommand?: string;
   /** Interactive-docs content. Optional — see `CatalogDocs`. The flat
    *  `usage` / `props` / `variants` fields below are shorthands that

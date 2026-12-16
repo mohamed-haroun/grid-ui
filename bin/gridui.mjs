@@ -1,28 +1,19 @@
 #!/usr/bin/env node
 /**
- * GridUI CLI — copy FREE blocks into your project, shadcn-style. You own the code.
+ * GridUI CLI — copy any block into your project, shadcn-style. You own the code.
  *
  *   gridui init [--dir <path>] [--force]
  *   gridui list [--json]
  *   gridui info <name>
- *   gridui add <name...> | all [--dir <path>] [--force] [--pro]
+ *   gridui add <name...> | all [--dir <path>] [--force]
  *   gridui --help | --version
  *
- * PRO PROTECTION: this free package contains NO Pro source. Pro blocks
- * (approval-queue, permission-gate, import-wizard, settings-billing,
- * pages) appear in list/info as locked previews (metadata only) and
- * `add <pro>` is refused — including with --pro, which no longer
- * distributes anything; it is accepted only so old commands fail with
- * a clear message instead of "unknown flag". Pro source lives outside
- * the free package and ships with a separate licensed distribution.
- * Even if a Pro file or registry content somehow appeared next to this
- * CLI, the hard-coded PRO_NAMES gate below refuses to read or copy it.
- * `index.ts` is the demo barrel file, not a block, and is never copied.
- *
- * Source resolution (free blocks): src/registry/gridui/*.tsx next to
- * this package, else file contents embedded in public/registry.json.
- * Dependencies are copied recursively. Existing files are kept unless
- * --force is passed.
+ * Every block and complete page is free under MIT, including the
+ * approval queue, permission gate, import wizard, settings & billing
+ * and pages. `index.ts` is the demo barrel, not a block.
+ * Source resolution: src/registry/gridui/*.tsx next to this package,
+ * else file contents embedded in public/registry.json. Dependencies
+ * are copied recursively. Existing files are kept unless --force.
  */
 import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -31,21 +22,6 @@ import { fileURLToPath } from "node:url";
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_DIR = "src/components/gridui";
 const EXCLUDED = new Set(["index"]);
-/** Hard-coded Pro gate: these names are never read or copied by the free CLI. */
-const PRO_NAMES = new Set(["approval-queue", "permission-gate", "import-wizard", "settings-billing", "pages"]);
-/** Metadata-only fallback so list/info/add-refusal work even without registry.json. */
-const PRO_FALLBACK = [
-  { name: "approval-queue", title: "Approval queue", description: "Triage queue with urgent tab, bulk approve, progress and J/K/A/R keyboard flow." },
-  { name: "import-wizard", title: "Import wizard", description: "Real CSV parsing, auto column mapping, per-row validation, error report and progress." },
-  { name: "pages", title: "Pages — dashboard, orders, invoice, login, settings, approvals", description: "Six complete screens composed from GridUI extras: dashboard, orders, invoice, login, settings, approvals." },
-  { name: "permission-gate", title: "Permission gate", description: "Role-based gating with blurred lock preview, access requests and a full permission matrix." },
-  { name: "settings-billing", title: "Settings & billing", description: "Plans with monthly/yearly pricing, seat maths, usage meters, card form and invoices." },
-];
-const lockedEntry = (name, title, description, dependencies = ["lucide-react"], registryDependencies = []) => ({
-  name, file: `${name}.tsx`, title, tier: "pro", locked: true,
-  description, dependencies, registryDependencies,
-  // deliberately no `read`: the free CLI holds no Pro source to copy
-});
 
 const exists = async (p) => { try { await access(p); return true; } catch { return false; } };
 
@@ -314,8 +290,7 @@ async function loadCatalog() {
   if (await exists(srcDir)) {
     for (const file of (await readdir(srcDir)).filter((f) => /\.tsx?$/.test(f)).sort()) {
       const name = file.replace(/\.tsx?$/, "");
-      // Never read a Pro file, even if one leaked into the free tree.
-      if (EXCLUDED.has(name) || PRO_NAMES.has(name)) continue;
+      if (EXCLUDED.has(name)) continue;
       blocks.set(name, {
         name, file,
         title: meta.get(name)?.title ?? name,
@@ -331,14 +306,6 @@ async function loadCatalog() {
   }
   for (const [name, item] of meta) {
     if (blocks.has(name) || EXCLUDED.has(name)) continue;
-    // Pro = metadata-only locked preview. Any embedded content for a Pro
-    // name is ignored on purpose: the free CLI must not distribute it.
-    if (PRO_NAMES.has(name) || item.tier === "pro" || item.locked) {
-      blocks.set(name, lockedEntry(name, item.title ?? name, item.description ?? "",
-        item.dependencies ?? ["lucide-react"],
-        (item.registryDependencies ?? []).filter((dep) => !EXCLUDED.has(dep))));
-      continue;
-    }
     const fileEntry = item.files?.[0];
     if (!fileEntry?.content) continue;
     blocks.set(name, {
@@ -351,9 +318,6 @@ async function loadCatalog() {
       registryDependencies: (item.registryDependencies ?? []).filter((dep) => !EXCLUDED.has(dep)),
       read: async () => fileEntry.content,
     });
-  }
-  for (const pro of PRO_FALLBACK) {
-    if (!blocks.has(pro.name)) blocks.set(pro.name, lockedEntry(pro.name, pro.title, pro.description));
   }
   return blocks;
 }
@@ -383,43 +347,36 @@ function resolveWithDeps(blocks, wanted) {
   return ordered;
 }
 
-const installHint = (block) => `gridui add ${block.name}`; // free blocks only; Pro has no install command
-const proLockedMessage = (names) =>
-  `${names.join(", ")} ${names.length > 1 ? "are" : "is"} Pro (locked preview) — ` +
-  `the source is not included in the free GridUI package, so it cannot be copied here, not even with --pro.\n` +
-  `Pro ships with the separate licensed distribution. See the free blocks with: gridui list`;
+const installHint = (block) => `gridui add ${block.name}`;
 
 function printHelp() {
   console.log(`GridUI — connected back-office blocks for React, Arabic RTL built in.
 
 Usage:
   gridui init                          Write theme CSS + config, create the blocks folder
-  gridui list [--json]                 List every block (Free / Pro locked preview)
+  gridui list [--json]                 List every free block
   gridui info <name>                   Show one block's details
-  gridui add <name...>                 Copy free block(s) into ./${DEFAULT_DIR}
-  gridui add all                       Copy every FREE block (Pro locked previews skipped + listed)
+  gridui add <name...>                 Copy block(s) into ./${DEFAULT_DIR}
+  gridui add all                       Copy every block (all free MIT)
   gridui add <name> --dir <path>       Copy into a different folder
   gridui add <name> --force            Overwrite existing files
   gridui --version
 
-Free blocks are MIT. Pro blocks are locked previews in this free
-package: their source is not included and cannot be copied here
-(--pro does not unlock anything); Pro ships separately under licence.
+Every block and complete page is free under MIT.
 After adding: npm i lucide-react, import the GridUI CSS variables
 (written by gridui init), set dir="rtl" + lang="ar" for Arabic.`);
 }
 
-function parseFlags(rest, { allowPro = false } = {}) {
-  let dir = DEFAULT_DIR, force = false, pro = false;
+function parseFlags(rest) {
+  let dir = DEFAULT_DIR, force = false;
   const names = [];
   for (let i = 0; i < rest.length; i++) {
     if (rest[i] === "--force") force = true;
-    else if (rest[i] === "--pro" && allowPro) pro = true;
     else if (rest[i] === "--dir") { dir = rest[++i]; if (!dir) throw new Error("--dir needs a path"); }
     else if (rest[i].startsWith("--")) throw new Error(`Unknown flag "${rest[i]}"`);
     else names.push(rest[i]);
   }
-  return { dir, force, pro, names };
+  return { dir, force, names };
 }
 
 async function runInit(rest) {
@@ -476,58 +433,39 @@ async function main(argv) {
     if (rest.includes("--json")) {
       return console.log(JSON.stringify(items.map(({ read, ...restItem }) => restItem), null, 2));
     }
-    const free = items.filter((b) => b.tier !== "pro");
-    const pro = items.filter((b) => b.tier === "pro");
     console.log("GridUI blocks:\n");
     for (const block of items) {
-      const badge = block.tier === "pro" ? "Pro locked " : "Free       ";
+      const badge = "Free       ";
       console.log(`  [${badge}] ${block.name.padEnd(22)} ${block.title}`);
     }
-    console.log(`\n${free.length} free (MIT) · ${pro.length} Pro locked preview (source not included in the free package).`);
-    console.log("Install one:  gridui add resource-table\nInstall all free:  gridui add all\nPro details:  gridui info pages");
+    console.log(`\n${items.length} blocks — all free (MIT).`);
+    console.log("Install one:  gridui add resource-table\nInstall all:  gridui add all\nPage details:  gridui info pages");
     return;
   }
 
   if (command === "info") {
     const block = blocks.get(rest[0]);
     if (!block) throw new Error(`Unknown block "${rest[0] ?? ""}". Run: gridui list`);
-    console.log(`${block.name} (${block.tier === "pro" ? "Pro — locked preview" : "Free, MIT"})`);
+    console.log(`${block.name} (Free, MIT)`);
     console.log(block.title);
     if (block.description) console.log(`\n${block.description}`);
     if (block.dependencies.length) console.log(`\nnpm dependencies: ${block.dependencies.join(", ")}`);
     if (block.registryDependencies.length) console.log(`Block dependencies: ${block.registryDependencies.join(", ")}`);
-    if (block.tier === "pro") {
-      console.log(`\nLocked preview: the source is not included in the free GridUI package and cannot be copied by this CLI (not even with --pro).`);
-      console.log("Pro ships with the separate licensed distribution.");
-    } else {
-      console.log(`\nInstall: ${installHint(block)}`);
-    }
+    console.log(`
+Install: ${installHint(block)}`);
     return;
   }
 
   if (command === "add") {
-    const { dir, force, pro: proFlag, names } = parseFlags(rest, { allowPro: true });
+    const { dir, force, names } = parseFlags(rest);
     if (!names.length) throw new Error("Usage: gridui add <name...> | gridui add all");
     for (const name of names) {
       if (EXCLUDED.has(name)) throw new Error(`"${name}" is not a block — it is the demo barrel file and is never copied. Run: gridui list`);
       if (name !== "all" && !blocks.has(name)) throw new Error(`Unknown block "${name}". Run: gridui list`);
     }
     const wantsAll = names.includes("all");
-    // Explicit Pro request: refused outright. --pro unlocks nothing in
-    // the free package (it carries no Pro source to distribute).
-    const explicitPro = names.filter((name) => name !== "all" && blocks.get(name).tier === "pro");
-    if (explicitPro.length) throw new Error(proLockedMessage(explicitPro));
-    const wanted = wantsAll
-      ? [...blocks.values()].filter((b) => b.tier !== "pro").map((b) => b.name)
-      : names;
-    const skippedPro = wantsAll
-      ? [...blocks.values()].filter((b) => b.tier === "pro").map((b) => b.name).sort()
-      : [];
+    const wanted = wantsAll ? [...blocks.values()].map((b) => b.name) : names;
     const ordered = resolveWithDeps(blocks, wanted);
-    const proDeps = ordered.filter((name) => blocks.get(name).tier === "pro");
-    if (proDeps.length) {
-      throw new Error(`This would require Pro block(s) (${proDeps.join(", ")}) whose source is not in the free package — not copied.`);
-    }
     const targetDir = path.resolve(process.cwd(), dir);
     await mkdir(targetDir, { recursive: true });
     const npmDeps = new Set();
@@ -545,11 +483,6 @@ async function main(argv) {
       copied++;
     }
     console.log(`\n${copied} file(s) copied${skipped ? `, ${skipped} kept` : ""}.`);
-    if (skippedPro.length) {
-      console.log(`Skipped ${skippedPro.length} Pro locked preview block(s): ${skippedPro.join(", ")}.`);
-      console.log("Their source is not included in the free package; Pro ships with the separate licensed distribution.");
-      if (proFlag) console.log("Note: --pro does not unlock Pro in the free package — there is no Pro source here to copy.");
-    }
     if (npmDeps.size) console.log(`Install npm dependencies: npm i ${[...npmDeps].join(" ")}`);
     console.log('Next: run gridui init if you have not (theme CSS), set dir="rtl" + lang="ar" (core) or locale="ar" (extras) for Arabic, and rebrand via CSS variables.');
     return;

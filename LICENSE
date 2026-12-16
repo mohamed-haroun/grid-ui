@@ -2,12 +2,7 @@ MIT License
 
 Copyright (c) 2026 Mohamed Haroun
 
-Scope: this licence covers the GridUI free blocks (the 16 free core
-blocks, the primitives foundation and the extras pack), the demo site,
-the CLI, the registry tooling and the Vue port of the free blocks (`vue/`). The Pro blocks (approval-queue,
-permission-gate, import-wizard, settings-billing and the pages pack) are
-a future paid tier whose source is not included in the free package: they are not covered by this licence and are not licensed for production use or resale. Their terms will be
-published before any sale.
+Scope: this licence covers all of GridUI — every core and advanced block (including approval-queue, permission-gate, import-wizard and settings-billing), the complete pages pack, primitives, extras, the demo site, the CLI, the registry tooling and the Vue port.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

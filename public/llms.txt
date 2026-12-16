@@ -2,10 +2,8 @@
 
 > Connected back-office blocks for React + Tailwind CSS, copy-in like shadcn/ui.
 > Arabic RTL and English are built into every block. You copy the source, you own it,
-> you rebrand it with CSS variables. Free blocks (17 core + primitives + extras) are MIT.
-> Pro blocks (4 core + pages) are LOCKED PREVIEWS: this free package and registry
-> contain their names/descriptions only — no Pro source code. Pro ships separately
-> under a paid licence; nothing in the free CLI can copy it.
+> you rebrand it with CSS variables. Every block and page is free under MIT.
+> Advanced blocks and complete pages are included with full source.
 
 Version: 0.3.0. Registry index: /registry.json — one item per block at /registry/<name>.json
 
@@ -13,19 +11,18 @@ Version: 0.3.0. Registry index: /registry.json — one item per block at /regist
 
 GridUI CLI (copies FREE source into src/components/gridui/, resolves block dependencies):
   npx gridui init                 # theme CSS (5 themes) + config + blocks folder
-  npx gridui list                 # every block; Pro shown as locked preview
-  npx gridui info <name>          # details; Pro shows locked-preview notice
+  npx gridui list                 # every free block
+  npx gridui info <name>          # details for one block
   npx gridui add <name>           # one free block, e.g. npx gridui add resource-table
-  npx gridui add all              # every FREE block; Pro locked previews are skipped and listed
+  npx gridui add all              # every block, all free MIT
   npx gridui add <name> --dir src/ui/gridui --force
-  # There is no flag that copies Pro from the free package: `add <pro>` is refused.
 
 shadcn CLI (same registry, hosted; free blocks only — Pro items have no files):
   npx shadcn@latest add https://gridui.example.com/registry/<name>.json
 
 Manual (free blocks): fetch /registry/<name>.json, write files[].content to files[].target,
 install files' npm `dependencies`, and repeat for `registryDependencies`.
-Pro items deliberately have an empty `files` array and `locked: true`.
+Every item includes its full source in `files[].content`.
 
 ## Setup after copying
 
@@ -69,10 +66,11 @@ npm dependencies: lucide-react
 Block dependencies: primitives, status-badge
 Categories: workflow
 
-### approval-queue (Pro — locked preview)
+### approval-queue (Free, MIT)
 Approval queue — قائمة موافقات
 Triage queue with urgent tab, bulk approve, progress and J/K/A/R keyboard flow. قائمة فرز بتبويب عاجل وموافقة جماعية وتقدم وتنقل بالكيبورد.
-Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+Install: npx gridui add approval-queue
+Exports: DEMO_QUEUE, ApprovalQueue
 npm dependencies: lucide-react
 Block dependencies: approval-card, primitives
 Categories: workflow
@@ -148,10 +146,11 @@ npm dependencies: lucide-react
 Block dependencies: primitives, status-badge
 Categories: data
 
-### import-wizard (Pro — locked preview)
+### import-wizard (Free, MIT)
 Import wizard — معالج استيراد
 Real CSV parsing, auto column mapping, per-row validation, error report and progress. قراءة CSV حقيقية وربط أعمدة تلقائي وتحقق لكل صف وتقرير أخطاء وتقدم.
-Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+Install: npx gridui add import-wizard
+Exports: IMPORT_FIELDS, ImportWizard
 npm dependencies: lucide-react
 Block dependencies: phone-field, primitives
 Categories: data
@@ -165,18 +164,20 @@ npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: forms
 
-### pages (Pro — locked preview)
+### pages (Free, MIT)
 Pages — dashboard, orders, invoice, login, settings, approvals — صفحات كاملة — داشبورد وطلبات وفاتورة ودخول وإعدادات واعتمادات
-Six complete, realistic screens composed from GridUI extras, each accepting optional data props that seed its internal state, with fictional demo data as the default: an analytics dashboard, a store orders board with search and status filters, an editable invoice with VAT totals and print, a validated login, tabbed settings with toggles, and an approvals queue. Arabic RTL and English. Demo data is fictional — wire your own API.
-Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+Six complete, realistic screens composed from GridUI extras, each accepting optional data props (initialOrders, initialLines, initialQueue, stats, initialProfile…) that seed its internal state, with fictional demo data as the default: an analytics dashboard, a store orders board with search and status filters, an editable invoice with VAT totals and print, a validated login, tabbed settings with toggles, and an approvals queue. Arabic RTL and English, themed by --gui-* CSS variables. Demo data is fictional — wire your own API.
+Install: npx gridui add pages
+Exports: AppShell, DashboardPage, StatusPill, OrdersPage, InvoicePage, LoginPage, SettingsPage, ApprovalsPage
 npm dependencies: lucide-react
 Block dependencies: extras
 Categories: pages, commerce, admin
 
-### permission-gate (Pro — locked preview)
+### permission-gate (Free, MIT)
 Permission gate — بوابة صلاحيات
 Role-based gating with blurred lock preview, access requests and a full permission matrix. حجب حسب الدور بمعاينة مقفولة وطلب صلاحية ومصفوفة صلاحيات كاملة.
-Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+Install: npx gridui add permission-gate
+Exports: ROLE_LABELS, PERMISSIONS, can, PermissionGate, PermissionMatrix
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: workflow
@@ -234,10 +235,11 @@ npm dependencies: lucide-react
 Block dependencies: filter-bar, primitives
 Categories: data
 
-### settings-billing (Pro — locked preview)
+### settings-billing (Free, MIT)
 Settings & billing — إعدادات وفوترة
 Plans with monthly/yearly pricing, seat maths, usage meters, card form and invoices. خطط بأسعار شهرية وسنوية وحساب مقاعد وعدّادات استخدام وبطاقة وفواتير.
-Locked preview: source is NOT included in the free package/registry and cannot be copied by the free CLI.
+Install: npx gridui add settings-billing
+Exports: BILLING_PLANS, SettingsBilling
 npm dependencies: lucide-react
 Block dependencies: confirm-action, primitives
 Categories: pages
@@ -268,14 +270,12 @@ Categories: data
 - Demo data inside blocks is fictional. Wire real data through props and callbacks;
   never ship the demo names, orders, or invoices as if they were the user's data.
 - Permission/approval UI is presentation only — always enforce authorization on the server.
-- Pro blocks are locked previews in the free package: do not try to fetch, reconstruct,
-  or copy their source from the free registry/CLI/demo — it is not there. Never copy
-  index.ts — it is a demo barrel, not a block.
+- Every block is free MIT: copy the source from the registry or CLI.
+- Never copy index.ts — it is a demo barrel, not a block.
 
 ## Licence & credit
 
-Free blocks: MIT. Pro blocks: locked preview in the free package; source ships only
-with the separate licensed Pro distribution.
+License: MIT for every block and page.
 Design foundation: "Design System — Free UI Kit for Web & Mobile" by Husnul Fajri Suhadi,
 CC BY 4.0 — https://www.figma.com/community/file/1704093626547562553/design-system-free-ui-kit-for-web-mobile-variables-light-dark-7-brands
 Designs applied from free Figma templates licensed CC BY 4.0 (Husnul Fajri Suhadi; Karoon by interfacelogic Studio, karoon.pro; Counter by DjectStudio); no unlicensed assets copied. Icons: Lucide (ISC).

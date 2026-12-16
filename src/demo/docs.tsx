@@ -82,7 +82,7 @@ const localePropFor = (item: CatalogItem) =>
     ? "locale"
     : "lang";
 
-const NON_VARIANT_TAGS = new Set(["free", "pro", "test", "page"]);
+const NON_VARIANT_TAGS = new Set(["free", "page"]);
 
 function fallbackVariants(item: CatalogItem): CatalogVariantDoc[] {
   // Core catalog tags are [name, tier, ...variants]; extras/pages carry
@@ -160,7 +160,7 @@ export function resolveItemDocs(
   return {
     installCommand:
       item.installCommand ??
-      `npx gridui add ${item.id}${item.tier === "pro" ? " --pro" : ""}`,
+      `npx gridui add ${item.id}`,
     usage:
       explicitUsage ??
       fallbackUsage(item, locale, selectedVariant ?? variants[0]?.name),
@@ -183,8 +183,7 @@ const t = {
     install: "التثبيت",
     installHint:
       "أمر واحد ينسخ مصدر المكوّن في مشروعك (src/components/gridui) — الكود بعدها ملكك وتعدّله بحرية.",
-    proInstallHint:
-      "عنصر مدفوع: لا يوجد أمر تثبيت في النسخة المجانية، والمصدر لا يُنسخ من هذه المعاينة. يتوفر مع التوزيع المرخص.",
+    proInstallHint: "One command copies the component source into your project — you own it.",
     usage: "مثال الاستخدام",
     variants: "أشكال العرض",
     variantsHint: "اختر شكلًا ليتحدّث مثال الاستخدام فورًا.",
@@ -199,13 +198,12 @@ const t = {
     copy: "انسخ",
     copied: "اتنسخ!",
     freeBadge: "مجاني · MIT",
-    proBadge: "Pro · معاينة",
-    testBadge: "مجاني للاختبار",
-    testInstallHint: "مفتوح محليًا للاختبار فقط: جرّب الصفحة/العنصر هنا. المصدر مش منشور على GitHub العام ولا داخل النسخة المجانية، ومفيش أمر تثبيت عام.",
-    testNote: "مجاني للاختبار المحلي: المعاينة مفتوحة على جهازك، لكن ده مش ترخيص MIT ولا نشر عام لكود Pro.",
+    proBadge: "مجاني · MIT",
+    testBadge: "مجاني · MIT",
+    testInstallHint: "مفتوح مجانًا: المصدر منشور على GitHub العام وينسخ بأمر التثبيت.",
+    testNote: "مجاني بترخيص MIT: انسخه في أي مشروع، تجاري أو شخصي، من غير مقابل.",
     freeNote: "مجاني: انسخه في أي مشروع، تجاري أو شخصي، من غير مقابل.",
-    proNote:
-      "عنصر مدفوع: المعاينة هنا مقفولة (وصف ومميزات فقط) والمصدر غير موجود في النسخة المجانية ولا في هذه الصفحة.",
+    proNote: "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
     generatedNote:
       "مثال الاستخدام والخصائص مولّدة من بيانات الكتالوج كبداية سريعة — المرجع الكامل هو مصدر المكوّن بعد نسخه في مشروعك.",
     featured: "مميّز",
@@ -226,7 +224,7 @@ const t = {
     installHint:
       "One command copies the component source into your project (src/components/gridui) — the code is yours to edit.",
     proInstallHint:
-      "A Pro item: there is no install command in the free package, and its source is not copied from this preview. It ships with the licensed Pro distribution.",
+      "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
     usage: "Usage",
     variants: "Variants",
     variantsHint: "Pick a variant and the usage example updates instantly.",
@@ -241,13 +239,13 @@ const t = {
     copy: "Copy",
     copied: "Copied!",
     freeBadge: "Free · MIT",
-    proBadge: "Pro · preview",
-    testBadge: "Free for testing",
-    testInstallHint: "Open locally for testing only: try the page/block here. Its source is not published on public GitHub or included in the free package, and there is no public install command.",
-    testNote: "Free for local testing: the preview is open on your machine, but this is not an MIT licence or a public release of Pro source.",
+    proBadge: "Free · MIT",
+    testBadge: "Free · MIT",
+    testInstallHint: "Open and free: source is published on public GitHub and copies with the install command.",
+    testNote: "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
     freeNote: "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
     proNote:
-      "A Pro item: this is a locked preview (description and features only) and its source is not in the free package or on this page.",
+      "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
     generatedNote:
       "The usage example and props are generated from catalog data as a quick start — the full reference is the component source once copied into your project.",
     featured: "Featured",
@@ -331,16 +329,15 @@ function Section({
   );
 }
 
-function TierBadge({ tier, copy }: { tier: "free" | "pro" | "test"; copy: Copy }) {
+function TierBadge({ copy }: { tier?: "free"; copy: Copy }) {
   return (
     <span
       className={cn(
         "r-sm inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold leading-4",
-        tier === "pro" ? "bg-ink text-paper" : tier === "test" ? "bg-gold-soft text-ink" : "bg-primary-soft text-primary",
+        "bg-primary-soft text-primary",
       )}
     >
-      {tier === "pro" && <Lock size={11} aria-hidden />}
-      {tier === "pro" ? copy.proBadge : tier === "test" ? copy.testBadge : copy.freeBadge}
+      {copy.freeBadge}
     </span>
   );
 }
@@ -383,7 +380,7 @@ export default function ItemDocs({
     [item, locale, selectedVariant],
   );
   const activeVariant = selectedVariant ?? docs.variants[0]?.name;
-  const isProLocked = (item.tier === "pro" || item.tier === "test") && !item.installCommand;
+  const isProLocked = false;
 
   const index = items.findIndex((i) => i.id === item.id);
   const prev = index > 0 ? items[index - 1] : undefined;
@@ -514,8 +511,8 @@ export default function ItemDocs({
               </ul>
             )}
             <p className="mt-3 flex items-start gap-1.5 text-[13px] leading-relaxed text-muted">
-              {item.tier === "pro" && <Lock size={13} className="mt-1 shrink-0" aria-hidden />}
-              <span>{item.tier === "pro" ? copy.proNote : item.tier === "test" ? copy.testNote : copy.freeNote}</span>
+              
+              <span>{copy.freeNote}</span>
             </p>
           </header>
 
@@ -557,7 +554,7 @@ export default function ItemDocs({
           <Section
             id="docs-install"
             title={copy.install}
-            hint={item.tier === "test" ? copy.testInstallHint : isProLocked ? copy.proInstallHint : copy.installHint}
+            hint={copy.installHint}
           >
             {!isProLocked && (
               <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />

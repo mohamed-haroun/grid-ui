@@ -4,7 +4,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
-  "description": "Connected back-office blocks for React, copy-in like shadcn, Arabic RTL built in.",
+  "description": "Connected back-office blocks for React \u2014 all free MIT, copy-in like shadcn, Arabic RTL built in.",
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^19.0.0",
@@ -40,5 +40,5 @@
   "bin": {
     "gridui": "./bin/gridui.mjs"
   },
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "MIT"
 }

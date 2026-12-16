@@ -86,11 +86,11 @@ const featured = computed(() =>
     <!-- pro teaser -->
     <section class="grid gap-3 border border-dashed p-5 sm:p-6"
       style="border-color: var(--line); border-radius: var(--radius-lg)">
-      <p class="gui-eyebrow">Pro</p>
-      <h3 class="text-[18px] font-bold">{{ tr("Pro: open for local React testing; Vue port pending", "Pro: مفتوحة للاختبار المحلي في React؛ نسخة Vue لسه") }}</h3>
+      <p class="gui-eyebrow">Advanced + pages</p>
+      <h3 class="text-[18px] font-bold">{{ tr("Advanced + pages: free MIT in React; Vue port pending", "المتقدم والصفحات: مجانية MIT في React؛ نسخة Vue لسه") }}</h3>
       <p class="max-w-2xl text-sm leading-relaxed gui-muted">
-        {{ tr("Everything on this Vue site is free. Pro blocks/pages are open free for local testing in the React demo only; they are not ported to Vue yet, not published on public GitHub, and no price is announced.",
-              "كل اللي في موقع Vue دا مجاني. بلوكات وصفحات Pro مفتوحة مجانًا للاختبار المحلي في عرض React بس؛ لسه ما اتنقلتش لـVue، ومش منشورة على GitHub العام، ومفيش سعر معلن.") }}
+        {{ tr("Everything is free MIT. Advanced blocks/pages are open in the React demo and published with full source on public GitHub; they are not ported to Vue yet.",
+              "الكل مجاني MIT. البلوكات المتقدمة والصفحات مفتوحة في عرض React ومنشورة بمصدرها الكامل على GitHub العام؛ لسه ما اتنقلتش لـVue.") }}
       </p>
       <div>
         <a :href="href.pricing"><GuiButton variant="soft">{{ tr("See pricing", "شوف التسعير") }}</GuiButton></a>

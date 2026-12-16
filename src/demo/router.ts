@@ -5,10 +5,10 @@
  *   #/                  home
  *   #/catalog           component catalog
  *   #/components/<id>   one page per component (preview + docs)
- *   #/pages             complete (Pro) pages
+ *   #/pages             complete free pages
  *   #/themes            theme gallery
  *   #/docs              documentation index + setup
- *   #/pricing           Free vs Pro
+ *   #/pricing           everything free MIT
  *
  * Legacy hashes from the old single-page demo keep working and are
  * canonicalised by the shell: #docs/<id>, #catalog-<id>, #catalog,

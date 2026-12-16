@@ -63,15 +63,15 @@ const t = {
     exploreTitle: "استكشف GridUI",
     explore: [
       ["الكتالوج", "كل المكوّنات بمعاينة حية وفلاتر وبحث."],
-      ["الصفحات الكاملة", "لوحة تحكم وطلبات وفواتير وموافقات — صفحات Pro جاهزة."],
+      ["الصفحات الكاملة", "لوحة تحكم وطلبات وفواتير وموافقات — صفحات كاملة مجانية جاهزة."],
       ["الثيمات", "خمسة ثيمات كاملة، منها ٣ تصاميم Figma مرخصة."],
       ["التوثيق", "البدء في ٣ خطوات وفهرس توثيق كل مكوّن."],
-      ["التسعير", "إيه المجاني وإيه Pro — من غير لف."],
+      ["التسعير", "كله مجاني MIT — من غير لف."],
     ] as Array<[string, string]>,
     pagesTitle: "صفحات كاملة",
     pagesSub:
-      "صفحات جاهزة مركبة من عناصر GridUI: لوحة تحكم وطلبات وفواتير وموافقات وإعدادات ودخول. دي عناصر Pro — المعاينة هنا مقفولة (وصف ومميزات فقط) والمصدر مش موجود في النسخة المجانية.",
-    pagesCta: "شوف الفرق بين المجاني وPro",
+      "صفحات جاهزة مركبة من عناصر GridUI: لوحة تحكم وطلبات وفواتير وموافقات وإعدادات ودخول. كلها مجانية MIT ومفتوحة هنا، والمصدر موجود في النسخة العامة.",
+    pagesCta: "شوف التسعير المجاني",
     docsTitle: "التوثيق",
     docsSub: "ابدأ من هنا، وبعدين افتح صفحة أي مكوّن لمعاينته الحية وأمر تثبيته وخصائصه.",
     docsIndexTitle: "فهرس المكوّنات",
@@ -79,34 +79,34 @@ const t = {
     cliTitle: "أوامر CLI",
     cliRows: [
       ["npx gridui@latest init", "يجهّز CSS الثيمات الخمسة وملف الإعداد ومجلد المكوّنات."],
-      ["npx gridui add resource-table", "ينسخ مصدر مكوّن مجاني في مشروعك — الكود بعدها ملكك."],
-      ["npx gridui list", "يعرض كل البلوكات: المجاني وPro (معاينة مقفولة)."],
+      ["npx gridui add resource-table", "ينسخ مصدر أي مكوّن في مشروعك — الكود بعدها ملكك."],
+      ["npx gridui list", "يعرض كل البلوكات المجانية."],
       ["npx gridui info resource-table", "تفاصيل بلوك واحد قبل نسخه."],
     ] as Array<[string, string]>,
     pricingTitle: "التسعير",
     pricingSub:
-      "النواة مجانية بترخيص MIT وتتنسخ في مشروعك دلوقتي. نسخة Pro لسه من غير سعر معلن ومفيش بيع شغال — الصفحة دي بتوضح الفرق بس، ومش عرض شراء.",
+      "GridUI كله مجاني بترخيص MIT: كل العناصر والصفحات الكاملة مفتوحة وتتنسخ في مشروعك دلوقتي، من غير شراء ولا اشتراك.",
     freePlan: "مجاني",
     freePlanPrice: "مجاني — MIT",
     freePlanSub: "للاستخدام الشخصي والتجاري، من غير مقابل.",
     freeFeatures: [
-      "١٧ بلوك أساسي + الإضافات المجانية",
+      "كل البلوكات الأساسية + الإضافات",
       "٥ ثيمات كاملة (٣ تصاميم Figma + دافي وليلي)",
       "عربي RTL وإنجليزي LTR، React وVue",
       "الكود بيتنسخ في مشروعك وملكك بالكامل",
     ],
-    proPlan: "Pro",
-    proPlanPrice: "السعر لسه ما اتعلنش",
-    proPlanSub: "معاينة مقفولة حاليًا — مفيش شراء ولا اشتراك متاح دلوقتي.",
+    proPlan: "المتقدم والصفحات",
+    proPlanPrice: "مجاني — MIT",
+    proPlanSub: "مفتوح كله دلوقتي — مفيش شراء ولا اشتراك.",
     proFeatures: [
       "٤ بلوكات متقدمة: طابور موافقات، صلاحيات، معالج استيراد، إعدادات وفوترة",
       "٦ صفحات كاملة: لوحة تحكم، طلبات، فاتورة، موافقات، إعدادات، دخول",
-      "المصدر بييجي مع التوزيع المرخص لما يتوفر",
-      "مش موجود في النسخة المجانية ولا في المعاينة دي",
+      "المصدر موجود في النسخة العامة على GitHub",
+      "مفتوح في الكتالوج وقابل للنسخ بالCLI",
     ],
     pricingNote:
       "أي أرقام أسعار شفتها جوه مكوّن الأسعار في الكتالوج دي أرقام توضيحية لشكل الكارت بس — مش أسعار GridUI.",
-    proIncludedTitle: "إيه اللي داخل Pro؟",
+    proIncludedTitle: "العناصر المتقدمة والصفحات المجانية",
     notFoundTitle: "الصفحة دي مش موجودة",
     notFoundSub: "الرابط ممكن يكون قديم أو مكتوب غلط. ارجع للرئيسية أو ابحث عن مكوّن.",
     backHome: "ارجع للرئيسية",
@@ -119,7 +119,7 @@ const t = {
     heroSub:
       "جداول وفواتير وصلاحيات وتقارير للأنظمة الداخلية — عربي وRTL من الأساس، والكود ملكك بعد نسخه.",
     ctaBrowse: "تصفّح المكوّنات",
-    heroFeatures: ["نواة مجانية", "React وVue", "TypeScript", "RTL من الأساس"],
+    heroFeatures: ["كله مجاني MIT", "React وVue", "TypeScript", "RTL من الأساس"],
     setupHint: "أمر واحد يجهّز الثيمات وملف الإعداد ومجلد المكوّنات.",
     copied: "اتنسخ!",
     copy: "انسخ",
@@ -134,17 +134,17 @@ const t = {
     statLanguages: "عربي RTL وإنجليزي LTR",
     statLanguagesSub: "تبديل فوري من غير إعادة تحميل",
     freeBadge: "مجاني · MIT",
-    proBadge: "Pro · معاينة",
-    testBadge: "مجاني للاختبار",
-    testOpen: "مفتوح محليًا للاختبار — المصدر مش منشور على GitHub العام",
-    proLocked: "معاينة مقفولة — بلا أمر تثبيت",
+    proBadge: "مجاني · MIT",
+    testBadge: "مجاني · MIT",
+    testOpen: "مفتوح مجانًا — المصدر منشور على GitHub العام",
+    proLocked: "مجاني · MIT",
     catalogTitle: "الكتالوج",
     catalogSub: "معاينة حية كاملة لكل مكوّن — جرّبها هنا، وبدّل الثيم أو اللغة وشاهدها تتغيّر فورًا.",
     all: "الكل",
     tierAll: "الكل",
     tierFree: "مجاني",
-    tierPro: "مدفوع",
-    tierTest: "مجاني للاختبار",
+    tierPro: "مجاني",
+    tierTest: "مجاني",
     filterPlaceholder: "صفِّ بالاسم أو الوسم…",
     results: (n: number) => `${formatNumber(n)} عنصر`,
     categories: "التصنيفات",
@@ -223,15 +223,15 @@ const t = {
     exploreTitle: "Explore GridUI",
     explore: [
       ["Catalog", "Every component with a live preview, filters and search."],
-      ["Full pages", "Dashboard, orders, invoices and approvals — ready Pro pages."],
+      ["Full pages", "Dashboard, orders, invoices and approvals — ready free pages."],
       ["Themes", "Five complete themes, including 3 licensed Figma designs."],
       ["Docs", "Start in three steps, plus the docs index for every component."],
-      ["Pricing", "What is free and what is Pro — no fine print."],
+      ["Pricing", "Everything is free under MIT — no fine print."],
     ] as Array<[string, string]>,
     pagesTitle: "Full pages",
     pagesSub:
-      "Complete pages composed from GridUI blocks: dashboard, orders, invoice, approvals, settings and login. These are Pro items — the preview here is locked (description and features only) and their source is not in the free package.",
-    pagesCta: "See Free vs Pro",
+      "Complete pages composed from GridUI blocks: dashboard, orders, invoice, approvals, settings and login. All of them are free under MIT and open here, with source in the public package.",
+    pagesCta: "See free pricing",
     docsTitle: "Documentation",
     docsSub: "Start here, then open any component's page for its live preview, install command and props.",
     docsIndexTitle: "Component index",
@@ -239,34 +239,34 @@ const t = {
     cliTitle: "CLI commands",
     cliRows: [
       ["npx gridui@latest init", "Writes the five themes' CSS, config and blocks folder."],
-      ["npx gridui add resource-table", "Copies a free component's source into your project — you own it."],
-      ["npx gridui list", "Lists every block: free and Pro (locked preview)."],
+      ["npx gridui add resource-table", "Copies any component's source into your project — you own it."],
+      ["npx gridui list", "Lists every free block."],
       ["npx gridui info resource-table", "Details for one block before you copy it."],
     ] as Array<[string, string]>,
     pricingTitle: "Pricing",
     pricingSub:
-      "The core is free under MIT and copies into your project today. Pro has no announced price and nothing is for sale yet — this page only explains the difference; it is not an offer to buy.",
+      "All of GridUI is free under MIT: every block and complete page is open and copies into your project today, with no purchase or subscription.",
     freePlan: "Free",
     freePlanPrice: "$0 — MIT",
     freePlanSub: "Personal and commercial use, at no cost.",
     freeFeatures: [
-      "17 core blocks + the free extras",
+      "All core blocks + extras",
       "5 complete themes (3 Figma designs + warm & dark)",
       "Arabic RTL & English LTR, React & Vue",
       "Code copies into your project and is fully yours",
     ],
-    proPlan: "Pro",
-    proPlanPrice: "Price not announced yet",
-    proPlanSub: "Locked preview for now — no purchase or subscription is available yet.",
+    proPlan: "المتقدم والصفحات",
+    proPlanPrice: "$0 — MIT",
+    proPlanSub: "All open now — no purchase or subscription.",
     proFeatures: [
       "4 advanced blocks: approval queue, permissions, import wizard, settings & billing",
       "6 full pages: dashboard, orders, invoice, approvals, settings, login",
-      "Source ships with the licensed Pro distribution when it is available",
-      "Not included in the free package or this preview",
+      "Source is in the public GitHub package",
+      "Open in the catalog and copyable with the CLI",
     ],
     pricingNote:
       "Any prices inside the Pricing component in the catalog are illustrative numbers for the card design only — they are not GridUI prices.",
-    proIncludedTitle: "What is in Pro?",
+    proIncludedTitle: "Advanced blocks & free pages",
     notFoundTitle: "This page does not exist",
     notFoundSub: "The link may be old or mistyped. Go home, or search for a component.",
     backHome: "Back to home",
@@ -279,7 +279,7 @@ const t = {
     heroSub:
       "Tables, invoices, permissions and reports for back offices — Arabic RTL built in, and you own the code once you copy it.",
     ctaBrowse: "Browse components",
-    heroFeatures: ["Free MIT core", "React & Vue", "TypeScript", "RTL built in"],
+    heroFeatures: ["All free · MIT", "React & Vue", "TypeScript", "RTL built in"],
     setupHint: "One command sets up the themes, config and blocks folder.",
     copied: "Copied!",
     copy: "Copy",
@@ -294,10 +294,10 @@ const t = {
     statLanguages: "Arabic RTL & English LTR",
     statLanguagesSub: "instant switch, no reload",
     freeBadge: "Free · MIT",
-    proBadge: "Pro · preview",
-    testBadge: "Free for testing",
-    testOpen: "Open locally for testing — source is not published on public GitHub",
-    proLocked: "Locked preview — no install command",
+    proBadge: "Free · MIT",
+    testBadge: "Free · MIT",
+    testOpen: "Open and free — source is published on public GitHub",
+    proLocked: "Free · MIT",
     catalogTitle: "Catalog",
     catalogSub:
       "A complete live preview of every component — try it here, switch theme or language and watch it change.",
@@ -305,7 +305,7 @@ const t = {
     tierAll: "All",
     tierFree: "Free",
     tierPro: "Pro",
-    tierTest: "Free for testing",
+    tierTest: "Free",
     filterPlaceholder: "Filter by name or tag…",
     results: (n: number) => `${formatNumber(n)} items`,
     categories: "Categories",
@@ -440,16 +440,15 @@ function CopyButton({
   );
 }
 
-function TierBadge({ tier, copy }: { tier: "free" | "pro" | "test"; copy: Copy }) {
+function TierBadge({ copy }: { tier?: "free"; copy: Copy }) {
   return (
     <span
       className={cn(
         "r-sm inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold leading-4",
-        tier === "pro" ? "bg-ink text-paper" : tier === "test" ? "bg-gold-soft text-ink" : "bg-primary-soft text-primary",
+        "bg-primary-soft text-primary",
       )}
     >
-      {tier === "pro" && <Lock size={11} aria-hidden />}
-      {tier === "pro" ? copy.proBadge : tier === "test" ? copy.testBadge : copy.freeBadge}
+      {copy.freeBadge}
     </span>
   );
 }
@@ -560,7 +559,7 @@ function fromUrl<T extends string>(param: string, allowed: readonly T[]): T | nu
   return value && (allowed as readonly string[]).includes(value) ? (value as T) : null;
 }
 
-type TierFilter = "all" | "free" | "pro" | "test";
+type TierFilter = "all" | "free";
 
 export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   // `catalog` is null while its lazy chunk loads (see App.tsx); the
@@ -739,8 +738,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   const componentItem =
     route.name === "component" ? items.find((item) => item.id === route.id) : undefined;
   const pageItems = items.filter((item) => item.categoryId === "pages");
-  const proItems = items.filter((item) => item.tier === "pro" || item.tier === "test");
-  const localTestMode = items.some((item) => item.tier === "test");
+  const proItems = items.filter((item) => ["approval-queue","permission-gate","import-wizard","settings-billing"].includes(item.id) || item.categoryId === "pages");
   const featuredItems = items.filter((item) => item.featured).slice(0, 4);
   const ForwardIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
@@ -846,8 +844,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </span>
           ) : (
             <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-[13px] font-medium text-muted">
-              {item.tier === "test" ? <Sparkles size={13} className="shrink-0 text-gold" aria-hidden /> : <Lock size={13} className="shrink-0" aria-hidden />}
-              {item.tier === "test" ? copy.testOpen : copy.proLocked}
+              <Sparkles size={13} className="shrink-0 text-gold" aria-hidden />
+              {copy.freeBadge}
             </span>
           )}
         </footer>
@@ -1156,7 +1154,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
 
             <section className="mx-auto max-w-[1200px] px-4 pb-14 pt-6 sm:px-6">
               <h2 className="text-[22px] font-bold tracking-tight">{copy.exploreTitle}</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-5">
                 {[ROUTES.catalog, ROUTES.pages, ROUTES.themes, ROUTES.docs, ROUTES.pricing].map(
                   (href, i) => (
                     <a
@@ -1258,16 +1256,13 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     {copy.tierLabel}
                   </p>
                   <div
-                    className="r-md mt-3 inline-flex items-center gap-0.5 border border-line bg-surface p-0.5 lg:mt-0 lg:grid lg:w-full lg:grid-cols-3"
+                    className="r-md mt-3 inline-flex items-center gap-0.5 border border-line bg-surface p-0.5 lg:mt-0 lg:grid lg:w-full lg:grid-cols-2"
                     role="group"
                     aria-label={copy.tierLabel}
                   >
                     {([
                       ["all", copy.tierAll],
                       ["free", copy.tierFree],
-                      ...(localTestMode
-                        ? [["test", copy.tierTest] as [TierFilter, string]]
-                        : [["pro", copy.tierPro] as [TierFilter, string]]),
                     ] as Array<[TierFilter, string]>).map(([value, label]) => (
                       <button
                         key={value}
@@ -1346,15 +1341,15 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
 
           </>
         ) : route.name === "pages" ? (
-          <>            {/* ---------- Full pages (Pro) ---------- */}
+          <>            {/* ---------- Full pages (free) ---------- */}
             <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="flex flex-wrap items-center gap-2.5 text-[22px] font-bold tracking-tight">
                     {copy.pagesTitle}
-                    <TierBadge tier="pro" copy={copy} />
+                    <TierBadge tier="free" copy={copy} />
                   </h1>
-                  <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{localTestMode ? (locale === "ar" ? "كل الصفحات الكاملة مفتوحة هنا مجانًا للاختبار المحلي. دي نسخة اختبار على جهازك فقط؛ كود Pro مش منشور على GitHub العام ولا داخل النسخة المجانية." : "Every full page is open here free for local testing. This is a test copy on your machine only; Pro source is not published on public GitHub or included in the free package.") : copy.pagesSub}</p>
+                  <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pagesSub}</p>
                 </div>
                 <a
                   href={ROUTES.pricing}
@@ -1392,7 +1387,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                   />
                 </div>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-5">
                   {THEMES.map((name) => (
                     <button
                       key={name}
@@ -1548,7 +1543,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                 categories.map((category) => (
                   <div key={category.id} className="mt-6">
                     <h3 className="text-[15px] font-bold text-primary">{category.label[locale]}</h3>
-                    <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-2">
                       {items
                         .filter((item) => item.categoryId === category.id)
                         .map((item) => (
@@ -1572,10 +1567,10 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </section>
           </>
         ) : route.name === "pricing" ? (
-          <>            {/* ---------- Pricing: Free vs Pro, no invented price ---------- */}
+          <>            {/* ---------- Pricing: everything free under MIT ---------- */}
             <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6">
               <h1 className="text-[22px] font-bold tracking-tight">{copy.pricingTitle}</h1>
-              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{localTestMode ? (locale === "ar" ? "وضع الاختبار المحلي شغال: كل عناصر وصفحات Pro مفتوحة مجانًا هنا عشان تختبرها. ده مش نشر عام؛ كود Pro مش موجود على GitHub العام ولا في النسخة المجانية، ومفيش سعر أو بيع معلن." : "Local test mode is on: every Pro block and page is open free here for testing. This is not a public release; Pro source is not on public GitHub or in the free package, and no price or sale is announced.") : copy.pricingSub}</p>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pricingSub}</p>
 
               <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
                 <article className="r-xl border border-primary/50 bg-surface p-5 ring-2 ring-primary/20">
@@ -1608,18 +1603,14 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                       <Crown size={18} className="text-gold" aria-hidden />
                       {copy.proPlan}
                     </h2>
-                    <TierBadge tier={localTestMode ? "test" : "pro"} copy={copy} />
+                    <TierBadge tier="free" copy={copy} />
                   </div>
-                  <p className="mt-2 text-[26px] font-bold leading-tight">{localTestMode ? copy.testBadge : copy.proPlanPrice}</p>
-                  <p className="mt-1 text-sm text-muted">{localTestMode ? copy.testOpen : copy.proPlanSub}</p>
+                  <p className="mt-2 text-[26px] font-bold leading-tight">{copy.proPlanPrice}</p>
+                  <p className="mt-1 text-sm text-muted">{copy.proPlanSub}</p>
                   <ul className="mt-4 space-y-2 text-sm leading-relaxed">
-                    {(localTestMode ? [
-                      ...copy.proFeatures.slice(0, 2),
-                      locale === "ar" ? "مفتوحة كلها هنا للاختبار المحلي بعلامة «مجاني للاختبار»" : "All open here for local testing, labelled “Free for testing”",
-                      locale === "ar" ? "المصدر مش منشور على GitHub العام ولا داخل النسخة المجانية" : "Source is not published on public GitHub or included in the free package",
-                    ] : copy.proFeatures).map((feature) => (
+                    {copy.proFeatures.map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
-                        {localTestMode ? <Sparkles size={14} className="mt-1 shrink-0 text-gold" aria-hidden /> : <Lock size={14} className="mt-1 shrink-0 text-gold" aria-hidden />}
+                        <Check size={14} className="mt-1 shrink-0 text-primary" aria-hidden />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -1641,14 +1632,14 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
               {catalog !== null && proItems.length > 0 && (
                 <>
                   <h2 className="mt-8 text-[18px] font-bold tracking-tight">{copy.proIncludedTitle}</h2>
-                  <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-2">
                     {proItems.map((item) => (
                       <li key={item.id}>
                         <a
                           href={ROUTES.component(item.id)}
                           className="r-lg flex items-center gap-2.5 border border-line bg-surface px-3.5 py-2.5 transition-colors hover:border-primary"
                         >
-                          {item.tier === "test" ? <Sparkles size={14} className="shrink-0 text-gold" aria-hidden /> : <Lock size={14} className="shrink-0 text-gold" aria-hidden />}
+                          <Sparkles size={14} className="shrink-0 text-gold" aria-hidden />
                           <span className="min-w-0 flex-1 truncate text-sm font-semibold">
                             {item.title[locale]}
                           </span>

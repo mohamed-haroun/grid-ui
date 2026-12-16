@@ -9,7 +9,7 @@ display, and loading / empty / error states where the React block has them.
 
 > بلوكات لوحات تحكم جاهزة لـ Vue 3، منقولة من نسخة React المجانية —
 > والعربي RTL مدمج فيها من الأساس. ١٧ بلوك أساسي (منهم ستة جداول متخصصة) + primitives + ١٥ إضافة،
-> كلها مجانية. بلوكات وصفحات Pro مش منقولة لـVue لسه؛ مفتوحة للاختبار المحلي في React بس ومش منشورة على GitHub العام.
+> كلها مجانية MIT. البلوكات المتقدمة والصفحات الكاملة منشورة بمصدرها في React، ولسه مش منقولة لـVue.
 
 ![GridUI Vue demo — Arabic RTL](screenshots/demo-ar.png)
 
@@ -18,9 +18,7 @@ display, and loading / empty / error states where the React block has them.
 - **Not published to npm yet.** This package lives in the repo at
   `grid-ui-v2/vue/` and is consumed from source / a local build for now.
   The package name `@gridui/vue` is a placeholder until publishing is decided.
-- Free blocks only. Pro is open free for **local testing in the React demo
-  only**; it is not ported to Vue, not published on public GitHub, and no
-  Pro source is included in this folder.
+- Everything in GridUI is free MIT. Advanced blocks/pages are published with full source in React; they are not ported to Vue yet, so no advanced/page source is in this folder.
 
 ## Quick start (in this repo)
 
@@ -46,7 +44,7 @@ mobile navigation, and global search (Ctrl/⌘+K, Arabic or English):
 | `#/components/<id>` | One page per component (61): live preview, usage code, prev/next, related |
 | `#/themes` | 7 themes + Figma Kit brand/shape modes, applied live |
 | `#/docs` | Setup, language/direction, themes, Vue API notes, honest limits |
-| `#/pricing` | Free tier vs Pro (React local test; Vue pending) — no Pro price is announced yet |
+| `#/pricing` | Everything free MIT (advanced/pages in React; Vue port pending) |
 
 Legacy section hashes (`#primitives`, `#data`, `#forms`, `#workflow`,
 `#extras`) land on the matching catalog category. Page screenshots live in
@@ -101,7 +99,7 @@ the `gui-*` classes in `styles.css`), `lucide-vue-next` icons.
 `fmtDate`, `relTime`, `toCsv`, `parseCsv`, `download`, Egyptian-phone
 helpers, `amountInWordsAr`, `useLang`, `useDebounced`, `useOutsideClose`.
 
-### Core blocks — 17 free (22 demo pages)
+### Core blocks — free MIT (22 demo pages)
 
 | Component | What it does |
 | --- | --- |
@@ -127,7 +125,7 @@ Every block renders realistic demo data with zero props (same fictional
 Egyptian-commerce data as React) and accepts controlled props to wire a
 real API.
 
-### Extras — 15 free
+### Extras — 15, MIT
 
 `StatCard` (plain/gradient/compact, delta, sparkline) · `Chart`
 (bar/line/donut, pure SVG, hover values) · `Calendar` (month grid, event
@@ -156,18 +154,12 @@ Idiomatic Vue instead of callback props:
 - Toasts: `useToasts()` + `<ToastStack>` for core blocks,
   `useToast()` + `<ToastViewport>` for extras — same split as React.
 
-## Pro — React local test only (not in this Vue package)
+## Advanced & pages — free MIT in React (not in this Vue package yet)
 
-The 4 Pro core blocks and 6 Pro pages are open free for local testing in
-the React demo through a private gitignored overlay. They are **not**
-ported to Vue, not published on public GitHub, and no Pro source is
-included here. Planned for a future paid tier:
+The 4 advanced core blocks and 6 complete pages are free MIT, open in the React demo and published with full source on public GitHub. They are not ported to Vue yet.
 
-- Core Pro: `approval-queue`, `permission-gate`, `import-wizard`,
-  `settings-billing`
-- Pages Pro: Dashboard, Orders, Invoice, Login, Settings, Approvals
-
-Nothing is sold yet; no price or checkout exists.
+- Advanced: `approval-queue`, `permission-gate`, `import-wizard`, `settings-billing`
+- Pages: Dashboard, Orders, Invoice, Login, Settings, Approvals
 
 ## Honest limits
 
@@ -187,7 +179,7 @@ Nothing is sold yet; no price or checkout exists.
 
 ## Licence
 
-Free blocks (17 core + primitives + extras): MIT, same as the React free
+All GridUI blocks and pages: MIT, same as the React
 tier. Design foundation credit as in the root README (Husnul Fajri Suhadi's
 free UI kit, CC BY 4.0 — discipline only, no assets copied). Icons: Lucide
 (ISC).
