@@ -18,6 +18,7 @@ restyle it, and never wait on a library release.
 ```bash
 npx gridui init                 # theme CSS (5 themes) + config + blocks folder
 npx gridui add resource-table   # one free block (+ its dependencies)
+npx gridui add table-suite      # six specialised tables: orders/employees/products/finance/editable/tree
 npx gridui add all              # every FREE block; Pro previews skipped + listed
 npx gridui add pages            # Pro: locked preview — source is NOT in the free package
 npx gridui list                 # see the catalog, Free / Pro locked labelled
@@ -51,7 +52,7 @@ registered — see *Honest limits*.)
 `npx gridui list` is always the source of truth; `public/registry.json` and
 `public/llms.txt` are generated from the same source.
 
-### Core blocks — 20 total: 16 free (MIT) + 4 Pro (locked)
+### Core blocks — 21 total: 17 free (MIT) + 4 Pro (locked publicly)
 
 Plus `primitives`, the shared foundation every core block depends on
 (free, MIT, copied automatically as a dependency — not counted as a block).
@@ -61,7 +62,8 @@ item carries the same Free / Pro locked label. Pro items are metadata-only in th
 | Block | What it does |
 | --- | --- |
 | `primitives` | Buttons, cards, fields, loading/empty/error states, formatting helpers |
-| `resource-table` | Sortable, selectable data table wired for real rows |
+| `resource-table` | Connected sortable/selectable data table wired for real rows |
+| `table-suite` | Six distinct tables, one demo page each: orders, employees, products with generated image tiles, finance ledger, inline-editable price list, and collapsible tree — each with tolerant Arabic search, filters, sorting, selection/bulk actions, loading/empty/error states, keyboard support, Arabic RTL/English LTR and mobile cards or safe scrolling |
 | `filter-bar` | Search + filter chips that compose with the table |
 | `saved-views` | Named filter/sort presets per user |
 | `bulk-actions` | Selection toolbar with confirm-before-destroy |
@@ -78,7 +80,7 @@ item carries the same Free / Pro locked label. Pro items are metadata-only in th
 | `activity-timeline` | Who did what, when — audit-friendly |
 | `export-menu` | Export current view to CSV/Excel |
 
-The 4 Pro core blocks (locked previews in the demo; source ships only through a separate licensed Pro distribution, never in the free package):
+The 4 Pro core blocks (locked previews in the public demo; source ships only through a separate licensed Pro distribution, never in the free package):
 
 | Block | What it does |
 | --- | --- |
@@ -111,7 +113,7 @@ variants where variants matter:
 ### Pages — Pro (locked)
 
 Six complete, realistic screens composed from the blocks above
-(locked preview in the demo; source is not in the free package). Demo data
+(locked preview in the public demo; source is not in the free package). Demo data
 is fictional Egyptian commerce. Each page accepts optional data props that
 seed its internal state — `DashboardPage` (`stats`, `latestOrders`,
 `topProducts`), `OrdersPage` (`initialOrders`, `onStatusChange`),
@@ -138,7 +140,9 @@ in local state until you wire the callbacks to your backend.
 
 Every free block also ships as Vue 3 + TypeScript in `vue/` — same Arabic
 RTL/English, same themes (three Figma designs + warm/dark), `v-model` + slots API, its own demo and
-tests. Pro blocks/pages are not in the Vue package either. See
+tests. The six specialised tables are one Vue `TableSuite` component with
+`kind="orders|employees|products|finance|editable|tree"` and six demo pages.
+Pro blocks/pages are not ported to Vue yet. See
 `vue/README.md`. Not published to npm yet; consume from source or a local
 build.
 
@@ -216,7 +220,7 @@ import any CSS.
 One split, stated the same way in this README, the demo catalog badges,
 `gridui list`, the registry and `llms.txt`:
 
-- **Free (MIT, see `LICENSE`):** 16 core blocks + the `primitives`
+- **Free (MIT, see `LICENSE`):** 17 core blocks + the `primitives`
   foundation + all 15 `extras` components. Use them commercially, modify
   them, ship them. Attribution appreciated, not required.
 - **Pro (locked):** 4 core blocks (`approval-queue`, `permission-gate`,
@@ -225,10 +229,16 @@ One split, stated the same way in this README, the demo catalog badges,
   (any numbers in the pricing demo card are illustrative design
   placeholders, not an offer). Pro source is **not in the free package at
   all**: not in the registry (metadata only), not in the CLI, not in the
-  demo bundle, and `gridui add <pro-block>` refuses even with `--pro`.
+  public demo bundle, and `gridui add <pro-block>` refuses even with `--pro`.
   A leak guard in the registry builder fails the build if Pro code ever
   appears in free outputs. Licensed Pro distribution (private ZIP /
   authenticated registry) and terms come before any sale.
+- **Local test mode (owner only):** if a private, gitignored
+  `src/local-pro/` overlay is present on the owner's machine, the React
+  demo opens all 4 Pro blocks and 6 Pro pages and labels them
+  **“Free for testing”**. That overlay is not in this repository, the free
+  ZIP, npm package, registry or CLI; a public clone remains locked. Local
+  testing does not relicense Pro as MIT or publish its source.
 
 ## For AI agents
 
@@ -256,7 +266,7 @@ Three designs applied from free Figma templates, all licensed **CC BY 4.0**:
 - **Counter · E-commerce Admin Dashboard UI Kit (Free Version)** by **DjectStudio** —
   https://www.figma.com/community/file/1710744946809543447/counter-e-commerce-admin-dashboard-ui-kit-free-version
 
-No unlicensed assets are copied. Icons: [Lucide](https://lucide.dev) (ISC). Free blocks (16 core + primitives + extras): MIT — see `LICENSE`.
+No unlicensed assets are copied. Icons: [Lucide](https://lucide.dev) (ISC). Free blocks (17 core + primitives + extras): MIT — see `LICENSE`.
 Pro blocks (4 core + pages): locked, source excluded from the free package and from that licence
 (see above).
 

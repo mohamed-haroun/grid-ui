@@ -2,7 +2,7 @@
 
 > Connected back-office blocks for React + Tailwind CSS, copy-in like shadcn/ui.
 > Arabic RTL and English are built into every block. You copy the source, you own it,
-> you rebrand it with CSS variables. Free blocks (16 core + primitives + extras) are MIT.
+> you rebrand it with CSS variables. Free blocks (17 core + primitives + extras) are MIT.
 > Pro blocks (4 core + pages) are LOCKED PREVIEWS: this free package and registry
 > contain their names/descriptions only — no Pro source code. Pro ships separately
 > under a paid licence; nothing in the free CLI can copy it.
@@ -241,6 +241,15 @@ Exports: STATUS_META, StatusBadge, StatusSelect, StatusBadgeShowcase
 npm dependencies: lucide-react
 Block dependencies: primitives
 Categories: feedback
+
+### table-suite (Free, MIT)
+Table suite — six professional tables — مجموعة جداول — ستة جداول احترافية
+Six distinct free tables, not colour swaps: orders (fulfilment + payment + channel), employees (department, attendance, performance, contact), products (art tiles, stock health, margin), finance ledger (debit/credit, running balance, reconciliation, totals), inline-editable price list (validation, dirty tracking, save/undo, spreadsheet keys) and a collapsible tree table (rollups, ancestor-aware search, cascading selection). Every table: tolerant Arabic search, filter chips with counts, sorting, selection with meaningful bulk actions, loading/empty/error via the state prop, pagination, mobile cards or safe scrolling, full keyboard support, Arabic RTL and English LTR, formatted numbers/currency, realistic fictional Egyptian demo data. ستة جداول مختلفة فعلًا مش نسخ لونية: طلبات (تنفيذ ودفع وقناة)، موظفون (قسم وحضور وأداء وتواصل)، منتجات (بلاطات فنية وصحة مخزون وهامش)، دفتر مالي (مدين ودائن ورصيد جارٍ وتسوية وإجماليات)، جدول تحرير مباشر (تحقق وتتبع تعديلات وحفظ وتراجع وكيبورد جداول)، وجدول شجري قابل للطي (تجميعات وبحث يفتح الأسلاف وتحديد متسلسل). كل جدول: بحث عربي متسامح، فلاتر بعدّادات، ترتيب، تحديد وإجراءات جماعية حقيقية، حالات تحميل/فراغ/خطأ من prop اسمها state، صفحات، بطاقات موبايل أو تمرير آمن، دعم كيبورد كامل، عربي RTL وإنجليزي LTR، أرقام وعملة منسقة، وبيانات مصرية واقعية خيالية.
+Install: npx gridui add table-suite
+Exports: TABLE_SUITE_VARIANTS, normalizeArabic, DEMO_SUITE_ORDERS, OrdersTable, DEMO_SUITE_EMPLOYEES, EmployeesTable, DEMO_SUITE_PRODUCTS, ProductsTable, DEMO_SUITE_LEDGER, FinanceTable, DEMO_SUITE_PRICE_LIST, EditableTable, DEMO_SUITE_TREE, TreeTable
+npm dependencies: lucide-react
+Block dependencies: primitives, status-badge
+Categories: data
 
 ## Rules for AI agents installing GridUI
 

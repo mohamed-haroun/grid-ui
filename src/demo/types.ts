@@ -113,7 +113,7 @@ export interface CatalogItem {
   /** Shows a gold "featured" badge and sorts first within its category. */
   featured?: boolean;
   /** Free (MIT) or Pro preview — shown as a clear badge on every card. */
-  tier: "free" | "pro";
+  tier: "free" | "pro" | "test";
   /** Copyable install command shown in the card footer, e.g.
    *  `npx gridui add resource-table` (Pro cards add `--pro`). */
   installCommand?: string;

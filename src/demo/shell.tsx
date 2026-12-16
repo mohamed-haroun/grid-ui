@@ -90,7 +90,7 @@ const t = {
     freePlanPrice: "مجاني — MIT",
     freePlanSub: "للاستخدام الشخصي والتجاري، من غير مقابل.",
     freeFeatures: [
-      "١٦ بلوك أساسي + الإضافات المجانية",
+      "١٧ بلوك أساسي + الإضافات المجانية",
       "٥ ثيمات كاملة (٣ تصاميم Figma + دافي وليلي)",
       "عربي RTL وإنجليزي LTR، React وVue",
       "الكود بيتنسخ في مشروعك وملكك بالكامل",
@@ -135,6 +135,8 @@ const t = {
     statLanguagesSub: "تبديل فوري من غير إعادة تحميل",
     freeBadge: "مجاني · MIT",
     proBadge: "Pro · معاينة",
+    testBadge: "مجاني للاختبار",
+    testOpen: "مفتوح محليًا للاختبار — المصدر مش منشور على GitHub العام",
     proLocked: "معاينة مقفولة — بلا أمر تثبيت",
     catalogTitle: "الكتالوج",
     catalogSub: "معاينة حية كاملة لكل مكوّن — جرّبها هنا، وبدّل الثيم أو اللغة وشاهدها تتغيّر فورًا.",
@@ -142,6 +144,7 @@ const t = {
     tierAll: "الكل",
     tierFree: "مجاني",
     tierPro: "مدفوع",
+    tierTest: "مجاني للاختبار",
     filterPlaceholder: "صفِّ بالاسم أو الوسم…",
     results: (n: number) => `${formatNumber(n)} عنصر`,
     categories: "التصنيفات",
@@ -247,7 +250,7 @@ const t = {
     freePlanPrice: "$0 — MIT",
     freePlanSub: "Personal and commercial use, at no cost.",
     freeFeatures: [
-      "16 core blocks + the free extras",
+      "17 core blocks + the free extras",
       "5 complete themes (3 Figma designs + warm & dark)",
       "Arabic RTL & English LTR, React & Vue",
       "Code copies into your project and is fully yours",
@@ -292,6 +295,8 @@ const t = {
     statLanguagesSub: "instant switch, no reload",
     freeBadge: "Free · MIT",
     proBadge: "Pro · preview",
+    testBadge: "Free for testing",
+    testOpen: "Open locally for testing — source is not published on public GitHub",
     proLocked: "Locked preview — no install command",
     catalogTitle: "Catalog",
     catalogSub:
@@ -300,6 +305,7 @@ const t = {
     tierAll: "All",
     tierFree: "Free",
     tierPro: "Pro",
+    tierTest: "Free for testing",
     filterPlaceholder: "Filter by name or tag…",
     results: (n: number) => `${formatNumber(n)} items`,
     categories: "Categories",
@@ -434,16 +440,16 @@ function CopyButton({
   );
 }
 
-function TierBadge({ tier, copy }: { tier: "free" | "pro"; copy: Copy }) {
+function TierBadge({ tier, copy }: { tier: "free" | "pro" | "test"; copy: Copy }) {
   return (
     <span
       className={cn(
         "r-sm inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold leading-4",
-        tier === "pro" ? "bg-ink text-paper" : "bg-primary-soft text-primary",
+        tier === "pro" ? "bg-ink text-paper" : tier === "test" ? "bg-gold-soft text-ink" : "bg-primary-soft text-primary",
       )}
     >
       {tier === "pro" && <Lock size={11} aria-hidden />}
-      {tier === "pro" ? copy.proBadge : copy.freeBadge}
+      {tier === "pro" ? copy.proBadge : tier === "test" ? copy.testBadge : copy.freeBadge}
     </span>
   );
 }
@@ -554,7 +560,7 @@ function fromUrl<T extends string>(param: string, allowed: readonly T[]): T | nu
   return value && (allowed as readonly string[]).includes(value) ? (value as T) : null;
 }
 
-type TierFilter = "all" | "free" | "pro";
+type TierFilter = "all" | "free" | "pro" | "test";
 
 export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   // `catalog` is null while its lazy chunk loads (see App.tsx); the
@@ -733,7 +739,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
   const componentItem =
     route.name === "component" ? items.find((item) => item.id === route.id) : undefined;
   const pageItems = items.filter((item) => item.categoryId === "pages");
-  const proItems = items.filter((item) => item.tier === "pro");
+  const proItems = items.filter((item) => item.tier === "pro" || item.tier === "test");
+  const localTestMode = items.some((item) => item.tier === "test");
   const featuredItems = items.filter((item) => item.featured).slice(0, 4);
   const ForwardIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
@@ -839,8 +846,8 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             </span>
           ) : (
             <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-[13px] font-medium text-muted">
-              <Lock size={13} className="shrink-0" aria-hidden />
-              {copy.proLocked}
+              {item.tier === "test" ? <Sparkles size={13} className="shrink-0 text-gold" aria-hidden /> : <Lock size={13} className="shrink-0" aria-hidden />}
+              {item.tier === "test" ? copy.testOpen : copy.proLocked}
             </span>
           )}
         </footer>
@@ -1258,7 +1265,9 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     {([
                       ["all", copy.tierAll],
                       ["free", copy.tierFree],
-                      ["pro", copy.tierPro],
+                      ...(localTestMode
+                        ? [["test", copy.tierTest] as [TierFilter, string]]
+                        : [["pro", copy.tierPro] as [TierFilter, string]]),
                     ] as Array<[TierFilter, string]>).map(([value, label]) => (
                       <button
                         key={value}
@@ -1345,7 +1354,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                     {copy.pagesTitle}
                     <TierBadge tier="pro" copy={copy} />
                   </h1>
-                  <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pagesSub}</p>
+                  <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{localTestMode ? (locale === "ar" ? "كل الصفحات الكاملة مفتوحة هنا مجانًا للاختبار المحلي. دي نسخة اختبار على جهازك فقط؛ كود Pro مش منشور على GitHub العام ولا داخل النسخة المجانية." : "Every full page is open here free for local testing. This is a test copy on your machine only; Pro source is not published on public GitHub or included in the free package.") : copy.pagesSub}</p>
                 </div>
                 <a
                   href={ROUTES.pricing}
@@ -1566,7 +1575,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
           <>            {/* ---------- Pricing: Free vs Pro, no invented price ---------- */}
             <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6">
               <h1 className="text-[22px] font-bold tracking-tight">{copy.pricingTitle}</h1>
-              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{copy.pricingSub}</p>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{localTestMode ? (locale === "ar" ? "وضع الاختبار المحلي شغال: كل عناصر وصفحات Pro مفتوحة مجانًا هنا عشان تختبرها. ده مش نشر عام؛ كود Pro مش موجود على GitHub العام ولا في النسخة المجانية، ومفيش سعر أو بيع معلن." : "Local test mode is on: every Pro block and page is open free here for testing. This is not a public release; Pro source is not on public GitHub or in the free package, and no price or sale is announced.") : copy.pricingSub}</p>
 
               <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
                 <article className="r-xl border border-primary/50 bg-surface p-5 ring-2 ring-primary/20">
@@ -1599,14 +1608,18 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                       <Crown size={18} className="text-gold" aria-hidden />
                       {copy.proPlan}
                     </h2>
-                    <TierBadge tier="pro" copy={copy} />
+                    <TierBadge tier={localTestMode ? "test" : "pro"} copy={copy} />
                   </div>
-                  <p className="mt-2 text-[26px] font-bold leading-tight">{copy.proPlanPrice}</p>
-                  <p className="mt-1 text-sm text-muted">{copy.proPlanSub}</p>
+                  <p className="mt-2 text-[26px] font-bold leading-tight">{localTestMode ? copy.testBadge : copy.proPlanPrice}</p>
+                  <p className="mt-1 text-sm text-muted">{localTestMode ? copy.testOpen : copy.proPlanSub}</p>
                   <ul className="mt-4 space-y-2 text-sm leading-relaxed">
-                    {copy.proFeatures.map((feature) => (
+                    {(localTestMode ? [
+                      ...copy.proFeatures.slice(0, 2),
+                      locale === "ar" ? "مفتوحة كلها هنا للاختبار المحلي بعلامة «مجاني للاختبار»" : "All open here for local testing, labelled “Free for testing”",
+                      locale === "ar" ? "المصدر مش منشور على GitHub العام ولا داخل النسخة المجانية" : "Source is not published on public GitHub or included in the free package",
+                    ] : copy.proFeatures).map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
-                        <Lock size={14} className="mt-1 shrink-0 text-gold" aria-hidden />
+                        {localTestMode ? <Sparkles size={14} className="mt-1 shrink-0 text-gold" aria-hidden /> : <Lock size={14} className="mt-1 shrink-0 text-gold" aria-hidden />}
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -1635,11 +1648,11 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
                           href={ROUTES.component(item.id)}
                           className="r-lg flex items-center gap-2.5 border border-line bg-surface px-3.5 py-2.5 transition-colors hover:border-primary"
                         >
-                          <Lock size={14} className="shrink-0 text-gold" aria-hidden />
+                          {item.tier === "test" ? <Sparkles size={14} className="shrink-0 text-gold" aria-hidden /> : <Lock size={14} className="shrink-0 text-gold" aria-hidden />}
                           <span className="min-w-0 flex-1 truncate text-sm font-semibold">
                             {item.title[locale]}
                           </span>
-                          <TierBadge tier="pro" copy={copy} />
+                          <TierBadge tier={item.tier} copy={copy} />
                         </a>
                       </li>
                     ))}

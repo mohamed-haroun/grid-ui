@@ -4,14 +4,44 @@ import {
   ResourceTable, FilterBar, SavedViews, BulkActions, RowDrawer, ResourceForm,
   AsyncSelect, DateRange, MoneyField, PhoneField, ErrorSummaryDemo, ConfirmAction,
   ApprovalCard, ActivityTimeline, StatusBadgeShowcase, ExportMenu, GRIDUI_BLOCKS,
+  OrdersTable, EmployeesTable, ProductsTable, FinanceTable, EditableTable, TreeTable,
 } from "../registry/gridui";
 import * as X from "../registry/gridui/extras";
 
 /**
- * Pro blocks are LOCKED PREVIEWS in the free demo: description + feature
- * list only. Their implementation is never imported here (it lives in the
- * private pro-src/ folder), so no Pro code enters the demo bundle.
+ * Pro blocks are LOCKED PREVIEWS in the public/free demo.
+ *
+ * A private, gitignored local overlay may be present on the owner's disk
+ * for testing. It is discovered by glob rather than a static import, so
+ * the public repository/build contains no overlay and remains locked.
+ * When present locally, Pro items are labelled "free for testing"; this
+ * does not make their source public or MIT-licensed.
  */
+type LocalProModule = {
+  localProRenderers: Record<string, (locale: "ar" | "en") => ReactNode>;
+};
+const localProModules = import.meta.glob<LocalProModule>(
+  "../local-pro/catalog-local.tsx",
+  { eager: true },
+);
+const localProRenderers =
+  Object.values(localProModules)[0]?.localProRenderers ?? {};
+export const localProTestMode = Object.keys(localProRenderers).length > 0;
+const withLocalTest = (item: CatalogItem): CatalogItem => {
+  const renderLocal = localProRenderers[item.id];
+  if (!renderLocal) return item;
+  return {
+    ...item,
+    tier: "test",
+    tags: [...(item.tags ?? []).filter((tag) => tag !== "pro"), "test"],
+    installCommand: undefined,
+    usage: [
+      "// Local test preview only — open this item in the demo to try it.",
+      "// Pro source is not published on public GitHub or in the free package.",
+    ].join("\n"),
+    render: ({ locale }) => renderLocal(locale),
+  };
+};
 type Bilingual = { ar: string; en: string };
 
 function LockedPreview({ locale, features }: { locale: "ar" | "en"; features: Bilingual[] }) {
@@ -106,7 +136,69 @@ const coreRender: Record<string, (lang: "ar" | "en") => ReactNode> = {
 
 const catId: Record<string, string> = { Data: "data", Forms: "forms", Workflow: "workflow", Feedback: "feedback", Pages: "pages" };
 
-const coreItems: CatalogItem[] = GRIDUI_BLOCKS.map((b) => ({
+const tableItem = (
+  id: string,
+  ar: string,
+  en: string,
+  dAr: string,
+  dEn: string,
+  component: string,
+  render: CatalogItem["render"],
+): CatalogItem => ({
+  id,
+  categoryId: "data",
+  title: { ar, en },
+  description: { ar: dAr, en: dEn },
+  tags: [id, "free"],
+  span: "full",
+  featured: id === "table-orders" || id === "table-products",
+  tier: "free",
+  installCommand: "npx gridui add table-suite",
+  usage: [
+    `import { ${component} } from "@/components/gridui/table-suite";`,
+    "",
+    `export default function Example() {`,
+    `  return <${component} lang="ar" />;`,
+    `}`,
+  ].join("\n"),
+  props: [
+    { name: "lang", type: '"ar" | "en"', default: '"ar"', description: { ar: "لغة الواجهة واتجاهها.", en: "UI language and direction." } },
+    { name: "rows", type: "Row[]", description: { ar: "بياناتك بدل البيانات التجريبية.", en: "Your rows instead of the demo data." } },
+    { name: "state", type: '"ready" | "loading" | "empty" | "error"', default: '"ready"', description: { ar: "حالة العرض: جاهز أو تحميل أو فراغ أو خطأ.", en: "Ready, loading, empty or error state." } },
+    { name: "pageSize", type: "number", description: { ar: "عدد الصفوف في الصفحة.", en: "Rows per page." } },
+    { name: "onBulkAction / onRowClick", type: "callbacks", description: { ar: "ربط الإجراءات والصفوف بالباك إند.", en: "Wire bulk actions and row clicks to your backend." } },
+  ],
+  render,
+});
+
+const tableItems: CatalogItem[] = [
+  tableItem("table-orders", "جدول طلبات", "Orders table",
+    "تنفيذ ودفع منفصلين، تقدم مراحل، تفاصيل بنود وشحن، إجراءات جماعية وبطاقات موبايل.",
+    "Fulfilment and payment kept separate, stage progress, line/shipping detail, bulk actions and mobile cards.",
+    "OrdersTable", ({ locale }) => <OrdersTable lang={locale} />),
+  tableItem("table-employees", "جدول موظفين", "Employees table",
+    "قسم وفرع وحضور اليوم وأداء ومرتب وتواصل حقيقي، مع نقل جماعي وكشف حضور.",
+    "Department, branch, today's attendance, performance, salary and real contact links, with bulk transfer and attendance export.",
+    "EmployeesTable", ({ locale }) => <EmployeesTable lang={locale} />),
+  tableItem("table-products", "جدول منتجات بصور", "Products table with images",
+    "بلاطات منتج مولّدة، سعر وخصم وهامش وصحة مخزون ومبيعات وتقييم ونشر/إخفاء.",
+    "Generated product tiles, price/discount/margin, stock health, sales, rating and publish/hide.",
+    "ProductsTable", ({ locale }) => <ProductsTable lang={locale} />),
+  tableItem("table-finance", "جدول مالي", "Finance table",
+    "قيود مدين ودائن ورصيد جارٍ وإجماليات وتوازن وتسوية، من غير ما الترتيب يبوّظ الرصيد.",
+    "Debit/credit journal, running balance, totals, balance check and reconciliation — sorting never corrupts the balance.",
+    "FinanceTable", ({ locale }) => <FinanceTable lang={locale} />),
+  tableItem("table-editable", "جدول قابل للتحرير", "Editable table",
+    "تحرير inline بتحقق عربي/إنجليزي، تتبع تعديلات، حفظ وتراجع وتنقل كيبورد زي الجداول الحسابية.",
+    "Inline editing with Arabic/English validation, change tracking, save/undo and spreadsheet-style keyboard flow.",
+    "EditableTable", ({ locale }) => <EditableTable lang={locale} />),
+  tableItem("table-tree", "جدول شجري", "Tree table",
+    "شجرة تصنيفات ثلاث مستويات بتجميعات وحصة وبحث يفتح الأسلاف وتحديد متسلسل وكيبورد RTL صح.",
+    "Three-level category tree with rollups, share, ancestor-revealing search, cascading selection and correct RTL keyboard flow.",
+    "TreeTable", ({ locale }) => <TreeTable lang={locale} />),
+];
+
+const coreItems: CatalogItem[] = GRIDUI_BLOCKS.filter((b) => b.name !== "table-suite").map((b) => ({
   id: b.name,
   categoryId: catId[b.category] ?? "data",
   title: b.title,
@@ -155,7 +247,7 @@ const extraItems: CatalogItem[] = [
         {locale === "ar" ? "معاينة فقط: الأسعار اللي تحت أرقام توضيحية، والنسخة المدفوعة لسه من غير سعر ولا بيع." : "Preview only: the numbers below are illustrative — GridUI Pro has no price and nothing is sold yet."}
       </p>
       <X.Pricing locale={locale} plans={[
-      { name: locale === "ar" ? "مجاني" : "Free", monthly: 0, yearly: 0, cta: locale === "ar" ? "ابدأ مجانًا" : "Start free", features: [{ label: locale === "ar" ? "١٦ بلوك أساسي + الإضافات" : "16 core blocks + extras", included: true }, { label: locale === "ar" ? "ترخيص MIT" : "MIT", included: true }] },
+      { name: locale === "ar" ? "مجاني" : "Free", monthly: 0, yearly: 0, cta: locale === "ar" ? "ابدأ مجانًا" : "Start free", features: [{ label: locale === "ar" ? "١٧ بلوك أساسي + الإضافات" : "17 core blocks + extras", included: true }, { label: locale === "ar" ? "ترخيص MIT" : "MIT", included: true }] },
       { name: locale === "ar" ? "مدفوع" : "Pro", monthly: 149, yearly: 1490, featured: true, cta: locale === "ar" ? "اشترك" : "Go Pro", features: [{ label: locale === "ar" ? "صفحات كاملة" : "Complete pages", included: true }, { label: locale === "ar" ? "نسخ متقدمة" : "Advanced variants", included: true }] },
       { name: locale === "ar" ? "فريق" : "Team", monthly: 499, yearly: 4990, cta: locale === "ar" ? "كلّمنا" : "Contact us", features: [{ label: locale === "ar" ? "فريق كامل" : "Whole team", included: true }, { label: locale === "ar" ? "دعم أولوية" : "Priority support", included: true }] },
       ]} />
@@ -224,11 +316,10 @@ export const catalog: Catalog = {
     { id: "workflow", label: { ar: "سير عمل", en: "Workflow" } },
     { id: "feedback", label: { ar: "تنبيهات وحالات", en: "Feedback" } },
     { id: "extras", label: { ar: "إضافات مجانية", en: "Extras · Free" } },
-    { id: "pages", label: { ar: "صفحات مدفوعة", en: "Pages · Pro" } },
+    { id: "pages", label: { ar: localProTestMode ? "صفحات كاملة · مجانية للاختبار" : "صفحات مدفوعة", en: localProTestMode ? "Pages · Free for testing" : "Pages · Pro" } },
   ],
-  items: [...coreItems, ...extraItems, ...pageItems],
-  // 20 core blocks (16 free + 4 Pro) + 15 extra components (free, combined
-  // into fewer catalog cards) + 6 pages (Pro). Primitives foundation is
-  // not counted as a block. Hero shows 41, not the 36 catalog cards.
+  items: [...coreItems.map(withLocalTest), ...tableItems, ...extraItems, ...pageItems.map(withLocalTest)],
+  // 21 core blocks (17 free + 4 Pro; table-suite is one block with six
+  // table pages) + 15 extra components + 6 pages. Hero shows 42 blocks.
   counts: { core: GRIDUI_BLOCKS.length, extras: 15, pages: pageItems.length },
 };

@@ -32,8 +32,8 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
         </p>
         <ul class="grid gap-2 text-[14.5px]">
           <li v-for="line in [
-            tr(`${COMPONENTS.length} components (${byCategory('core').length} core blocks, ${byCategory('primitives').length} primitives, ${byCategory('extras').length} extras)`,
-               `${COMPONENTS.length} مكوّن (${byCategory('core').length} بلوك أساسي و${byCategory('primitives').length} أساسيات و${byCategory('extras').length} إضافة)`),
+            tr(`${COMPONENTS.length} component pages (17 core blocks across ${byCategory('core').length} core pages, ${byCategory('primitives').length} primitives, ${byCategory('extras').length} extras)`,
+               `${COMPONENTS.length} صفحة مكوّن (١٧ بلوك أساسي في ${byCategory('core').length} صفحة أساسية و${byCategory('primitives').length} أساسيات و${byCategory('extras').length} إضافة)`),
             tr('Arabic RTL + English in every block', 'عربي RTL وإنجليزي في كل بلوك'),
             tr('All 7 themes, including Figma Kit modes', 'الثيمات السبعة كلها، ومنها أوضاع Figma Kit'),
             tr('Copy into your project — you own the code', 'انسخه في مشروعك — الكود بتاعك'),
@@ -53,7 +53,7 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-[18px] font-extrabold">Pro</h3>
           <span class="gui-tag inline-flex items-center gap-1">
-            <Clock :size="12" aria-hidden="true" />{{ tr("Coming soon", "قريبًا") }}
+            <Clock :size="12" aria-hidden="true" />{{ tr("React local test · Vue pending", "اختبار React محلي · Vue لسه") }}
           </span>
         </div>
         <p class="text-[22px] font-extrabold leading-tight">
@@ -76,8 +76,8 @@ const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
           </div>
         </div>
         <p class="text-[13px] gui-muted">
-          {{ tr("Pro source is not included in this package.",
-                "كود Pro مش موجود في الباكدج دي.") }}
+          {{ tr("Pro source is not included in this Vue package; React Pro is open only for local testing and is not published on public GitHub.",
+                "كود Pro مش موجود في باكدج Vue دي؛ وPro في React مفتوحة للاختبار المحلي بس ومش منشورة على GitHub العام.") }}
         </p>
       </GuiCard>
     </div>

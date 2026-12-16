@@ -36,6 +36,11 @@ export { default as SegmentedControl } from "./components/primitives/SegmentedCo
 /* 16 free core blocks */
 export { default as ResourceTable } from "./components/ResourceTable.vue";
 export type { ResourceColumn } from "./components/ResourceTable.vue";
+export { default as TableSuite } from "./components/TableSuite.vue";
+export type {
+  TableSuiteKind, TableSuiteRow, TableSuiteOrderRow, TableSuiteEmployeeRow,
+  TableSuiteProductRow, TableSuiteFinanceRow, TableSuiteEditableRow, TableSuiteTreeRow,
+} from "./components/TableSuite.vue";
 export { default as FilterBar, EMPTY_FILTERS, countActiveFilters } from "./components/FilterBar.vue";
 export type { FilterState } from "./components/FilterBar.vue";
 export { default as SavedViews, DEMO_VIEWS } from "./components/SavedViews.vue";
@@ -106,6 +111,7 @@ import GuiInput from "./components/primitives/GuiInput.vue";
 import GuiCheckbox from "./components/primitives/GuiCheckbox.vue";
 import GuiSwitch from "./components/primitives/GuiSwitch.vue";
 import ResourceTable from "./components/ResourceTable.vue";
+import TableSuite from "./components/TableSuite.vue";
 import FilterBar from "./components/FilterBar.vue";
 import SavedViews from "./components/SavedViews.vue";
 import BulkActions from "./components/BulkActions.vue";
@@ -141,7 +147,7 @@ import Skeleton from "./components/extras/Skeleton.vue";
 
 const components: Record<string, Component> = {
   GuiRoot, GuiButton, GuiCard, GuiField, GuiInput, GuiCheckbox, GuiSwitch,
-  ResourceTable, FilterBar, SavedViews, BulkActions, RowDrawer, ResourceForm,
+  ResourceTable, TableSuite, FilterBar, SavedViews, BulkActions, RowDrawer, ResourceForm,
   AsyncSelect, DateRange, MoneyField, PhoneField, ErrorSummary, ConfirmAction,
   ApprovalCard, ActivityTimeline, StatusBadge, StatusSelect, ExportMenu,
   StatCard, Chart, Calendar, Tabs, Accordion, Avatar, AvatarStack,

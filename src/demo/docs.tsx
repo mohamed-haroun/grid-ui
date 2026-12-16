@@ -56,6 +56,15 @@ const pascal = (id: string) =>
 
 /** Best-guess exported component name for a catalog id. */
 export function componentNameFor(item: CatalogItem): string {
+  const tableNames: Record<string, string> = {
+    "table-orders": "OrdersTable",
+    "table-employees": "EmployeesTable",
+    "table-products": "ProductsTable",
+    "table-finance": "FinanceTable",
+    "table-editable": "EditableTable",
+    "table-tree": "TreeTable",
+  };
+  if (tableNames[item.id]) return tableNames[item.id];
   if (item.id.startsWith("page-")) return `${pascal(item.id.slice(5))}Page`;
   return pascal(item.id);
 }
@@ -73,7 +82,7 @@ const localePropFor = (item: CatalogItem) =>
     ? "locale"
     : "lang";
 
-const NON_VARIANT_TAGS = new Set(["free", "pro", "page"]);
+const NON_VARIANT_TAGS = new Set(["free", "pro", "test", "page"]);
 
 function fallbackVariants(item: CatalogItem): CatalogVariantDoc[] {
   // Core catalog tags are [name, tier, ...variants]; extras/pages carry
@@ -191,6 +200,9 @@ const t = {
     copied: "اتنسخ!",
     freeBadge: "مجاني · MIT",
     proBadge: "Pro · معاينة",
+    testBadge: "مجاني للاختبار",
+    testInstallHint: "مفتوح محليًا للاختبار فقط: جرّب الصفحة/العنصر هنا. المصدر مش منشور على GitHub العام ولا داخل النسخة المجانية، ومفيش أمر تثبيت عام.",
+    testNote: "مجاني للاختبار المحلي: المعاينة مفتوحة على جهازك، لكن ده مش ترخيص MIT ولا نشر عام لكود Pro.",
     freeNote: "مجاني: انسخه في أي مشروع، تجاري أو شخصي، من غير مقابل.",
     proNote:
       "عنصر مدفوع: المعاينة هنا مقفولة (وصف ومميزات فقط) والمصدر غير موجود في النسخة المجانية ولا في هذه الصفحة.",
@@ -230,6 +242,9 @@ const t = {
     copied: "Copied!",
     freeBadge: "Free · MIT",
     proBadge: "Pro · preview",
+    testBadge: "Free for testing",
+    testInstallHint: "Open locally for testing only: try the page/block here. Its source is not published on public GitHub or included in the free package, and there is no public install command.",
+    testNote: "Free for local testing: the preview is open on your machine, but this is not an MIT licence or a public release of Pro source.",
     freeNote: "Free under the MIT license: copy it into any project, commercial or personal, at no cost.",
     proNote:
       "A Pro item: this is a locked preview (description and features only) and its source is not in the free package or on this page.",
@@ -316,16 +331,16 @@ function Section({
   );
 }
 
-function TierBadge({ tier, copy }: { tier: "free" | "pro"; copy: Copy }) {
+function TierBadge({ tier, copy }: { tier: "free" | "pro" | "test"; copy: Copy }) {
   return (
     <span
       className={cn(
         "r-sm inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold leading-4",
-        tier === "pro" ? "bg-ink text-paper" : "bg-primary-soft text-primary",
+        tier === "pro" ? "bg-ink text-paper" : tier === "test" ? "bg-gold-soft text-ink" : "bg-primary-soft text-primary",
       )}
     >
       {tier === "pro" && <Lock size={11} aria-hidden />}
-      {tier === "pro" ? copy.proBadge : copy.freeBadge}
+      {tier === "pro" ? copy.proBadge : tier === "test" ? copy.testBadge : copy.freeBadge}
     </span>
   );
 }
@@ -368,7 +383,7 @@ export default function ItemDocs({
     [item, locale, selectedVariant],
   );
   const activeVariant = selectedVariant ?? docs.variants[0]?.name;
-  const isProLocked = item.tier === "pro" && !item.installCommand;
+  const isProLocked = (item.tier === "pro" || item.tier === "test") && !item.installCommand;
 
   const index = items.findIndex((i) => i.id === item.id);
   const prev = index > 0 ? items[index - 1] : undefined;
@@ -393,7 +408,7 @@ export default function ItemDocs({
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   const NextIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
   const overview = item.docs?.overview?.[locale] ?? item.description[locale];
-  const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== item.tier);
+  const tags = (item.tags ?? []).filter((tag) => tag !== item.id && tag !== item.tier && tag !== "page");
 
   const toc: Array<[string, string]> = [
     ["docs-preview", copy.preview],
@@ -500,7 +515,7 @@ export default function ItemDocs({
             )}
             <p className="mt-3 flex items-start gap-1.5 text-[13px] leading-relaxed text-muted">
               {item.tier === "pro" && <Lock size={13} className="mt-1 shrink-0" aria-hidden />}
-              <span>{item.tier === "pro" ? copy.proNote : copy.freeNote}</span>
+              <span>{item.tier === "pro" ? copy.proNote : item.tier === "test" ? copy.testNote : copy.freeNote}</span>
             </p>
           </header>
 
@@ -542,7 +557,7 @@ export default function ItemDocs({
           <Section
             id="docs-install"
             title={copy.install}
-            hint={isProLocked ? copy.proInstallHint : copy.installHint}
+            hint={item.tier === "test" ? copy.testInstallHint : isProLocked ? copy.proInstallHint : copy.installHint}
           >
             {!isProLocked && (
               <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />

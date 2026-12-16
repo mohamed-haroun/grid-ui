@@ -8,8 +8,8 @@ properties, `Intl` number/money formatting (`ar-EG`), bidi-safe phone
 display, and loading / empty / error states where the React block has them.
 
 > بلوكات لوحات تحكم جاهزة لـ Vue 3، منقولة من نسخة React المجانية —
-> والعربي RTL مدمج فيها من الأساس. ١٦ بلوك أساسي + primitives + ١٥ إضافة،
-> كلها مجانية. بلوكات وصفحات Pro مش موجودة هنا (قريبًا).
+> والعربي RTL مدمج فيها من الأساس. ١٧ بلوك أساسي (منهم ستة جداول متخصصة) + primitives + ١٥ إضافة،
+> كلها مجانية. بلوكات وصفحات Pro مش منقولة لـVue لسه؛ مفتوحة للاختبار المحلي في React بس ومش منشورة على GitHub العام.
 
 ![GridUI Vue demo — Arabic RTL](screenshots/demo-ar.png)
 
@@ -18,8 +18,9 @@ display, and loading / empty / error states where the React block has them.
 - **Not published to npm yet.** This package lives in the repo at
   `grid-ui-v2/vue/` and is consumed from source / a local build for now.
   The package name `@gridui/vue` is a placeholder until publishing is decided.
-- Free blocks only. Pro is listed on the demo pricing page as *coming
-  soon* — no Pro source is included in this folder.
+- Free blocks only. Pro is open free for **local testing in the React demo
+  only**; it is not ported to Vue, not published on public GitHub, and no
+  Pro source is included in this folder.
 
 ## Quick start (in this repo)
 
@@ -41,11 +42,11 @@ mobile navigation, and global search (Ctrl/⌘+K, Arabic or English):
 | Route | Page |
 | --- | --- |
 | `#/` | Home — what GridUI Vue is, live stat cards, the three shelves |
-| `#/catalog` | All 55 free components, searchable, filterable by category (`?cat=primitives\|core\|extras&q=…`) |
-| `#/components/<id>` | One page per component (55): live preview, usage code, prev/next, related |
+| `#/catalog` | All 61 free component pages, searchable, filterable by category (`?cat=primitives\|core\|extras&q=…`) |
+| `#/components/<id>` | One page per component (61): live preview, usage code, prev/next, related |
 | `#/themes` | 7 themes + Figma Kit brand/shape modes, applied live |
 | `#/docs` | Setup, language/direction, themes, Vue API notes, honest limits |
-| `#/pricing` | Free tier vs Pro *coming soon* — no Pro price is announced yet |
+| `#/pricing` | Free tier vs Pro (React local test; Vue pending) — no Pro price is announced yet |
 
 Legacy section hashes (`#primitives`, `#data`, `#forms`, `#workflow`,
 `#extras`) land on the matching catalog category. Page screenshots live in
@@ -100,10 +101,11 @@ the `gui-*` classes in `styles.css`), `lucide-vue-next` icons.
 `fmtDate`, `relTime`, `toCsv`, `parseCsv`, `download`, Egyptian-phone
 helpers, `amountInWordsAr`, `useLang`, `useDebounced`, `useOutsideClose`.
 
-### Core blocks — 16 free
+### Core blocks — 17 free (22 demo pages)
 
 | Component | What it does |
 | --- | --- |
+| `TableSuite` | Six specialised tables via `kind`: orders, employees, products with coloured tiles, finance ledger, inline-editable, tree — search/filters/sorting/selection/bulk actions/states/keyboard, Arabic RTL/English LTR; mobile uses safe in-card horizontal scrolling |
 | `ResourceTable` | Search, status chips with counts, sorting, selection, column picker, CSV export, pagination, row actions, `connected`/`compact`/`cards`, loading/empty/error |
 | `FilterBar` | `horizontal` / `sidebar` / `chips`; faceted filters with counts, amount slider, date presets, removable active pills |
 | `SavedViews` | Named presets: select, create (modal), rename, duplicate, pin, default, delete with undo, dirty-state update |
@@ -154,10 +156,12 @@ Idiomatic Vue instead of callback props:
 - Toasts: `useToasts()` + `<ToastStack>` for core blocks,
   `useToast()` + `<ToastViewport>` for extras — same split as React.
 
-## Pro — coming soon (not in this package)
+## Pro — React local test only (not in this Vue package)
 
-The 4 Pro core blocks and 6 Pro pages from the React catalog are **not**
-ported here and no Pro source is included. Planned for a future paid tier:
+The 4 Pro core blocks and 6 Pro pages are open free for local testing in
+the React demo through a private gitignored overlay. They are **not**
+ported to Vue, not published on public GitHub, and no Pro source is
+included here. Planned for a future paid tier:
 
 - Core Pro: `approval-queue`, `permission-gate`, `import-wizard`,
   `settings-billing`
@@ -183,7 +187,7 @@ Nothing is sold yet; no price or checkout exists.
 
 ## Licence
 
-Free blocks (16 core + primitives + extras): MIT, same as the React free
+Free blocks (17 core + primitives + extras): MIT, same as the React free
 tier. Design foundation credit as in the root README (Husnul Fajri Suhadi's
 free UI kit, CC BY 4.0 — discipline only, no assets copied). Icons: Lucide
 (ISC).

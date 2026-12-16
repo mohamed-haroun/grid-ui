@@ -306,10 +306,10 @@ const navActive = (key: string) =>
     <footer class="mt-12 grid gap-4 border-t pb-6 pt-6" style="border-color: var(--line)">
       <nav class="flex flex-wrap items-center gap-1.5" :aria-label="tr('Footer navigation', 'تنقل أسفل الصفحة')">
         <a v-for="entry in NAV" :key="entry.key" :href="entry.to" class="gui-chip">{{ entry.label }}</a>
-        <span class="gui-tag ms-auto">{{ tr("Pro: coming soon", "Pro: قريبًا") }}</span>
+        <span class="gui-tag ms-auto">{{ tr("Pro: React local test", "Pro: اختبار React محلي") }}</span>
       </nav>
       <p class="text-sm gui-muted">
-        GridUI Vue — {{ tr("free blocks only; Pro is coming soon.", "البلوكات المجانية بس؛ المدفوعة قريبًا.") }}
+        GridUI Vue — {{ tr("free Vue blocks; Pro is open only for local React testing.", "بلوكات Vue المجانية؛ وPro مفتوحة للاختبار المحلي في React بس.") }}
       </p>
       <p class="text-xs leading-relaxed gui-muted">
         {{ tr("Design discipline adapted from the free Figma kits by Husnul Fajri Suhadi (Design System), interfacelogic Studio (Karoon RTL) and DjectStudio (Counter), CC BY 4.0 — reconstructed values, no assets copied.",

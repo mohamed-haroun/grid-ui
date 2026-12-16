@@ -19,7 +19,7 @@ import {
   LoadingState, MoneyField, PhoneField, Pricing, ProgressBar, ProgressRing,
   ResourceForm, ResourceTable, RowDrawer, SavedViews, SegmentedControl,
   Skeleton, StatCard, StatusBadge, StatusBadgeShowcase, StatusSelect,
-  Stepper, Tabs, ToastStack,
+  Stepper, TableSuite, Tabs, ToastStack,
   DEMO_ORDERS, useToasts,
   type ChatMessage, type FilterState, type KanbanColumn, type Lang,
   type OrderRow, type SavedView,
@@ -325,6 +325,13 @@ const team = ["سارة محمود", "كريم سامي", "نورهان خالد
       <ResourceTable :lang="lang" variant="compact" :page-size="4" />
     </div>
   </div>
+
+  <TableSuite v-else-if="id === 'table-orders'" kind="orders" :lang="lang" />
+  <TableSuite v-else-if="id === 'table-employees'" kind="employees" :lang="lang" />
+  <TableSuite v-else-if="id === 'table-products'" kind="products" :lang="lang" />
+  <TableSuite v-else-if="id === 'table-finance'" kind="finance" :lang="lang" />
+  <TableSuite v-else-if="id === 'table-editable'" kind="editable" :lang="lang" />
+  <TableSuite v-else-if="id === 'table-tree'" kind="tree" :lang="lang" />
 
   <div v-else-if="id === 'filter-bar'" class="grid gap-4">
     <GuiCard class="grid gap-3 p-4 sm:p-5">

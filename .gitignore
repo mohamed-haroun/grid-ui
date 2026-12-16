@@ -11,3 +11,4 @@ dist/
 # Local noise
 .DS_Store
 *.log
+src/local-pro/

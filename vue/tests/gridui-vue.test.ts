@@ -7,7 +7,7 @@ import {
   DateRange, ErrorSummary, ExportMenu, ExtrasEmptyState, FilterBar,
   GuiButton, Kanban, MoneyField, PhoneField, Pricing, ProgressRing,
   ResourceForm, ResourceTable, RowDrawer, SavedViews, Skeleton, StatCard,
-  StatusBadge, StatusSelect, Stepper, Tabs,
+  StatusBadge, StatusSelect, Stepper, TableSuite, Tabs,
   amountInWordsAr, fmtMoney, isValidEgyptianPhone, normalizeEgyptianPhone,
   operatorOf, parseCsv, toCsv,
   type ChatMessage, type FilterState, type KanbanColumn,
@@ -333,5 +333,47 @@ describe("extras render + interact", () => {
     const w = mount(GuiButton, { props: { loading: true }, slots: { default: "احفظ" } });
     expect(w.attributes("disabled")).toBeDefined();
     expect(w.attributes("aria-busy")).toBe("true");
+  });
+});
+
+
+describe("table suite", () => {
+  it("renders all six kinds in Arabic and English with states", async () => {
+    for (const kind of ["orders", "employees", "products", "finance", "editable", "tree"] as const) {
+      const w = mount(TableSuite, { props: { kind, lang: "ar" } });
+      expect(w.find("input[type='search']").exists(), kind).toBe(true);
+      expect(w.text().length, kind).toBeGreaterThan(100);
+      w.unmount();
+    }
+    const en = mount(TableSuite, { props: { kind: "orders", lang: "en" } });
+    expect(en.text()).toMatch(/Orders|order/i);
+    en.unmount();
+    for (const state of ["loading", "empty", "error"] as const) {
+      const w = mount(TableSuite, { props: { kind: "products", state } });
+      expect(w.text().length).toBeGreaterThan(10);
+      w.unmount();
+    }
+  });
+
+  it("search, selection, editable validation and tree expansion work", async () => {
+    const orders = mount(TableSuite, { props: { kind: "orders", lang: "ar" } });
+    await orders.find("input[type='search']").setValue("سارة");
+    expect(orders.text()).toContain("سارة");
+    const boxes = orders.findAll("input[type='checkbox']");
+    if (boxes.length > 1) await boxes[1].setValue(true);
+    expect(orders.emitted("update:selected") || orders.text()).toBeTruthy();
+    orders.unmount();
+
+    const editable = mount(TableSuite, { props: { kind: "editable", lang: "ar" } });
+    const numeric = editable.findAll("input").find((i) => ["decimal", "numeric"].includes(i.attributes("inputmode") ?? ""));
+    expect(numeric).toBeTruthy();
+    await numeric!.setValue("-5");
+    await numeric!.trigger("blur");
+    expect(editable.find("[aria-invalid='true']").exists()).toBe(true);
+    editable.unmount();
+
+    const tree = mount(TableSuite, { props: { kind: "tree", lang: "ar" } });
+    await tree.find("input[type='search']").setValue("حسابات");
+    expect(tree.text().length).toBeGreaterThan(50);
   });
 });

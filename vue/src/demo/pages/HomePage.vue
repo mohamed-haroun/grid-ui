@@ -9,7 +9,7 @@ import ComponentCard from "../ComponentCard.vue";
 const props = defineProps<{ lang: Lang }>();
 const tr = (en: string, ar: string) => (props.lang === "ar" ? ar : en);
 const featured = computed(() =>
-  ["resource-table", "approval-card", "money-field", "kanban", "phone-field", "command-palette"]
+  ["table-orders", "table-products", "resource-table", "approval-card", "money-field", "kanban"]
     .map((id) => byId(id)!).filter(Boolean));
 </script>
 
@@ -23,8 +23,8 @@ const featured = computed(() =>
               "بلوكات لوحات تحكم مترابطة — والعربي RTL من الأساس.") }}
       </h2>
       <p class="max-w-2xl text-[16px] leading-relaxed gui-muted">
-        {{ tr(`${COMPONENTS.length} free components: 16 core blocks, ${byCategory("primitives").length} primitives and 15 extras. Every block ships Arabic and English, logical CSS, ar-EG formatting and loading / empty / error states.`,
-              `${COMPONENTS.length} مكوّن مجاني: ١٦ بلوك أساسي و${byCategory("primitives").length} أساسيات و١٥ إضافة. كل بلوك بالعربي والإنجليزي، وCSS منطقي، وتنسيق ar-EG، وحالات تحميل وفراغ وخطأ.`) }}
+        {{ tr(`${COMPONENTS.length} free component pages: 17 core blocks (including six specialised table pages), ${byCategory("primitives").length} primitives and 15 extras. Every block ships Arabic and English, logical CSS, ar-EG formatting and loading / empty / error states.`,
+              `${COMPONENTS.length} صفحة مكوّن مجانية: ١٧ بلوك أساسي (منهم ست صفحات جداول متخصصة) و${byCategory("primitives").length} أساسيات و١٥ إضافة. كل بلوك بالعربي والإنجليزي، وCSS منطقي، وتنسيق ar-EG، وحالات تحميل وفراغ وخطأ.`) }}
       </p>
       <div class="flex flex-wrap gap-2.5">
         <a :href="href.catalog()" class="gui-btn gui-btn-primary gui-btn-lg">
@@ -87,10 +87,10 @@ const featured = computed(() =>
     <section class="grid gap-3 border border-dashed p-5 sm:p-6"
       style="border-color: var(--line); border-radius: var(--radius-lg)">
       <p class="gui-eyebrow">Pro</p>
-      <h3 class="text-[18px] font-bold">{{ tr("Pro blocks & pages: coming soon", "البلوكات والصفحات المدفوعة: قريبًا") }}</h3>
+      <h3 class="text-[18px] font-bold">{{ tr("Pro: open for local React testing; Vue port pending", "Pro: مفتوحة للاختبار المحلي في React؛ نسخة Vue لسه") }}</h3>
       <p class="max-w-2xl text-sm leading-relaxed gui-muted">
-        {{ tr("Everything on this site is free. The Pro tier (approval queue, permission gate, import wizard, billing settings and six full pages) is not sold yet and no price is announced.",
-              "كل اللي في الموقع دا مجاني. باقة Pro (قائمة الموافقات وبوابة الصلاحيات ومعالج الاستيراد وإعدادات الفوترة وست صفحات كاملة) لسه مش بتتباع ومفيش سعر معلن.") }}
+        {{ tr("Everything on this Vue site is free. Pro blocks/pages are open free for local testing in the React demo only; they are not ported to Vue yet, not published on public GitHub, and no price is announced.",
+              "كل اللي في موقع Vue دا مجاني. بلوكات وصفحات Pro مفتوحة مجانًا للاختبار المحلي في عرض React بس؛ لسه ما اتنقلتش لـVue، ومش منشورة على GitHub العام، ومفيش سعر معلن.") }}
       </p>
       <div>
         <a :href="href.pricing"><GuiButton variant="soft">{{ tr("See pricing", "شوف التسعير") }}</GuiButton></a>

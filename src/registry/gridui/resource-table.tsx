@@ -82,7 +82,7 @@ export interface ResourceTableProps<Row extends { id: string | number }> extends
    `!` because gui-* CSS is unlayered and beats Tailwind's layered utilities. */
 const BTN = "min-h-9! px-3! py-0! text-[13px]! font-semibold!";
 const INPUT = "h-9! min-h-9! py-0! text-sm! leading-normal! max-sm:h-10! max-sm:text-base!";
-const CHIP = "min-h-8! gap-1.5! px-2.5! py-0.5! text-[13px]! font-semibold! max-sm:min-h-9!";
+const CHIP = "min-h-8! shrink-0! gap-1.5! px-2.5! py-0.5! text-[13px]! font-semibold! max-sm:min-h-9!";
 const ICON = "size-8! max-sm:size-9!";
 
 const defaultColumns = (lang: "ar" | "en"): Array<ResourceColumn<OrderRow>> => [
@@ -225,7 +225,8 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
   );
 
   const chips = variant === "connected" && statusFilters.length > 0 && (
-    <div className="scrollbar-none -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5"
+    <div className="-mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5"
+      style={{ scrollbarWidth: "none", scrollPaddingInlineEnd: "1rem" }}
       role="group" aria-label={t(lang, "Filter by status", "فلتر بالحالة")}>
       <button type="button" className={`gui-chip ${CHIP}`} data-active={status === "all"} aria-pressed={status === "all"}
         onClick={() => setStatus("all")}>
@@ -239,6 +240,9 @@ export function ResourceTable<Row extends { id: string | number } = OrderRow>(pr
           <span className="gui-count gui-num">{fmtNum(statusCounts.get(s) ?? 0, lang)}</span>
         </button>
       ))}
+      {/* Trailing spacer: flex scroll containers drop end-padding in some
+          browsers, which clipped the last status chip at narrow widths. */}
+      <span aria-hidden className="w-3 flex-none" />
     </div>
   );
 

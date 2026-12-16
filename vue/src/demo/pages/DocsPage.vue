@@ -124,8 +124,8 @@ const devCode = [
                   "الرسوم SVG خفيفة من غير مكتبات، مش مكتبة رسوم.") }}</li>
         <li>{{ tr("Demo data is fictional. Approval-style UI renders decisions; always enforce authorization and money movement on your server.",
                   "البيانات تجريبية. واجهات الموافقة بتعرض القرارات؛ والصلاحيات وحركة الفلوس لازم تتنفذ على السيرفر بتاعك.") }}</li>
-        <li>{{ tr("Pro blocks and pages are not in this package — see pricing.",
-                  "بلوكات وصفحات Pro مش في الباكدج دي — شوف التسعير.") }}</li>
+        <li>{{ tr("Pro blocks/pages are not in this Vue package; React Pro is open only for local testing — see pricing.",
+                  "بلوكات وصفحات Pro مش في باكدج Vue دي؛ وReact Pro مفتوحة للاختبار المحلي بس — شوف التسعير.") }}</li>
       </ul>
     </section>
   </div>

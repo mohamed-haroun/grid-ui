@@ -304,7 +304,7 @@ function buildLlms(items, version) {
   lines.push("");
   lines.push("> Connected back-office blocks for React + Tailwind CSS, copy-in like shadcn/ui.");
   lines.push("> Arabic RTL and English are built into every block. You copy the source, you own it,");
-  lines.push("> you rebrand it with CSS variables. Free blocks (16 core + primitives + extras) are MIT.");
+  lines.push("> you rebrand it with CSS variables. Free blocks (17 core + primitives + extras) are MIT.");
   lines.push("> Pro blocks (4 core + pages) are LOCKED PREVIEWS: this free package and registry");
   lines.push("> contain their names/descriptions only — no Pro source code. Pro ships separately");
   lines.push("> under a paid licence; nothing in the free CLI can copy it.");

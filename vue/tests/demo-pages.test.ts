@@ -46,10 +46,10 @@ describe("hash router", () => {
 
 describe("catalog data", () => {
   it("has one unique page per free component", () => {
-    expect(COMPONENTS).toHaveLength(55);
-    expect(new Set(COMPONENTS.map((item) => item.id)).size).toBe(55);
+    expect(COMPONENTS).toHaveLength(61);
+    expect(new Set(COMPONENTS.map((item) => item.id)).size).toBe(61);
     expect(byCategory("primitives")).toHaveLength(24);
-    expect(byCategory("core")).toHaveLength(16);
+    expect(byCategory("core")).toHaveLength(22); // 17 blocks, table-suite has six pages
     expect(byCategory("extras")).toHaveLength(15);
     for (const item of COMPONENTS) {
       expect(item.ar.length).toBeGreaterThan(0);
@@ -64,7 +64,7 @@ describe("catalog data", () => {
     expect(searchComponents("موبايل").map((i) => i.id)).toContain("phone-field");
     expect(searchComponents("kanban").map((i) => i.id)).toEqual(["kanban"]);
     expect(searchComponents("kanban", "core")).toHaveLength(0);
-    expect(searchComponents("")).toHaveLength(55);
+    expect(searchComponents("")).toHaveLength(61);
   });
 });
 
@@ -82,7 +82,7 @@ describe("demo pages render + navigate", () => {
 
   it("catalog lists every component and filters by search", async () => {
     const wrapper = await mountAt("#/catalog");
-    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(55);
+    expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(61);
     const input = wrapper.find('main input[type="search"]');
     await input.setValue("كانبان");
     expect(wrapper.findAll('a[href^="#/components/"]')).toHaveLength(1);
@@ -100,6 +100,15 @@ describe("demo pages render + navigate", () => {
     expect(wrapper.find('a[href="#/components/date-range"]').exists()).toBe(true);
     expect(wrapper.find('a[href="#/components/phone-field"]').exists()).toBe(true);
     wrapper.unmount();
+  });
+
+  it("six table pages render live previews", async () => {
+    for (const id of ["table-orders", "table-employees", "table-products", "table-finance", "table-editable", "table-tree"]) {
+      const wrapper = await mountAt(`#/components/${id}`);
+      expect(wrapper.find("input[type='search']").exists(), id).toBe(true);
+      expect(wrapper.text()).toContain("TableSuite");
+      wrapper.unmount();
+    }
   });
 
   it("unknown component and unknown page show a way back", async () => {
@@ -129,7 +138,8 @@ describe("demo pages render + navigate", () => {
     const text = wrapper.text();
     expect(text).toContain("approval-queue");
     expect(text).toContain("السعر لسه مش معلن");
-    expect(text).toContain("كود Pro مش موجود");
+    expect(text).toContain("كود Pro مش موجود في باكدج Vue");
+    expect(text).toContain("للاختبار المحلي");
     wrapper.unmount();
   });
 
