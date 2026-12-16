@@ -1,6 +1,6 @@
 /**
  * GridUI for Vue 3 — blocks ported from GridUI React, MIT licensed.
- * Primitives (the shadcn-style foundation, Arabic-first) + connected
+ * Primitives (the foundation, Arabic-first) + connected
  * back-office blocks + extras. Everything here is MIT licensed.
  * Advanced blocks/pages are not in this Vue package yet (see README).
  * Arabic-first (lang="ar" default, RTL), English via lang="en" / locale="en",
@@ -64,7 +64,7 @@ export { default as GuiScrollArea } from "./components/primitives/GuiScrollArea.
 export { default as GuiInputOtp } from "./components/primitives/GuiInputOtp.vue";
 export { default as GuiCarousel } from "./components/primitives/GuiCarousel.vue";
 
-/* Familiar aliases (same components, shadcn-style names). The API stays
+/* Familiar aliases (same components, familiar names). The API stays
  * GridUI's: Dialog/Sheet take :open + @close, DropdownMenu takes a
  * #trigger slot — they are not compound-component clones. */
 export { default as Dialog } from "./components/primitives/GuiModal.vue";

@@ -598,9 +598,10 @@ describe("hash routing (multi-page demo)", () => {
     // Internal pages: the mobile menu opens the detailed drawer nav.
     fireEvent.click(screen.getByRole("button", { name: "افتح القائمة" }));
     const drawer = screen.getByRole("dialog", { name: "القائمة" });
-    expect(drawer.querySelector('a[href="#/themes"]')).toBeTruthy();
+    // Drawer = catalog elements only; site links live in the footer.
+    expect(drawer.querySelector('a[href="#/themes"]')).toBeNull();
     const pagesHeader = Array.from(drawer.querySelectorAll("button[aria-expanded]")).find(
-      (b) => b.textContent?.includes("الصفحات الكاملة"),
+      (b) => b.textContent?.includes("صفحات كاملة"),
     )!;
     fireEvent.click(pagesHeader);
     expect(drawer.querySelector('a[href="#/components/page-dashboard"]')).toBeTruthy();
@@ -672,7 +673,7 @@ describe("side navigation (internal pages only)", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it("catalog sidebar: start links, categories with counts, item + page links, collapse works", () => {
+  it("catalog sidebar: catalog elements only — categories with counts, item + page links, collapse works", () => {
     window.localStorage.clear();
     window.history.replaceState(null, "", "/?lang=ar#/catalog");
     const { container } = render(<DemoShell catalog={smallCatalog} />);
@@ -681,13 +682,13 @@ describe("side navigation (internal pages only)", () => {
       Array.from(nav.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")).find(
         (b) => b.textContent?.includes(label),
       )!;
-    for (const href of ["#/", "#/docs", "#/themes", "#/license", "#/catalog"]) {
-      expect(nav.querySelector(`a[href="${href}"]`), `sidebar ${href}`).toBeTruthy();
+    // Catalog elements only: no site links in the sidebar.
+    for (const href of ["#/", "#/docs", "#/themes", "#/license", "#/catalog", "#/pages"]) {
+      expect(nav.querySelector(`a[href="${href}"]`), `sidebar ${href}`).toBeNull();
     }
-    // Catalog link is the active page in the sidebar.
-    expect(nav.querySelector('a[href="#/catalog"]')!.getAttribute("aria-current")).toBe("page");
-    // Every non-page category is a collapsible group carrying its count.
-    for (const category of smallCatalog.categories.filter((c) => c.id !== "pages")) {
+    expect(nav.textContent).toContain("عناصر الكتالوج");
+    // Every category (pages included) is a collapsible group carrying its count.
+    for (const category of smallCatalog.categories) {
       const header = groupHeader(category.label.ar);
       expect(header, category.id).toBeTruthy();
       const count = smallCatalog.items.filter((i) => i.categoryId === category.id).length;
@@ -701,9 +702,9 @@ describe("side navigation (internal pages only)", () => {
     fireEvent.click(primitives);
     expect(primitives.getAttribute("aria-expanded")).toBe("false");
     expect(nav.querySelector(`a[href="#/components/${primItem.id}"]`)).toBeNull();
-    // Full-pages group lists the all-pages link + every page item once opened.
-    fireEvent.click(groupHeader("الصفحات الكاملة"));
-    expect(nav.querySelector('a[href="#/pages"]')).toBeTruthy();
+    // Full-pages category lists every page item once opened.
+    fireEvent.click(groupHeader("صفحات كاملة"));
+    expect(nav.querySelector('a[href="#/pages"]')).toBeNull();
     for (const item of smallCatalog.items.filter((i) => i.categoryId === "pages")) {
       expect(nav.querySelector(`a[href="#/components/${item.id}"]`), item.id).toBeTruthy();
     }
@@ -711,7 +712,7 @@ describe("side navigation (internal pages only)", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it("sidebar search filters items and start links, with an empty state", () => {
+  it("sidebar search filters catalog items, with an empty state", () => {
     window.localStorage.clear();
     window.history.replaceState(null, "", "/?lang=ar#/catalog");
     const { container } = render(<DemoShell catalog={smallCatalog} />);
@@ -727,7 +728,8 @@ describe("side navigation (internal pages only)", () => {
     // The same single search filters the catalog cards too.
     expect(screen.getByText("لا نتائج مطابقة")).toBeTruthy();
     fireEvent.click(aside.querySelector('button[aria-label="امسح بحث التنقل"]')!);
-    expect(nav.querySelector('a[href="#/themes"]')).toBeTruthy();
+    expect(nav.querySelector('a[href="#/components/button"]')).toBeTruthy();
+    expect(nav.querySelector('a[href="#/themes"]')).toBeNull();
     window.history.replaceState(null, "", "/");
   });
 
@@ -747,6 +749,12 @@ describe("side navigation (internal pages only)", () => {
     expect(crumb.textContent).toContain("الكتالوج");
     expect(crumb.textContent).toContain(item.title.ar);
     expect(await screen.findByText("رجوع للكتالوج", undefined, { timeout: 8000 })).toBeTruthy();
+    // Element page: hero preview first, no on-this-page TOC, little talk.
+    const main = document.querySelector("main")!;
+    expect(main.innerHTML.indexOf("docs-preview-panel"))
+      .toBeLessThan(main.innerHTML.indexOf("docs-install"));
+    expect(screen.queryByLabelText("في هذه الصفحة")).toBeNull();
+    expect(main.textContent).not.toContain("إشعار حقوق النشر");
     window.history.replaceState(null, "", "/");
   });
 
@@ -756,9 +764,11 @@ describe("side navigation (internal pages only)", () => {
     render(<DemoShell catalog={smallCatalog} />);
     fireEvent.click(screen.getByRole("button", { name: "افتح القائمة" }));
     const drawer = screen.getByRole("dialog", { name: "القائمة" });
-    const themesLink = within(drawer).getByRole("link", { name: /الثيمات/ });
-    expect(themesLink.getAttribute("href")).toBe("#/themes");
-    fireEvent.click(themesLink);
+    // Drawer carries catalog elements only — pick the first element link.
+    expect(within(drawer).queryByRole("link", { name: /الثيمات/ })).toBeNull();
+    const itemLink = drawer.querySelector<HTMLAnchorElement>('a[href^="#/components/"]')!;
+    expect(itemLink).toBeTruthy();
+    fireEvent.click(itemLink);
     expect(screen.queryByRole("dialog", { name: "القائمة" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "افتح القائمة" }));
     const reopened = screen.getByRole("dialog", { name: "القائمة" });
@@ -1183,25 +1193,24 @@ describe("catalog primitives + content", () => {
     expect(GRIDUI_BLOCKS[0].category).toBe("Primitives");
   });
 
-  it("home tells the three-layer story with an honest comparison and recipes", () => {
+  it("home tells the three-layer story with recipes, no comparison talk", () => {
     window.localStorage.clear();
     window.history.replaceState(null, "", "/?lang=ar#/");
     const { container } = render(<DemoShell catalog={catalog} />);
-    expect(container.textContent).toContain("من غير ما تحتاج shadcn");
+    expect(container.textContent).toContain("في نظام واحد متكامل");
     expect(container.textContent).toContain("ثلاث طبقات، نظام واحد");
-    expect(container.textContent).toContain("ليه مش محتاج shadcn مع GridUI؟");
-    expect(container.textContent).toContain("مجتمع ضخم"); // honest: shadcn community is bigger
+    expect(container.textContent).not.toContain("shadcn");
     expect(container.textContent).toContain("لوحة طلبات متجر");
     expect(container.textContent).toContain("ابدأ من العناصر الأساسية");
     window.history.replaceState(null, "", "/");
   });
 
-  it("docs carry install steps and the migration map in English", () => {
+  it("docs carry install steps and the name index in English", () => {
     window.localStorage.clear();
     window.history.replaceState(null, "", "/?lang=en#/docs");
     const { container } = render(<DemoShell catalog={catalog} />);
-    expect(container.textContent).toContain("Migration map from common names");
-    expect(container.textContent).toContain("not copy-paste compatibility");
+    expect(container.textContent).toContain("Component names and where they live");
+    expect(container.textContent).not.toContain("shadcn");
     expect(container.textContent).toContain("node ../grid-ui/bin/gridui.mjs add ui-primitives");
     expect(container.textContent).toContain("DropdownMenu with GridUI menu rules");
     window.history.replaceState(null, "", "/");

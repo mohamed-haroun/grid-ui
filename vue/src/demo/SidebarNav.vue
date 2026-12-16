@@ -2,7 +2,8 @@
 /**
  * Detailed side navigation for the internal demo pages
  * (catalog / component / themes / docs / license — never the home page).
- * Three levels: collapsible category groups > component > its variants
+ * Catalog elements only. Three levels: collapsible category groups >
+ * component > its variants
  * as sub-links that open the component page on that variant. The
  * in-sidebar search matches components AND variant names; the current
  * component's group and variant list open themselves, and the active
@@ -10,8 +11,7 @@
  */
 import { computed, nextTick, ref, watch } from "vue";
 import {
-  Blocks, BookOpen, ChevronDown, Component, Home, LayoutGrid, Palette,
-  Scale, Search, Sparkles, X,
+  Blocks, ChevronDown, Component, LayoutGrid, Search, Sparkles, X,
 } from "lucide-vue-next";
 import type { Lang } from "../index";
 import {
@@ -28,24 +28,12 @@ const root = ref<HTMLElement | null>(null);
 const query = ref("");
 const searching = computed(() => query.value.trim().length > 0);
 
-const START = computed(() => [
-  { key: "home", to: href.home, icon: Home, label: tr("Home", "الرئيسية"), hint: "home الرئيسية" },
-  { key: "docs", to: href.docs, icon: BookOpen, label: tr("Documentation", "التوثيق"), hint: "docs documentation توثيق شرح" },
-  { key: "themes", to: href.themes, icon: Palette, label: tr("Themes", "الثيمات"), hint: "themes theme ثيمات ألوان" },
-  { key: "license", to: href.license, icon: Scale, label: tr("License", "الترخيص"), hint: "license mit ترخيص" },
-]);
 const CATEGORY_ICONS: Record<CategoryId, typeof Blocks> = {
   primitives: Component,
   core: Blocks,
   extras: Sparkles,
 };
 
-const filteredStart = computed(() => {
-  if (!searching.value) return START.value;
-  const q = query.value.trim().toLowerCase();
-  return START.value.filter((entry) =>
-    `${entry.label} ${entry.hint}`.toLowerCase().includes(q));
-});
 interface SideItem {
   item: CatalogItem;
   /** Variants shown under the item (all, or only the search matches). */
@@ -75,14 +63,13 @@ const groups = computed(() =>
     return { cat, icon: CATEGORY_ICONS[cat.id], total: all.length, items };
   }).filter((group) => !searching.value || group.items.length > 0));
 const matchCount = computed(() =>
-  filteredStart.value.length
-  + groups.value.reduce((sum, group) =>
+  groups.value.reduce((sum, group) =>
     sum + group.items.reduce((n, entry) => n + 1 + entry.variants.length, 0), 0));
 
 /* ---------- collapsible groups ---------- */
-type GroupKey = "start" | CategoryId;
+type GroupKey = CategoryId;
 const open = ref<Record<GroupKey, boolean>>({
-  start: true, primitives: true, core: false, extras: false,
+  primitives: true, core: false, extras: false,
 });
 const isOpen = (key: GroupKey) => searching.value || open.value[key];
 function toggle(key: GroupKey) {
@@ -122,8 +109,6 @@ function openCurrentGroup(route: Route) {
     }
   } else if (route.name === "catalog" && route.cat !== "all") {
     next[route.cat] = true;
-  } else if (route.name === "docs" || route.name === "themes" || route.name === "license") {
-    next.start = true;
   }
   open.value = next;
 }
@@ -141,8 +126,6 @@ watch(() => props.route, (route) => {
   });
 }, { immediate: true });
 
-const startActive = (key: string) => props.route.name === key;
-const catalogActive = computed(() => props.route.name === "catalog");
 
 function onSearchEnter() {
   /* Prefer a direct variant match, then the first matching component. */
@@ -205,27 +188,7 @@ function clearSearch() {
 
     <nav class="gui-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-5"
       :aria-label="tr('Side navigation', 'التنقل الجانبي')">
-      <!-- start group -->
-      <div v-if="filteredStart.length">
-        <button type="button" class="gui-side-group" :aria-expanded="isOpen('start')"
-          aria-controls="side-group-start" @click="toggle('start')">
-          <span>{{ tr("Start", "البداية") }}</span>
-          <ChevronDown :size="15" aria-hidden="true" class="gui-side-chevron"
-            :data-open="isOpen('start')" />
-        </button>
-        <ul v-show="isOpen('start')" id="side-group-start" class="grid gap-0.5 pb-1">
-          <li v-for="entry in filteredStart" :key="entry.key">
-            <a :href="entry.to" class="gui-side-link" :data-active="startActive(entry.key)"
-              :aria-current="startActive(entry.key) ? 'page' : undefined"
-              @click="emit('navigate')">
-              <component :is="entry.icon" :size="16" aria-hidden="true" class="flex-none" />
-              <span class="min-w-0 flex-1 truncate">{{ entry.label }}</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- components, grouped by category -->
+      <!-- catalog elements only, grouped by category -->
       <div class="grid gap-1 px-2.5 pb-1.5 pt-5">
         <div class="flex items-center gap-2">
           <span class="text-[13px] font-extrabold gui-muted">
@@ -238,12 +201,6 @@ function clearSearch() {
             style="color: var(--primary)" :aria-pressed="allExpanded" @click="toggleAllItems">
             {{ allExpanded ? tr("Collapse variants", "اقفل النسخ") : tr("Expand variants", "افتح النسخ") }}
           </button>
-          <a :href="href.catalog()" class="text-[13px] font-bold hover:underline"
-            style="color: var(--primary)"
-            :aria-current="catalogActive ? 'page' : undefined"
-            @click="emit('navigate')">
-            {{ tr("Catalog", "الكتالوج") }}
-          </a>
         </div>
       </div>
 

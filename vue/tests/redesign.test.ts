@@ -73,14 +73,21 @@ describe("redesign shell (2026-12-16)", () => {
     wrapper.unmount();
   });
 
-  it("component page: variants, framed preview, install, dark code, properties", async () => {
+  it("component page: hero preview first, variants in frame, install + usage, little talk", async () => {
     const wrapper = await mountAt("#/components/money-field");
     const text = wrapper.text();
     expect(text).toContain("التثبيت");
-    expect(text).toContain("الخصائص");
-    expect(wrapper.find(".gui-preview-frame").exists()).toBe(true);
+    expect(text).toContain("الاستخدام");
+    // No properties/facts aside repeating the header any more.
+    expect(wrapper.find(".gui-facts").exists()).toBe(false);
+    const frame = wrapper.find(".gui-preview-frame");
+    expect(frame.exists()).toBe(true);
+    expect(frame.find(".gui-preview-body--hero").exists()).toBe(true);
+    expect(frame.findAll("[data-variant-link]").length).toBeGreaterThan(1);
     expect(wrapper.findAll("[data-codeblock]").length).toBeGreaterThanOrEqual(2);
-    expect(wrapper.find(".gui-facts").exists()).toBe(true);
+    // Preview comes before install in the page flow.
+    const main = wrapper.find("main").html();
+    expect(main.indexOf("gui-preview-frame")).toBeLessThan(main.indexOf("التثبيت"));
     wrapper.unmount();
   });
 });

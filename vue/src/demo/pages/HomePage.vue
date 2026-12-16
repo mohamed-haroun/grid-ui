@@ -22,7 +22,7 @@ const shelves = computed(() => [
   {
     n: "1", to: href.catalog("primitives"), count: counts.value.primitives,
     label: tr("Primitives", "الأساسيات"),
-    title: tr("The shadcn shelf, Arabic-first", "رف shadcn، بالعربي أولًا"),
+    title: tr("Everyday primitives, Arabic-first", "الأساسيات اليومية، بالعربي أولًا"),
     body: tr("Button, badge, alert, radio, slider, toggle, breadcrumb, pagination, tooltip, popover, collapsible, table, aspect ratio, scroll area, OTP and carousel — keyboard, focus and aria done, RTL and LTR both.", "زرار وشارة وتنبيه وراديو ومنزلق وتبديل ومسار تنقل وترقيم وتلميح وبوب أوفر وطي وجدول ونسبة أبعاد وتمرير وكود تحقق وكاروسيل — كيبورد وتركيز وaria جاهزين، عربي وإنجليزي."),
   },
   {
@@ -57,8 +57,8 @@ const recipes = computed(() => [
       <div class="grid content-start gap-6">
         <p class="gui-eyebrow">{{ tr("GridUI for Vue 3", "مكتبة مكوّنات Vue 3") }}</p>
         <h1 class="gui-hero-title">
-          {{ tr("Everything you'd reach for shadcn for — plus connected blocks on top, Arabic RTL built in.",
-                "كل اللي هتدور عليه في shadcn — وفوقه بلوكات مترابطة جاهزة، والعربي RTL من الأساس.") }}
+          {{ tr("Everything you need to build work screens — primitives plus connected blocks, Arabic RTL built in.",
+                "كل اللي تحتاجه لبناء شاشات شغل — أساسيات وبلوكات مترابطة جاهزة، والعربي RTL من الأساس.") }}
         </h1>
         <p class="max-w-2xl text-[17px] leading-loose gui-muted">
           {{ tr(`${counts.total} component pages, ${counts.variants} variants in all — every component in more than one version, each with its own link: ${counts.primitives} primitives (badge to carousel to OTP), ${counts.core} connected block pages and ${counts.extras} extras. Start with a primitive, compose a block, ship a page — Arabic and English, logical CSS, ar-EG formatting and loading / empty / error states throughout. MIT licensed, source included.`,
@@ -124,16 +124,16 @@ const recipes = computed(() => [
       </div>
     </section>
 
-    <!-- why not shadcn alone -->
+    <!-- why GridUI -->
     <section class="gui-panel grid gap-8 p-6 sm:p-10">
       <div class="gui-section-head">
-        <p class="gui-eyebrow">{{ tr("Why you don't need shadcn next to it", "ليه مش محتاج shadcn جنبها") }}</p>
-        <h2 class="gui-section-title">{{ tr("One shelf instead of two", "رف واحد بدل رفين") }}</h2>
+        <p class="gui-eyebrow">{{ tr("Why GridUI", "ليه GridUI؟") }}</p>
+        <h2 class="gui-section-title">{{ tr("One complete system", "نظام واحد متكامل") }}</h2>
       </div>
       <div class="grid gap-8 md:grid-cols-3 [&>*]:min-w-0">
         <div class="grid content-start gap-2">
           <span class="text-[16.5px] font-extrabold">{{ tr("The primitives are here", "الأساسيات موجودة هنا") }}</span>
-          <span class="text-[15.5px] leading-loose gui-muted">{{ tr("The everyday set — badge, alert, label, separator, radio group, slider, toggle and toggle group, breadcrumb, pagination, tooltip, popover, collapsible, table, aspect ratio, scroll area, input OTP, carousel, plus Dialog / Sheet / DropdownMenu aliases — so a second component library has nothing left to add.", "المجموعة اليومية — شارة وتنبيه وتسمية وفاصل ومجموعة راديو ومنزلق وتبديل ومجموعته ومسار تنقل وترقيم وتلميح وبوب أوفر وطي وجدول ونسبة أبعاد ومنطقة تمرير وكود تحقق وكاروسيل، وفوقهم أسماء Dialog وSheet وDropdownMenu — فمفيش حاجة تانية مكتبة مكوّنات تانية هتضيفها.") }}</span>
+          <span class="text-[15.5px] leading-loose gui-muted">{{ tr("The everyday set — badge, alert, label, separator, radio group, slider, toggle and toggle group, breadcrumb, pagination, tooltip, popover, collapsible, table, aspect ratio, scroll area, input OTP, carousel, plus Dialog / Sheet / DropdownMenu aliases — so the everyday set is complete in one place.", "المجموعة اليومية — شارة وتنبيه وتسمية وفاصل ومجموعة راديو ومنزلق وتبديل ومجموعته ومسار تنقل وترقيم وتلميح وبوب أوفر وطي وجدول ونسبة أبعاد ومنطقة تمرير وكود تحقق وكاروسيل، وفوقهم أسماء Dialog وSheet وDropdownMenu — فالمجموعة اليومية كاملة في مكان واحد.") }}</span>
         </div>
         <div class="grid content-start gap-2">
           <span class="text-[16.5px] font-extrabold">{{ tr("Arabic is the default, not a patch", "العربي هو الافتراضي، مش ترقيع") }}</span>
@@ -145,8 +145,8 @@ const recipes = computed(() => [
         </div>
       </div>
       <p class="text-[15px] gui-muted">
-        {{ tr("Coming from shadcn? The docs carry a name-by-name migration map and copy-ready recipes.",
-              "جاي من shadcn؟ التوثيق فيه خريطة نقل اسم باسم ووصفات جاهزة للنسخ.") }}
+        {{ tr("The docs carry a name-by-name index and copy-ready recipes.",
+              "التوثيق فيه فهرس أسماء العناصر ووصفات جاهزة للنسخ.") }}
         <a :href="href.docs" class="font-bold hover:underline" style="color: var(--primary)">{{ tr("Open the docs", "افتح التوثيق") }}</a>
       </p>
     </section>

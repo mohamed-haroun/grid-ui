@@ -676,8 +676,8 @@ export const COMPONENTS: CatalogItem[] = [
     "carousel slides gallery slider كاروسيل عارض شرائح صور",
     { usage: '<GuiCarousel v-model="slide" :items="slides" :lang="lang"><template #default="{ item }">…</template></GuiCarousel>' }),
   p("gui-aliases", "Dialog / Sheet / DropdownMenu", "أسماء مألوفة", "Familiar aliases",
-    "نفس GuiModal وGuiDrawer وGuiDropdown بأسماء مألوفة من عالم shadcn — بنفس API بتاعة GridUI ‏(:open و@close و#trigger)، مش نسخة compound.",
-    "GuiModal, GuiDrawer and GuiDropdown under familiar shadcn-style names — with GridUI's own API (:open, @close, #trigger), not a compound-component clone.",
+    "نفس GuiModal وGuiDrawer وGuiDropdown بأسماء مألوفة — بنفس API بتاعة GridUI ‏(:open و@close و#trigger)، مش نسخة compound.",
+    "GuiModal, GuiDrawer and GuiDropdown under familiar names — with GridUI's own API (:open, @close, #trigger), not a compound-component clone.",
     "dialog sheet dropdown menu alias modal drawer مودال درج قائمة أسماء",
     { usage: '<Dialog :open="open" title="…" @close="open = false">…</Dialog>' }),
 

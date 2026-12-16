@@ -4,10 +4,7 @@ import {
   Boxes,
   ChevronDown,
   FileStack,
-  Home,
   LayoutGrid,
-  Palette,
-  ScrollText,
   Search,
   Shapes,
   Sparkles,
@@ -30,26 +27,20 @@ import { cn, formatNumber } from "../lib/utils";
 /**
  * GridUI demo side navigation — one component, two homes:
  * a fixed 300px rail at inline-start on desktop and the same nav
- * inside a mobile drawer. Detailed three levels: category groups >
- * one link per element > its variants as sub-links that open the
- * element page on that variant (#/components/<id>?variant=<name>).
- * The current element's variants open by themselves, groups collapse,
- * and the in-sidebar search filters elements and variants alike.
+ * inside a mobile drawer. Catalog elements only, in three levels:
+ * category groups > one link per element > its variants as sub-links
+ * that open the element page on that variant
+ * (#/components/<id>?variant=<name>). The current element's variants
+ * open by themselves, groups collapse, and the in-sidebar search
+ * filters elements and variants alike. Site links (home, docs,
+ * themes, license) live in the topbar and footer, not here.
  */
 
 const copy = {
   ar: {
     nav: "التنقل الرئيسي",
     tagline: "مكوّنات React بالعربي",
-    start: "البداية",
-    home: "الرئيسية",
-    docs: "التوثيق",
-    themes: "الثيمات",
-    license: "الترخيص",
-    components: "المكوّنات",
-    allComponents: "الكتالوج كله",
-    pages: "الصفحات الكاملة",
-    allPages: "كل الصفحات",
+    catalog: "عناصر الكتالوج",
     search: "صفِّ العناصر والنسخ…",
     variantsOf: "نسخ",
     clearSearch: "امسح بحث التنقل",
@@ -60,15 +51,7 @@ const copy = {
   en: {
     nav: "Main navigation",
     tagline: "Copy-in React components",
-    start: "Getting started",
-    home: "Home",
-    docs: "Docs",
-    themes: "Themes",
-    license: "License",
-    components: "Components",
-    allComponents: "Full catalog",
-    pages: "Full pages",
-    allPages: "All pages",
+    catalog: "Catalog elements",
     search: "Filter elements & variants…",
     variantsOf: "Variants of",
     clearSearch: "Clear navigation search",
@@ -85,7 +68,6 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   workflow: Workflow,
   feedback: Sparkles,
   extras: Boxes,
-  pages: FileStack,
 };
 
 export function Logo({ size = 30 }: { size?: number }) {
@@ -106,19 +88,12 @@ export function Logo({ size = 30 }: { size?: number }) {
 
 /** Group id that holds the current route, so it can auto-open. */
 export function activeGroupId(route: Route, items: CatalogItem[]): string {
-  switch (route.name) {
-    case "component": {
-      const item = items.find((i) => i.id === route.id);
-      if (!item) return "start";
-      return item.categoryId === "pages" ? "pages" : `cat:${item.categoryId}`;
-    }
-    case "catalog":
-      return "components";
-    case "pages":
-      return "pages";
-    default:
-      return "start";
+  if (route.name === "component") {
+    const item = items.find((i) => i.id === route.id);
+    if (item) return `cat:${item.categoryId}`;
   }
+  if (route.name === "pages") return "cat:pages";
+  return "cat:primitives";
 }
 
 interface SidebarNavProps {
@@ -162,7 +137,7 @@ export function SidebarNav({
   const currentGroup = activeGroupId(route, items);
 
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
-    () => new Set(["start", "components", "cat:primitives", currentGroup]),
+    () => new Set(["cat:primitives", currentGroup]),
   );
   // Per-element variant-list overrides; by default the current
   // element (and every match while searching) shows its variants.
@@ -209,17 +184,9 @@ export function SidebarNav({
       ),
     );
 
-  const startLinks = [
-    { href: ROUTES.home, label: t.home, icon: Home, active: route.name === "home" },
-    { href: ROUTES.docs, label: t.docs, icon: BookOpen, active: route.name === "docs" },
-    { href: ROUTES.themes, label: t.themes, icon: Palette, active: route.name === "themes" },
-    { href: ROUTES.license, label: t.license, icon: ScrollText, active: route.name === "license" },
-  ].filter((link) => matchesText(link.label));
-
-  const componentCategories = useMemo(
+  const catalogGroups = useMemo(
     () =>
       categories
-        .filter((category) => category.id !== "pages")
         .map((category) => ({
           category,
           all: items.filter((item) => item.categoryId === category.id),
@@ -233,15 +200,7 @@ export function SidebarNav({
     [categories, items, needle],
   );
 
-  const pageItems = items.filter((item) => item.categoryId === "pages");
-  const visiblePages = pageItems.filter(matchesItem);
-  const componentTotal = items.length - pageItems.length;
-  const showCatalogLink = matchesText(t.allComponents, t.components);
-  const showPagesLink = matchesText(t.allPages, t.pages);
-  const showComponents = showCatalogLink || componentCategories.length > 0;
-  const showPages = showPagesLink || visiblePages.length > 0;
-  const nothingMatches =
-    searching && startLinks.length === 0 && !showComponents && !showPages;
+  const nothingMatches = searching && catalogLoaded && catalogGroups.length === 0;
 
   const toggleGroup = (groupId: string) =>
     setOpenGroups((prev) => {
@@ -455,133 +414,45 @@ export function SidebarNav({
         aria-label={t.nav}
         className="min-h-0 flex-1 overflow-y-auto px-4 pb-5"
       >
+        {/* Catalog elements only: categories > element > variants */}
+        <div className="flex items-center gap-2.5 px-3 pb-1 pt-2">
+          <LayoutGrid size={16} className="shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0 flex-1 truncate text-[13px] font-extrabold text-muted">
+            {t.catalog}
+          </span>
+          {catalogLoaded && (
+            <span className="shrink-0 text-[13px] font-medium tabular-nums text-muted">
+              {formatNumber(items.length)}
+            </span>
+          )}
+        </div>
         {nothingMatches ? (
           <p className="px-3 py-8 text-center text-[15px] text-muted">{t.noResults}</p>
+        ) : !catalogLoaded ? (
+          <p className="px-3 py-3 text-[15px] text-muted" role="status">
+            {t.loading}
+          </p>
         ) : (
-          <>
-            {/* Getting started */}
-            {startLinks.length > 0 && (
-              <div className="mt-1">
-                {groupHeader("start", t.start, {
-                  containsActive: ["home", "docs", "themes", "license"].includes(route.name),
+          catalogGroups.map(({ category, all, visible }) => {
+            const groupId = `cat:${category.id}`;
+            return (
+              <div key={category.id} className="mt-1">
+                {groupHeader(groupId, category.label[locale], {
+                  icon: CATEGORY_ICONS[category.id] ?? Boxes,
+                  count: all.length,
+                  containsActive: currentGroup === groupId,
                 })}
-                {isOpen("start") && (
-                  <ul id={`${idPrefix}-group-start`} className="mt-0.5 grid gap-0.5">
-                    {startLinks.map((link) => (
-                      <li key={link.href}>
-                        <a
-                          href={link.href}
-                          aria-current={link.active ? "page" : undefined}
-                          onClick={onNavigate}
-                          className={linkClass(link.active)}
-                        >
-                          <link.icon
-                            size={17}
-                            aria-hidden
-                            className={cn("shrink-0", link.active ? "text-primary" : "text-muted")}
-                          />
-                          <span className="min-w-0 flex-1 truncate">{link.label}</span>
-                        </a>
-                      </li>
-                    ))}
+                {isOpen(groupId) && (
+                  <ul
+                    id={`${idPrefix}-group-cat-${category.id}`}
+                    className="mt-0.5 grid gap-0.5"
+                  >
+                    {visible.map(itemLink)}
                   </ul>
                 )}
               </div>
-            )}
-
-            {/* Components, by category */}
-            {showComponents && (
-              <div className="mt-5 border-t border-line pt-4">
-                {groupHeader("components", t.components, {
-                  icon: LayoutGrid,
-                  count: catalogLoaded ? componentTotal : undefined,
-                  containsActive: route.name === "catalog" || currentGroup.startsWith("cat:"),
-                })}
-                {isOpen("components") && (
-                  <div id={`${idPrefix}-group-components`} className="mt-0.5">
-                    {showCatalogLink && (
-                      <a
-                        href={ROUTES.catalog}
-                        aria-current={route.name === "catalog" ? "page" : undefined}
-                        onClick={onNavigate}
-                        className={linkClass(route.name === "catalog")}
-                      >
-                        <LayoutGrid
-                          size={17}
-                          aria-hidden
-                          className={cn(
-                            "shrink-0",
-                            route.name === "catalog" ? "text-primary" : "text-muted",
-                          )}
-                        />
-                        <span className="min-w-0 flex-1 truncate">{t.allComponents}</span>
-                      </a>
-                    )}
-                    {!catalogLoaded ? (
-                      <p className="px-3 py-3 text-[15px] text-muted" role="status">
-                        {t.loading}
-                      </p>
-                    ) : (
-                      componentCategories.map(({ category, all, visible }) => {
-                        const groupId = `cat:${category.id}`;
-                        return (
-                          <div key={category.id} className="mt-1">
-                            {groupHeader(groupId, category.label[locale], {
-                              icon: CATEGORY_ICONS[category.id] ?? Boxes,
-                              count: all.length,
-                              containsActive: currentGroup === groupId,
-                            })}
-                            {isOpen(groupId) && (
-                              <ul
-                                id={`${idPrefix}-group-cat-${category.id}`}
-                                className="mt-0.5 grid gap-0.5"
-                              >
-                                {visible.map(itemLink)}
-                              </ul>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Full pages */}
-            {showPages && (
-              <div className="mt-5 border-t border-line pt-4">
-                {groupHeader("pages", t.pages, {
-                  icon: FileStack,
-                  count: catalogLoaded ? pageItems.length : undefined,
-                  containsActive: currentGroup === "pages",
-                })}
-                {isOpen("pages") && (
-                  <div id={`${idPrefix}-group-pages`} className="mt-0.5">
-                    {showPagesLink && (
-                      <a
-                        href={ROUTES.pages}
-                        aria-current={route.name === "pages" ? "page" : undefined}
-                        onClick={onNavigate}
-                        className={linkClass(route.name === "pages")}
-                      >
-                        <FileStack
-                          size={17}
-                          aria-hidden
-                          className={cn(
-                            "shrink-0",
-                            route.name === "pages" ? "text-primary" : "text-muted",
-                          )}
-                        />
-                        <span className="min-w-0 flex-1 truncate">{t.allPages}</span>
-                      </a>
-                    )}
-                    <ul className="mt-0.5 grid gap-0.5">{visiblePages.map(itemLink)}</ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </>
+            );
+          })
         )}
       </nav>
 

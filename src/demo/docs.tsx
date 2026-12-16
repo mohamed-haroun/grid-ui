@@ -193,17 +193,12 @@ export function resolveItemDocs(
 const t = {
   ar: {
     back: "رجوع للكتالوج",
-    docs: "التوثيق",
-    onThisPage: "في هذه الصفحة",
-    preview: "معاينة حية",
+    preview: "المعاينة",
     install: "التثبيت",
-    installHint:
-      "أمر واحد ينسخ مصدر المكوّن في مشروعك (src/components/gridui) — الكود بعدها ملكك وتعدّله بحرية.",
+    installHint: "ينسخ المصدر في مشروعك — الكود بعدها ملكك.",
     usage: "مثال الاستخدام",
     variants: "أشكال العرض",
-    variantsHint: "اختر نسخة وستتغير المعاينة الحية ومثال الاستخدام فورًا — والرابط نفسه بيحمل النسخة المختارة.",
-    noVariants: "لا أشكال بديلة لهذا العنصر — شكل واحد جاهز كما في المعاينة.",
-    props: "الخصائص الأساسية",
+    props: "الخصائص",
     prop: "الخاصية",
     type: "النوع",
     default: "الافتراضي",
@@ -212,12 +207,7 @@ const t = {
     notes: "ملاحظات",
     copy: "انسخ",
     copied: "اتنسخ!",
-    licenseNote: "بترخيص MIT: انسخه في أي مشروع، تجاري أو شخصي، مع إبقاء إشعار حقوق النشر والترخيص.",
-    generatedNote:
-      "مثال الاستخدام والخصائص مولّدة من بيانات الكتالوج كبداية سريعة — المرجع الكامل هو مصدر المكوّن بعد نسخه في مشروعك.",
-    featured: "مميّز",
-    searchDocs: "ابحث وانتقل لعنصر آخر…",
-    noResults: "لا عنصر بهذا الاسم.",
+    generatedNote: "مثال سريع — المرجع الكامل مصدر المكوّن بعد نسخه.",
     related: "من نفس التصنيف",
     terminal: "الطرفية",
     code: "كود الاستخدام",
@@ -226,17 +216,12 @@ const t = {
   },
   en: {
     back: "Back to catalog",
-    docs: "Documentation",
-    onThisPage: "On this page",
-    preview: "Live preview",
+    preview: "Preview",
     install: "Install",
-    installHint:
-      "One command copies the component source into your project (src/components/gridui) — the code is yours to edit.",
+    installHint: "Copies the source into your project — the code is yours.",
     usage: "Usage",
     variants: "Variants",
-    variantsHint: "Pick a variant and the live preview and usage example update instantly — the URL carries the chosen variant too.",
-    noVariants: "No variants for this item — one ready-made form, as previewed.",
-    props: "Key props",
+    props: "Props",
     prop: "Prop",
     type: "Type",
     default: "Default",
@@ -245,13 +230,7 @@ const t = {
     notes: "Notes",
     copy: "Copy",
     copied: "Copied!",
-    licenseNote:
-      "MIT-licensed: copy it into any project, commercial or personal, keeping the copyright and license notice.",
-    generatedNote:
-      "The usage example and props are generated from catalog data as a quick start — the full reference is the component source once copied into your project.",
-    featured: "Featured",
-    searchDocs: "Search and jump to another item…",
-    noResults: "No item with that name.",
+    generatedNote: "A quick start — the full reference is the copied source.",
     related: "From the same category",
     terminal: "terminal",
     code: "tsx",
@@ -322,8 +301,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="mt-10 scroll-mt-24">
-      <h2 className="text-[20px] font-bold leading-snug">{title}</h2>
+    <section id={id} className="mt-9 scroll-mt-24">
+      <h2 className="text-[18px] font-bold leading-snug">{title}</h2>
       {hint && <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-muted">{hint}</p>}
       <div className="mt-4">{children}</div>
     </section>
@@ -393,90 +372,47 @@ export default function ItemDocs({
   const next = index >= 0 && index < items.length - 1 ? items[index + 1] : undefined;
   const related = items
     .filter((i) => i.categoryId === item.categoryId && i.id !== item.id)
-    .slice(0, 6);
+    .slice(0, 3);
 
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
   const NextIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
   const overview = item.docs?.overview?.[locale] ?? item.description[locale];
-  const toc: Array<[string, string]> = [
-    ["docs-variants", copy.variants],
-    ["docs-preview", copy.preview],
-    ["docs-install", copy.install],
-    ["docs-usage", copy.usage],
-    ["docs-props", copy.props],
-    ...(related.length > 0 ? [["docs-related", copy.related] as [string, string]] : []),
-  ];
+
+  const isPrimitive = item.categoryId === "primitives";
 
   return (
-    <div className="animate-fade-up w-full px-4 pb-16 pt-7 sm:px-6 lg:px-10">
-      {/* Back — searching lives in the sidebar (one search only) */}
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[15px] font-semibold transition-colors hover:border-primary hover:text-primary"
-        >
-          <BackIcon size={16} />
-          {backLabel ?? copy.back}
-        </button>
-      </div>
-
-      <div className="mt-7 grid gap-10 xl:grid-cols-[minmax(0,1fr)_210px] xl:gap-12">
-        <article className="min-w-0">
-          {/* Header: category, title, description — nothing else */}
-          <header>
-            <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-muted">
-              <span>{copy.docs}</span>
-              {category && (
-                <>
-                  <span aria-hidden className="text-line">/</span>
-                  <span className="text-primary">{category.label[locale]}</span>
-                </>
-              )}
-              <span dir="ltr" className="font-mono text-[13px] font-medium text-muted">
-                {item.id}
-              </span>
-            </p>
-            <h1 className="mt-3 text-[30px] font-bold leading-[1.35] sm:text-[34px]">
-              {item.title[locale]}
-            </h1>
-            <p className="mt-2.5 max-w-3xl text-[17px] leading-[1.8] text-muted">{overview}</p>
-            <p className="mt-3 max-w-3xl text-[14px] leading-relaxed text-muted">
-              {copy.licenseNote}
-            </p>
-          </header>
-
-          {/* Mobile TOC */}
-          <nav
-            aria-label={copy.onThisPage}
-            className="scrollbar-none -mx-4 mt-7 flex gap-5 overflow-x-auto border-b border-line px-4 xl:hidden"
+    <div className="animate-fade-up w-full px-4 pb-14 pt-6 sm:px-6 lg:px-10">
+      {/* Compact header: back, category, title, one short line.
+          The element itself is the hero right below. */}
+      <header>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] font-semibold text-muted">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 transition-colors hover:border-primary hover:text-primary"
           >
-            {toc.map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() =>
-                  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="flex min-h-11 shrink-0 items-center border-b-2 border-transparent text-[15px] font-semibold text-muted transition-colors hover:border-primary hover:text-ink"
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
+            <BackIcon size={15} />
+            {backLabel ?? copy.back}
+          </button>
+          {category && <span className="text-primary">{category.label[locale]}</span>}
+          <span dir="ltr" className="font-mono text-[13px] font-medium">
+            {item.id}
+          </span>
+        </div>
+        <h1 className="mt-4 text-[28px] font-bold leading-[1.35] sm:text-[32px]">
+          {item.title[locale]}
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-[16px] leading-[1.75] text-muted">{overview}</p>
+      </header>
 
-          {/* Variants first: picking one re-renders the preview below
-              with that variant (and syncs ?variant= in the URL). */}
-          <Section
-            id="docs-variants"
-            title={copy.variants}
-            hint={docs.variants.length > 0 ? copy.variantsHint : undefined}
-          >
-            {docs.variants.length === 0 ? (
-              <p className="text-[15px] text-muted">{copy.noVariants}</p>
-            ) : (
+      {/* Preview first and big. Variant tabs sit in the frame bar. */}
+      <section id="docs-preview" aria-label={copy.preview} className="mt-6 scroll-mt-24">
+        <div className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-card">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-line bg-surface px-4 py-3 sm:px-5">
+            <span className="text-[14px] font-bold">{copy.variants}</span>
+            {docs.variants.length > 0 && (
               <div
-                className="flex flex-wrap gap-2.5"
+                className="flex flex-wrap gap-2"
                 role="tablist"
                 aria-label={copy.variants}
                 onKeyDown={(e) => {
@@ -511,7 +447,7 @@ export default function ItemDocs({
                     tabIndex={activeVariant === variant.name ? 0 : -1}
                     onClick={() => pickVariant(variant.name)}
                     className={cn(
-                      "min-h-11 rounded-full border px-5 py-2 text-[15px] font-semibold transition-colors",
+                      "min-h-10 rounded-full border px-4 py-1.5 text-[14px] font-semibold transition-colors",
                       activeVariant === variant.name
                         ? "border-primary bg-primary text-primary-ink"
                         : "border-line bg-surface text-muted hover:border-primary hover:text-ink",
@@ -523,198 +459,156 @@ export default function ItemDocs({
                 ))}
               </div>
             )}
-            {docs.variants.find((v) => v.name === activeVariant)?.description && (
-              <p className="mt-3.5 text-[15px] leading-relaxed text-muted">
-                {docs.variants.find((v) => v.name === activeVariant)?.description?.[locale]}
-              </p>
-            )}
-          </Section>
+            <span dir="ltr" className="ms-auto hidden truncate font-mono text-[13px] font-medium text-muted md:block">
+              {componentNameFor(item)}
+              {activeVariant && <span className="text-primary"> · {activeVariant}</span>}
+            </span>
+          </div>
+          <div
+            id="docs-preview-panel"
+            role="tabpanel"
+            aria-labelledby={
+              activeVariant ? `docs-variant-tab-${activeVariant}` : undefined
+            }
+            className="gui-docs-preview min-w-0 bg-paper p-5 sm:p-8 lg:p-10"
+          >
+            <div
+              className={
+                isPrimitive
+                  ? "mx-auto flex min-h-[300px] w-full max-w-3xl items-center justify-center sm:[zoom:1.3] [&>*]:w-full"
+                  : "min-w-0"
+              }
+              key={activeVariant ?? "default"}
+            >
+              {item.render({ locale, dir, theme, variant: activeVariant })}
+            </div>
+          </div>
+        </div>
+      </section>
 
-          {/* Live preview — keyed by variant so each variant starts
-              from its own fresh interactive state. */}
-          <Section id="docs-preview" title={copy.preview}>
-            <div className="overflow-hidden rounded-[18px] border border-line bg-surface shadow-card">
-              <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3">
-                <span dir="ltr" className="truncate font-mono text-[13px] font-medium text-muted">
-                  {componentNameFor(item)}
-                  {activeVariant && (
-                    <span className="text-primary"> · {activeVariant}</span>
+      {/* Install + usage, side by side on wide screens */}
+      <div className="grid items-start gap-x-8 xl:grid-cols-2">
+        <Section id="docs-install" title={copy.install} hint={copy.installHint}>
+          <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />
+        </Section>
+        <Section id="docs-usage" title={copy.usage}>
+          <CodeBlock code={docs.usage} label={copy.code} copy={copy} />
+          {docs.generated && (
+            <p className="mt-3 flex items-start gap-2 text-[14px] leading-relaxed text-muted">
+              <Terminal size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+              {copy.generatedNote}
+            </p>
+          )}
+        </Section>
+      </div>
+
+      {/* Props */}
+      <Section id="docs-props" title={copy.props}>
+        <div className="overflow-hidden rounded-[18px] border border-line bg-surface text-[15px] shadow-card">
+          <div className="hidden grid-cols-[160px_minmax(0,1.1fr)_120px_minmax(0,1.6fr)] gap-5 border-b border-line bg-surface-2/70 px-5 py-2.5 text-[13px] font-bold text-muted md:grid">
+            <span>{copy.prop}</span>
+            <span>{copy.type}</span>
+            <span>{copy.default}</span>
+            <span>{copy.description}</span>
+          </div>
+          <div className="divide-y divide-line">
+            {docs.props.map((prop) => (
+              <div
+                key={prop.name}
+                className="grid gap-1.5 px-5 py-3.5 transition-colors hover:bg-surface-2/50 md:grid-cols-[160px_minmax(0,1.1fr)_120px_minmax(0,1.6fr)] md:gap-5"
+              >
+                <span className="min-w-0">
+                  <code dir="ltr" className="font-mono font-semibold text-primary">
+                    {prop.name}
+                  </code>
+                  {prop.required && (
+                    <span className="ms-2 rounded-full bg-gold-soft px-2.5 py-0.5 text-[12px] font-bold text-ink">
+                      {copy.required}
+                    </span>
                   )}
                 </span>
+                <span className="min-w-0">
+                  <span className="me-1.5 text-[13px] font-medium text-muted md:hidden">{copy.type}:</span>
+                  <code dir="ltr" className="break-words font-mono text-[13px] text-muted">{prop.type}</code>
+                </span>
+                <span className="min-w-0">
+                  <span className="me-1.5 text-[13px] font-medium text-muted md:hidden">{copy.default}:</span>
+                  {prop.default ? (
+                    <code dir="ltr" className="font-mono text-[13px] text-muted">{prop.default}</code>
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
+                </span>
+                <span className="leading-relaxed text-muted">{prop.description[locale]}</span>
               </div>
-              <div
-                id="docs-preview-panel"
-                role="tabpanel"
-                aria-labelledby={
-                  activeVariant ? `docs-variant-tab-${activeVariant}` : undefined
-                }
-                className="gui-docs-preview min-w-0 bg-paper p-5 sm:p-6 lg:p-7"
-              >
-                <div className="min-w-0" key={activeVariant ?? "default"}>
-                  {item.render({ locale, dir, theme, variant: activeVariant })}
-                </div>
-              </div>
-            </div>
-          </Section>
+            ))}
+          </div>
+        </div>
+      </Section>
 
-          {/* Install */}
-          <Section
-            id="docs-install"
-            title={copy.install}
-            hint={copy.installHint}
+      {/* Notes, only when the catalog wrote some */}
+      {item.docs?.notes && item.docs.notes.length > 0 && (
+        <Section id="docs-notes" title={copy.notes}>
+          <ul className="grid gap-2.5 sm:grid-cols-2">
+            {item.docs.notes.map((note, i) => (
+              <li key={i} className="rounded-[14px] border border-line bg-surface px-5 py-3.5 text-[15px] leading-relaxed text-muted">
+                {note[locale]}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {/* Related: title-only links */}
+      {related.length > 0 && (
+        <Section id="docs-related" title={copy.related}>
+          <div className="flex flex-wrap gap-2.5">
+            {related.map((rel) => (
+              <button
+                key={rel.id}
+                type="button"
+                onClick={() => onOpen(rel.id)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-5 py-2 text-[15px] font-semibold transition-colors hover:border-primary hover:text-primary"
+              >
+                <BookOpen size={15} className="shrink-0 text-primary" aria-hidden />
+                {rel.title[locale]}
+              </button>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* Prev / next */}
+      <nav className="mt-10 grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
+        {prev ? (
+          <button
+            type="button"
+            onClick={() => onOpen(prev.id)}
+            className="flex items-center gap-3 rounded-[16px] border border-line bg-surface px-5 py-3.5 text-start transition-colors hover:border-primary"
           >
-            <CodeBlock code={docs.installCommand} label={copy.terminal} copy={copy} prompt />
-          </Section>
-
-
-          {/* Usage */}
-          <Section id="docs-usage" title={copy.usage}>
-            <CodeBlock code={docs.usage} label={copy.code} copy={copy} />
-            {docs.generated && (
-              <p className="mt-3.5 flex items-start gap-2 text-[15px] leading-relaxed text-muted">
-                <Terminal size={16} className="mt-1 shrink-0 text-primary" aria-hidden />
-                {copy.generatedNote}
-              </p>
-            )}
-          </Section>
-
-          {/* Props */}
-          <Section id="docs-props" title={copy.props}>
-            <div className="overflow-hidden rounded-[18px] border border-line bg-surface text-[15px] shadow-card">
-              <div className="hidden grid-cols-[160px_minmax(0,1.1fr)_120px_minmax(0,1.6fr)] gap-5 border-b border-line bg-surface-2/70 px-5 py-3 text-[13px] font-bold text-muted md:grid">
-                <span>{copy.prop}</span>
-                <span>{copy.type}</span>
-                <span>{copy.default}</span>
-                <span>{copy.description}</span>
-              </div>
-              <div className="divide-y divide-line">
-                {docs.props.map((prop) => (
-                  <div
-                    key={prop.name}
-                    className="grid gap-2 px-5 py-4 transition-colors hover:bg-surface-2/50 md:grid-cols-[160px_minmax(0,1.1fr)_120px_minmax(0,1.6fr)] md:gap-5"
-                  >
-                    <span className="min-w-0">
-                      <code dir="ltr" className="font-mono font-semibold text-primary">
-                        {prop.name}
-                      </code>
-                      {prop.required && (
-                        <span className="ms-2 rounded-full bg-gold-soft px-2.5 py-0.5 text-[12px] font-bold text-ink">
-                          {copy.required}
-                        </span>
-                      )}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="me-1.5 text-[13px] font-medium text-muted md:hidden">{copy.type}:</span>
-                      <code dir="ltr" className="break-words font-mono text-[13px] text-muted">{prop.type}</code>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="me-1.5 text-[13px] font-medium text-muted md:hidden">{copy.default}:</span>
-                      {prop.default ? (
-                        <code dir="ltr" className="font-mono text-[13px] text-muted">{prop.default}</code>
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
-                    </span>
-                    <span className="leading-relaxed text-muted">{prop.description[locale]}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Section>
-
-          {/* Notes */}
-          {item.docs?.notes && item.docs.notes.length > 0 && (
-            <Section id="docs-notes" title={copy.notes}>
-              <ul className="space-y-2.5">
-                {item.docs.notes.map((note, i) => (
-                  <li key={i} className="rounded-[14px] border border-line bg-surface px-5 py-4 text-[15px] leading-relaxed text-muted">
-                    {note[locale]}
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          {/* Related */}
-          {related.length > 0 && (
-            <Section id="docs-related" title={copy.related}>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {related.map((rel) => (
-                  <button
-                    key={rel.id}
-                    type="button"
-                    onClick={() => onOpen(rel.id)}
-                    className="rounded-[16px] border border-line bg-surface px-5 py-4 text-start shadow-card transition-colors hover:border-primary"
-                  >
-                    <span className="flex items-center gap-2 text-[15px] font-semibold">
-                      <BookOpen size={15} className="shrink-0 text-primary" aria-hidden />
-                      <span className="min-w-0 flex-1 truncate">{rel.title[locale]}</span>
-                    </span>
-                    <span className="mt-1.5 line-clamp-2 block text-[14px] leading-relaxed text-muted">
-                      {rel.description[locale]}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {/* Prev / next */}
-          <nav className="mt-12 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
-            {prev ? (
-              <button
-                type="button"
-                onClick={() => onOpen(prev.id)}
-                className="flex items-center gap-3 rounded-[16px] border border-line bg-surface px-5 py-4 text-start shadow-card transition-colors hover:border-primary"
-              >
-                <BackIcon size={16} className="shrink-0 text-primary" aria-hidden />
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold text-muted">{copy.prev}</span>
-                  <span className="mt-0.5 block truncate text-[16px] font-bold">{prev.title[locale]}</span>
-                </span>
-              </button>
-            ) : (
-              <span className="hidden sm:block" />
-            )}
-            {next && (
-              <button
-                type="button"
-                onClick={() => onOpen(next.id)}
-                className="flex items-center justify-end gap-3 rounded-[16px] border border-line bg-surface px-5 py-4 text-end shadow-card transition-colors hover:border-primary"
-              >
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold text-muted">{copy.next}</span>
-                  <span className="mt-0.5 block truncate text-[16px] font-bold">{next.title[locale]}</span>
-                </span>
-                <NextIcon size={16} className="shrink-0 text-primary" aria-hidden />
-              </button>
-            )}
-          </nav>
-        </article>
-
-        {/* Desktop TOC */}
-        <aside className="hidden xl:block">
-          <nav aria-label={copy.onThisPage} className="sticky top-24">
-            <p className="text-[14px] font-bold text-ink">{copy.onThisPage}</p>
-            <ul className="mt-3 space-y-1 border-s border-line">
-              {toc.map(([id, label]) => (
-                <li key={id}>
-                  {/* Buttons, not #anchors: the hash is the router's. */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
-                    }
-                    className="-ms-px block w-full border-s-2 border-transparent py-2 ps-4 text-start text-[15px] font-medium text-muted transition-colors hover:border-primary hover:text-ink"
-                  >
-                    {label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
-      </div>
+            <BackIcon size={16} className="shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0">
+              <span className="block text-[13px] font-semibold text-muted">{copy.prev}</span>
+              <span className="block truncate text-[16px] font-bold">{prev.title[locale]}</span>
+            </span>
+          </button>
+        ) : (
+          <span className="hidden sm:block" />
+        )}
+        {next && (
+          <button
+            type="button"
+            onClick={() => onOpen(next.id)}
+            className="flex items-center justify-end gap-3 rounded-[16px] border border-line bg-surface px-5 py-3.5 text-end transition-colors hover:border-primary"
+          >
+            <span className="min-w-0">
+              <span className="block text-[13px] font-semibold text-muted">{copy.next}</span>
+              <span className="block truncate text-[16px] font-bold">{next.title[locale]}</span>
+            </span>
+            <NextIcon size={16} className="shrink-0 text-primary" aria-hidden />
+          </button>
+        )}
+      </nav>
     </div>
   );
 }

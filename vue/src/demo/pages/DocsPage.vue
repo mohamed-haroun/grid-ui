@@ -85,7 +85,7 @@ const recipeOrdersCode = [
   '  <RowDrawer v-model:open="drawerOpen" :row="row"><template #trigger><span /></template></RowDrawer>',
   "</template>",
 ].join("\n");
-const migration = [
+const nameIndex = [
   ["Button", "GuiButton", "variant / size / loading"],
   ["Badge", "GuiBadge", "variant + dot"],
   ["Alert", "GuiAlert", "title + slot + #action, dismissible"],
@@ -204,8 +204,8 @@ const devCode = [
                 "الشاشات الكاملة (داشبورد وطلبات وفاتورة ودخول وإعدادات وموافقات) مرخّصة MIT بمصدرها الكامل في باكدج React النهارده؛ ونسخة Vue منها لسه جاية، والبلوكات اللي فوق بتركّب شاشات مكافئة من دلوقتي.") }}</li>
       </ol>
       <p class="text-[15.5px] leading-loose gui-muted">
-        {{ tr("Why this replaces a second library: the primitives cover the everyday set, Arabic/RTL and ar-EG formatting are defaults rather than patches, and the blocks carry logic primitives alone never will. What is honestly not here yet is listed under limits below.",
-              "ليه دي بتغني عن مكتبة تانية: الأساسيات مغطية المجموعة اليومية، والعربي/RTL وتنسيق ar-EG افتراضيين مش ترقيع، والبلوكات شايلة منطق الأساسيات لوحدها عمرها ما هتشيله. واللي مش موجود لسه بصراحة مكتوب في الحدود تحت.") }}
+        {{ tr("Why one system is enough: the primitives cover the everyday set, Arabic/RTL and ar-EG formatting are defaults rather than patches, and the blocks carry the business logic on top. What is honestly not here yet is listed under limits below.",
+              "ليه نظام واحد يكفي: الأساسيات مغطية المجموعة اليومية، والعربي/RTL وتنسيق ar-EG افتراضيين مش ترقيع، والبلوكات شايلة منطق الشغل فوقها. واللي مش موجود لسه بصراحة مكتوب في الحدود تحت.") }}
       </p>
     </section>
 
@@ -226,19 +226,19 @@ const devCode = [
     </section>
 
     <section class="gui-panel grid content-start gap-4 p-6 sm:p-8">
-      <h3 class="text-[18px] font-extrabold">{{ tr("7 · Coming from shadcn — migration map", "٧ · جاي من shadcn — خريطة النقل") }}</h3>
+      <h3 class="text-[18px] font-extrabold">{{ tr("7 · Component names and where they live", "٧ · أسماء العناصر وأماكنها") }}</h3>
       <p class="text-[15.5px] leading-loose gui-muted">
-        {{ tr("Names map one-to-one for the everyday set. Two honest differences: GridUI components take data props and slots instead of compound sub-components (Dialog is :open + @close, not DialogTrigger/DialogContent), and controlled values are v-model. Arabic RTL is the default; pass lang=\"en\" for English.",
-              "الأسماء بتقابل بعض واحد لواحد في المجموعة اليومية. وفرقين بصراحة: مكوّنات GridUI بتاخد props بيانات وslots بدل مكوّنات compound فرعية (Dialog بـ:open و@close، مش DialogTrigger وDialogContent)، والقيم المتحكم فيها بـv-model. والعربي RTL هو الافتراضي؛ مرّر lang=\"en\" للإنجليزي.") }}
+        {{ tr("Every element under its familiar name. Two honest notes: GridUI components take data props and slots instead of compound sub-components (Dialog is :open + @close, not DialogTrigger/DialogContent), and controlled values are v-model. Arabic RTL is the default; pass lang=\"en\" for English.",
+              "كل عنصر باسمه المألوف. وملحوظتين بصراحة: مكوّنات GridUI بتاخد props بيانات وslots بدل مكوّنات compound فرعية (Dialog بـ:open و@close، مش DialogTrigger وDialogContent)، والقيم المتحكم فيها بـv-model. والعربي RTL هو الافتراضي؛ مرّر lang=\"en\" للإنجليزي.") }}
       </p>
-      <div class="gui-table-wrap" tabindex="0" role="region" :aria-label="tr('Migration map', 'خريطة النقل')">
+      <div class="gui-table-wrap" tabindex="0" role="region" :aria-label="tr('Name index', 'فهرس الأسماء')">
         <table class="gui-table gui-table-simple">
           <thead><tr>
-            <th scope="col">shadcn</th><th scope="col">GridUI Vue</th>
+            <th scope="col">{{ tr("Component", "العنصر") }}</th><th scope="col">GridUI Vue</th>
             <th scope="col">{{ tr("Notes", "ملحوظات") }}</th>
           </tr></thead>
           <tbody>
-            <tr v-for="row in migration" :key="row[0]">
+            <tr v-for="row in nameIndex" :key="row[0]">
               <td><code dir="ltr" class="text-[13px] font-semibold">{{ row[0] }}</code></td>
               <td><code dir="ltr" class="text-[13px] font-semibold">{{ row[1] }}</code></td>
               <td class="text-sm gui-muted">{{ row[2] }}</td>

@@ -78,8 +78,9 @@ describe("demo pages render + navigate", () => {
   it("home links to catalog, docs, themes and license", async () => {
     const wrapper = await mountAt("#/");
     const text = wrapper.text();
-    expect(text).toContain("كل اللي هتدور عليه في shadcn");
-    expect(text).toContain("ليه مش محتاج shadcn جنبها");
+    expect(text).toContain("كل اللي تحتاجه لبناء شاشات شغل");
+    expect(text).toContain("ليه GridUI؟");
+    expect(text).not.toContain("shadcn");
     for (const to of ["#/catalog", "#/themes", "#/docs", "#/license"]) {
       expect(wrapper.find(`a[href="${to}"]`).exists()).toBe(true);
     }
@@ -106,7 +107,7 @@ describe("demo pages render + navigate", () => {
   it("component page shows live preview, usage and prev/next", async () => {
     const wrapper = await mountAt("#/components/money-field");
     expect(wrapper.text()).toContain("حقل الفلوس");
-    expect(wrapper.text()).toContain("معاينة حية");
+    expect(wrapper.find(".gui-preview-frame").exists()).toBe(true);
     expect(wrapper.text()).toContain('import { MoneyField } from "@gridui/vue"');
     expect(wrapper.find('a[href="#/components/date-range"]').exists()).toBe(true);
     expect(wrapper.find('a[href="#/components/phone-field"]').exists()).toBe(true);

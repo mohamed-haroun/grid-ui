@@ -38,9 +38,10 @@ describe("side navigation placement", () => {
       const wrapper = await mountAt(hash);
       const sidebar = wrapper.find("aside.gui-sidebar");
       expect(sidebar.exists(), hash).toBe(true);
-      // start group: home / docs / themes / license
-      for (const to of ["#/", "#/docs", "#/themes", "#/license"]) {
-        expect(sidebar.find(`a[href="${to}"]`).exists(), `${hash} ${to}`).toBe(true);
+      // catalog elements only in the nav list (brand logo above it aside)
+      const nav = sidebar.find('nav[aria-label="التنقل الجانبي"]');
+      for (const to of ["#/", "#/docs", "#/themes", "#/license", "#/catalog"]) {
+        expect(nav.find(`a[href="${to}"]`).exists(), `${hash} ${to}`).toBe(false);
       }
       // every component is linked, grouped with live counts, and every
       // variant has its own sub-link under its component
@@ -174,10 +175,10 @@ describe("mobile drawer", () => {
     await nextTick();
     expect(sidebar().attributes("data-open")).toBe("false");
 
-    // choosing a destination closes the drawer
+    // choosing a catalog element closes the drawer
     await menuButton.trigger("click");
     await nextTick();
-    await sidebar().find('a[href="#/docs"]').trigger("click");
+    await sidebar().find('a[href="#/components/gui-button"]').trigger("click");
     await nextTick();
     expect(sidebar().attributes("data-open")).toBe("false");
     wrapper.unmount();

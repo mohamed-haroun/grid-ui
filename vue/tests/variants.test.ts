@@ -117,7 +117,7 @@ describe("component page variants", () => {
     const wrapper = await mountAt("#/components/gui-button/accent");
     const preview = wrapper.find("main [data-variant]");
     expect(preview.attributes("data-variant")).toBe("accent");
-    expect(wrapper.text()).toContain("المعروضة دلوقتي");
+    expect(wrapper.find("main .gui-preview-frame").exists()).toBe(true);
     expect(wrapper.text()).toContain("مميّز");
 
     const chips = wrapper.findAll('main nav[aria-label="نسخ الأزرار"] [data-variant-link]');
@@ -164,7 +164,7 @@ describe("component page variants", () => {
     window.localStorage.setItem("gridui-locale", "en");
     const wrapper = await mountAt("#/components/gui-button/accent");
     expect(document.documentElement.dir).toBe("ltr");
-    expect(wrapper.text()).toContain("Now showing:");
+    expect(wrapper.find("main .gui-preview-frame").exists()).toBe(true);
     expect(wrapper.text()).toContain("Accent");
     const sidebarVariant = wrapper.find(
       'aside a[href="#/components/gui-button/accent"]');

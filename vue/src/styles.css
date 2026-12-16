@@ -1146,6 +1146,12 @@ a.gui-panel:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))
   background-size:22px 22px,100% 100%;
 }
 .gui-preview-body>*{margin-inline:auto;max-width:100%}
+/* element page: the preview is the hero */
+.gui-preview-body--hero{padding:2.5rem;min-height:24rem}
+.gui-preview-body--center{display:flex;align-items:center;justify-content:center}
+.gui-preview-body--center>*{width:100%;max-width:48rem}
+@media (min-width:640px){.gui-preview-body--center>*{zoom:1.25}}
+@media (max-width:640px){.gui-preview-body--hero{padding:1.25rem;min-height:18rem}}
 @media (max-width:640px){.gui-preview-body{padding:1.1rem}}
 
 /* dark, comfortable code */

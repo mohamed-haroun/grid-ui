@@ -22,7 +22,7 @@ logic, and complete pages — Arabic RTL built in, English LTR, five themes
 or back office should not have to assemble a primitives layer from one
 place and a business layer from another.
 
-## ٢ · معيار «الاستغناء عن shadcn» / The "no shadcn needed" bar
+## ٢ · معيار «نظام واحد متكامل» / The "one complete system" bar
 
 الادعاء ده مش شعار؛ بيتحقق لما كل بند تحت يبقى صحيح ومُختبَر:
 
@@ -41,8 +41,7 @@ The claim is not a slogan; it holds when every item below is true and tested:
 - [x] فوق العناصر فيه بلوكات متصلة (جداول، نماذج، موافقات، صلاحيات،
   استيراد/تصدير) وصفحات كاملة بنفس الثيم — دي الزيادة عن مكتبة عناصر.
 - [x] الكتالوج بيعرض العناصر أولًا بمعاينات حية وأمر تثبيت واستخدام وprops
-  لكل بطاقة، والتوثيق فيه خريطة نقل من الأسماء الشائعة من غير ادعاء
-  توافق كامل في الـAPI.
+  لكل بطاقة، والتوثيق فيه فهرس أسماء العناصر وأماكنها.
 - [x] عناصر Vue الأساسية مقابلة لReact، مع aliases مألوفة وكتالوج وتوثيق.
 - [ ] تكافؤ Vue الكامل مع React في البلوكات المتقدمة والصفحات الكاملة.
 - [ ] نشر npm والدومين وفحص العلامة التجارية (قرارات وحسابات صاحب المشروع).
