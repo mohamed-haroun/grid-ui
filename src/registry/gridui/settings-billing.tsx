@@ -121,7 +121,7 @@ export function SettingsBilling({
                     : t(lang, "Renews 1 Jan 2027 · Visa •••• 4242", "بيتجدد ١ يناير ٢٠٢٧ · Visa •••• 4242")}
                 </p>
               </div>
-              <label className="flex items-center gap-2.5 rounded-full px-3.5 py-2 text-sm font-bold"
+              <label className="flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-bold"
                 style={{ background: "rgb(255 255 255/.16)" }}>
                 {t(lang, "Auto-renew", "تجديد تلقائي")}
                 <Switch checked={autoRenew && !cancelled}

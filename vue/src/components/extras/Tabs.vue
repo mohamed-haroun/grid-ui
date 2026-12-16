@@ -40,7 +40,7 @@ function onKey(e: KeyboardEvent, i: number) {
         :style="variant === 'underline'
           ? { borderColor: 'var(--gui-line)' }
           : variant === 'boxed'
-            ? { background: 'var(--gui-surface-2)', borderColor: 'var(--gui-line)', borderRadius: 'calc(var(--chip-radius,999px) + 4px)' }
+            ? { background: 'var(--gui-surface-2)', borderColor: 'var(--gui-line)', borderRadius: '14px' }
             : undefined">
         <button v-for="(tab, i) in tabs" :id="`${uid}-tab-${tab.id}`" :key="tab.id" ref="buttons" type="button" role="tab"
           :aria-selected="model === tab.id" :aria-controls="`${uid}-panel-${tab.id}`"
@@ -49,7 +49,7 @@ function onKey(e: KeyboardEvent, i: number) {
             'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap px-4 py-2 text-sm font-extrabold transition-all',
             variant === 'underline' ? 'border-b-2' : '',
           ]"
-          :style="{ borderRadius: variant === 'underline' ? 'var(--radius-sm) var(--radius-sm) 0 0' : 'var(--chip-radius,999px)',
+          :style="{ borderRadius: variant === 'underline' ? 'min(var(--radius-sm),10px) min(var(--radius-sm),10px) 0 0' : '10px',
             ...(model === tab.id
             ? variant === 'underline'
               ? { borderColor: 'var(--gui-brand)', color: 'var(--gui-brand-strong)' }

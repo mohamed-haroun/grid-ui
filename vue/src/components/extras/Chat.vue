@@ -65,8 +65,8 @@ function send(text = draft.value) {
           :class="['flex', m.from === 'me' ? 'justify-end' : 'justify-start']">
           <div class="max-w-[88%] px-3.5 py-2.5 text-sm leading-[1.75] sm:max-w-[78%]"
             :style="m.from === 'me'
-              ? { background: 'var(--gui-brand)', color: 'var(--gui-brand-ink)', borderRadius: 'var(--radius-lg)', borderEndEndRadius: '.35rem' }
-              : { background: 'var(--gui-surface-2)', border: '1px solid var(--gui-line)', borderRadius: 'var(--radius-lg)', borderEndStartRadius: '.35rem' }">
+              ? { background: 'var(--gui-brand)', color: 'var(--gui-brand-ink)', borderRadius: 'min(var(--radius-lg),18px)', borderEndEndRadius: '.35rem' }
+              : { background: 'var(--gui-surface-2)', border: '1px solid var(--gui-line)', borderRadius: 'min(var(--radius-lg),18px)', borderEndStartRadius: '.35rem' }">
             <p v-if="m.name && m.from === 'them'" class="mb-0.5 text-[13px] font-extrabold" style="color: var(--gui-brand-strong)">{{ m.name }}</p>
             <p dir="auto" class="break-words">{{ m.text }}</p>
             <p v-if="m.time" class="mt-1 flex items-center justify-end gap-1 text-xs font-semibold opacity-80">
@@ -85,7 +85,7 @@ function send(text = draft.value) {
         <button v-for="q in quickReplies" :key="q" type="button" class="gui-chip min-h-11 flex-none" @click="send(q)">{{ q }}</button>
       </div>
       <form class="flex items-center gap-2 border-t p-3" style="border-color: var(--gui-line)" @submit.prevent="send()">
-        <input v-model="draft" class="gui-input min-w-0 flex-1" style="font-size: 1rem; border-radius: 999px" :placeholder="tr('Type a message…', 'اكتب رسالة…')"
+        <input v-model="draft" class="gui-input min-w-0 flex-1" style="font-size: 1rem; border-radius: 14px" :placeholder="tr('Type a message…', 'اكتب رسالة…')"
           :aria-label="tr('Message', 'الرسالة')" />
         <button type="submit" class="gui-btn gui-btn-primary min-h-11 flex-none" :disabled="!draft.trim()"
           :aria-label="tr('Send', 'ابعت')">

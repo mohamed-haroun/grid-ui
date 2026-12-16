@@ -159,7 +159,7 @@ export const GUI_CSS = `
   --gui-accent-strong:color-mix(in srgb,var(--gui-accent) 68%,black); --gui-control-line:color-mix(in srgb,var(--gui-line-strong) 72%,var(--gui-muted));
   --gui-danger:#c62828; --gui-danger-soft:#fdecec; --gui-success:#136c36; --gui-success-soft:#e4f5e9;
   --gui-warning:#a34d08; --gui-warning-soft:#fdf0dc; --gui-info:#0369a1; --gui-info-soft:#e3f1f9;
-  --gui-radius:var(--radius-lg,1rem); --gui-radius-sm:var(--radius-md,.65rem); --gui-btn-radius:var(--btn-radius,999px);
+  --gui-radius:min(var(--radius-lg,1rem),1.25rem); --gui-radius-sm:min(var(--radius-md,.65rem),1rem); --gui-radius-menu:min(var(--radius-lg,1rem),1rem); --gui-radius-modal:min(var(--radius-xl,1.25rem),1.5rem); --gui-radius-input:min(var(--radius-md,.65rem),.875rem); --gui-radius-item:min(var(--radius-sm,.5rem),.625rem); --gui-btn-radius:var(--btn-radius,999px);
   --gui-shadow:var(--shadow-card,0 1px 2px rgb(23 53 44/.05),0 10px 30px -12px rgb(23 53 44/.16));
   --gui-shadow-lg:var(--shadow-lift,0 24px 60px -16px rgb(23 53 44/.32));
   --gui-ring:0 0 0 3px color-mix(in srgb,var(--gui-brand) 30%,transparent);
@@ -228,7 +228,7 @@ export const GUI_CSS = `
 .gui-icon-btn:hover:not(:disabled){background:var(--gui-surface-2);color:var(--gui-ink);border-color:var(--gui-line)}
 .gui-icon-btn:disabled{opacity:.4;cursor:not-allowed}
 .gui-input{width:100%;border:1.5px solid var(--gui-control-line,var(--gui-line-strong));background:var(--gui-surface);color:var(--gui-ink);
-  border-radius:var(--gui-radius-sm);padding:.58rem .9rem;font:inherit;font-size:1rem;line-height:1.45;min-height:2.875rem;max-width:100%;transition:border-color .15s ease,box-shadow .15s ease}
+  border-radius:var(--gui-radius-input,.875rem);padding:.58rem .9rem;font:inherit;font-size:1rem;line-height:1.45;min-height:2.875rem;max-width:100%;transition:border-color .15s ease,box-shadow .15s ease}
 .gui-input::placeholder{color:var(--gui-faint)}
 .gui-input:hover:not(:disabled):not(:focus){border-color:var(--gui-muted)}
 .gui-input:focus{outline:none;border-color:var(--gui-brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--gui-brand) 28%,transparent)}
@@ -240,7 +240,7 @@ input.gui-input:read-only:not(:disabled),textarea.gui-input:read-only:not(:disab
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7a72' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right .7rem center}
 [dir="rtl"] .gui-root select.gui-input{background-position:left .7rem center}
-textarea.gui-input{resize:vertical;min-height:5.5rem}
+textarea.gui-input{resize:vertical;min-height:5.5rem;border-radius:var(--gui-radius-input,.875rem)}
 .gui-chip{display:inline-flex;align-items:center;gap:.45rem;border-radius:999px;padding:.42rem .85rem;font:inherit;
   font-size:.8125rem;font-weight:700;border:1.5px solid var(--gui-line-strong);background:var(--gui-surface);color:var(--gui-muted);
   cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease;white-space:nowrap;min-height:2.5rem;line-height:1.4}
@@ -288,7 +288,7 @@ textarea.gui-input{resize:vertical;min-height:5.5rem}
 [dir="rtl"] .gui-table tbody tr[data-selected="true"]{box-shadow:inset -.25rem 0 0 var(--gui-brand)}
 .gui-table tbody tr:last-child td{border-bottom:0}
 .gui-menu{position:absolute;z-index:60;min-width:14rem;max-width:calc(100vw - 2rem);background:var(--gui-surface);border:1px solid var(--gui-line);
-  border-radius:var(--gui-radius-sm);box-shadow:var(--gui-shadow-lg);padding:.35rem;animation:gui-pop .18s cubic-bezier(.22,1,.36,1) both}
+  border-radius:var(--gui-radius-menu,1rem);box-shadow:var(--gui-shadow-lg);padding:.35rem;animation:gui-pop .18s cubic-bezier(.22,1,.36,1) both}
 .gui-menu-item{display:flex;align-items:center;gap:.6rem;width:100%;text-align:start;border:0;background:transparent;
   font:inherit;font-size:.9375rem;font-weight:600;color:var(--gui-ink);padding:.55rem .7rem;border-radius:.6rem;cursor:pointer;min-height:2.75rem;line-height:1.45}
 .gui-menu-item:hover:not(:disabled),.gui-menu-item[data-highlighted="true"]{background:color-mix(in srgb,var(--gui-brand) 9%,var(--gui-surface))}
@@ -297,7 +297,7 @@ textarea.gui-input{resize:vertical;min-height:5.5rem}
 .gui-menu-item[data-danger="true"]:hover{background:var(--gui-danger-soft)}
 .gui-overlay{position:fixed;inset:0;z-index:80;background:rgb(18 32 26/.48);backdrop-filter:blur(3px);
   display:grid;place-items:center;padding:1rem;animation:gui-fade .2s ease both}
-.gui-modal{background:var(--gui-surface);border:1px solid var(--gui-line);border-radius:1.25rem;box-shadow:var(--gui-shadow-lg);
+.gui-modal{background:var(--gui-surface);border:1px solid var(--gui-line);border-radius:var(--gui-radius-modal,1.25rem);box-shadow:var(--gui-shadow-lg);
   width:100%;max-height:calc(100dvh - 2rem);overflow:auto;animation:gui-rise .32s cubic-bezier(.22,1,.36,1) both}
 .gui-drawer-wrap{position:fixed;inset:0;z-index:80;background:rgb(18 32 26/.48);backdrop-filter:blur(3px);animation:gui-fade .2s ease both}
 .gui-drawer{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(30rem,94vw);background:var(--gui-surface);
@@ -359,7 +359,7 @@ textarea.gui-input{resize:vertical;min-height:5.5rem}
 [data-theme="figma-kit"][data-brand="orange"]{--primary:#c2410c;--action:#c2410c;--gold:#c2410c;--primary-soft:#fff7ed;--gold-soft:#fff7ed;--gui-brand-strong:#9a3412;--dot:rgb(194 65 12/.14)}
 [data-theme="figma-kit"][data-brand="rose"]{--primary:#be123c;--action:#be123c;--gold:#be123c;--primary-soft:#fff1f2;--gold-soft:#fff1f2;--gui-brand-strong:#9f1239;--dot:rgb(190 18 60/.14)}
 [data-theme="figma-kit"][data-shape="sharp"]{--radius-sm:2px;--radius-md:3px;--radius-lg:4px;--radius-xl:6px;--btn-radius:3px;--chip-radius:3px}
-[data-theme="figma-kit"][data-shape="pill"]{--radius-sm:999px;--radius-md:999px;--radius-lg:18px;--radius-xl:24px;--btn-radius:999px;--chip-radius:999px}
+[data-theme="figma-kit"][data-shape="pill"]{--radius-sm:10px;--radius-md:14px;--radius-lg:18px;--radius-xl:24px;--btn-radius:999px;--chip-radius:999px}
 [data-theme="figma-karoon"]{--gui-line-strong:#7ea3d4;--gui-brand-strong:#1e3a8a;--gui-faint:#4a648c;--chip-radius:6px;--gui-ring:0 0 0 3px rgb(30 64 175/.28)}
 [data-theme="figma-counter"]{--gui-line-strong:#cfc2a8;--gui-brand-strong:#292524;--gui-faint:#78716c;--chip-radius:999px;--gui-ring:0 0 0 3px rgb(194 65 12/.22)}
 
@@ -392,10 +392,10 @@ html[lang="en"][data-theme="figma-counter"] h1,html[lang="en"][data-theme="figma
 [data-theme="figma-karoon"] .gui-card{border:1.5px solid #c3d5ef;box-shadow:0 1px 2px rgb(10 30 60/.06)}
 [data-theme="figma-karoon"] .gui-inset{background:#f2f7fe;border-color:#c3d5ef}
 [data-theme="figma-karoon"] .gui-menu,[data-theme="figma-karoon"] .gui-modal{border:1.5px solid #c3d5ef;border-radius:12px}
-[data-theme="figma-counter"] .gui-card{border-color:var(--line);border-radius:20px;box-shadow:0 1px 2px rgb(28 25 23/.04),0 18px 38px -24px rgb(87 64 35/.35)}
+[data-theme="figma-counter"] .gui-card{border-color:var(--line);border-radius:min(var(--radius-lg,20px),20px);box-shadow:0 1px 2px rgb(28 25 23/.04),0 18px 38px -24px rgb(87 64 35/.35)}
 [data-theme="figma-counter"] .gui-inset{background:var(--surface-2);border-color:transparent;border-radius:14px}
-[data-theme="figma-counter"] .gui-menu{border-radius:16px}
-[data-theme="figma-counter"] .gui-modal{border-radius:24px}
+[data-theme="figma-counter"] .gui-menu{border-radius:min(var(--radius-lg,16px),16px)}
+[data-theme="figma-counter"] .gui-modal{border-radius:min(var(--radius-xl,24px),24px)}
 
 /* Fields: karoon stronger + denser, email/phone stay LTR inside RTL */
 [data-theme="figma-kit"] .gui-input{border-width:1px;border-color:var(--gui-line-strong);background:var(--surface)}
@@ -459,7 +459,7 @@ html[lang="en"][data-theme="figma-counter"] h1,html[lang="en"][data-theme="figma
 [data-theme="figma-kit"] .gui-hero-accent{color:var(--primary);box-shadow:inset 0 -.16em 0 var(--primary-soft)}
 [data-theme="figma-kit"] .gui-hero-cta{box-shadow:none;border-radius:var(--btn-radius)}
 [data-theme="figma-kit"] .gui-hero-preview{border:1.5px solid var(--gui-line-strong);border-radius:var(--radius-xl);box-shadow:none}
-[data-theme="figma-kit"] .gui-preview-tile{background:var(--surface);border:1px solid var(--line);border-radius:min(var(--radius-md),16px)}
+[data-theme="figma-kit"] .gui-preview-tile{background:var(--surface);border:1px solid var(--line);border-radius:min(var(--radius-md),14px)}
 [data-theme="figma-kit"] .gui-catalog-card{border-radius:var(--radius-lg);box-shadow:none}
 [data-theme="figma-karoon"] .gui-shell-header{background:#fff;border-bottom:2px solid #aec6e6;backdrop-filter:none}
 [data-theme="figma-karoon"] .gui-hero{background:linear-gradient(180deg,#cfe1f8 0%,#eaf1fb 72%);border-bottom:2px solid #aec6e6}
@@ -476,7 +476,7 @@ html[lang="en"][data-theme="figma-counter"] h1,html[lang="en"][data-theme="figma
 [data-theme="figma-counter"] .gui-hero-badge svg{color:var(--gold)}
 [data-theme="figma-counter"] .gui-hero-accent{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:.09em;text-underline-offset:.14em}
 [data-theme="figma-counter"] .gui-hero-cta{background:var(--ink);color:#fffdf8;border-radius:999px;box-shadow:none}
-[data-theme="figma-counter"] .gui-hero-preview{border:1px solid var(--line);border-radius:28px;box-shadow:0 24px 48px -24px rgb(87 64 35/.35)}
+[data-theme="figma-counter"] .gui-hero-preview{border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 48px -24px rgb(87 64 35/.35)}
 [data-theme="figma-counter"] .gui-preview-tile{background:var(--surface-2);border:1px solid transparent;border-radius:16px}
 [data-theme="figma-counter"] .gui-catalog-card{border-radius:24px}
 [data-theme^="figma-"] .gui-hero-dots{display:none}
@@ -1021,12 +1021,12 @@ export function SegmentedControl<T extends string>({ value, onChange, options, l
   };
   return (
     <div role="group" aria-label={label} onKeyDown={onKeyDown}
-      className={cn("inline-flex flex-wrap gap-1 rounded-full p-1", className)}
+      className={cn("inline-flex flex-wrap gap-1 rounded-[14px] p-1", className)}
       style={{ background: "var(--gui-surface-2)", border: "1px solid var(--gui-line)" }}>
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-bold transition-all"
+          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3.5 py-1.5 text-sm font-bold transition-all"
           style={value === o.value
             ? { background: "var(--gui-surface)", color: "var(--gui-ink)", boxShadow: "var(--gui-shadow)" }
             : { color: "var(--gui-muted)" }}>

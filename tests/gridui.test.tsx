@@ -481,6 +481,11 @@ describe("catalog + MIT release", () => {
       }
       expect(css).toContain('[data-shape="sharp"]');
       expect(css).toContain('[data-shape="pill"]');
+      // pill geometry is for buttons/badges only: surfaces stay moderate
+      const pill = css.match(/\[data-shape="pill"\]\{([^}]*)\}/)?.[1] ?? "";
+      expect(pill).toContain("--btn-radius:999px");
+      expect(pill).not.toMatch(/--radius-(sm|md|lg|xl):999px/);
+      expect(css).toContain("--gui-radius-menu:min(var(--radius-lg,1rem),1rem)");
       expect(css).toContain('[data-theme="figma-karoon"] .gui-check');
       expect(css).toContain('[data-theme="figma-counter"] .gui-num');
       expect(css).toContain("Noto Sans Arabic");

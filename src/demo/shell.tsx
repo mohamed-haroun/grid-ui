@@ -787,7 +787,7 @@ export function DemoShell({ catalog }: { catalog: Catalog | null }) {
             or faded out. Wide internals scroll sideways, not clip. */}
         <div
           aria-label={`${copy.livePreview}: ${item.title[locale]}`}
-          className="dot-grid overflow-x-auto border-t border-line bg-paper px-4 py-4 sm:px-5"
+          className="dot-grid min-w-0 border-t border-line bg-paper px-4 py-4 sm:px-5"
         >
           <div className="min-w-0">{item.render({ locale, dir, theme })}</div>
         </div>

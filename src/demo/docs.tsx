@@ -511,7 +511,7 @@ export default function ItemDocs({
                   {componentNameFor(item)}
                 </span>
               </div>
-              <div className="dot-grid overflow-x-auto rounded-b-[inherit] bg-paper p-4 sm:p-5 lg:p-6">
+              <div className="dot-grid min-w-0 rounded-b-[inherit] bg-paper p-4 sm:p-5 lg:p-6">
                 <div className="min-w-0">{item.render({ locale, dir, theme })}</div>
               </div>
             </div>

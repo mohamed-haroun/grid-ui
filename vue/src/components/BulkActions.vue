@@ -91,7 +91,7 @@ function clear() {
       </GuiButton>
     </div>
     <div v-else role="toolbar" :aria-label="tr('Bulk actions', 'إجراءات جماعية')" :aria-busy="!!busy" @keydown="onToolbarKey"
-      :class="['gui-pop scrollbar-none flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto px-2 py-1.5', variant === 'floating' ? 'sticky bottom-4 z-40 mx-auto w-fit rounded-2xl sm:rounded-full' : 'rounded-[.8rem]']"
+      :class="['gui-pop scrollbar-none flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto px-2 py-1.5', variant === 'floating' ? 'sticky bottom-4 z-40 mx-auto w-fit rounded-2xl' : 'rounded-[.8rem]']"
       :style="variant === 'floating'
         ? { background: 'var(--gui-ink)', color: 'var(--gui-bg)', boxShadow: 'var(--gui-shadow-lg)', border: '1px solid color-mix(in srgb,var(--gui-ink) 70%,white)' }
         : { background: 'var(--gui-brand-soft)', border: '1.5px solid color-mix(in srgb,var(--gui-brand) 30%,transparent)' }">

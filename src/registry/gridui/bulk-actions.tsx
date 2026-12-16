@@ -128,7 +128,7 @@ export function BulkActions({
         buttons[next]?.focus();
       }}
       className={cn("gui-pop scrollbar-none flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto px-2 py-1.5",
-        variant === "floating" ? "rounded-2xl sm:rounded-full" : "rounded-[.8rem]")}
+        variant === "floating" ? "rounded-2xl" : "rounded-[.8rem]")}
       style={variant === "floating"
         ? { background: "var(--gui-ink)", color: "var(--gui-bg)", boxShadow: "var(--gui-shadow-lg)",
             border: "1px solid color-mix(in srgb,var(--gui-ink) 70%,white)" }

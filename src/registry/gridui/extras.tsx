@@ -33,7 +33,7 @@ export const gui = {
   brand: "var(--gui-brand,var(--primary,#2563eb))", brandInk: "var(--gui-brand-ink,var(--primary-ink,#ffffff))",
   accent: "var(--gui-accent-strong,var(--gui-accent,#b45309))", line: "var(--gui-line,var(--line,#d7e0ec))",
   danger: "var(--gui-danger,#c62828)", success: "var(--gui-success,#136c36)",
-  radius: "var(--gui-radius,1rem)",
+  radius: "min(var(--gui-radius,1rem),1.25rem)",
 } as const;
 export const cardStyle = { background: gui.surface, border: `1px solid ${gui.line}`, borderRadius: gui.radius, color: gui.ink } as const;
 export const soft = (color: string, pct = 12) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
@@ -388,7 +388,7 @@ export function Tabs({ locale = "en", tabs, variant = "pills", defaultId, onChan
               aria-selected={isActive} aria-controls={`${baseId}-panel-${tab.id}`}
               tabIndex={isActive ? 0 : -1}
               ref={(el) => { refs.current[i] = el; }} onClick={() => select(tab.id)} onKeyDown={(e) => onKey(e, i)}
-              className={`gui-anim inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap text-sm font-extrabold transition ${variant === "underline" ? "-mb-px px-3 py-2" : "rounded-full px-4 py-2"}`}
+              className={`gui-anim inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap text-sm font-extrabold transition ${variant === "underline" ? "-mb-px px-3 py-2" : "rounded-[10px] px-4 py-2"}`}
               style={style}>
               {tab.label}
               {tab.badge !== undefined && (
@@ -715,7 +715,7 @@ export function Kanban({ locale = "en", initial, onChange }: {
       <p role="status" className="sr-only">{announcement}</p>
       {columns.map((column, colIndex) => (
         <section key={column.id} aria-label={column.title}
-          className="flex w-[19rem] max-w-[86vw] shrink-0 snap-start flex-col gap-2.5 rounded-3xl p-3 transition-colors"
+          className="flex w-[19rem] max-w-[86vw] shrink-0 snap-start flex-col gap-2.5 rounded-[18px] p-3 transition-colors"
           style={{ background: overCol === column.id ? soft(column.color ?? gui.brand, 12) : soft(gui.ink, 4), outline: overCol === column.id ? `2px dashed ${column.color ?? gui.brand}` : "2px dashed transparent" }}
           onDragOver={(e) => { e.preventDefault(); setOverCol(column.id); }}
           onDragLeave={() => setOverCol(null)}
@@ -774,7 +774,7 @@ export function Kanban({ locale = "en", initial, onChange }: {
           <form className="flex gap-1.5" onSubmit={(e) => { e.preventDefault(); addCard(column.id); }}>
             <input value={drafts[column.id] ?? ""} onChange={(e) => setDrafts((d) => ({ ...d, [column.id]: e.target.value }))}
               placeholder={t(locale, "New card…", "كارت جديد…")} aria-label={t(locale, `Add card to ${column.title}`, `ضيف كارت في ${column.title}`)}
-              className="min-h-11 min-w-0 flex-1 rounded-full px-3.5 py-2 text-base font-semibold"
+              className="min-h-11 min-w-0 flex-1 rounded-xl px-3.5 py-2 text-base font-semibold"
               style={{ background: gui.surface, border: `1px solid ${gui.line}`, color: gui.ink }} />
             <button type="submit" aria-label={t(locale, "Add card", "ضيف الكارت")}
               className="gui-anim grid size-11 shrink-0 place-items-center rounded-full text-white transition hover:scale-105" style={{ background: gui.brand, color: gui.brandInk }}>
@@ -868,7 +868,7 @@ export function Chat({ locale = "en", title, subtitle, initial = [], quickReplie
       <form className="flex items-center gap-2 p-3" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
         <input value={draft} onChange={(e) => setDraft(e.target.value)}
           placeholder={t(locale, "Write a message…", "اكتب رسالة…")} aria-label={t(locale, "Message", "الرسالة")}
-          className="min-h-11 min-w-0 flex-1 rounded-full px-4 py-2.5 text-base font-semibold"
+          className="min-h-11 min-w-0 flex-1 rounded-xl px-4 py-2.5 text-base font-semibold"
           style={{ background: soft(gui.ink, 5), border: `1px solid ${gui.line}`, color: gui.ink }} />
         <button type="submit" disabled={!draft.trim()} aria-label={t(locale, "Send", "ابعت")}
           className="gui-anim grid size-11 shrink-0 place-items-center rounded-full transition enabled:hover:scale-105 disabled:opacity-40"
